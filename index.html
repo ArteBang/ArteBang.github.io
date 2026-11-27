@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arte Bang</title>
+<meta name="description" content="Small web toys, simulations and experiments by Arte Bang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07060d;
+    --panel: #0e0c18;
+    --line: #2a2340;
+    --ink: #e8e6f5;
+    --dim: #8a84a8;
+    --cyan: #22f2ff;
+    --mag: #ff2bd6;
+    --yel: #ffe14a;
+    --display: "VT323", monospace;
+    --body: "Galmuri14", "Galmuri11", monospace;
+    --small: "Galmuri11", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body { color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.6; }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  header.wrap { padding-top: 16px; }
+  .topbar { display: flex; justify-content: flex-end; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+  .lang button {
+    font-family: var(--small); font-size: 11px; cursor: pointer;
+    background: transparent; color: var(--dim); border: 0; padding: 4px 10px;
+  }
+  .lang button + button { border-left: 1px solid var(--line); }
+  .lang button[aria-pressed="true"] { background: var(--mag); color: #05040a; }
+  html[lang="ko"] .title { font-family: "Galmuri14", monospace; font-size: 28px; line-height: 1.15; }
+  #hero { display: block; width: 100%; height: 340px; }
+  .brand { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(48px, 9vw, 80px); line-height: 0.9; letter-spacing: 0.02em; }
+  h1 .a { color: var(--cyan); }
+  h1 .b { color: var(--mag); }
+  .cursor { display: inline-block; width: 0.4em; height: 0.72em; margin-left: 0.08em; background: var(--yel); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .sub { margin: 0; color: var(--dim); font-size: 14px; line-height: 1.6; }
+
+  .search { margin-top: 22px; }
+  .prompt {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 10px 14px; border-radius: 4px;
+  }
+  .prompt:focus-within { border-color: var(--cyan); }
+  .prompt .p { color: var(--mag); font-family: var(--display); font-size: 26px; line-height: 1; }
+  .prompt input {
+    flex: 1; min-width: 0; background: none; border: 0; outline: 0;
+    color: var(--ink); font-family: var(--body); font-size: 14px;
+  }
+  .prompt input::placeholder { color: #5a5478; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag {
+    font-family: var(--small); font-size: 11px; cursor: pointer;
+    color: var(--cyan); background: transparent;
+    border: 1px solid #1e5a63; padding: 4px 10px; border-radius: 2px;
+  }
+  .tag:hover { border-color: var(--cyan); }
+  .tag.on { background: var(--cyan); color: #05040a; border-color: var(--cyan); }
+
+  main.wrap {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    padding-top: 24px; padding-bottom: 64px;
+  }
+  .card {
+    display: block; color: inherit; text-decoration: none;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 6px; overflow: hidden;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--mag); transform: translateY(-4px); }
+  .thumb { aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+  .body { padding: 12px 14px 14px; }
+  .title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1; }
+  .desc { margin: 6px 0 0; color: var(--dim); font-size: 14px; line-height: 1.6; }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+  .ctags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ctags span { font-family: var(--small); font-size: 11px; color: var(--yel); }
+  .soon { font-family: var(--small); font-size: 11px; color: var(--mag); border: 1px solid var(--mag); padding: 1px 6px; border-radius: 2px; white-space: nowrap; }
+  .empty { grid-column: 1 / -1; color: var(--dim); text-align: center; padding: 40px 0; }
+
+  footer.wrap { color: var(--dim); font-family: var(--small); font-size: 11px; padding-bottom: 40px; }
+
+  @media (max-width: 600px) {
+    #hero { height: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="topbar">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ko">한국어</button>
+    </div>
+  </div>
+  <canvas id="hero" aria-hidden="true"></canvas>
+  <div class="brand">
+    <h1><span class="a">ARTE</span>_<span class="b">BANG</span><span class="cursor" aria-hidden="true"></span></h1>
+    <p class="sub" data-i18n="tagline"></p>
+  </div>
+</header>
+
+<section class="wrap search">
+  <label class="prompt">
+    <span class="p">&gt;</span>
+    <input id="q" type="search" autocomplete="off">
+  </label>
+  <div class="tags" id="tags"></div>
+</section>
+
+<main class="wrap" id="grid"></main>
+
+<footer class="wrap" data-i18n="footer"></footer>
+
+<script>
+/* ---------- toy list: 새 웹토이는 여기에 하나씩 추가 ----------
+   href: 완성되면 "폴더이름/" 을 넣고, 그 전에는 null
+   thumb: 썸네일 그림 (나중에 실제 화면 캡처로 바꾸려면 thumbImg: "폴더/thumb.png") */
+const TOYS = [
+  {
+    title: { en: "Junction Lab", ko: "교차로 실험실" },
+    desc: {
+      en: "Roundabout or traffic lights? Watch which one clears the cars faster.",
+      ko: "회전교차로와 신호등, 어느 쪽이 차를 더 빨리 빼낼까?",
+    },
+    tags: ["traffic", "simulation"], href: null,
+    thumb: `<svg viewBox="0 0 320 200" aria-hidden="true">
+      <rect width="320" height="200" fill="#5cc98b"/>
+      <rect x="0" y="80" width="320" height="40" fill="#3c4048"/>
+      <rect x="140" y="0" width="40" height="200" fill="#3c4048"/>
+      <circle cx="160" cy="100" r="52" fill="#3c4048"/>
+      <circle cx="160" cy="100" r="26" fill="#4bb179" stroke="#e9e5d8" stroke-width="3"/>
+      <circle cx="160" cy="100" r="39" fill="none" stroke="#e9e5d8" stroke-width="2" stroke-dasharray="6 6"/>
+      <g stroke="#e9e5d8" stroke-width="2" stroke-dasharray="10 8">
+        <line x1="0" y1="100" x2="104" y2="100"/><line x1="216" y1="100" x2="320" y2="100"/>
+        <line x1="160" y1="0" x2="160" y2="44"/><line x1="160" y1="156" x2="160" y2="200"/>
+      </g>
+      <rect x="196" y="58" width="18" height="11" rx="3" fill="#ffd23f" transform="rotate(40 205 63)"/>
+      <rect x="110" y="122" width="18" height="11" rx="3" fill="#ff5d73" transform="rotate(220 119 127)"/>
+      <rect x="42" y="84" width="20" height="11" rx="3" fill="#ffffff"/>
+      <rect x="262" y="105" width="20" height="11" rx="3" fill="#4da3ff"/>
+      <rect x="144" y="168" width="11" height="20" rx="3" fill="#ff9f40"/>
+    </svg>`,
+  },
+  {
+    title: { en: "Sliding Puzzle", ko: "슬라이딩 퍼즐" },
+    desc: {
+      en: "Slide the tiles back in order on a 3×3, 4×4 or 5×5 board. Beat your best time.",
+      ko: "3×3, 4×4, 5×5 판에서 타일을 순서대로 맞추세요. 최고 기록에 도전!",
+    },
+    tags: ["puzzle", "game"], href: null,
+    thumb: (() => {
+      const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 11, 13, 14, 15, 12];
+      let s = `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#ffb84d"/>
+        <rect x="70" y="10" width="180" height="180" rx="10" fill="#7a4a12"/>`;
+      order.forEach((n, i) => {
+        if (!n) return;
+        const x = 78 + (i % 4) * 42, y = 18 + Math.floor(i / 4) * 42;
+        s += `<rect x="${x}" y="${y}" width="38" height="38" rx="5" fill="#fff4e0"/>
+              <text x="${x + 19}" y="${y + 27}" text-anchor="middle" font-family="VT323, monospace" font-size="26" fill="#7a4a12">${n}</text>`;
+      });
+      return s + "</svg>";
+    })(),
+  },
+  {
+    title: { en: "Prime Spiral", ko: "소수 나선" },
+    desc: {
+      en: "Write numbers in a spiral and the primes line up along strange diagonals.",
+      ko: "수를 나선으로 적으면 소수들이 이상한 대각선을 따라 늘어선다.",
+    },
+    tags: ["math", "visual"], href: null,
+    thumb: (() => {
+      const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+      let s = `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#6a4cff"/>`;
+      let x = 0, y = 0, dx = 1, dy = 0, len = 1, step = 0, turns = 0;
+      for (let n = 1; n <= 1600; n++) {
+        const px = 160 + x * 7, py = 100 + y * 7;
+        if (px > -4 && px < 324 && py > -4 && py < 204) {
+          s += isPrime(n)
+            ? `<rect x="${px - 2.5}" y="${py - 2.5}" width="5" height="5" fill="#ffe14a"/>`
+            : `<rect x="${px - 1}" y="${py - 1}" width="2" height="2" fill="#8f7bff"/>`;
+        }
+        x += dx; y += dy; step++;
+        if (step === len) { step = 0; [dx, dy] = [-dy, dx]; turns++; if (turns % 2 === 0) len++; }
+      }
+      return s + "</svg>";
+    })(),
+  },
+];
+
+/* ---------- hero: neon ascii torus ---------- */
+const RAMP = " .:-=+*#%@";
+const PAL = [[34, 242, 255], [255, 43, 214], [255, 225, 74]];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function neon(h) {
+  h = ((h % 3) + 3) % 3;
+  const i = Math.floor(h), f = h - i, a = PAL[i], b = PAL[(i + 1) % 3];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+function setup(cv, cell) {
+  const r = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+  const c = cv.getContext("2d");
+  c.setTransform(r, 0, 0, r, 0, 0);
+  c.font = `${cell}px VT323, monospace`;
+  c.textBaseline = "top";
+  const cw = c.measureText("@").width || cell * 0.5;
+  return { c, w, h, cell, cw, cols: Math.floor(w / cw), rows: Math.floor(h / cell) };
+}
+function put(S, x, y, v, hue) {
+  if (v < 0.04) return;
+  const k = RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.floor(v * RAMP.length)))];
+  if (k === " ") return;
+  const col = neon(hue);
+  S.c.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${0.35 + 0.65 * Math.min(1, v)})`;
+  S.c.fillText(k, x * S.cw, y * S.cell);
+}
+function drawTorus(S, t) {
+  const { cols, rows, cw, cell, w, h } = S;
+  const n = cols * rows;
+  const zb = new Float32Array(n), lb = new Float32Array(n), hb = new Float32Array(n);
+  const A = t * 0.7, B = t * 0.35;
+  const cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B);
+  const R1 = 1, R2 = 2, K2 = 5, K1 = h * 0.72;
+  for (let th = 0; th < 6.2832; th += 0.07) {
+    const ct = Math.cos(th), st = Math.sin(th);
+    for (let ph = 0; ph < 6.2832; ph += 0.02) {
+      const cp = Math.cos(ph), sp = Math.sin(ph);
+      const cx = R2 + R1 * ct, cy = R1 * st;
+      const X = cx * (cB * cp + sA * sB * sp) - cy * cA * sB;
+      const Y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB;
+      const ooz = 1 / (K2 + cA * cx * sp + cy * sA);
+      const xi = Math.floor((w / 2 + K1 * ooz * X) / cw);
+      const yi = Math.floor((h / 2 - K1 * ooz * Y) / cell);
+      if (xi < 0 || yi < 0 || xi >= cols || yi >= rows) continue;
+      const i = xi + yi * cols;
+      if (ooz > zb[i]) {
+        zb[i] = ooz;
+        const L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp);
+        lb[i] = Math.max(0, L / 1.42);
+        hb[i] = (ph / 6.2832) * 3 + t * 0.15;
+      }
+    }
+  }
+  S.c.fillStyle = "#07060d";
+  S.c.fillRect(0, 0, w, h);
+  for (let x = 0; x < cols; x += 3) {
+    const speed = 4 + ((x * 7919) % 9);
+    const head = Math.floor((t * speed + x * 13) % (rows + 12));
+    for (let k = 0; k < 8; k++) {
+      const y = head - k;
+      if (y < 0 || y >= rows || zb[x + y * cols] > 0) continue;
+      put(S, x, y, 0.22 - k * 0.025, 0.05);
+    }
+  }
+  for (let i = 0; i < n; i++)
+    if (zb[i] > 0) put(S, i % cols, Math.floor(i / cols), 0.18 + 0.82 * lb[i], hb[i]);
+}
+
+/* ---------- site text in both languages ---------- */
+const TEXT = {
+  en: {
+    tagline: "// small web toys, simulations and experiments",
+    search: "search toys or tags...",
+    empty: "no toys match. try another tag.",
+    soon: "SOON",
+    footer: "ideas and design: arte bang · code built with ai assistance",
+  },
+  ko: {
+    tagline: "// 작은 웹 장난감과 시뮬레이션, 실험들",
+    search: "토이나 태그로 검색...",
+    empty: "맞는 토이가 없어요. 다른 태그를 골라 보세요.",
+    soon: "준비 중",
+    footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
+  },
+};
+const TAG_NAMES = {
+  traffic: { en: "traffic", ko: "교통" },
+  simulation: { en: "simulation", ko: "시뮬레이션" },
+  puzzle: { en: "puzzle", ko: "퍼즐" },
+  game: { en: "game", ko: "게임" },
+  math: { en: "math", ko: "수학" },
+  visual: { en: "visual", ko: "시각화" },
+};
+const tagName = (tag) => (TAG_NAMES[tag] ? TAG_NAMES[tag][lang] : tag);
+
+function pickLang() {
+  try {
+    const saved = localStorage.getItem("lang");
+    if (saved === "en" || saved === "ko") return saved;
+  } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en";
+}
+let lang = pickLang();
+
+/* ---------- cards, search, tags ---------- */
+const grid = document.getElementById("grid");
+const q = document.getElementById("q");
+const tagBox = document.getElementById("tags");
+const active = new Set();
+const items = [];
+
+TOYS.forEach((toy) => {
+  const el = document.createElement(toy.href ? "a" : "div");
+  el.className = "card";
+  if (toy.href) el.href = toy.href;
+  const thumb = toy.thumbImg ? `<img src="${toy.thumbImg}" alt="" style="width:100%;height:100%;object-fit:cover">` : toy.thumb;
+  el.innerHTML = `
+    <div class="thumb">${thumb}</div>
+    <div class="body">
+      <p class="title"></p>
+      <p class="desc"></p>
+      <div class="meta">
+        <div class="ctags"></div>
+        ${toy.href ? "" : '<span class="soon"></span>'}
+      </div>
+    </div>`;
+  grid.appendChild(el);
+  items.push({ toy, el });
+});
+
+const empty = document.createElement("p");
+empty.className = "empty";
+grid.appendChild(empty);
+
+const tagButtons = [];
+[...new Set(TOYS.flatMap((t) => t.tags))].sort().forEach((tag) => {
+  const b = document.createElement("button");
+  b.className = "tag";
+  b.addEventListener("click", () => {
+    active.has(tag) ? active.delete(tag) : active.add(tag);
+    b.classList.toggle("on");
+    filter();
+  });
+  tagBox.appendChild(b);
+  tagButtons.push({ tag, b });
+});
+
+function filter() {
+  const s = q.value.trim().toLowerCase().replace(/^#/, "");
+  let shown = 0;
+  items.forEach(({ toy, el }) => {
+    // 검색은 두 언어 모두에서 찾음: "교통"이나 "traffic" 둘 다 걸림
+    const text = [
+      toy.title.en, toy.title.ko, toy.desc.en, toy.desc.ko,
+      ...toy.tags.flatMap((t) => [t, TAG_NAMES[t] ? TAG_NAMES[t].ko : ""]),
+    ].join(" ").toLowerCase();
+    const ok = (!s || text.includes(s)) && [...active].every((a) => toy.tags.includes(a));
+    el.style.display = ok ? "" : "none";
+    if (ok) shown++;
+  });
+  empty.style.display = shown ? "none" : "";
+}
+q.addEventListener("input", filter);
+
+function applyLang(next) {
+  lang = next;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  document.documentElement.lang = lang;
+  const T = TEXT[lang];
+  document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = T[n.dataset.i18n]; });
+  q.placeholder = T.search;
+  q.setAttribute("aria-label", T.search);
+  empty.textContent = T.empty;
+  items.forEach(({ toy, el }) => {
+    el.querySelector(".title").textContent = toy.title[lang];
+    el.querySelector(".desc").textContent = toy.desc[lang];
+    el.querySelector(".ctags").innerHTML = toy.tags.map((t) => `<span>#${tagName(t)}</span>`).join("");
+    const soon = el.querySelector(".soon");
+    if (soon) soon.textContent = T.soon;
+  });
+  tagButtons.forEach(({ tag, b }) => { b.textContent = "#" + tagName(tag); });
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+}
+document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+applyLang(lang);
+filter();
+
+/* ---------- animation loop ---------- */
+const heroCv = document.getElementById("hero");
+let heroS = null, heroVisible = true;
+function layout() { heroS = setup(heroCv, heroCv.clientWidth < 600 ? 11 : 14); }
+
+new IntersectionObserver((e) => { heroVisible = e[0].isIntersecting; }).observe(heroCv);
+
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { layout(); if (reduceMotion) drawTorus(heroS, 4); }, 150);
+});
+
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  layout();
+  if (reduceMotion) { drawTorus(heroS, 4); return; }
+  let last = 0;
+  (function loop(ms) {
+    if (heroVisible && ms - last > 33) { last = ms; drawTorus(heroS, ms / 1000); }
+    requestAnimationFrame(loop);
+  })(0);
+});
+</script>
+</body>
+</html>
