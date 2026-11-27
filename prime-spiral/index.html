@@ -85,6 +85,8 @@
   section.panel { margin: 2px 2px 30px; padding: 0 0 8px; }
   section.panel h2 { margin: 0 0 10px; padding: 2px 10px; font-family: var(--body); font-size: 11px; font-weight: 400; background: var(--line); color: var(--ink); text-transform: uppercase; }
   section.panel h2::before { content: "■ "; color: var(--mag); }
+  section.panel h3 { margin: 16px 14px 6px; font-family: var(--body); font-size: 11px; font-weight: 700; color: var(--yel); }
+  section.panel h3::before { content: "▶ "; color: var(--mag); }
   section.panel p { margin: 0 14px 10px; max-width: 78ch; font-family: "Galmuri14", var(--body); font-size: 14px; line-height: 1.7; }
   html[lang="ko"] section.panel p, html[lang="ko"] .sub { word-break: keep-all; }
   footer.wrap { padding-top: 6px; padding-bottom: 30px; color: var(--dim); }
@@ -131,9 +133,7 @@
 
   <section class="panel px">
     <h2 data-i18n="whatTitle">what am I looking at?</h2>
-    <p data-i18n="what1"></p>
-    <p data-i18n="what2"></p>
-    <p data-i18n="what3"></p>
+    <div id="guide"></div>
   </section>
 </main>
 
@@ -149,9 +149,7 @@
       prime: "prime", composite: "composite", unit: "neither prime nor composite", divisors: "divisors",
       hint: "drag to move · wheel or +/− to zoom · hover (or tap) a dot",
       whatTitle: "what am I looking at?",
-      what1: "Ulam spiral: write 1 in the middle, then 2, 3, 4… winding outward in a square spiral, and light up only the primes. You'd expect noise. Instead the primes pile up along diagonal lines. Stanisław Ulam found this in 1963 while doodling during a boring talk.",
-      what2: "Why diagonals? Every diagonal line in the spiral is the set of values of a quadratic 4n² + bn + c. Some quadratics produce far more primes than others, and the spiral just makes that visible. Press n²+n+41 to start the spiral at 41: Euler's polynomial n² + n + 41 is prime for n = 0…39, and those 40 primes line up on one long diagonal through the centre (shown in pink; the darker pink cells are values of the same polynomial that aren't prime).",
-      what3: "Sacks spiral: put n at radius √n and angle 2π√n. Perfect squares land on one line to the right, and the same prime-rich quadratics show up as curves. Divisors mode colours every number by how many divisors it has (brighter = more); primes have only 2, so they stay dark.",
+      guide: [["Ulam spiral", ["In 1963, Stanisław Ulam, a mathematician who had also worked on the design of the hydrogen bomb, was sitting through a boring talk at a scientific meeting. Unable to bear it any longer, he wrote 1 in the middle of his page, wound 2, 3, 4… outward in a square spiral and started marking the primes, only to find that the primes, which should have been scattered at random, were lining up along diagonals. It remains one of the very few achievements a boring talk has ever contributed to the history of mathematics.", "In fact, 31 years earlier, in 1932, a herpetologist named Laurence Klauber had presented a similar pattern. History, however, has chosen to remember the mathematician who goofed off during a talk far longer than the diligent herpetologist."]], ["What the diagonals are", ["Each diagonal of the spiral is where the values of a quadratic of the form 4n² + bn + c land. Some quadratics simply produce far more primes than others, and the spiral merely makes that difference visible. Why those particular quadratics are so hardworking is something nobody has managed to prove since the conjecture was made in 1923.", "But there is no need to worry. Any day now, AI will prove it, as if to mock humanity's greatest minds. When that day comes, mathematicians everywhere will find themselves in the same position as the owner of this site."]], ["Euler's n² + n + 41", ["The most famously hardworking of them all is Euler's n² + n + 41. It produces nothing but primes 40 times in a row, from n = 0 to 39, and then retires at n = 40 by producing 41², a composite number. Press the n²+n+41 button and those 40 primes line up as a pink diagonal running straight through the centre of the spiral. The darker pink cells that follow are its post-retirement record, so please try not to be too disappointed."]], ["Sacks spiral", ["In 1994, Robert Sacks, apparently unimpressed with squares, rewound the numbers into a circle. Place n at radius √n and angle 2π√n, and the perfect squares line up obediently on the horizontal line to the right, while the prime-rich quadratics bend away as curves."]], ["Divisors mode", ["Colours every number by how many divisors it has. The more divisors a number has, the brighter it glows; primes, having only 1 and themselves, sink into the dark. This site is not responsible for the primes' lack of connections."]]],
       footer: "© 2026 Arte Bang. The person depicted on this site is real. So is the industry's assessment.",
     },
     ko: {
@@ -161,9 +159,7 @@
       prime: "소수", composite: "합성수", unit: "소수도 합성수도 아님", divisors: "약수",
       hint: "드래그로 이동 · 휠이나 +/− 로 확대 · 점에 마우스를 올리면(또는 탭하면) 정보 표시",
       whatTitle: "이게 뭔가요?",
-      what1: "울람 나선: 가운데에 1을 쓰고 2, 3, 4…를 사각형 나선으로 감아 나간 뒤 소수만 켜면, 무작위로 흩어질 것 같던 소수가 대각선 위에 몰려 있습니다. 1963년 스타니스와프 울람이 지루한 발표를 듣다가 낙서하던 중에 발견했습니다.",
-      what2: "왜 대각선일까요? 나선의 대각선 하나하나는 4n² + bn + c 꼴 2차식의 값들이 놓이는 자리입니다. 어떤 2차식은 다른 2차식보다 소수를 훨씬 많이 내는데, 나선은 그 차이를 눈에 보이게 만들 뿐입니다. n²+n+41 버튼을 누르면 41부터 시작하는데, 오일러의 2차식 n² + n + 41은 n = 0…39에서 모두 소수이고, 그 40개가 가운데를 지나는 긴 대각선 하나에 늘어섭니다(분홍색으로 표시, 어두운 분홍은 같은 2차식 값 중 소수가 아닌 것).",
-      what3: "삭스 나선: n을 반지름 √n, 각도 2π√n 자리에 놓습니다. 제곱수는 모두 오른쪽 한 직선 위에 놓이고, 소수를 많이 내는 2차식들은 곡선으로 나타납니다. 약수 개수 모드는 모든 수를 약수 개수로 칠합니다(많을수록 밝음). 소수는 약수가 2개뿐이라 어둡게 남습니다.",
+      guide: [["울람 나선", ["1963년, 수소폭탄 설계에도 참여했던 수학자 스타니스와프 울람은 어느 학회에서 지루한 발표를 듣고 있었습니다. 견디다 못한 그는 종이 가운데에 1을 적고 2, 3, 4…를 사각형 나선으로 감아 나가며 소수에 표시를 하기 시작했는데, 무작위로 흩어져 있어야 할 소수들이 대각선을 따라 줄지어 서 있는 것을 발견했습니다. 지루한 발표가 수학사에 남긴 극히 드문 업적입니다.", "사실 그보다 31년 앞선 1932년에 로런스 클라우버라는 파충류학자가 비슷한 무늬를 먼저 발표했습니다. 하지만 역사는 성실한 파충류학자보다 발표 시간에 딴짓한 수학자를 더 오래 기억하고 있습니다."]], ["대각선의 정체", ["나선의 대각선 하나하나는 4n² + bn + c 꼴 2차식의 값이 놓이는 자리입니다. 어떤 2차식은 다른 2차식보다 유난히 소수를 많이 내놓는데, 나선은 그 차이를 눈에 보이게 만들 뿐입니다. 왜 하필 그 2차식들이 그렇게 성실한지는 1923년에 추측이 나온 이후 아직 아무도 증명하지 못했습니다.", "하지만 걱정하지 않으셔도 됩니다. 머지않아 AI가 인류 최고의 천재들을 비웃기라도 하듯 증명해 낼 테니까요. 그날이 오면 수학자 여러분도 이 사이트 주인과 같은 처지가 되실 예정입니다."]], ["오일러의 n² + n + 41", ["그중 가장 성실하기로 유명한 것이 오일러의 n² + n + 41입니다. n = 0부터 39까지 무려 40번 연속으로 소수만 내놓다가, n = 40에서 41²라는 합성수를 내놓으며 은퇴합니다. n²+n+41 버튼을 누르시면 그 40개의 소수가 나선 한가운데를 가로지르는 분홍 대각선으로 늘어섭니다. 그 뒤로 섞여 나오는 어두운 분홍 칸들은 은퇴 이후의 기록이니 너무 실망하지 않으셔도 됩니다."]], ["삭스 나선", ["1994년, 로버트 삭스는 사각형이 영 마음에 들지 않았는지 숫자를 원형으로 다시 감았습니다. n을 반지름 √n, 각도 2π√n 자리에 놓으면 제곱수들은 오른쪽 수평선 위에 얌전히 줄을 서고, 소수를 많이 내는 2차식들은 곡선이 되어 휘어져 나갑니다."]], ["약수 개수 모드", ["모든 수를 약수의 개수로 칠합니다. 약수가 많은 수일수록 밝게 빛나고, 소수는 약수가 1과 자기 자신 둘뿐이라 어둡게 가라앉습니다. 소수의 인맥 부족은 본 사이트의 책임이 아닙니다."]]],
       footer: "© 2026 Arte Bang. 본 사이트에 등장하는 인물은 실존 인물이며, 업계의 평가 역시 실제와 크게 다르지 않습니다.",
     },
   };
@@ -483,6 +479,8 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach((el) => { const v = T()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
     document.title = (lang === "ko" ? "소수 나선" : "Prime Spiral") + " · ARTE_BANG";
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    $("guide").innerHTML = T().guide.map(([h, ps]) => `<h3>${esc(h)}</h3>` + ps.map((x) => `<p>${esc(x)}</p>`).join("")).join("");
     sync(); showReadout();
   }
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
