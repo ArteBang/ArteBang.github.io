@@ -98,6 +98,41 @@
 
   footer.wrap { color: var(--dim); font-family: var(--small); font-size: 11px; padding-bottom: 40px; }
 
+  /* ---------- about ---------- */
+  .about { margin-top: 56px; margin-bottom: 36px; }
+  html[lang="ko"] .about, html[lang="ko"] footer { word-break: keep-all; overflow-wrap: break-word; }
+  .about .head { font-family: var(--display); font-size: 26px; color: var(--mag); margin: 0 0 16px; font-weight: 400; }
+  .about .head span { color: var(--dim); }
+  .ad {
+    position: relative; background: var(--yel); color: #0b0910; padding: 26px 26px 20px; margin-bottom: 28px;
+    border: 3px solid #0b0910; outline: 2px solid var(--yel); outline-offset: 0;
+    box-shadow: 8px 8px 0 var(--mag);
+  }
+  .ad .tag { position: absolute; top: -12px; left: 18px; background: var(--mag); color: #0b0910; font-family: var(--small); font-size: 11px; padding: 1px 8px; letter-spacing: .08em; }
+  .ad .name { margin: 0; font-family: var(--display); font-size: clamp(44px, 8vw, 72px); line-height: .85; font-weight: 400; }
+  .ad .name sup { font-size: .35em; vertical-align: top; position: relative; top: .25em; }
+  .ad .slogan { margin: 6px 0 12px; font-family: "Galmuri11", monospace; font-weight: 700; font-size: 22px; line-height: 1.35; }
+  .ad .pitch { margin: 0 0 16px; font-size: 14px; }
+  .ad .quotes { margin: 0 0 16px; padding: 10px 14px; border-left: 4px solid #0b0910; background: rgba(0,0,0,.06); }
+  .ad .quotes p { margin: 0; }
+  .ad .quotes p + p { margin-top: 4px; }
+  .ad .quotes cite { font-style: normal; font-family: var(--small); font-size: 11px; opacity: .7; margin-left: 6px; }
+  .ad .fine { margin: 0; font-family: var(--small); font-size: 11px; line-height: 1.6; opacity: .75; }
+  .bio { display: grid; grid-template-columns: 132px 1fr; gap: 24px; align-items: start; }
+  .bio img { width: 132px; height: 132px; display: block; border: 1px solid var(--line); box-shadow: 4px 4px 0 var(--cyan); object-fit: cover; }
+  .bio h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; color: var(--cyan); }
+  .bio .role { margin: 4px 0 14px; color: var(--yel); font-size: 14px; }
+  .bio p { margin: 0 0 10px; max-width: 70ch; }
+  .bio .links { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--small); font-size: 11px; }
+  .bio .links a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .bio .links a:hover { color: var(--cyan); border-color: var(--cyan); }
+  .bio .links .i { color: var(--mag); margin-right: 4px; }
+  @media (max-width: 600px) {
+    .bio { grid-template-columns: 1fr; gap: 16px; }
+    .bio img { width: 104px; height: 104px; }
+    .ad { padding: 22px 18px 16px; box-shadow: 6px 6px 0 var(--mag); }
+  }
+
   @media (max-width: 600px) {
     #hero { height: 220px; }
   }
@@ -128,6 +163,38 @@
 </section>
 
 <main class="wrap" id="grid"></main>
+
+<section class="wrap about" aria-labelledby="about-h">
+  <h2 class="head" id="about-h"><span>&gt;_</span> <span data-i18n="aboutHead" style="color:inherit"></span></h2>
+
+  <aside class="ad" aria-label="advertisement">
+    <span class="tag" data-i18n="adTag"></span>
+    <p class="name">ARTE BANG<sup>™</sup></p>
+    <p class="slogan" data-i18n="adSlogan"></p>
+    <p class="pitch" data-i18n="adPitch"></p>
+    <div class="quotes">
+      <p><span data-i18n="adQ1"></span><cite data-i18n="adQ1by"></cite></p>
+      <p><span data-i18n="adQ2"></span><cite>— Arte Bang™</cite></p>
+    </div>
+    <p class="fine" data-i18n="adFine"></p>
+  </aside>
+
+  <div class="bio">
+    <img src="me.jpg" alt="Arte Bang" width="132" height="132">
+    <div>
+      <h3>ARTE BANG</h3>
+      <p class="role" data-i18n="bioRole"></p>
+      <p data-i18n="bio1"></p>
+      <p data-i18n="bio2"></p>
+      <p data-i18n="bio3"></p>
+      <div class="links">
+        <a href="https://www.youtube.com/@ArteBang-17" target="_blank" rel="noopener"><span class="i">▶</span>YouTube</a>
+        <a href="https://www.youtube.com/@arte_reverie" target="_blank" rel="noopener"><span class="i">♪</span>Music</a>
+        <a id="mail" href="#"><span class="i">✉</span><span id="mailtext">email</span></a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <footer class="wrap" data-i18n="footer"></footer>
 
@@ -285,14 +352,38 @@ const TEXT = {
     search: "search toys or tags...",
     empty: "no toys match. try another tag.",
     soon: "SOON",
-    footer: "ideas and design: arte bang · code built with ai assistance",
+    footer: "© 2026 Arte Bang. The person depicted on this site is real. So is the industry's assessment.",
+    aboutHead: "about",
+    adTag: "ADVERTISEMENT",
+    adSlogan: "The human developer. Not discontinued yet.",
+    adPitch: "The AI writes most of the code. Everything else, he does himself. The ideas, the design, the code review. Probably.",
+    adQ1: "“AI writes all the code. Why would we need a human?”",
+    adQ1by: "— A CEO",
+    adQ2: "“Great question.”",
+    adFine: "*Arte Bang™ is currently in development (Computer Science degree in progress). Market value at launch is not guaranteed. Users may frequently be asked, “Did AI write this?” This is normal.",
+    bioRole: "Computer Science undergrad. Industry review: “Impressive, but unnecessary.”",
+    bio1: "He had barely started a three-year degree when the industry, in a mere six months, made it obsolete. After a period of considerable rage, he arrived at a fairly reasonable conclusion: if you can't beat it, you might as well put it to work.",
+    bio2: "And so this site was born. A human handles the ideas and design, while the code is written, unpaid, by the very AI that took his job. He calls this “justice.”",
+    bio3: "Being a CS major, he does retain some conscience; he reportedly designs the architecture himself and dutifully reviews every line the AI writes. However, given humanity's long tradition of getting a little lazier with every technological convenience, and given that he is, regrettably, a member of humanity, this site cannot accept any responsibility for how thorough those reviews actually were.",
   },
   ko: {
     tagline: "// 작은 웹 장난감과 시뮬레이션, 실험들",
     search: "토이나 태그로 검색...",
     empty: "맞는 토이가 없어요. 다른 태그를 골라 보세요.",
     soon: "준비 중",
-    footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
+    footer: "© 2026 Arte Bang. 본 사이트에 등장하는 인물은 실존 인물이며, 업계의 평가 역시 실제와 크게 다르지 않습니다.",
+    aboutHead: "소개",
+    adTag: "광고",
+    adSlogan: "아직 단종되지 않은 인간 개발자.",
+    adPitch: "코드는 대체로 AI가 짭니다. 그 외 다른 건 다 직접 합니다. 기획도, 디자인도, 코드 리뷰도, 아마도.",
+    adQ1: "“AI가 다 짜 주는데 사람이 왜 필요하죠?”",
+    adQ1by: "— 어느 CEO",
+    adQ2: "“좋은 질문입니다.”",
+    adFine: "*Arte Bang™은 현재 Computer Science 학위 과정 중인 제품으로, 출시 시점의 시장 가치는 보장되지 않습니다. 사용 중 “이거 AI가 짠 거죠?”라는 질문을 자주 받을 수 있습니다. 정상입니다.",
+    bioRole: "Computer Science 학부생. 업계 평가: “인상적이지만 불필요함.”",
+    bio1: "그가 3년짜리 학위를 막 시작했을 무렵, 업계는 불과 6개월 만에 그 학위를 쓸모없게 만들어 버렸다. 한동안 분노에 휩싸여 있던 그는 결국 꽤 합리적인 결론에 도달했는데, 이길 수 없다면 부려먹으면 된다는 것이었다.",
+    bio2: "이 사이트는 그렇게 탄생했다. 기획과 디자인은 사람이 맡고, 코드는 그의 일자리를 가져간 바로 그 AI가 무급으로 짠다. 그는 이것을 “정의 구현”이라고 부른다.",
+    bio3: "그래도 명색이 전공자라 양심은 남아 있어서, 코드의 설계는 그가 직접 잡고 AI가 짠 코드도 꼬박꼬박 리뷰한다고 한다. 다만 인류가 기술이 편해질 때마다 조금씩 게을러져 왔다는 점, 그리고 안타깝게도 그 역시 인류의 일원이라는 점을 고려하면, 그 리뷰가 얼마나 꼼꼼했는지에 대해 본 사이트는 어떠한 책임도 질 수 없다.",
   },
 };
 const TAG_NAMES = {
@@ -394,6 +485,13 @@ function applyLang(next) {
   document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
 }
 document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+(() => {
+  const u = ["classy", "nerd", "127"].join(""), d = ["gmail", "com"].join(".");
+  const a = document.getElementById("mail");
+  a.href = "mailto:" + u + "@" + d;
+  document.getElementById("mailtext").textContent = u + "@" + d;
+})();
 
 applyLang(lang);
 filter();
