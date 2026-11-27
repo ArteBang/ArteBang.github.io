@@ -6,7 +6,7 @@
 <title>Sliding Puzzle · ARTE_BANG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=VT323&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
 <style>
   :root {
@@ -123,6 +123,7 @@
           <button type="button" data-mode="hover" data-i18n="modeHover">Hover</button>
         </div>
         <button type="button" class="btn" id="fringe" data-i18n="fringe">Fringe colors</button>
+        <button type="button" class="btn" id="sound" data-i18n="sound">Sound</button>
         <button type="button" class="btn go" id="scramble"><span data-i18n="scramble">Scramble</span> <kbd>Space</kbd></button>
       </div>
 
@@ -250,7 +251,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     en: {
       title: "SLIDING PUZZLE",
       sub: "Put the tiles back in order. The timer starts on your first move.",
-      modeClick: "Click", modeHover: "Hover", fringe: "Fringe colors", scramble: "Scramble",
+      modeClick: "Click", modeHover: "Hover", fringe: "Fringe colors", sound: "Sound", scramble: "Scramble",
       time: "time", moves: "moves", tps: "TPS",
       hintHover: "click the board to start hover mode",
       solved: (t, m) => `Solved in <b>${t}</b> s with <b>${m}</b> moves.`,
@@ -267,7 +268,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     ko: {
       title: "슬라이딩 퍼즐",
       sub: "타일을 순서대로 맞추세요. 첫 이동과 함께 타이머가 시작됩니다.",
-      modeClick: "클릭", modeHover: "호버", fringe: "프린지 색", scramble: "섞기",
+      modeClick: "클릭", modeHover: "호버", fringe: "프린지 색", sound: "소리", scramble: "섞기",
       time: "시간", moves: "이동", tps: "TPS",
       hintHover: "판을 한 번 클릭하면 호버 모드가 시작됩니다",
       solved: (t, m) => `<b>${t}</b>초, <b>${m}</b>수 만에 완성.`,
@@ -290,7 +291,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   // ---------- settings & records ----------
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const settings = Object.assign({ size: 4, mode: "click", fringe: false }, load("sp-settings-v1", {}));
+  const settings = Object.assign({ size: 4, mode: "click", fringe: false, sound: true }, load("sp-settings-v1", {}));
   let records = load("sp-records-v1", []);
 
   // ---------- state ----------
@@ -298,7 +299,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   const jobs = new Map(); // scramble id -> {worker, opt, bound}
 
   const $ = (id) => document.getElementById(id);
-  const cv = $("board"), ctx = cv.getContext("2d");
+  const cv = $("board"), ctx = cv.getContext("2d", { alpha: false, desynchronized: true });
 
   // ---------- solver worker ----------
   const workerURL = URL.createObjectURL(new Blob([$("solver-src").textContent], { type: "text/javascript" }));
@@ -350,7 +351,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   function isSolvedArr(a) { for (let i = 0; i < a.length - 1; i++) if (a[i] !== i + 1) return false; return true; }
 
   // move blank to (r,c) along its row or column; returns true if moved
-  function slideTo(r, c) {
+  function slideTo(r, c, silent) {
     if (phase === "solved") return false;
     const br = (blank / n) | 0, bc = blank % n;
     if (r === br && c === bc) return false;
@@ -358,20 +359,54 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     const step = r === br ? (c > bc ? 1 : -1) : (r > br ? n : -n);
     const target = r * n + c;
     if (phase === "ready") { phase = "running"; startT = performance.now(); tick(); }
-    while (blank !== target) { board[blank] = board[blank + step]; blank += step; moves++; }
+    let k = 0;
+    while (blank !== target) { board[blank] = board[blank + step]; blank += step; moves++; k++; }
     board[blank] = 0;
-    if (isSolvedArr(board)) finish();
-    draw(); hud();
+    const solved = isSolvedArr(board);
+    if (solved) { endT = performance.now(); phase = "solved"; }
+    draw();                       // paint first, everything else after
+    if (!silent) blip(k);
+    if (solved) finish(); else hud();
     return true;
   }
   function finish() {
-    endT = performance.now(); phase = "solved"; armed = false;
+    armed = false;
+    jingle(); draw(); hud();
     const job = jobs.get(curId);
     records.push({ sid: curId, size: n, time: Math.round(endT - startT), moves, opt: job ? job.opt : null, ts: Date.now() });
     if (records.length > 2000) records = records.slice(-2000);
     save("sp-records-v1", records);
     updateHint(); showResult(); renderStats();
   }
+
+  // ---------- sound (synthesized, no files) ----------
+  let actx = null;
+  function audio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); } catch (e) { return null; } }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function tone(a, t0, f0, f1, dur, vol, type) {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t0);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.8);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.01);
+  }
+  // short square-wave tick; slightly higher pitch when several tiles slide at once
+  function blip(k) {
+    if (!settings.sound) return;
+    const a = audio(); if (!a) return;
+    const f = 620 * Math.pow(1.06, Math.min(k, 4) - 1);
+    tone(a, a.currentTime, f, f * 0.55, 0.045, 0.07, "square");
+  }
+  function jingle() {
+    if (!settings.sound) return;
+    const a = audio(); if (!a) return;
+    [523, 659, 784, 1047].forEach((f, i) => tone(a, a.currentTime + 0.02 + i * 0.07, f, f, 0.12, 0.06, "square"));
+  }
+  // unlock audio on the first interaction so the first tick isn't late
+  ["pointerdown", "keydown"].forEach((e) => window.addEventListener(e, () => { if (settings.sound) audio(); }, { capture: true, once: true }));
 
   // ---------- drawing (pixel grid) ----------
   // 3x5 bitmap glyphs, rows top->bottom, 3 bits each
@@ -415,35 +450,51 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
       }
     }
   }
+  // tile images are rendered once and reused, so a move is just n*n drawImage calls
+  const NUMFONT = "Rubik";
+  let fontReady = false, cache = new Map(), cacheKey = "";
+  if (document.fonts) document.fonts.load(`700 40px ${NUMFONT}`).then(() => { fontReady = true; draw(); }).catch(() => {});
+  function sprite(t) {
+    const key = `${P}|${n}|${settings.fringe}|${fontReady}`;
+    if (key !== cacheKey) { cache.clear(); cacheKey = key; }
+    let sp = cache.get(t);
+    if (sp) return sp;
+    sp = document.createElement("canvas");
+    sp.width = sp.height = U * P;
+    const c = sp.getContext("2d");
+    const fill = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x * P, y * P, w * P, h * P); };
+    fill(0, 0, U, U, "#0a0814");
+    if (!t) {
+      for (let yy = 0; yy < U; yy += 2) for (let xx = (yy / 2) % 2 ? 1 : 0; xx < U; xx += 2) fill(xx, yy, 1, 1, "#17132b");
+    } else {
+      let pal = PLAIN;
+      if (settings.fringe) { const gr = ((t - 1) / n) | 0, gc = (t - 1) % n; pal = FRINGE[Math.min(gr, gc) % FRINGE.length]; }
+      const [base, light, dark, ink] = pal;
+      fill(1, 0, U - 2, U, base); fill(0, 1, U, U - 2, base);
+      fill(1, 1, U - 3, 1, light); fill(1, 1, 1, U - 3, light);
+      fill(1, U - 2, U - 2, 1, dark); fill(2, U - 1, U - 4, 1, dark);
+      fill(U - 2, 1, 1, U - 2, dark); fill(U - 1, 2, 1, U - 4, dark);
+      const str = String(t);
+      c.font = `700 ${Math.round(U * P * (str.length > 1 ? 0.5 : 0.58))}px ${NUMFONT}, system-ui, sans-serif`;
+      c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = ink;
+      const m = c.measureText(str);
+      const cy = (U - 1) * P / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      c.fillText(str, (U - 0.5) * P / 2, Math.round(cy));
+    }
+    cache.set(t, sp);
+    return sp;
+  }
   function draw() {
     if (!board || !cv.width) return;
     if (L !== F * 2 + n * U + (n + 1) * G) return resize();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    // frame: outer dark, bevel light on top/left
+    ctx.fillStyle = "#07060d"; ctx.fillRect(0, 0, cv.width, cv.height);
     box(1, 0, L - 2, L, "#2a2350"); box(0, 1, L, L - 2, "#2a2350");
     box(1, 1, L - 2, 1, "#5a4f94"); box(1, 1, 1, L - 2, "#5a4f94");
     box(1, L - 2, L - 2, 1, "#120f24"); box(L - 2, 1, 1, L - 2, "#120f24");
     box(F - 1, F - 1, L - 2 * F + 2, L - 2 * F + 2, "#0a0814");
-    const scale = 2;
     for (let i = 0; i < n * n; i++) {
-      const t = board[i];
-      const x = F + G + (i % n) * (U + G), y = F + G + ((i / n) | 0) * (U + G);
-      if (!t) {
-        // empty slot: dither
-        for (let yy = 0; yy < U; yy += 2) for (let xx = (yy / 2) % 2 ? 1 : 0; xx < U; xx += 2) box(x + xx, y + yy, 1, 1, "#17132b");
-        continue;
-      }
-      let pal = PLAIN;
-      if (settings.fringe) { const gr = ((t - 1) / n) | 0, gc = (t - 1) % n; pal = FRINGE[Math.min(gr, gc) % FRINGE.length]; }
-      const [base, light, dark, ink] = pal;
-      // body with notched corners
-      box(x + 1, y, U - 2, U, base); box(x, y + 1, U, U - 2, base);
-      // bevel
-      box(x + 1, y + 1, U - 3, 1, light); box(x + 1, y + 1, 1, U - 3, light);
-      box(x + 1, y + U - 2, U - 2, 1, dark); box(x + 2, y + U - 1, U - 4, 1, dark);
-      box(x + U - 2, y + 1, 1, U - 2, dark); box(x + U - 1, y + 2, 1, U - 4, dark);
-      text(String(t), x + U / 2 - 0.5, y + U / 2 - 1, scale, ink);
+      ctx.drawImage(sprite(board[i]), (F + G + (i % n) * (U + G)) * P, (F + G + ((i / n) | 0) * (U + G)) * P);
     }
     if (phase === "solved" && moves > 0) {
       const w = 6 * 4 * 2 + 8, h = 5 * 2 + 8, bx = Math.round((L - w) / 2), by = Math.round((L - h) / 2);
@@ -527,8 +578,8 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   function follow(rc) {
     if (!rc) return;
     const [r, c] = rc, br = (blank / n) | 0;
-    if (r !== br && c !== blank % n) slideTo(br, c);
-    slideTo(r, c);
+    if (r !== br && c !== blank % n) slideTo(br, c, true);
+    slideTo(r, c, true);
   }
   cv.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
@@ -561,6 +612,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     document.querySelectorAll("#sizes button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size)));
     document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === settings.mode)));
     $("fringe").setAttribute("aria-pressed", String(settings.fringe));
+    $("sound").setAttribute("aria-pressed", String(settings.sound));
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   }
   document.querySelectorAll("#sizes button").forEach((b) => b.addEventListener("click", () => {
@@ -570,6 +622,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     settings.mode = b.dataset.mode; armed = false; save("sp-settings-v1", settings); syncButtons(); updateHint(); b.blur();
   }));
   $("fringe").addEventListener("click", (e) => { settings.fringe = !settings.fringe; save("sp-settings-v1", settings); syncButtons(); draw(); e.currentTarget.blur(); });
+  $("sound").addEventListener("click", (e) => { settings.sound = !settings.sound; save("sp-settings-v1", settings); syncButtons(); if (settings.sound) blip(1); e.currentTarget.blur(); });
   $("scramble").addEventListener("click", (e) => { scramble(); e.currentTarget.blur(); });
   let resetArm = 0;
   $("reset").addEventListener("click", (e) => {
