@@ -254,7 +254,7 @@ const TOYS = [
       en: "Write numbers in a spiral and the primes line up along strange diagonals.",
       ko: "수를 나선으로 적으면 소수들이 이상한 대각선을 따라 늘어선다.",
     },
-    tags: ["math", "visual"], href: null,
+    tags: ["math", "visual"], href: "prime-spiral/",
     thumb: (() => {
       const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
       let s = `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#6a4cff"/>`;
