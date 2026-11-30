@@ -2,8 +2,8 @@
 // (SignalCtl, ArrivalGen, Simulation). Runs unchanged in the browser, in a
 // Web Worker and in Node (tools/headless.mjs).
 
-import { Rng, clamp, mag, sub, add, mul, unit, leftOf, dot, distToPolyline } from "./geom.js";
-import { LaneKind as K, buildNetwork } from "./network.js";
+import { Rng, clamp, mag, sub, add, mul, unit, leftOf, dot, distToPolyline } from "./geom.js?v=7c4";
+import { LaneKind as K, buildNetwork } from "./network.js?v=7c4";
 
 export const DT = 0.1;          // simulation step (s)
 export const WINDOW = 900;      // rolling statistics window (s)

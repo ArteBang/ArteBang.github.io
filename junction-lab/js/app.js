@@ -1,13 +1,13 @@
 // Junction Lab page: two panels, controls, charts. Stage 1 of the upgrade
 // (port of the C++ signal / roundabout simulator, responsive layout, drive side).
 
-import { Pair, defaultParams, losLetter, DT } from "./sim.js";
-import { Sound } from "./audio.js";
-import { Radio, Announcer } from "./radio.js";
-import { buildSprites, drawPanel, drawArmLabels, drawStats, PanelView, DEST_COL } from "./draw.js";
-import { clamp } from "./geom.js";
-import { renderExplainFigs } from "./explainfig.js";
-import { initExplainToys } from "./explaintoys.js";
+import { Pair, defaultParams, losLetter, DT } from "./sim.js?v=7c4";
+import { Sound } from "./audio.js?v=7c4";
+import { Radio, Announcer } from "./radio.js?v=7c4";
+import { buildSprites, drawPanel, drawArmLabels, drawStats, PanelView, DEST_COL } from "./draw.js?v=7c4";
+import { clamp } from "./geom.js?v=7c4";
+import { renderExplainFigs } from "./explainfig.js?v=7c4";
+import { initExplainToys } from "./explaintoys.js?v=7c4";
 
 const GROUND_K = 6, GROUND_W = 960;       // 160 m x 160 m of fine scenery around a junction
 // (flat junctions) a coarse image under it reaching to the ends of the 250 m arms, so a panel
@@ -18,7 +18,7 @@ const FLAT_GROUND = [{ k: GROUND_K, W: GROUND_W, lhalf: 300, idx: 1 }, { k: 3, W
 const IC_GROUND = [{ k: 4, W: 1360, lhalf: 460, idx: 1 }, { k: 8, deck: true, idx: 2 }, { k: 1.5, W: 1380, lhalf: 460, idx: 0 }];
 const VIEW_SPAN = 110, IC_SPAN = 400;      // metres across the shorter side at the default zoom
 const SPEEDS = [1, 2, 4, 8, 16, 32];
-import { TYPES, isRingType, isSignalType, signalLanesOf, isInterchange } from "./network.js";
+import { TYPES, isRingType, isSignalType, signalLanesOf, isInterchange } from "./network.js?v=7c4";
 const BASE_TYPES = ["signal", "stop", "roundabout", "roundabout2", "turbo"];   // what the menu lists
 const IC_TYPES = ["diamond", "diamondStop", "diamondRbt", "clover", "cloverCD"];
 
@@ -265,7 +265,7 @@ const sprites = buildSprites();
 const groundCache = new Map(), groundPending = new Set();
 let worker = null;
 try {
-  worker = new Worker(new URL("./ground-worker.js", import.meta.url), { type: "module" });
+  worker = new Worker(new URL("./ground-worker.js?v=7c4", import.meta.url), { type: "module" });
   worker.onmessage = (e) => storeGround(e.data);
   worker.onerror = () => { worker = null; };
 } catch (e) { worker = null; }
@@ -293,10 +293,10 @@ function requestGround(sim) {
     const m = { ...msg, specs: [{ ...sp, n: specs.length }] };
     if (i === 0) worker.postMessage(m); else setTimeout(() => worker && worker.postMessage(m), 0);
   });
-  else import("./ground.js").then(async ({ renderGround }) => {   // fallback: paint on the main thread
-    const { buildNetwork } = await import("./network.js");
+  else import("./ground.js?v=7c4").then(async ({ renderGround }) => {   // fallback: paint on the main thread
+    const { buildNetwork } = await import("./network.js?v=7c4");
     const net = buildNetwork(msg.type, P);
-    const { renderDeck, deckPx } = await import("./ground.js");
+    const { renderDeck, deckPx } = await import("./ground.js?v=7c4");
     specs.forEach((sp, i) => setTimeout(() => {
       const W = sp.deck ? deckPx(net, sp.k) : sp.W;
       storeGround({ key, W, half: W / (2 * sp.k), idx: sp.idx, deck: !!sp.deck, n: specs.length,
@@ -839,11 +839,7 @@ function applyLang(next) {
   refreshAll(); updateLoading(); updateCharts(); radioRelang();
 }
 document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
-// the advanced settings open and close (a button, not <details>: Safari would not open that one)
-$("advSum").addEventListener("click", () => {
-  const box = $("adv"), open = box.hidden;
-  box.hidden = !open; $("advSum").setAttribute("aria-expanded", String(open));
-});
+// (the advanced settings button toggles itself inline in index.html, so it works even if this module fails)
 // "the manual is further down": a smooth scroll to it
 document.querySelectorAll(".mlink").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); $("explain").scrollIntoView({ behavior: "smooth" }); }));
 
