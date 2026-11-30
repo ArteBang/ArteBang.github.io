@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Junction Lab · ARTE_BANG</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Same cars, two junctions. Which one clears faster? A traffic simulator toy with signals, roundabouts, a turbo roundabout, motorway interchanges and its own radio station.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARTE_BANG">
+<meta property="og:title" content="Junction Lab">
+<meta property="og:description" content="Same cars, two junctions. Which one clears faster? A traffic simulator toy with signals, roundabouts, a turbo roundabout, motorway interchanges and its own radio station.">
+<meta property="og:url" content="https://artebang.github.io/junction-lab/">
+<meta property="og:image" content="https://artebang.github.io/junction-lab/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Junction Lab: a two-lane signalised junction and a turbo roundabout side by side, in rush-hour traffic">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07060d; --panel: #110e1f; --line: #3a3260; --ink: #e8e6f5; --dim: #8a84a8;
+    --cyan: #22f2ff; --mag: #ff2bd6; --yel: #ffe14a; --org: #ffa300;
+    --colA: #ffa300; --colB: #22f2ff;
+    --display: "VT323", monospace; --body: "Galmuri11", monospace;
+    --edge: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--ink); font-family: var(--body); font-size: 11px; line-height: 1.8;
+    background-image: radial-gradient(#16132a 1px, transparent 1.2px); background-size: 8px 8px;
+    -webkit-font-smoothing: none;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+  .px { background: var(--panel); box-shadow: var(--edge), 0 6px 0 0 #000; }
+
+  header.wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 8px; gap: 12px; }
+  .home { font-family: var(--display); font-size: 26px; text-decoration: none; line-height: 1; }
+  .home .a { color: var(--cyan); } .home .b { color: var(--mag); }
+  .home:hover .a, .home:hover .b { color: var(--yel); }
+  h1 { margin: 10px 0 6px; font-family: var(--body); font-weight: 700; font-size: 44px; line-height: 1.1; color: var(--org); text-shadow: 4px 4px 0 #6b1d5c; }
+  @media (max-width: 520px) { h1 { font-size: 33px; text-shadow: 3px 3px 0 #6b1d5c; } }
+  .sub { margin: 0 0 18px; color: var(--dim); }
+  .sub::before { content: "> "; color: var(--mag); }
+  html[lang="ko"] .sub { word-break: keep-all; }
+
+  button, select, input { font-family: var(--body); font-size: 11px; }
+  button { cursor: pointer; line-height: 1.8; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg button, .btn {
+    color: var(--dim); padding: 2px 8px; position: relative; top: 0; border: 0;
+    background: var(--panel); box-shadow: var(--edge), 0 4px 0 0 #000;
+  }
+  .seg button:hover, .btn:hover { color: var(--ink); }
+  .seg button:active, .btn:active { top: 2px; box-shadow: var(--edge), 0 2px 0 0 #000; }
+  .seg button[aria-pressed="true"] { background: var(--cyan); color: #05040a; box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan), 0 4px 0 0 #0a5d66; }
+  .btn[aria-pressed="true"] { background: var(--yel); color: #05040a; box-shadow: 0 -2px 0 0 var(--yel), 0 2px 0 0 var(--yel), -2px 0 0 0 var(--yel), 2px 0 0 0 var(--yel), 0 4px 0 0 #7a6a10; }
+  .btn.go { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag), 0 4px 0 0 #6b1d5c; }
+  select { color: var(--ink); background: var(--panel); border: 0; padding: 3px 6px; box-shadow: var(--edge); max-width: 100%; }
+  .lang { display: flex; gap: 10px; }
+  .lang button { color: var(--dim); padding: 1px 8px; background: var(--panel); border: 0; box-shadow: var(--edge); }
+  .lang button[aria-pressed="true"] { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag); }
+
+  /* ---------- the explanation below the lab (one block per language) ---------- */
+  .explain { max-width: 780px; margin: 48px auto 24px; font-size: 13px; line-height: 1.9; color: #d6d3e6; }
+  html[lang="ko"] .explain { word-break: keep-all; }
+  html[lang="en"] .explain [data-exlang="ko"], html[lang="ko"] .explain [data-exlang="en"] { display: none; }
+  .explain h2 { margin: 44px 0 12px; font-size: 18px; color: var(--yel); text-shadow: 2px 2px 0 #5a4a00; }
+  .explain h2:first-child { margin-top: 0; }
+  .explain p { margin: 0 0 14px; }
+  .explain b { color: var(--cyan); font-weight: 700; }
+  .explain ul { margin: 0 0 14px; padding-left: 20px; }
+  .explain li { margin: 0 0 6px; }
+  .explain a { color: var(--cyan); }
+  .explain details { margin: 0 0 10px; background: var(--panel); box-shadow: var(--edge); padding: 0 16px; }
+  .explain details > summary { cursor: pointer; padding: 10px 0; color: var(--org); font-weight: 700; list-style: none; }
+  .explain details > summary::-webkit-details-marker { display: none; }
+  .explain details > summary::before { content: "▶ "; color: var(--mag); }
+  .explain details[open] > summary::before { content: "▼ "; }
+  .explain details[open] { padding-bottom: 6px; }
+  .explain details.more { background: #0c0b16; box-shadow: none; border-left: 2px solid var(--mag); margin: 6px 0 14px; }
+  .explain details.more > summary { color: var(--mag); font-weight: 400; }
+  .explain details.src { margin-top: 30px; }
+  .explain .math { margin: 6px 0 16px; padding: 10px 14px; background: #0c0b16; color: #f2f0fa; overflow-x: auto; white-space: nowrap;
+    font-family: "Times New Roman", "Noto Serif KR", serif; font-size: 16px; -webkit-font-smoothing: auto; }
+  .explain figure { margin: 2px 0 14px; }
+  .explain figure img { display: block; width: 100%; max-width: 520px; height: auto; box-shadow: var(--edge); }
+  .explain figcaption { max-width: 520px; margin-top: 8px; font-size: 12px; color: var(--dim); line-height: 1.8; }
+  .explain .c-org { color: var(--org); } .explain .c-cyan { color: var(--cyan); }
+  .explain table { border-collapse: collapse; margin: 4px 0 16px; width: 100%; font-size: 12px; }
+  .explain th, .explain td { padding: 5px 10px; text-align: left; box-shadow: inset 0 -1px 0 #2a2740; vertical-align: top; }
+  .explain th { color: var(--org); }
+  .explain .ex-title { margin: 0 0 28px; font-size: 24px; font-weight: 700; color: var(--org); text-shadow: 3px 3px 0 #6b1d5c; }
+  .explain ol { margin: 0 0 14px; padding-left: 22px; }
+  .explain details.more details.more { border-left-color: var(--cyan); }
+  .explain details.more details.more > summary { color: var(--cyan); }
+  .explain .phfig { margin: 6px 0 16px; }
+  .explain .phrow { margin: 0 0 14px; }
+  .explain .phrow > p { margin: 0 0 6px; color: var(--org); }
+  .explain .phtiles { display: flex; flex-wrap: wrap; gap: 10px; }
+  .explain .ph { flex: 0 0 calc(25% - 8px); max-width: 130px; text-align: center; font-size: 11px; line-height: 1.5; color: var(--dim); }
+  .explain .ph svg { display: block; width: 100%; height: auto; background: #0c0b16; box-shadow: var(--edge); margin-bottom: 4px; }
+  .explain .phkey { font-size: 11px; color: var(--dim); }
+  .explain .phkey svg { vertical-align: middle; margin: 0 4px 0 10px; }
+  .explain .phkey svg:first-child { margin-left: 0; }
+  .explain .sbars { margin: 4px 0 14px; }
+  .explain .sbar { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 11px; }
+  .explain .sbar .sl { flex: 0 0 64px; color: var(--ink); }
+  .explain .sbar .sv { flex: 0 0 auto; color: var(--dim); }
+  .explain .sbar .st { flex: 1 1 auto; display: flex; height: 14px; }
+  .explain .sbars i { display: inline-block; height: 100%; font-style: normal; }
+  .explain .sbars .g { background: #3ecf6e; } .explain .sbars .g2 { background: #2a9a52; }
+  .explain .sbars .a { background: var(--yel); } .explain .sbars .r { background: #e0404a; }
+  .explain .sbars .x { background: linear-gradient(90deg, var(--yel) 60%, #e0404a 60%); }
+  .explain .sbars .e { background: transparent; }
+  .explain .skey { margin: 4px 0 0; font-size: 11px; color: var(--dim); }
+  .explain .skey i { width: 10px; height: 10px; margin: 0 4px 0 10px; vertical-align: -1px; }
+  .explain .skey i:first-child { margin-left: 0; }
+  @media (max-width: 520px) { .explain .ph { flex-basis: calc(50% - 5px); max-width: 130px; } .explain .sbar .sl { flex-basis: 52px; } }
+  .explain .toy { margin: 4px 0 18px; padding: 12px 12px 8px; background: #08070f; box-shadow: var(--edge); font-size: 12px; line-height: 1.7; }
+  .explain .toy .tsvg { display: block; width: 100%; height: auto; margin: 0 0 8px; font-family: var(--body); font-size: 11px; }
+  .explain .toy .tcv { display: block; width: 100%; height: auto; margin: 0 0 4px; }
+  .explain .toy .tbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .explain .toy .btn { position: relative; padding: 2px 8px; color: var(--ink); }
+  .explain .toy .trow { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+  .explain .toy .trow label { flex: 0 0 118px; color: var(--dim); }
+  .explain .toy .trow input { flex: 1 1 auto; min-width: 0; accent-color: var(--cyan); }
+  .explain .toy .trow .to { flex: 0 0 auto; min-width: 92px; text-align: right; color: var(--ink); }
+  .explain .toy .tchips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+  .explain .toy .tchip { background: var(--panel); padding: 6px 8px; }
+  .explain .toy .tchip span { display: block; color: var(--dim); font-size: 11px; }
+  .explain .toy .tchip b { color: var(--ink); font-size: 15px; }
+  .explain .toy p { margin: 0 0 4px; }
+  .explain .toy .tkey, .explain .toy .tnote, .explain .toy .tline { color: var(--dim); }
+  .explain .toy .tline b { color: var(--ink); }
+  .explain .toy .tnote { margin-top: 8px; font-size: 11px; }
+  .explain .toy .tsay { margin: 6px 0 2px; color: var(--ink); font-weight: 700; }
+  .explain .toy .tcond { color: var(--ink); }
+  .explain .toy .tok, .explain .toy .tno { display: inline-block; width: 18px; text-align: center; color: #05040a; font-weight: 700; }
+  .explain .toy .tok { background: #3ecf6e; } .explain .toy .tno { background: #e0404a; }
+  .explain .toy .tlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dim); margin: 0 0 8px; }
+  .explain .toy .tlegend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+  .explain .toy .tcheck { display: flex; align-items: center; gap: 6px; color: var(--dim); margin: 0 0 6px; }
+  .explain .toy .tbzwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .explain .toy .tbz { touch-action: none; }
+  .explain .toy .tknob { cursor: grab; }
+  .explain .toy .tstep { padding-left: 8px; box-shadow: inset 2px 0 0 var(--line); color: var(--ink); }
+  @media (max-width: 600px) { .explain .toy .tbzwrap { grid-template-columns: minmax(0, 1fr); } .explain .toy .trow { flex-wrap: wrap; gap: 0 10px; } .explain .toy .trow label { flex: 1 1 auto; } .explain .toy .trow input { order: 3; flex: 1 1 100%; } .explain .toy .tchips { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .explain { font-size: 12px; } .explain h2 { font-size: 16px; } .explain .math { font-size: 14px; } }
+  /* ---------- layout ---------- */
+  .lab { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+  .topline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 2px 10px; color: var(--dim); }
+  .topline b { color: var(--ink); font-weight: 400; }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { position: relative; aspect-ratio: 1 / 1; overflow: hidden; }
+  .panel canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+  .panel canvas:active { cursor: grabbing; }
+  .panel .tag { position: absolute; top: 0; right: 0; padding: 0 8px; font-size: 11px; color: #05040a; }
+  #panelA .tag { background: var(--colA); } #panelB .tag { background: var(--colB); }
+  .pbtn { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .pbtn .zcol { display: flex; flex-direction: column; gap: 8px; }   /* zoom buttons stacked above, clear of the south arm's label */
+  .pbtn .zcol .btn { min-width: 30px; }
+  .pbtn .brow { display: flex; gap: 8px; }
+  .pbtn .btn { font-size: 13px; line-height: 1; padding: 5px 8px; }
+  .topline .tr { display: flex; align-items: center; gap: 10px; }
+  #fsBtn { font-size: 13px; line-height: 1; padding: 3px 7px; }
+  #sndBtn { line-height: 0; padding: 3px 6px; }
+  .vol { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--dim, #9a9aa8); white-space: nowrap; }
+  #clock, #demandLine { white-space: nowrap; }
+  .topline .tr { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+  @media (max-width: 699px) { .vol input { width: 52px; } }
+  .vol input { width: 64px; accent-color: var(--mag); margin: 0; }
+  .vol[hidden] { display: none; }
+  /* the radio's display, under the panels: station, song credit, announcements */
+  /* (a news ticker: the announcements run in from the right and out to the left) */
+  #radioBar { margin-top: 8px; padding: 6px 10px; background: #0b0a14; color: #e8e6f0; font-size: 13px; line-height: 1.3;
+    display: flex; align-items: center; box-shadow: 0 0 0 2px #2a2740; min-width: 0; max-width: 100%; overflow: hidden; }
+  #radioBar[hidden] { display: none; }
+  /* sound off: the bar stays, folded, as an invitation (pressing it turns the sound on) */
+  #radioBar .teaser { display: none; }
+  #radioBar.off { cursor: pointer; }
+  #radioBar.off:hover { box-shadow: 0 0 0 2px var(--mag); }
+  #radioBar.off .tk, #radioBar.off .song, #radioBar.off .corner { display: none !important; }
+  #radioBar.off .teaser { display: flex; flex: 1 1 auto; min-width: 0; align-items: center; gap: 10px; height: 2.6em; }
+  #radioBar .teaser .tz { color: #6f6c86; flex: 1 1 0; width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #radioBar .teaser .go { margin-left: auto; color: var(--yel); white-space: nowrap; }
+  /* the first time: a speech bubble over the bar */
+  .hint { position: relative; height: 0; z-index: 6; }
+  .hint[hidden] { display: none; }
+  .hint span { position: absolute; left: 14px; bottom: -2px; background: var(--yel); color: #111; padding: 6px 10px; font-size: 12px;
+    white-space: nowrap; animation: hintBob 1.6s ease-in-out infinite; pointer-events: none; }
+  .hint span::after { content: ""; position: absolute; left: 22px; bottom: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--yel); }
+  @keyframes hintBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  #radioBar .st { color: var(--mag); margin-right: 10px; padding-right: 10px; white-space: nowrap; box-shadow: 2px 0 0 0 #2a2740; }
+  /* (the ticker's room is two lines high, always: what stands there, advice or the long corner,
+     never makes the bar grow or shrink; the running lines go through its middle) */
+  #radioBar .tk { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; height: 2.6em; }
+  #radioBar .tx { position: absolute; left: 0; top: 0.65em; white-space: nowrap; will-change: transform; }
+  #radioBar .tx .sep { color: var(--mag); margin-right: 14px; }
+  #radioBar .idle { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); word-break: keep-all;
+    color: #6f6c86; opacity: 0; transition: opacity 1s; }
+  #radioBar .idle.small { font-size: 11px; }
+  #radioBar .idle.on { opacity: 1; }
+  #radioBar .idle.tip { color: #8d8aa6; }
+  /* adverts in a warm yellow; the long corner in green */
+  #radioBar .tx.ad { color: #efbd55; }
+  #radioBar .tk[hidden] { display: none; }
+  /* the long corner: lines standing still, two rows at most (a longer one is shown in parts, ▸) */
+  #radioBar .corner { flex: 1 1 auto; min-width: 0; height: 2.6em; display: flex; align-items: center; word-break: keep-all; color: #55c472; }
+  #radioBar .corner .more { color: #6f6c86; }
+  #radioBar .corner.ad { color: #efbd55; }
+  #radioBar .corner[hidden] { display: none; }
+  #radioBar .corner.in { animation: cornerIn .5s ease-out; }
+  @keyframes cornerIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  #radioBar .song { margin-left: 10px; padding-left: 10px; box-shadow: -2px 0 0 0 #2a2740; color: #9d9ab2; font-size: 11px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; max-width: 38%; flex: 0 1 auto; min-width: 0; }
+  #radioBar a { color: var(--yel); }
+  #stage.fs #radioBar { margin-top: 6px; flex: none; }
+  @media (max-width: 699px) {
+    /* phones: the radio's display above the panels, where it is seen; two rows: the station and
+       the song above, the ticker the whole width below */
+    #stage:not(.fs) { display: flex; flex-direction: column; } #stage .topline { order: -2; }
+    #radioBar { order: -1; margin: 0 0 8px; flex-wrap: wrap; row-gap: 4px; }
+    #radioBar .st { font-size: 11px; } #radioBar .song { font-size: 11px; max-width: 60%; box-shadow: none; margin-left: 0; padding-left: 0; }
+    #radioBar .song .by { display: none; } #radioBar .tk, #radioBar .corner, #radioBar.off .teaser { order: 2; flex: 0 0 100%; }
+    /* (phones: the bubble hangs below the bar, over the map, not over the buttons above it) */
+    .hint { order: -1; } .hint span { bottom: auto; top: calc(var(--barH, 64px) + 8px); font-size: 11px; }
+    .hint span::after { bottom: auto; top: -7px; border-top: 0; border-bottom: 7px solid var(--yel); } }
+  .mlink { display: block; margin: 0 0 12px; color: var(--dim); text-decoration: none; font-size: 11px; line-height: 1.6; }
+  .mlink .ar { color: var(--mag); }
+  .mlink:hover { color: var(--ink); }
+  .mlink.m { display: none; }
+  .ctrl .mlink { padding: 8px 10px 0; margin: 0 0 10px; word-break: keep-all; }
+  .fsctl { display: none; gap: 8px; align-items: center; }
+  .panel .tag { cursor: default; }
+  /* full screen: the panels fill the screen; only a thin bar of controls stays */
+  #stage.fs { position: fixed; inset: 0; z-index: 60; background: var(--bg); padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; }
+  #stage.fs .topline { margin: 0 0 8px; }
+  #stage.fs .fsctl { display: flex; }
+  #stage.fs #demandLine { display: none; }
+  #stage.fs .panels { flex: 1; min-height: 0; grid-template-rows: 1fr; }
+  #stage.fs .panel { aspect-ratio: auto; height: 100%; }
+  #stage.fs .panel .tag { cursor: pointer; }
+  #stage.fs.solo-A #panelB, #stage.fs.solo-B #panelA { display: none; }
+  #stage.fs.solo-A .panels, #stage.fs.solo-B .panels { grid-template-columns: 1fr; }
+  @media (orientation: portrait) {
+    #stage.fs .panels { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    #stage.fs.solo-A .panels, #stage.fs.solo-B .panels { grid-template-rows: 1fr; }
+  }
+  .fsctl .btn { line-height: 1.2; padding: 2px 8px; }
+  /* help: a floating tip (mouse) and an inline note (tap) */
+  label.tipped::after { content: " ?"; color: var(--mag); }
+  label.tipped { cursor: help; }
+  #tip { position: fixed; z-index: 80; max-width: 280px; padding: 5px 8px; background: #05040a; color: var(--ink);
+    box-shadow: var(--edge); pointer-events: none; line-height: 1.6; white-space: pre-line; }
+  #tip[hidden] { display: none; }
+  .help { grid-column: 1 / -1; color: var(--ink); background: #0a0814; padding: 4px 8px; line-height: 1.6; box-shadow: var(--edge); white-space: pre-line; }
+  html[lang="ko"] .help, html[lang="ko"] #tip { word-break: keep-all; }
+  .loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(7,6,13,.8); padding: 4px 10px; color: var(--yel); pointer-events: none; }
+
+  .ctrl { padding: 0 0 12px; }
+  .ctrl h2 { margin: 0 0 8px; padding: 2px 10px; font-size: 11px; font-weight: 400; background: var(--line); color: var(--ink); text-transform: uppercase; }
+  .ctrl h2::before { content: "■ "; color: var(--mag); }
+  .group { padding: 4px 12px 10px; }
+  .group + .group { border-top: 2px dotted var(--line); }
+  .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; margin: 6px 0; }
+  .row label { color: var(--dim); }
+  .row .val { color: var(--yel); min-width: 3.5em; text-align: right; }
+  .row.full { grid-template-columns: 1fr; }
+  .row input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--cyan); margin: 0; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .playrow { display: flex; gap: 10px; margin: 4px 0 2px; }
+  details summary { cursor: pointer; color: var(--ink); padding: 6px 12px; list-style: none; border-top: 2px dotted var(--line); }
+  details summary::before { content: "▶ "; color: var(--mag); }
+  details[open] summary::before { content: "▼ "; }
+  .adv { padding: 2px 12px 10px; }
+  .lanerow { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .lanerow[hidden], .row[hidden], .btn[hidden] { display: none; }
+  .lanerow .k { color: var(--dim); }
+  .seg.lanes button { min-width: 2.4em; }
+  .legend { display: grid; gap: 2px; margin: 2px 0 6px; padding: 4px 8px; background: #0a0814; box-shadow: var(--edge); }
+  .legend .k { color: var(--dim); }
+  .legend .sw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .legend .sw i { display: inline-block; width: 10px; height: 10px; margin-left: 4px; }
+  .legend .sw i:first-child { margin-left: 0; }
+  .legend .sw i.ol { background: none; box-shadow: inset 0 0 0 2px #ff2bd6; width: 14px; }
+  .legend .sw i.ring { background: none; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffe14a; margin-left: 10px; }
+  .note { margin: -2px 0 8px; color: var(--dim); font-size: 11px; line-height: 1.6; grid-column: 1 / -1; }
+  .legend .grad { display: inline-block; width: 90px; height: 8px; background: linear-gradient(90deg, rgb(235,50,60), rgb(235,225,60) 50%, rgb(0,225,60)); }
+  .sheet-handle, .peek-only { display: none; }
+  .ctrl.open .peek-only { display: none !important; }
+
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 30px; }
+  .charts canvas { display: block; width: 100%; height: 190px; }
+
+  .cmp { display: none; }
+  body.compact .cmp {
+    display: grid; grid-template-columns: auto 1fr 1fr; gap: 0 14px; position: sticky; top: 0; z-index: 20;
+    background: rgba(7,6,13,.94); padding: 6px 12px; margin: 0 0 10px; box-shadow: 0 2px 0 0 var(--line);
+  }
+  .cmp .a { color: var(--colA); } .cmp .b { color: var(--colB); }
+  .cmp .k { color: var(--dim); }
+  footer.wrap { padding-top: 6px; padding-bottom: 30px; color: var(--dim); }
+
+  /* ---------- tablet ---------- */
+  @media (max-width: 1099px) {
+    .lab { grid-template-columns: 1fr; }
+    .ctrl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+    .ctrl h2, .ctrl details { grid-column: 1 / -1; }
+    .ctrl details[open] > .adv { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+  }
+
+  /* ---------- phone ---------- */
+  @media (max-width: 699px) {
+    .wrap { padding: 0 12px; }
+    header.wrap { padding-top: 12px; }
+    .panels { grid-template-columns: 1fr; gap: 10px; }
+    .panel { aspect-ratio: 6 / 5; }
+    .charts { grid-template-columns: 1fr; }
+    .charts canvas { height: 160px; }
+    body { padding-bottom: 130px; }
+    body.compact .cmp { margin: 0 -12px 10px; gap: 0 10px; }
+    .ctrl {
+      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 78vh; overflow-y: auto;
+      transform: translateY(calc(100% - var(--peek, 118px))); transition: transform .25s ease;
+      box-shadow: 0 -2px 0 0 var(--line), 0 -10px 24px rgba(0,0,0,.6); padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+    .ctrl.open { transform: translateY(0); }
+    .sheet-handle { display: block; width: 100%; border: 0; background: var(--line); color: var(--ink); padding: 4px 0; }
+    .peek-only { display: block; }
+    .ctrl h2.first { display: none; }
+    .stats-overlay-off { display: none; }
+    .ctrl .mlink { display: none; } .mlink.m { display: block; margin: 8px 0 0; }
+  }
+  @media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) {
+    .panels { grid-template-columns: 1fr 1fr; }
+    .panel { aspect-ratio: 1 / 1; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="home" href="../"><span class="a">ARTE</span>_<span class="b">BANG</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="ko">한국어</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 data-i18n="title">JUNCTION LAB</h1>
+  <p class="sub" data-i18n="sub"></p>
+
+  <div class="cmp" id="cmp" aria-live="off"></div>
+
+  <div class="lab">
+    <section id="stage">
+      <div class="topline">
+        <span id="clock"></span>
+        <span class="fsctl" id="fsctl"></span>
+        <span class="tr"><span id="demandLine"></span>
+          <button type="button" class="btn" id="sndBtn" data-tipkey="sound" aria-label="sound"></button>
+          <button type="button" class="btn" id="fsBtn" data-tipkey="fs" aria-label="full screen">⛶</button>
+          <label class="vol" id="sfxRow" hidden><span data-i18n="sfxLbl"></span><input type="range" id="sndVol" min="0" max="100" step="1" data-tipkey="vol" aria-label="effects volume"></label>
+          <label class="vol" id="bgmRow" hidden><span data-i18n="bgmLbl"></span><input type="range" id="bgmVol" min="0" max="100" step="1" data-tipkey="bgm" aria-label="music volume"></label></span>
+      </div>
+      <div class="panels">
+        <div class="panel px" id="panelA">
+          <canvas aria-label="Junction A"></canvas>
+          <span class="tag">A</span>
+          <div class="loading" hidden></div>
+          <div class="pbtn">
+            <div class="zcol">
+              <button type="button" class="btn" data-zoom="in" data-tipkey="zin" aria-label="zoom in">+</button>
+              <button type="button" class="btn" data-zoom="out" data-tipkey="zout" aria-label="zoom out">−</button>
+              <button type="button" class="btn" data-zoom="reset" data-tipkey="zreset" aria-label="reset view">⟲</button>
+            </div>
+            <div class="brow">
+              <button type="button" class="btn" data-zoom="fit" data-tipkey="zfit" hidden></button>
+              <button type="button" class="btn" data-stats data-tipkey="stats"></button>
+            </div>
+          </div>
+        </div>
+        <div class="panel px" id="panelB">
+          <canvas aria-label="Junction B"></canvas>
+          <span class="tag">B</span>
+          <div class="loading" hidden></div>
+          <div class="pbtn">
+            <div class="zcol">
+              <button type="button" class="btn" data-zoom="in" data-tipkey="zin" aria-label="zoom in">+</button>
+              <button type="button" class="btn" data-zoom="out" data-tipkey="zout" aria-label="zoom out">−</button>
+              <button type="button" class="btn" data-zoom="reset" data-tipkey="zreset" aria-label="reset view">⟲</button>
+            </div>
+            <div class="brow">
+              <button type="button" class="btn" data-zoom="fit" data-tipkey="zfit" hidden></button>
+              <button type="button" class="btn" data-stats data-tipkey="stats"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="mlink m" href="#explain"><span class="ar">▼</span> <span data-i18n="manual"></span></a>
+      <div id="radioHint" class="hint" hidden><span data-i18n="radioHint"></span></div>
+      <div id="radioBar" aria-live="polite" hidden><span class="st">Arte Reverie FM</span><span class="teaser"><span class="tz" data-i18n="teaser"></span><span class="go" data-i18n="teaserGo"></span></span><span class="tk" id="radioTrack"><span class="idle" id="radioIdle" data-i18n="slogan"></span></span><span class="corner" id="radioCorner" hidden></span><span class="song" id="radioSong"></span></div>
+    </section>
+
+    <aside class="ctrl px" id="ctrl">
+      <a class="mlink" href="#explain"><span class="ar">▼</span> <span data-i18n="manual"></span></a>
+      <button type="button" class="sheet-handle" id="sheetHandle" aria-expanded="false"><span data-i18n="moreControls"></span></button>
+      <div class="group peek-only" id="peek"></div>
+      <h2 class="first" data-i18n="controls"></h2>
+      <div class="group" id="basic"></div>
+      <div class="group" id="view"></div>
+      <details id="advBox">
+        <summary data-i18n="advanced"></summary>
+        <div class="adv" id="adv"></div>
+      </details>
+    </aside>
+  </div>
+
+  <div class="charts">
+    <canvas id="chartFlow" class="px"></canvas>
+    <canvas id="chartDelay" class="px"></canvas>
+  </div>
+
+  <!-- explanation, in Korean and in English (the one for the language on screen is shown) -->
+  <section id="explain" class="explain">
+   <div class="ex" data-exlang="ko">
+    <p class="ex-title">교차로 실험실 설명서</p>
+
+    <h2>시작하기 전에</h2>
+    <p>쇼츠와 릴스가 15초 안에 승부를 보는 시대에, 굳이 이 긴 설명을 펼쳐 보시다니요. 크리스마스에 시티즈: 스카이라인을 하다가 새벽 세 시를 맞아 본 분이시겠군요. 환영합니다. 아래는 바로 그런 분들을 위해 쓴 글입니다.</p>
+    <p>본론에 앞서, 이 시뮬레이터를 만든 계기부터 잠깐 이야기하겠습니다. 사실 교차로 실험실은 제가 다니는 대학의 프로그래밍 입문 수업에 개인 프로젝트로 낸 과제가 시작입니다. 모든 과제가 그렇듯, 이것도 제출 버튼을 누르는 순간 조용히 잊힐 운명이었습니다. 그때는 지금보다 훨씬 단순했습니다. 교차로를 고를 수도 없었고, 난폭 운전자도 없었습니다. 그게 계속 아쉬워서, 방학을 맞아 AI의 힘을 빌려 조금 더 그럴듯한 시뮬레이터로 키워 봤습니다. 짐작하시겠지만 무거운 짐은 대부분 AI가 들었습니다. 포크레인이 있는데 굳이 삽으로 땅을 파고 싶지는 않았거든요. 그래도 포크레인은 제가 직접 몰았으니, 그 점은 칭찬해 주세요.</p>
+    <p>학교 근처에는 큰 회전교차로가 하나 있는데, 출퇴근 시간마다 어마어마하게 막힙니다. 회전교차로라는 이름이 무색하게, 그 시간에는 아무것도 돌지 않습니다. 저는 교통량이 어느 정도를 넘으면 회전교차로보다 신호 교차로가 낫다고 알고 있었기 때문에, 차가 이렇게 많은 곳에 왜 신호 없는 회전교차로를 두었는지 이해가 가지 않았습니다. 제 직관이 맞는지, 아니면 도로를 설계한 분들이 저보다 뭔가를 더 알고 있는지 궁금했습니다. 그래서 두 교차로를 나란히 놓고 직접 겨뤄 보는 시뮬레이터를 만들게 됐습니다. 결과는 스포일러라 말씀드리지 않겠습니다. 다만 그 회전교차로 담당자분께 이 사이트 링크를 조용히 보내 드리고 싶어졌다는 것까지만 말씀드리겠습니다.</p>
+    <p>결과가 궁금하시다면, 위에서 직접 교통량을 올려 보세요. 이번 정체에는 아무도 지각하지 않습니다.</p>
+
+    <h2>1. 두 화면은 무엇을 비교하나요</h2>
+    <p>화면에는 교차로 두 개가 나란히 있습니다. 생김새는 다르지만, 들어오는 차는 똑같습니다. 왼쪽 화면에서 3분 12초에 흰 승용차 한 대가 북쪽에서 들어와 직진한다면, 오른쪽 화면에서도 3분 12초에 똑같은 차가 북쪽에서 들어와 직진합니다. 운전자의 성격도 같습니다. 출발할 때 얼마나 세게 밟는지, 앞차에 얼마나 바짝 붙는지까지 맞춰 두었습니다.</p>
+    <p>이렇게 한 이유요? 공정하게 비교하기 위해서입니다. 두 교차로에 차가 따로따로 들어온다면, 한쪽이 더 막혀도 그게 교차로 탓인지, 그쪽에 차가 우연히 몰린 탓인지 알 수 없습니다.</p>
+    <p>같은 차를 똑같이 들여보내면 운이 끼어들 자리가 없어서, 교차로 설계에 따른 차이만 제대로 비교할 수 있습니다. 초등학교 과학 시간에 배운 변인 통제를 나름대로 해 봤다고 보시면 됩니다.</p>
+    <p>다만 아무 교차로끼리나 맞붙이지는 않습니다. 동네 사거리처럼 땅 위에서 길이 만나는 평면교차로 5종은 평면교차로끼리, 고속도로가 다리 위로 지나가는 입체교차로 2종은 입체교차로끼리만 비교합니다.</p>
+    <p>고속도로 인터체인지와 동네 사거리에 같은 양의 차를 흘려보내도 숫자는 나옵니다. 하지만 그건 “헤비급 챔피언과 초등학생 중 누가 더 셀까?”라는 질문에 답하는 것과 같습니다. 승부는 압도적으로 나지만, 별 의미가 없는 비교입니다.</p>
+    <p>기본 설정은 한국처럼 오른쪽으로 다니는 우측통행입니다. 영국, 일본, 호주처럼 왼쪽으로 다니는 좌측통행으로 바꾸면 교차로 전체가 거울에 비친 것처럼 좌우로 뒤집히고, 이 글에서 말하는 좌회전과 우회전도 서로 자리를 바꿉니다. 나중에 다시 이야기하겠지만, 교통에서 좌회전과 우회전은 생각보다 훨씬 다릅니다.</p>
+
+    <h2>2. 숫자 읽는 법</h2>
+    <p>각 화면 왼쪽 위에는 교차로 전체의 성적표가, 왼쪽 아래에는 방향별 성적표가 있습니다. 숫자가 많아 보여도 하나씩 보면 어렵지 않습니다.</p>
+    <p><b>처리량 (veh/h)</b>: 교차로가 한 시간에 통과시키는 차의 수입니다. 최근 15분 동안 빠져나간 차를 센 뒤, 4를 곱해 한 시간 기준으로 바꿉니다. 15분 동안 300대가 빠져나갔다면 1,200 veh/h입니다. 들어오는 차보다 처리량이 계속 적다면, 그 차이만큼 어딘가에 줄이 쌓이고 있다는 뜻입니다.</p>
+    <p><b>평균 지연 (초)</b>: 교차로 때문에 손해 본 시간입니다. 길에 나 혼자였다면 20초면 지났을 길을 50초 걸려 지났다면, 지연은 30초입니다. 신호를 기다린 시간, 앞차를 따라 천천히 간 시간, 끼어들 틈을 기다린 시간이 모두 들어갑니다.</p>
+    <p>아직 못 빠져나간 차도 셉니다. 최근 15분 동안 빠져나간 차의 평균과, 아직 줄에 서 있거나 교차로 안에 있는 차가 지금까지 기다린 시간의 평균 중 큰 쪽을 보여 줍니다. 빠져나간 차만 세면, 꽉 막혀서 아무도 못 나가는 교차로의 지연이 0초로 나오기 때문입니다. 가장 막힌 교차로가 가장 빠른 교차로로 둔갑하는 셈이죠.</p>
+    <p><b>LOS (서비스 수준)</b>: 평균 지연에 A부터 F까지 매긴 성적입니다. 미국 도로용량편람(HCM)의 기준을 따르고, 신호가 있는 교차로와 없는 교차로의 기준이 다릅니다.</p>
+    <table>
+      <tr><th>LOS</th><th>신호 교차로 (초)</th><th>무신호·회전교차로 (초)</th></tr>
+      <tr><td>A</td><td>≤ 10</td><td>≤ 10</td></tr>
+      <tr><td>B</td><td>≤ 20</td><td>≤ 15</td></tr>
+      <tr><td>C</td><td>≤ 35</td><td>≤ 25</td></tr>
+      <tr><td>D</td><td>≤ 55</td><td>≤ 35</td></tr>
+      <tr><td>E</td><td>≤ 80</td><td>≤ 50</td></tr>
+      <tr><td>F</td><td>&gt; 80</td><td>&gt; 50</td></tr>
+    </table>
+    <p>그래서 똑같이 30초를 기다려도 신호 교차로는 C, 회전교차로는 D를 받습니다. LOS F는 공식적으로 ‘교통 흐름이 무너진 상태’를 뜻합니다. 비공식적으로는 월요일 아침을 뜻합니다.</p>
+    <p>입체교차로에는 LOS를 매기지 않습니다. 램프 끝의 교차로 여러 개와 고속도로가 얽혀 있어서, 교차로 하나에 쓰는 기준을 그대로 쓸 수 없기 때문입니다. 대신 평균 지연을 직접 비교하시면 됩니다.</p>
+    <p><b>정지 횟수 (회/대)</b>: 차 한 대가 교차로를 지나는 동안 완전히 선 횟수의 평균입니다. 속도가 거의 0(초속 0.3 m 이하)이 되면 한 번으로 셉니다. 다시 초속 3 m까지 달렸다가 또 서야 두 번째로 셉니다. 줄 서느라 한 번, 정지선에서 한 번 섰다면 2회입니다. 지연이 같아도 여러 번 섰다 가는 쪽이 운전자는 더 피곤하고 기름도 더 씁니다.</p>
+    <p><b>아차사고 (건)</b>: 부딪히지는 않았지만 부딪힐 뻔한 순간의 수입니다. 무엇을 ‘뻔했다’고 보는지는 5장에서 설명합니다. 사고 확률을 올려 두었다면, 실제로 난 사고 수도 옆에 함께 나옵니다.</p>
+    <p><b>이론 용량 (veh/h)</b>: 이 길로 한 시간에 최대 몇 대까지 들어갈 수 있는지를 교통공학 교과서의 공식으로 계산한 값입니다. 시뮬레이션 결과가 현실적인지 맞춰 보라고 넣어 두었습니다.</p>
+    <p>회전교차로는 HCM의 공식을 씁니다. 여기서 <i>v</i><sub>c</sub>는 그 진입로 바로 앞을 한 시간에 지나가는 회전 차량 수입니다.</p>
+    <div class="math"><i>c</i> = 1380 · <i>e</i><sup>−0.00102 · <i>v</i><sub>c</sub></sup></div>
+    <p>원 안을 도는 차가 많을수록 끼어들 틈이 줄어서, 용량도 떨어집니다. 진입로 앞으로 한 시간에 600대가 지나간다면, 1380 × e<sup>−0.612</sup> ≈ 1380 × 0.542 ≈ 748대가 그 진입로로 들어갈 수 있는 한계입니다.</p>
+    <p>신호 교차로의 용량은 두 값을 곱해서 구합니다. 하나는 녹색일 때 정지선을 한 시간에 최대 몇 대까지 빠져나갈 수 있는지(포화교통량)이고, 다른 하나는 신호 한 바퀴 중 녹색이 차지하는 비율입니다.</p>
+
+    <h2>3. 교차로 7종</h2>
+    <p>이 시뮬레이터에는 교차로가 일곱 종류 있습니다. 앞의 다섯은 땅 위에서 길이 만나는 평면교차로이고, 뒤의 둘은 길이 위아래로 엇갈리는 입체교차로입니다.</p>
+
+    <details><summary>신호 교차로</summary>
+      <figure><img src="img/signal.webp" alt="신호 교차로" width="720" height="720" loading="lazy"></figure>
+      <p>가장 익숙한 교차로입니다. 신호등이 하는 일은 한마디로 순서 정하기입니다. 남북 방향 차가 지나가는 동안 동서 방향 차는 기다리고, 시간이 되면 순서를 바꿉니다. 부딪힐 수 있는 차들을 같은 시간에 들여보내지 않는 거죠.</p>
+      <p>순서를 바꿀 때마다 시간이 조금씩 버려집니다. 황색 3초 동안은 정지선 가까이 있던 차만 지나가고, 이어서 2초 동안은 모든 방향이 빨간불입니다. 녹색이 켜져도 맨 앞차가 출발하기까지 2초쯤 더 걸립니다. 그래서 신호를 너무 자주 바꾸면 버리는 시간이 늘고, 너무 드물게 바꾸면 반대편 차가 오래 기다립니다.</p>
+      <p>이 줄다리기는 고급 설정에서 직접 조절할 수 있습니다. 누구를 어떤 순서로 보낼지(신호 현시)와 녹색을 얼마나 줄지(신호 제어)를 각각 고릅니다. 방향마다 차로를 1~3개로 바꿀 수도 있습니다. 그중 ‘차량 감응’ 제어는 꽤 눈치가 빠릅니다. 정지선 앞 35 m 안에 3초 동안 차가 한 대도 없으면 녹색을 일찍 끝내고, 기다리는 차가 없는 방향은 아예 건너뜁니다.</p>
+      <p>여담으로 세계 최초의 신호등은 1868년 12월 9일 런던 국회의사당 앞에 세워졌습니다. 전기가 아니라 가스등이었고, 옆에 선 경찰관이 손으로 돌려 빨간색과 녹색을 바꿨습니다. 그런데 한 달도 안 된 1869년 1월 2일, 새어 나온 가스가 폭발해 이를 조작하던 경찰관이 크게 다쳤습니다. 그 뒤로 영국 도로에는 수십 년 동안 신호등이 다시 나타나지 않았습니다. 런던 경찰들의 의견이 충분히 반영된 결과로 보입니다.</p>
+      <details class="more"><summary>더 자세히</summary>
+        <p>현시란 한 번에 같이 움직이는 방향의 묶음입니다. 아래 그림은 지금 고른 통행 방향에 맞춰 그려집니다. 좌측통행에서는 좌회전과 우회전이 서로 바뀝니다.</p>
+        <div class="phfig" data-fig="phases"></div>
+        <ul>
+          <li><b>2현시 비보호</b>: 남북이 한 번, 동서가 한 번 움직입니다. 좌회전하는 차는 마주 오는 차의 틈을 보고 알아서 갑니다. 빠르지만, 좌회전이 많으면 막힙니다.</li>
+          <li><b>보호 좌회전</b>: 좌회전만 따로 가는 녹색이 있습니다. 안전하지만, 신호 한 바퀴가 길어집니다.</li>
+          <li><b>방향별 분리</b>: 북, 서, 남, 동이 한 방향씩 차례로 갑니다. 아무도 엇갈리지 않지만, 넷으로 나누니 가장 느립니다.</li>
+          <li><b>자동</b>: 한 차로 교차로는 2현시 비보호, 두세 차로 교차로는 보호 좌회전을 씁니다.</li>
+        </ul>
+        <p>제어 방식은 녹색 시간을 정하는 방법입니다.</p>
+        <ul>
+          <li><b>고정</b>: 정해 둔 주기를 그대로 반복합니다.</li>
+          <li><b>Webster</b>: 교통량을 보고 알맞은 주기를 계산합니다.</li>
+          <li><b>차량 감응</b>: 차가 계속 오면 녹색을 늘리고, 끊기면 다음 방향으로 넘깁니다.</li>
+        </ul>
+        <details class="more"><summary>더 더 자세히 (설마 이것까지..?)</summary>
+          <p><b>버려지는 시간</b>: 신호 한 바퀴가 60초인 두 교차로를 나란히 놓아 보겠습니다. 현시가 바뀔 때마다 황색 3초와 전적색 2초가 들어갑니다.</p>
+          <div class="sbars">
+            <div class="sbar"><span class="sl">2현시</span><div class="st"><i class="g" style="flex:25"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g2" style="flex:25"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i></div><span class="sv">녹색 50초</span></div>
+            <div class="sbar"><span class="sl">4현시</span><div class="st"><i class="g" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g2" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g2" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i></div><span class="sv">녹색 40초</span></div>
+            <p class="skey"><i class="g"></i>녹색 <i class="a"></i>황색 3초 <i class="r"></i>전적색 2초</p>
+          </div>
+          <p>현시를 둘에서 넷으로 늘리면 황색과 전적색도 두 배가 됩니다. 같은 60초에서 녹색이 50초에서 40초로 줄어듭니다. 녹색이 켜진 뒤 맨 앞차가 출발하기까지 걸리는 2초도 현시마다 한 번씩 버려집니다. 방향별 분리가 가장 느린 이유입니다.</p>
+          <p><b>제어 방식</b>: 남북이 동서보다 붐비는 2현시 교차로에서, 세 방식이 신호 세 바퀴를 어떻게 나누는지 보여 주는 예시입니다.</p>
+          <div class="sbars">
+            <div class="sbar"><span class="sl">고정</span><div class="st"><i class="g" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:25"></i><i class="x" style="flex:5"></i><i class="e" style="flex:30"></i></div></div>
+            <div class="sbar"><span class="sl">Webster</span><div class="st"><i class="g" style="flex:38"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:22"></i><i class="x" style="flex:5"></i><i class="g" style="flex:38"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:22"></i><i class="x" style="flex:5"></i><i class="g" style="flex:38"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:22"></i><i class="x" style="flex:5"></i></div></div>
+            <div class="sbar"><span class="sl">차량 감응</span><div class="st"><i class="g" style="flex:30"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:12"></i><i class="x" style="flex:5"></i><i class="g" style="flex:45"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:7"></i><i class="x" style="flex:5"></i><i class="g" style="flex:22"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:18"></i><i class="x" style="flex:5"></i><i class="e" style="flex:46"></i></div></div>
+            <p class="skey"><i class="g"></i>남북 녹색 <i class="g2"></i>동서 녹색 <i class="x"></i>황색 + 전적색 (예시)</p>
+          </div>
+          <p>고정은 매번 같은 길이를 반복합니다. 교통량은 보지 않습니다.</p>
+          <p>Webster는 교통량을 보고 주기를 계산한 뒤, 붐비는 방향에 녹색을 더 줍니다. 계산은 신호 한 바퀴가 끝날 때마다 다시 하지만, 교통량이 그대로면 결과도 그대로입니다. 주기는 아래 식으로 구하고, 40초에서 150초 사이로 맞춥니다.</p>
+          <div class="math"><i>C</i><sub>0</sub> = (1.5<i>L</i> + 5) / (1 − <i>Y</i>)</div>
+          <p>L은 신호 한 바퀴에서 버려지는 시간으로, 이 시뮬레이터에서는 현시마다 4초입니다. Y는 현시마다 가장 붐비는 차로에서 들어오는 차를 포화교통량으로 나눈 값을 모두 더한 것입니다. 예를 들어 2현시(L = 8초)에서 Y = 0.7이면 C<sub>0</sub> = (12 + 5) ÷ 0.3 ≈ 57초입니다.</p>
+          <p>차량 감응은 신호 한 바퀴의 길이를 미리 정하지 않습니다. 녹색은 최소 7초, 최대 45초입니다. 그 사이에서는 정지선 앞 35 m 안에 3초 동안 차가 없으면 녹색을 끝냅니다. 그래서 바퀴마다 길이가 다르고, 차가 몰린 쪽은 최대 45초까지 녹색을 받습니다.</p>
+        </details>
+      </details>
+    </details>
+
+    <details><summary>무신호 우선 교차로</summary>
+      <figure><img src="img/stop.webp" alt="무신호 우선 교차로" width="720" height="720" loading="lazy"></figure>
+      <p>신호등 없이 표지판 하나로 돌아가는 교차로입니다. 큰길을 달리는 차는 서지 않고 그냥 지나가고, 작은 길에서 나오는 차는 정지선에 섰다가 큰길에 틈이 생기면 들어갑니다. 동네 골목 입구나 시골길에서 흔히 봅니다.</p>
+      <p>장점은 쓸데없이 기다리지 않는다는 것입니다. 신호 교차로에서는 길이 텅 비어 있어도 빨간불이면 서 있어야 하지만, 여기서는 틈만 보이면 바로 갈 수 있습니다. 그래서 차가 적을 때는 신호 교차로보다 오히려 빠릅니다.</p>
+      <p>단점은 큰길이 붐빌 때 드러납니다. 큰길에 차가 줄줄이 이어지면 틈이 사라지고, 작은 길의 줄은 끝없이 길어집니다. 위험도 큽니다. 네 갈래 교차로에는 차들의 길이 겹치는 지점(상충점)이 32개 있고, 그중 16개는 두 길이 서로 가로지르는 지점입니다. 신호 교차로는 이 지점들을 시간으로 나눠 정리해 주지만, 무신호 교차로는 모든 걸 운전자의 눈과 판단에 맡깁니다.</p>
+      <p>작은 길 운전자에게는 인내심이 요구되고, 큰길 운전자에게는 아무것도 요구되지 않습니다.</p>
+    </details>
+
+    <details><summary>1차로 회전교차로</summary>
+      <figure><img src="img/roundabout.webp" alt="1차로 회전교차로" width="720" height="720" loading="lazy"></figure>
+      <p>가운데 둥근 섬을 두고, 차들이 한 방향으로 돌다가 원하는 출구로 빠져나가는 교차로입니다. 규칙은 딱 하나입니다. 이미 원 안을 도는 차가 먼저이고, 들어가려는 차는 원 안에 빈틈이 생길 때까지 기다립니다.</p>
+      <p>이 규칙은 생각보다 최근에 생겼습니다. 영국 교통부가 ‘들어가는 차는 이미 안에 있는 차에게 양보한다’는 규칙을 도입하겠다고 발표한 게 1966년 11월입니다. 그전에는 누가 먼저인지 정해진 규칙이 없어서, 들어가려는 차들이 틈만 보이면 밀고 들어갔습니다. 그러다 원 안이 막 들어온 차로 꽉 차면, 정작 나가야 할 차가 빠져나가지 못해 교차로 전체가 멈춰 버렸습니다. 모두가 먼저 들어가려다 아무도 못 나간 셈입니다. 이 시뮬레이터도 만드는 도중에 똑같이 멈춰 본 적이 있습니다. 역사는 반복됩니다.</p>
+      <p>회전교차로가 안전하다고 알려진 이유는 상충점 수에 있습니다. 네 갈래 교차로는 32개였지만, 회전교차로는 8개뿐입니다. 게다가 남은 8개는 모두 같은 방향으로 흐르는 차끼리 합쳐지거나 갈라지는 지점입니다. 옆에서 직각으로 들이받는 사고가 구조적으로 일어나기 어렵습니다.</p>
+      <p>신호가 없으니 한산할 때는 거의 서지 않고 지나갑니다. 하지만 교통량이 늘어 원 안에 빈틈이 사라지면, 줄이 어느 순간 갑자기 길어집니다. 깜빡이 없이 빠져나가는 운전자들이 이 순간을 친절하게 앞당겨 줍니다.</p>
+    </details>
+
+    <details><summary>2차로 회전교차로</summary>
+      <figure><img src="img/roundabout2.webp" alt="2차로 회전교차로" width="720" height="720" loading="lazy"></figure>
+      <p>1차로 회전교차로를 두 차로로 넓힌 형태입니다. 원 안에도 차로가 두 개, 들어가는 길도 두 차로라서 한 번에 두 대씩 들어갈 수 있습니다. 당연히 더 많은 차를 처리합니다.</p>
+      <p>그런데 차로를 하나 늘리면 문제가 두 가지 생깁니다. 첫째, 안쪽 차로를 돌던 차가 나가려면 바깥 차로를 가로질러야 합니다. 부딪힐 수 있는 지점이 하나 더 생기는 셈입니다. 둘째, 원 안에서 차로를 바꾸는 차가 생깁니다. 밑에서 설명할 터보 회전교차로를 설계한 네덜란드의 교통공학자 포르타윈(Fortuijn)은, 2차로 회전교차로가 용량은 크지만 차들이 더 빠르게 지나간다는 점도 단점으로 꼽았습니다.</p>
+      <p>두 차로 사이의 점선을 어떻게 받아들이는지는 운전자마다 다릅니다. 누군가에게는 꼭 지켜야 할 선이고, 누군가에게는 참고 사항입니다. 난폭 운전자 비율을 올려 보면, 점선 하나를 두고 사람들의 생각이 얼마나 다양한지 직접 볼 수 있습니다.</p>
+    </details>
+
+    <details><summary>터보 회전교차로</summary>
+      <figure><img src="img/turbo-lanes.webp" alt="터보 회전교차로의 차로 나뉨" width="720" height="720" loading="lazy"><figcaption>서쪽에서 들어오는 차의 길입니다. <span class="c-org">주황</span>은 오른쪽 차로, <span class="c-cyan">하늘색</span>은 왼쪽 차로로 들어온 차입니다. 들어올 때 고른 차로를 따라 끝까지 가고, 두 길은 원 안에서 서로 겹치지 않습니다.</figcaption></figure>
+      <p>아까 설명한 2차로 회전교차로의 문제를 고치려고 네덜란드에서 만든 회전교차로입니다. 1996년 델프트 공과대학의 포르타윈이 고안했고, 2000년에 첫 터보 회전교차로가 지어졌습니다.</p>
+      <p>아이디어는 간단합니다. 원 안에서 차로를 바꾸는 게 문제라면, 아예 못 바꾸게 하면 됩니다. 터보 회전교차로는 두 차로 사이에 낮은 연석을 세워서, 한번 고른 차로를 원 안에서는 벗어날 수 없게 합니다. 그리고 차로를 동그란 원이 아니라 소용돌이(나선)로 그려서, 안쪽 차로를 따라가면 바깥 차로를 가로지르지 않고도 출구로 이어지게 했습니다.</p>
+      <p>나선을 만드는 방법은 의외로 단순합니다. 반원 두 개를, 중심이 차로 폭(3.5 m)만큼 어긋나게 이어 붙이면 됩니다. 반원 안에서는 모든 선이 평범한 원을 그립니다. 그런데 두 반원이 만나는 곳을 지나는 순간 중심이 바뀌면서, 안쪽 차선이 바깥쪽 차선으로 바뀝니다. 그래서 안쪽 차로를 따라 반 바퀴 돈 차는 운전대를 꺾지 않았는데도 어느새 바깥 차로에 와 있습니다. 섬 가장자리의 계단 두 개와 출구 쪽으로 휘어 나가는 연석도 모두 이 어긋남 때문에 생깁니다.</p>
+      <p>대신 운전자는 들어가기 전에 결정을 내려야 합니다. 어느 출구로 나갈지에 따라 진입로에서 차로를 골라야 하고, 한번 들어가면 마음을 바꿀 수 없습니다. 연석이 그 결정을 대신 지켜 줍니다. 아주 단호하게.</p>
+      <p>이 시뮬레이터의 터보는 동서 방향이 큰길입니다. 큰길 쪽 출구만 두 차로이고, 작은 길 쪽 출구는 한 차로입니다. 큰길에 차가 몰릴 때 터보는 2차로 회전교차로보다 15~20% 더 많은 차를 처리합니다. 2차로 회전교차로와 나란히 놓고 난폭 운전자 비율을 올려 보세요. 끼어들 틈 자체가 없는 쪽의 아차사고가 어떻게 달라지는지 볼 수 있습니다.</p>
+    </details>
+
+    <details><summary>다이아몬드 인터체인지</summary>
+      <figure><img src="img/diamond.webp" alt="다이아몬드 인터체인지" width="720" height="720" loading="lazy"></figure>
+      <p>여기서부터는 길이 위아래로 엇갈리는 입체교차로입니다. 다이아몬드 인터체인지에서는 고속도로가 다리를 타고 일반도로 위를 지나갑니다. 고속도로에서 내리거나 올라탈 때는 경사로(램프)를 씁니다. 램프 네 개가 고속도로 양옆에서 일반도로와 만나는데, 위에서 보면 이 넷이 마름모(다이아몬드) 모양이라 이런 이름이 붙었습니다.</p>
+      <p>고속도로의 차는 신호 없이 그대로 달리고, 램프가 일반도로와 만나는 두 곳에만 신호등이 있습니다. 구조가 단순하고 땅을 적게 차지하는 게 장점입니다. 이 두 곳을 신호 대신 일시정지 표지나 작은 회전교차로로 바꾼 형태도 고를 수 있습니다.</p>
+      <p>약점은 두 교차로가 가까이 붙어 있다는 점입니다. 한쪽의 줄이 길어지면 다른 쪽 교차로까지 막고, 그러면 램프에서 내려오던 차가 밀려서 결국 고속도로 본선까지 줄이 이어질 수 있습니다. 고속도로를 달리던 차들은 이 사실을 가장 늦게 알게 됩니다.</p>
+      <p>입체교차로에서는 조작판의 ‘보이는 층’으로 위층이나 아래층을 흐리게 만들 수 있습니다. 다리 밑에서 무슨 일이 벌어지는지 궁금할 때 써 보세요.</p>
+    </details>
+
+    <details><summary>클로버리프 인터체인지</summary>
+      <figure><img src="img/clover.webp" alt="클로버리프 인터체인지" width="720" height="720" loading="lazy"></figure>
+      <p>신호등 하나 없이 모든 방향을 처리하는 인터체인지입니다. 비결은 네 귀퉁이의 고리 모양 램프(루프)입니다. 위에서 보면 루프 네 개가 네 잎 클로버처럼 생겨서 클로버리프라는 이름이 붙었습니다.</p>
+      <p>좌회전하는 방법이 재미있습니다. 보통 교차로에서 좌회전하려면 마주 오는 차의 길을 가로질러야 하지만, 클로버리프에서는 그럴 필요가 없습니다. 먼저 오른쪽으로 빠져서 루프를 따라 270도를 돈 다음, 원하는 방향으로 합류합니다. 왼쪽으로 가고 싶으면 오른쪽으로 세 번 꺾으면 됩니다.</p>
+      <p>약점은 엇갈림 구간(위빙)입니다. 루프에서 나와 고속도로로 합류하는 차와, 바로 다음 루프로 들어가려고 고속도로에서 빠지는 차가 짧은 구간 안에서 서로 차로를 바꿔야 합니다. 차가 적을 때는 괜찮지만, 많아지면 여기가 병목이 됩니다. 교차로 목록에서 ‘클로버형 IC (집산로)’를 고르면, 본선 옆에 따로 놓은 보조 도로(집산로)로 이 엇갈림을 본선 밖으로 옮길 수 있습니다.</p>
+      <p>클로버리프는 메릴랜드의 토목기술자 아서 헤일(Arthur Hale)이 1915년에 특허를 출원했습니다. 미국 최초의 클로버리프는 1929년 뉴저지주 우드브리지에 문을 열었습니다. 하지만 늘어나는 교통량을 끝내 감당하지 못해 2006년에 철거됐고, 지금은 루프 일부만 남긴 부분 클로버리프로 다시 지어져 있습니다.</p>
+    </details>
+
+    <h2>4. 운전자는 어떻게 움직이나요</h2>
+    <p>화면 속 차들은 누가 하나하나 조종하는 게 아닙니다. 모든 차는 0.1초마다 주변을 살피고, 아래 규칙에 따라 다음 행동을 스스로 정합니다. 앞의 네 가지는 운전자가 내리는 판단이고, 마지막 하나는 차가 지나갈 길을 그리는 방법입니다. 항목마다 짧은 설명을 먼저 적었고, 수식과 계산 예시는 ‘더 자세히’에 접어 두었습니다. 펼치지 않아도 괜찮습니다. 시험에는 나오지 않으니까요. 물론 저는 과제 인터뷰에 나올까 봐 전부 공부했습니다. 뜬금없이 교통공학까지 공부하느라 밤을 새우곤 했답니다.</p>
+
+    <details><summary>앞차 따라가기: IDM</summary>
+      <p>운전자는 두 가지를 동시에 원합니다. 정해 둔 속도로 달리고 싶고, 앞차와는 안전한 거리를 두고 싶습니다. IDM(Intelligent Driver Model)은 이 두 바람을 식 하나로 합쳐서, 지금 액셀이나 브레이크를 얼마나 세게 밟을지 정합니다. 2000년 독일의 트라이버(Treiber), 헤네케(Hennecke), 헬빙(Helbing)이 발표했습니다.</p>
+      <p>앞이 뚫려 있으면 원하는 속도까지 힘껏 가속합니다. 앞차와 가까워질수록 액셀에서 발을 떼고, 너무 가까우면 브레이크를 밟습니다. 앞차가 나보다 느리면, 거리가 아직 꽤 남아 있어도 미리 속도를 줄입니다. 사람이 운전하면서 무의식적으로 하는 일을 숫자로 옮긴 셈입니다.</p>
+      <p>운전자마다 성격도 조금씩 다릅니다. 승용차 운전자는 앞차와 0.9~1.3초 간격을 두고, 버스나 화물차는 1.3~1.7초로 조금 더 여유를 둡니다. 그리고 IDM 운전자는 절대 앞차를 들이받지 않습니다. 이름에 Intelligent가 붙은 이유입니다. 그래서 이 시뮬레이터에서 사고를 보려면 일부러 일으켜야 합니다. 방법은 5장에 있습니다.</p>
+      <details class="more"><summary>더 자세히</summary>
+        <div class="toy" data-toy="idm"></div>
+        <p>IDM의 가속도 식은 다음과 같습니다.</p>
+        <div class="math"><i>v̇</i> = <i>a</i> [ 1 − (<i>v</i> / <i>v</i><sub>0</sub>)<sup>4</sup> − (<i>s</i>* / <i>s</i>)<sup>2</sup> ],&emsp; <i>s</i>* = <i>s</i><sub>0</sub> + <i>vT</i> + <i>v</i> Δ<i>v</i> / (2√(<i>ab</i>))</div>
+        <p>기호가 많아 보이지만 뜻은 단순합니다.</p>
+        <ul>
+          <li>v는 지금 내 속도, v₀는 내가 달리고 싶은 속도, a는 내 차가 낼 수 있는 최대 가속도, b는 내가 편하게 밟을 수 있는 브레이크의 세기입니다.</li>
+          <li>s는 앞차와의 간격이고, Δv는 내 속도에서 앞차 속도를 뺀 값입니다. Δv가 양수면 내가 앞차에 다가가고 있다는 뜻입니다.</li>
+          <li>s*는 지금 상황에서 내가 유지하고 싶은 간격입니다. 멈춰 있을 때의 최소 간격 s₀에, 시간 간격 T초 동안 달리는 거리 vT를 더하고, 앞차에 다가가고 있다면 추가로 필요한 거리까지 더한 값입니다.</li>
+          <li>괄호 안의 (v/v₀)⁴는 ‘원하는 속도에 거의 다 왔으니 그만 밟자’는 부분이고, (s*/s)²는 ‘앞차가 너무 가까우니 브레이크를 밟자’는 부분입니다.</li>
+        </ul>
+        <p>예시 1은 앞차와 같은 속도로 달리는 경우입니다. 내 속도 v = 10 m/s, 원하는 속도 v₀ = 13.9 m/s, a = 1.5 m/s², b = 2 m/s², s₀ = 2 m, T = 1.2초이고, 앞차와의 간격 s = 20 m, 앞차도 10 m/s로 달려서 Δv = 0입니다.</p>
+        <ol>
+          <li>유지하고 싶은 간격: s* = 2 + 10 × 1.2 + 0 = 14 m</li>
+          <li>속도 항: (10 ÷ 13.9)⁴ = 0.719⁴ ≈ 0.268</li>
+          <li>간격 항: (14 ÷ 20)² = 0.49</li>
+          <li>가속도: 1.5 × (1 − 0.268 − 0.49) = 1.5 × 0.242 ≈ +0.36 m/s². 간격에 여유가 있으니 천천히 속도를 올립니다.</li>
+        </ol>
+        <p>예시 2는 같은 상황에서 앞차만 7 m/s로 느린 경우입니다. 내가 매초 3 m씩 다가가고 있으므로 Δv = 3 m/s입니다.</p>
+        <ol>
+          <li>다가가고 있어서 더 필요한 간격: 10 × 3 ÷ (2 × √(1.5 × 2)) = 30 ÷ 3.46 ≈ 8.66 m</li>
+          <li>유지하고 싶은 간격: s* = 2 + 12 + 8.66 = 22.66 m</li>
+          <li>간격 항: (22.66 ÷ 20)² ≈ 1.284</li>
+          <li>가속도: 1.5 × (1 − 0.268 − 1.284) ≈ −0.83 m/s². 간격은 아직 20 m나 남았지만, 다가가고 있으니 미리 브레이크를 밟습니다.</li>
+        </ol>
+      </details>
+    </details>
+
+    <details><summary>차로 바꾸기: MOBIL</summary>
+      <p>차로가 여러 개인 길에서는 옆 차로가 덜 막혀 보일 때가 있습니다. 남의 떡이 커 보이는 법이죠. 이럴 때 차로를 바꿀지 말지 정하는 규칙이 MOBIL입니다. Minimizing Overall Braking Induced by Lane changes의 줄임말로, 차로를 바꾸면서 생기는 브레이크를 모두 합쳐 최소로 하자는 뜻입니다. 2007년 케스팅(Kesting), 트라이버, 헬빙이 발표했습니다.</p>
+      <p>운전자는 차로를 바꾸기 전에 두 가지를 따집니다. 첫째, 내가 얻는 이득이 남들이 보는 손해보다 큰지 봅니다. 둘째, 내가 끼어들면 새 차로의 뒤차가 급브레이크를 밟아야 하는지 봅니다. 남의 손해를 얼마나 신경 쓰는지는 ‘예의 계수’라는 숫자 하나로 정합니다. 보통 운전자와 난폭 운전자를 가르는 게 바로 이 숫자입니다.</p>
+      <details class="more"><summary>더 자세히</summary>
+        <div class="toy" data-toy="mobil"></div>
+        <p>차로를 바꾸려면 아래 두 조건을 모두 만족해야 합니다. 왼쪽이 이득 조건, 오른쪽이 안전 조건입니다.</p>
+        <div class="math">(<i>ã</i><sub>c</sub> − <i>a</i><sub>c</sub>) + <i>p</i> [ (<i>ã</i><sub>n</sub> − <i>a</i><sub>n</sub>) + (<i>ã</i><sub>o</sub> − <i>a</i><sub>o</sub>) ] &gt; Δ<i>a</i><sub>th</sub>&emsp;&emsp; <i>ã</i><sub>n</sub> ≥ −<i>b</i><sub>safe</sub></div>
+        <ul>
+          <li>a_c는 내 가속도입니다. 물결표(~)가 붙으면 ‘차로를 바꾼 뒤에’라는 뜻입니다.</li>
+          <li>a_n은 새 차로에서 내 뒤에 오게 될 차의 가속도입니다. 내가 끼어들면 이 차는 대개 손해를 봅니다.</li>
+          <li>a_o는 지금 차로에서 내 뒤에 있던 차의 가속도입니다. 내가 빠지면 앞이 트이니 대개 이득을 봅니다.</li>
+          <li>p는 예의 계수입니다. 0이면 남의 사정은 전혀 신경 쓰지 않고, 1이면 남의 손해를 내 손해처럼 여깁니다.</li>
+          <li>Δa_th는 차로를 바꿀 만한 최소 이득으로, 기본은 0.1 m/s²입니다.</li>
+          <li>b_safe는 새 뒤차에게 강요해도 되는 최대 브레이크 세기입니다.</li>
+        </ul>
+        <p>예를 들어 Δa_th = 0.1이고, 차로를 바꾸면 내 가속도가 0.2에서 1.0 m/s²로 올라가고(이득 +0.8), 새 뒤차는 0.5에서 −3.5 m/s²로 떨어지며(손해 −4.0), 원래 뒤차는 0.0에서 0.4 m/s²로 올라간다고(이득 +0.4) 하겠습니다. 같은 상황에서 두 운전자의 판단은 이렇게 갈립니다.</p>
+        <table>
+          <tr><th></th><th>보통 운전자 (p = 0.5, b_safe = 2)</th><th>난폭 운전자 (p = 0, b_safe = 5)</th></tr>
+          <tr><td>이득 조건</td><td>0.8 + 0.5 × (−4.0 + 0.4) = −1.0 → 0.1보다 작아 탈락</td><td>0.8 + 0 = 0.8 → 0.1보다 커서 통과</td></tr>
+          <tr><td>안전 조건</td><td>−3.5는 −2보다 작아 탈락</td><td>−3.5는 −5보다 커서 통과</td></tr>
+          <tr><td>결과</td><td>그대로 감</td><td>끼어듦. 뒤차는 3.5 m/s²로 급브레이크</td></tr>
+        </table>
+        <p>예의가 없는 것만으로는 끼어들지 않습니다. 남을 신경 쓰지 않으면서(p = 0), 남에게 급브레이크를 강요하는 것도 개의치 않아야(b_safe = 5) 비로소 끼어듭니다.</p>
+        <p>운전자는 가장자리 차로를 좋아합니다. 추월 차로(우측통행에서는 왼쪽, 좌측통행에서는 오른쪽)로 나갈 때는 최소 이득에 0.3을 더하고, 가장자리 쪽으로 돌아올 때는 0.3을 뺍니다. 그래서 추월은 주로 추월 차로에서 일어나고, 추월을 마친 차는 손해만 없으면 가장자리로 돌아옵니다. 회전교차로 안에서는 확실한 이득이 있을 때만 바꾸도록 0.4로 둡니다. 정지선 40 m 앞부터는 차로를 바꾸지 않고, 한 번 바꾼 차는 4초 동안 다시 바꾸지 않습니다.</p>
+      </details>
+    </details>
+
+    <details><summary>틈 보고 들어가기: 간격 수락</summary>
+      <p>무신호 교차로의 작은 길이나 회전교차로 입구처럼 양보해야 하는 자리에서는, 들어갈지 말지를 운전자가 스스로 판단합니다. 이때 운전자는 두 시간을 비교합니다. 하나는 우선권을 가진 다음 차가 여기까지 오는 시간이고, 다른 하나는 내가 이 자리를 완전히 빠져나가는 시간입니다. 앞의 시간이 뒤의 시간보다 넉넉하게 길면 들어갑니다.</p>
+      <p>회전교차로 입구에서는 하나를 더 봅니다. 원 안의 다음 차가 오기까지 남은 시간이 기준 시간(임계 간격)보다 길어야 들어갑니다.</p>
+      <p>처음 만든 시뮬레이터에는 이 기준이 없었습니다. 그런데 아무리 돌려 봐도, 머리말에서 말한 학교 옆 회전교차로의 그 막히는 장면이 나오지 않았습니다. 차를 아무리 많이 보내도 회전교차로는 차들을 술술 받아 냈습니다. 현실보다 성능이 너무 좋았던 거죠. 이유를 몰라 한동안 고민했는데, 알고 보니 문제는 도로가 아니라 운전자였습니다. 이 시뮬레이터의 운전자들은 계산상 들어갈 수 있는 틈이면, 여유가 0초인 틈이라도 망설임 없이 쏙쏙 들어갔습니다. 수학적으로는 완벽한 운전이지만, 사람은 그렇게 운전하지 않습니다. 틈이 충분히 넉넉해 보여야 출발합니다. 완벽한 운전자만 모아 놓으면 교차로 성적도 비현실적으로 완벽해집니다.</p>
+      <p>그래서 지금은 실제 회전교차로에서 운전자들을 관찰해 얻은 값을 기준으로 씁니다. 1차로 회전교차로는 4.7초이고, 2차로 회전교차로는 바깥 차로 4.9초, 안쪽 차로 5.5초입니다. 앞차를 따라 같은 틈에 연달아 들어가는 차도 앞차보다 2.5~2.7초는 늦게 들어갑니다. 이 값들은 교통공학 교과서(HCM)의 회전교차로 용량 곡선과 맞도록 정했습니다.</p>
+      <p>기준 시간은 운전자마다 조금씩 다릅니다. 차가 하나 생길 때마다 운전자의 성향을 무작위로 뽑습니다. 승용차 운전자는 기준보다 0.4초 짧은 틈부터 0.5초 긴 틈까지 다양하게 기다리고, 버스와 화물차는 0.2~0.8초 더 긴 틈을 기다립니다. 난폭 운전자는 기준보다 0.6~1초 짧은 틈에도 들어갑니다. 고급 설정의 ‘수락 간격’ 슬라이더는 이와 별개로 모든 운전자의 기준을 한꺼번에 옮깁니다.</p>
+      <p>현실적인 장치도 두 가지 넣었습니다. 첫째, 멈춰 있던 운전자는 틈이 보여도 바로 출발하지 않습니다. 그 틈이 1초 동안 계속 괜찮아 보여야 출발합니다. 진짜 틈인지 확인하는 반응 시간입니다. 회전교차로 입구에서는 원 안의 차를 지켜보며 반쯤 준비하고 있어서 0.5초면 됩니다.</p>
+      <p>둘째, 회전교차로 입구의 운전자는 원 안의 차가 어디서 나갈지 모릅니다. 그래서 깜빡이를 켜지 않은 차는, 실제로는 내 앞에서 빠져나갈 차라도 계속 돌 차로 보고 기다립니다. 그걸 알려 주는 수단은 깜빡이 하나뿐인데, 기본 설정에서는 운전자의 30%만 씁니다. 난폭 운전자는 아예 켜지 않습니다.</p>
+      <details class="more"><summary>더 자세히</summary>
+        <div class="toy" data-toy="gap"></div>
+        <p>정지선에 멈춰 있던 승용차(길이 4.5 m, 최대 가속도 1.5 m/s²)가 큰길을 가로질러야 하는 상황을 생각해 보겠습니다. 큰길 차와 부딪힐 수 있는 구간은 내 앞 2 m에서 시작해 3 m 이어집니다.</p>
+        <ol>
+          <li>빠져나가야 할 거리: 구간까지 2 m + 구간 3 m + 내 차 길이 4.5 m + 여유 0.5 m = 10 m. 차의 꼬리까지 구간을 벗어나야 하므로 차 길이도 더합니다.</li>
+          <li>서 있다가 10 m를 가는 데 걸리는 시간: √(2 × 10 ÷ 1.5) = √13.3 ≈ 3.65초</li>
+          <li>여유 시간: 0.5 × (평균 수락 간격 2.0초 × 이 운전자의 계수 1.0) + 0.5 = 1.5초</li>
+          <li>따라서 큰길 차가 3.65 + 1.5 = 5.15초보다 늦게 도착해야 들어갈 수 있습니다.</li>
+        </ol>
+        <p>큰길 차가 초속 10 m로 40 m 떨어져 있다면 4초 뒤에 도착하므로 기다립니다. 60 m여도 기다립니다. 처음에는 6초라 괜찮아 보이지만, 반응 시간 1초가 지나면 그 차가 50 m까지 다가와 5초가 되고, 5.15초보다 짧아지기 때문입니다. 70 m라면 1초 뒤에도 60 m, 즉 6초가 남아 있으므로 출발합니다.</p>
+        <p>운전자 계수는 승용차가 0.8~1.25, 버스와 화물차가 1.1~1.4 사이에서 운전자마다 다르게 정해집니다. 몸집이 큰 차일수록 더 넓은 틈을 기다립니다.</p>
+        <p>회전교차로 입구에서는 기준 시간을 그대로 쓰지 않고, 1.5초를 뺀 값과 비교합니다. 실제 운전자는 굴러오면서 틈을 판단하지만, 이 시뮬레이터의 차는 정지선에서 완전히 섰다가 출발하기 때문입니다. 대신 출발할 때는 평소보다 1.5배 세게 가속합니다. 두 값은 진입 용량이 HCM 곡선과 맞도록 정했습니다.</p>
+      </details>
+    </details>
+
+    <details><summary>황색 신호와 딜레마 구간</summary>
+      <p>신호가 황색으로 바뀌는 순간, 정지선 가까이 있던 운전자는 결정을 내려야 합니다. 서자니 무리하게 급브레이크를 밟아야 하고, 가자니 빨간불에 걸릴 것 같습니다. 어느 쪽을 골라도 개운하지 않은 이 구간을 딜레마 구간이라고 부릅니다.</p>
+      <p>이 시뮬레이터의 운전자는 “편하게 설 수 있으면 서고, 아니면 간다”는 규칙을 따릅니다. 현실에는 이 규칙에서 “아니면 간다”만 기억하는 운전자도 꽤 있습니다.</p>
+      <details class="more"><summary>더 자세히</summary>
+        <div class="toy" data-toy="dilemma"></div>
+        <p>이 시뮬레이터의 보통 운전자는 시속 45~55 km로 달려서 딜레마 구간을 거의 만나지 않습니다. 시속 58~65 km로 달리는 난폭 운전자는 그 경계 바로 앞까지 갑니다.</p>
+        <p>속도 v로 달리던 차가 거리 d 앞의 정지선에 딱 맞춰 서려면, 다음만큼의 세기로 브레이크를 밟아야 합니다.</p>
+        <div class="math"><i>b</i><sub>need</sub> = <i>v</i><sup>2</sup> / (2<i>d</i>)</div>
+        <p>시속 50 km(초속 13.9 m)로 달리다가 정지선 25 m 앞에서 황색을 봤다면, 필요한 브레이크 세기는 13.9² ÷ (2 × 25) = 193.2 ÷ 50 = 3.86 m/s²입니다. 시뮬레이터는 3.0 m/s²까지를 ‘편하게 설 수 있는’ 한계로 보므로, 이 운전자는 그대로 통과합니다.</p>
+        <p>같은 속도에서 정지선이 40 m 앞이었다면 193.2 ÷ 80 = 2.42 m/s²로 3.0보다 작으므로 섭니다.</p>
+        <p>통과하기로 한 차가 늦게 들어와도, 뒤따르는 2초의 전적색 동안 교차로를 비울 수 있습니다.</p>
+      </details>
+    </details>
+
+    <details><summary>차가 지나가는 길: 베지어 곡선</summary>
+      <p>교차로 안에서 차가 도는 길은 컴퓨터가 미리 매끄러운 곡선으로 그려 둔 것입니다. 이 곡선이 베지어 곡선입니다. 포토샵이나 일러스트레이터의 펜 도구로 곡선을 그려 봤다면 이미 써 보신 겁니다.</p>
+      <p>점 네 개면 곡선 하나가 정해집니다. 양 끝의 두 점은 곡선이 시작하고 끝나는 위치입니다. 가운데 두 점은 손잡이로, 곡선이 양 끝에서 어느 방향으로 뻗어 나갈지 정합니다. 손잡이를 도로 방향에 맞춰 두면, 직진하던 차로가 꺾이는 데 없이 회전 경로로 이어집니다.</p>
+      <p>이 곡선을 처음 자동차 설계에 쓴 사람은 1959년 프랑스 자동차 회사 시트로엥의 드 카스텔주(de Casteljau)입니다. 하지만 시트로엥은 이 기술을 기밀로 묶어 두었습니다. 그사이 경쟁사 르노의 엔지니어 피에르 베지어(Bézier)가 같은 곡선을 따로 찾아내, 1960년대에 널리 알렸습니다. 기술이 경쟁사로 새지 않게 꽁꽁 지킨 덕분에, 곡선에는 경쟁사 엔지니어의 이름이 붙었습니다.</p>
+      <details class="more"><summary>더 자세히</summary>
+        <div class="toy" data-toy="bezier"></div>
+        <p>아래 식은 이 세 번의 점 찍기를 한 줄로 펼쳐 쓴 것입니다.</p>
+        <div class="math"><i>B</i>(<i>t</i>) = (1−<i>t</i>)<sup>3</sup> <i>P</i><sub>0</sub> + 3(1−<i>t</i>)<sup>2</sup><i>t</i> <i>P</i><sub>1</sub> + 3(1−<i>t</i>)<i>t</i><sup>2</sup> <i>P</i><sub>2</sub> + <i>t</i><sup>3</sup> <i>P</i><sub>3</sub>,&emsp; 0 ≤ <i>t</i> ≤ 1</div>
+        <p>t는 곡선을 얼마나 지났는지를 나타냅니다. t = 0이면 출발점 P₀, t = 1이면 도착점 P₃이고, 그 사이는 네 점을 섞은 위치입니다. 곡선은 P₀에서 P₁ 쪽을 향해 출발하고, P₂ 쪽에서 들어와 P₃에 도착합니다.</p>
+        <p>예를 들어 북쪽으로 달리던 차가 동쪽으로 우회전한다고 하겠습니다. 단위는 m이고, x는 동쪽, y는 북쪽 방향입니다.</p>
+        <ol>
+          <li>P₀ = (0, 0)은 정지선, P₁ = (0, 5)는 그로부터 북쪽으로 5 m입니다. 두 점이 북쪽으로 나란히 있어서, 차는 직진하던 방향 그대로 출발합니다.</li>
+          <li>P₂ = (5, 10), P₃ = (10, 10)은 동쪽으로 나란히 있어서, 차는 동쪽을 향한 채 도착합니다.</li>
+          <li>한가운데 지점(t = 0.5)에서 네 점에 곱하는 비율은 0.125, 0.375, 0.375, 0.125입니다.</li>
+          <li>x = 0.375 × 5 + 0.125 × 10 = 3.125, y = 0.375 × 5 + 0.375 × 10 + 0.125 × 10 = 6.875</li>
+          <li>따라서 회전 경로의 한가운데 점은 (3.125, 6.875)입니다.</li>
+        </ol>
+        <p>경로가 정해지면 그 길을 얼마나 빠르게 돌 수 있는지도 정해야 합니다. 곡선이 급할수록 차는 천천히 돌아야 하는데, 시뮬레이터는 커브에서 몸이 옆으로 쏠리는 정도(횡가속도)를 2.8 m/s²까지는 괜찮다고 보고 속도 한계를 구합니다. r은 곡선의 반지름입니다.</p>
+        <div class="math"><i>v</i><sub>max</sub> = √(<i>a</i><sub>lat</sub> · <i>r</i>)</div>
+        <ul>
+          <li>반지름 10 m: √(2.8 × 10) = √28 ≈ 5.3 m/s, 시속 약 19 km</li>
+          <li>반지름 18 m: √(2.8 × 18) = √50.4 ≈ 7.1 m/s, 시속 약 26 km</li>
+        </ul>
+        <p>반지름은 경로 위의 연속된 세 점을 지나는 원을 그려서 구하고, 경로 전체에서 가장 급한 곳의 값을 씁니다. 다만 아무리 급한 곡선이라도 속도 한계는 3 m/s 아래로 내려가지 않습니다.</p>
+      </details>
+    </details>
+
+    <h2>5. 난폭 운전자</h2>
+    <p>지금까지 설명한 운전자들은 모두 꽤 예의 바릅니다. 하지만 도로에 그런 사람만 있는 건 아니죠. ‘난폭 운전자 비율’ 슬라이더를 올리면, 그 비율만큼의 차가 규칙을 조금씩 무시하기 시작합니다. 슬라이더는 0%에서 30%까지입니다. 0%는 시뮬레이션이고, 30%는 다큐멘터리입니다.</p>
+    <p>난폭 운전자로 정해진 차는 아래 일곱 가지를 모두 합니다. 어디선가 한 번쯤 본 장면일 겁니다. 어쩌면 운전석에서.</p>
+    <ol>
+      <li><b>꼬리 붙이기</b>: 앞차에 바짝 붙어서 달립니다. 보통 운전자가 0.9~1.3초 간격을 두는 데 비해, 0.5~0.8초 간격만 둡니다. 앞차 트렁크에 뭐가 들었는지 궁금한 모양입니다.</li>
+      <li><b>무리한 끼어들기</b>: 뒤차가 급브레이크를 밟아야 하는 틈에도 차로를 바꿔 들어갑니다. 4장 MOBIL의 예시 표에 나온 바로 그 운전자입니다.</li>
+      <li><b>줄 새치기</b>: 자기 차로에 네 대 이상 줄 서 있으면, 비어 있는 옆 좌회전 차로로 앞질러 갑니다. 그리고 정지선 15 m 앞에서 원래 차로로 밀고 들어옵니다. 줄 서 있던 네 대는 이 순간 인류애를 조금씩 잃습니다.</li>
+      <li><b>밀고 들어가기</b>: 회전교차로나 무신호 교차로에서, 보통이라면 기다렸을 좁은 틈에 들어갑니다. 그러면 우선권을 가진 차가 브레이크를 밟아 줄 수밖에 없습니다. 양보는 받는 것이지 하는 것이 아니라는 철학입니다.</li>
+      <li><b>일시정지 무시</b>: 무신호 교차로의 정지선에서 완전히 서지 않고, 천천히 굴러가며 지나갑니다. 이들의 사전에서 일시정지는 ‘일단 천천히’라는 뜻입니다.</li>
+      <li><b>황색·적색 통과</b>: 편하게 설 수 있는데도 황색에 그냥 지나갑니다. 빨간불이 켜진 지 1초가 안 됐으면 그때도 지나갑니다. 이들에게 황색은 ‘서라’가 아니라 ‘서둘러라’입니다.</li>
+      <li><b>꼬리물기</b>: 교차로 건너편에 자기 차가 들어갈 자리가 없는데도 일단 들어갑니다. 그러면 교차로 한가운데에 갇혀서, 다음 신호에 출발하는 차들의 길을 막습니다. 자기도 갇히고 남도 갇히니, 공평하긴 합니다.</li>
+    </ol>
+    <p>이 밖에도 난폭 운전자는 틈을 보고 출발하기까지 0.3초면 충분합니다. 깜빡이는 켜지 않습니다. 옵션인 줄 압니다.</p>
+    <p>난폭 운전자는 분홍색 테두리로 표시됩니다. 끼어들기, 새치기, 신호 위반을 하는 순간에는 테두리가 깜빡이고 차 위에 ‘!’가 뜹니다. 그 때문에 다른 차가 아차사고를 겪으면 그 자리에 노란 고리가 퍼집니다. 누가 원인이고 누가 피해자인지 한눈에 보이게 한 장치입니다. 설정의 ‘난폭 운전자 표시’로 끌 수 있습니다. 현실에는 이 옵션이 없습니다.</p>
+
+    <details><summary>아차사고는 어떻게 세나요</summary>
+      <p>기본 설정에서는 차가 실제로 부딪히지 않습니다. 누가 갑자기 끼어들어도 뒤차는 급브레이크로 어떻게든 피합니다. 운전 실력이 좋아서가 아니라 4장의 IDM 덕분입니다. 대신 시뮬레이터는 하마터면 부딪힐 뻔한 순간을 빠짐없이 세어 둡니다.</p>
+      <p>기준은 TTC(Time To Collision)입니다. 두 차가 지금 속도 그대로 달리면 몇 초 뒤에 부딪히는지 계산한 값입니다. 이 값이 1.5초 밑으로 떨어지면 아차사고 1건으로 셉니다. 미국 연방도로청(FHWA)이 교통 시뮬레이션의 안전성을 평가할 때 쓰는 도구(SSAM)도 이런 방식으로 위험한 순간을 골라냅니다. 같은 두 차 사이에서 벌어진 한 사건은 한 번만 셉니다.</p>
+      <details class="more"><summary>더 자세히</summary>
+        <div class="math">TTC = 앞차와의 간격 / (내 속도 − 앞차 속도)</div>
+        <p>내가 앞차보다 초속 3 m 이상 빠를 때만 계산합니다. 천천히 다가가 줄 끝에 서는 건 위험한 순간이 아니기 때문입니다.</p>
+        <p>예를 들어 내가 초속 15 m로 달리고 있는데 앞에 끼어든 차가 초속 7 m로 달린다면, 두 차는 매초 8 m씩 가까워집니다.</p>
+        <ul>
+          <li>끼어든 차와의 간격이 15 m라면 TTC = 15 ÷ 8 = 1.875초이므로, 아차사고로 세지 않습니다.</li>
+          <li>간격이 9 m라면 TTC = 9 ÷ 8 = 1.125초이므로, 아차사고 1건입니다.</li>
+        </ul>
+      </details>
+    </details>
+
+    <details><summary>사고 확률</summary>
+      <p>고급 설정의 ‘사고 확률’을 올리면, 아차사고 하나하나가 그 확률로 실제 사고가 됩니다. 뒤차 운전자가 2초 동안 반응하지 못해 정말로 들이받는 겁니다. 10%면 아차사고 10번에 1번꼴이니, 아차사고가 잦은 교차로일수록 사고도 잦습니다. 확률을 0으로 두면 지금까지처럼 아차사고까지만 일어납니다.</p>
+      <p>부딪힌 차는 비상등을 켠 채 3분 동안 그 자리에 서서 차로를 막습니다. 화면에서는 빨간 테두리가 깜빡이고, 그 위에 경고 삼각형이 뜹니다. 뒤따르던 차들은 옆 차로가 비어 있으면 돌아가고, 돌아갈 길이 없으면 기다립니다. 그 뒤로 정체가 번져 나가는 걸 볼 수 있습니다.</p>
+      <p>사고 장면을 바로 보고 싶다면 ‘사고 한 번’ 버튼을 누르세요. 양쪽 화면 모두 다음 아차사고가 확률과 상관없이 사고가 됩니다. 기다리는 동안 한 번 더 누르면 취소됩니다.</p>
+      <p>부딪힌 차의 운전자들은 사고 직후 차에서 내려 누구 잘못인지 토론하는 것으로 추정됩니다. 이 부분은 시뮬레이션하지 않았습니다. 끝나지 않는 계산은 컴퓨터도 싫어합니다.</p>
+    </details>
+
+    <h2>6. 이 시뮬레이터가 모르는 것</h2>
+    <p>이 시뮬레이터는 교차로 생김새를 바꾸면 무엇이 달라지는지 비교해 보려고 만든 것입니다. 우리 동네 사거리가 실제로 몇 초나 막힐지는 예측하지 못합니다. 현실에는 있지만 여기에는 빠진 것들을 솔직하게 적어 두겠습니다.</p>
+    <ul>
+      <li><b>보행자와 자전거</b>: 없습니다. 현실의 회전교차로에서는 출구 횡단보도 앞에 선 차 한 대가 원 안의 흐름까지 막기도 합니다.</li>
+      <li><b>오토바이</b>: 없습니다. 차 사이로 빠져나가는 오토바이가 많은 도시에서는 흐름이 꽤 달라집니다.</li>
+      <li><b>길 바꾸기</b>: 차는 처음 정한 목적지로만 갑니다. 앞이 아무리 막혀도 다른 길로 돌아가지 않습니다. 내비게이션이 없는 세상입니다.</li>
+      <li><b>주변 도로</b>: 교차로 하나만 따로 떼어 낸 상태입니다. 옆 교차로와 신호를 맞추지도 않고, 교차로를 빠져나간 차가 들어갈 도로는 항상 비어 있습니다.</li>
+      <li><b>날씨와 시간대</b>: 비 오는 날, 밤, 미끄러운 노면은 없습니다. 이 안은 언제나 맑은 낮입니다.</li>
+      <li><b>가정한 값</b>: 회전교차로의 임계 간격은 실제 운전자를 관찰한 값에서 가져왔습니다. 하지만 깜빡이를 켜는 운전자 30%, 반응 시간 1초, 수락 간격 2초 같은 나머지 숫자는 현장에서 잰 값이 아니라 그럴듯하게 정한 값입니다. 모두 고급 설정에서 직접 바꿔 볼 수 있습니다.</li>
+      <li><b>검증</b>: 결과를 교과서(HCM)의 용량 공식과는 맞춰 봤지만, 실제 교차로에서 잰 데이터와 비교한 적은 없습니다.</li>
+      <li><b>난폭 운전</b>: 현실의 난폭 운전을 일곱 가지 행동으로 단순화했습니다. 현실의 운전자는 훨씬 창의적입니다.</li>
+    </ul>
+    <p>마지막으로, 이 시뮬레이터에서는 아무도 운전 중에 휴대폰을 보지 않습니다. 이 사이트에서 가장 비현실적인 가정입니다.</p>
+
+    <details class="src"><summary>출처</summary>
+      <ul>
+        <li>회전교차로 양보 규칙 1966년 도입: <a href="https://api.parliament.uk/historic-hansard/written_answers/1966/nov/02/roundabouts-give-way-rule" target="_blank" rel="noopener">영국 하원 의사록, 1966년 11월 2일</a></li>
+        <li>규칙 도입 전 회전교차로가 잠기던 문제: <a href="https://www.roads.org.uk/articles/roundabouts/taming-streets" target="_blank" rel="noopener">roads.org.uk, Taming streets</a></li>
+        <li>상충점 32개 대 8개: <a href="https://webarchive.library.unt.edu/web/20161101052211/http://safety.fhwa.dot.gov/intersection/roundabouts" target="_blank" rel="noopener">FHWA Roundabouts (보관본)</a>, <a href="https://iowadot.gov/media/12697/download" target="_blank" rel="noopener">Iowa DOT ICE Guidance</a></li>
+        <li>터보 회전교차로 1996년 고안: <a href="https://international.fhwa.dot.gov/programs/tbp/docs/35976_FHWA_HPIP_Turbo_Roundabout_Factsheet_v05_Release_508.pdf" target="_blank" rel="noopener">FHWA Turbo Roundabout Factsheet</a></li>
+        <li>첫 터보 회전교차로 2000년: <a href="https://turboroundabout.com/turbo-roundabout.html" target="_blank" rel="noopener">turboroundabout.com</a></li>
+        <li>2차로 회전교차로의 높은 통과 속도: <a href="https://swov.nl/node/156409" target="_blank" rel="noopener">SWOV, Fortuijn — Turbo roundabouts: design principles and safety performance</a></li>
+        <li>최초의 신호등과 폭발: <a href="https://en.wikipedia.org/wiki/History_of_traffic_lights" target="_blank" rel="noopener">Wikipedia, History of traffic lights</a></li>
+        <li>클로버리프 특허와 우드브리지: <a href="https://transportationhistory.org/2024/05/24/1915-a-pioneering-development-in-highway-design" target="_blank" rel="noopener">Transportation History, May 24 1915</a>, <a href="https://www.hmdb.org/m.asp?m=126308" target="_blank" rel="noopener">HMdb, Woodbridge Cloverleaf</a></li>
+        <li>IDM: <a href="https://arxiv.org/abs/cond-mat/0002177" target="_blank" rel="noopener">Treiber, Hennecke, Helbing (2000), arXiv</a></li>
+        <li>MOBIL: <a href="https://fis.tu-dresden.de/portal/en/publications/modeling-lanechanging-decisions-with-mobil(ba8d3782-d462-4da9-90c8-da96007748f4).html" target="_blank" rel="noopener">Treiber &amp; Kesting, Modeling lane-changing decisions with MOBIL</a></li>
+        <li>TTC 1.5초 기준: <a href="https://www.fhwa.dot.gov/publications/research/safety/08051/05a.cfm" target="_blank" rel="noopener">FHWA SSAM Final Report</a></li>
+        <li>베지어 곡선과 드 카스텔주: <a href="https://en.wikipedia.org/wiki/B%C3%A9zier_curve" target="_blank" rel="noopener">Wikipedia, Bézier curve</a>, <a href="https://cris.unibo.it/retrieve/bb078320-33fa-4f7f-b175-14d2f4cff26c/2025-03-07_Editorial_SI_PdC.pdf" target="_blank" rel="noopener">시트로엥 문서 기밀 유지 (Univ. of Bologna 편집자 서문)</a></li>
+      </ul>
+    </details>
+   </div>
+   <div class="ex" data-exlang="en">
+    <p class="ex-title">The Junction Lab Manual</p>
+
+    <h2>Before we start</h2>
+    <p>In an age when Shorts and Reels get fifteen seconds to win you over, you've chosen to open a long explanation. You must have spent a Christmas playing Cities: Skylines until three in the morning, fixing one junction. Welcome. This was written for exactly you.</p>
+    <p>First, a word on how this simulator came about. Junction Lab began as a personal project I handed in for an intro programming course at my university. Like every assignment, it was destined to be quietly forgotten the moment I pressed submit. Back then it was much simpler: you couldn't choose the junctions, and there were no aggressive drivers. That kept bugging me, so over the break I borrowed the power of AI to grow it into a more convincing simulator. As you might guess, AI did most of the heavy lifting. Why dig with a shovel when you have an excavator? But I drove the excavator myself, so I'll take a little credit for that.</p>
+    <p>Near my university there's a big roundabout that jams terribly every rush hour. For something called a roundabout, nothing goes round at those times. I'd learnt that above a certain amount of traffic a signalised junction beats a roundabout, so I couldn't see why a place this busy had a roundabout with no lights. Was my intuition right, or did the people who designed the road know something I didn't? To find out, I built a simulator that puts two junctions side by side and makes them compete. I won't spoil the result. I'll only say that I now feel like quietly sending a link to this site to whoever is in charge of that roundabout.</p>
+    <p>If you want to know the result, turn up the traffic above and see for yourself. Nobody will be late because of this jam.</p>
+
+    <h2>1. What do the two panels compare?</h2>
+    <p>The screen shows two junctions side by side. They look different, but the traffic coming in is identical. If a white car arrives from the north at 3:12 on the left and goes straight on, then at 3:12 on the right the very same car arrives from the north and goes straight on. Even the driver's temperament is the same: how hard they pull away, how closely they follow the car in front.</p>
+    <p>Why? To make the comparison fair. If each junction got its own random traffic, then when one jammed you couldn't tell whether the junction was to blame or more cars just happened to turn up there.</p>
+    <p>With exactly the same cars going in, luck has no room to play, and only the difference made by the design is left to compare. It's the controlled experiment from primary school science, done as best I could.</p>
+    <p>That said, not every pair is allowed. The five at-grade junctions, where roads meet on the ground like your local crossroads, are only compared with each other, and the two grade-separated interchanges, where a motorway crosses on a bridge, only with each other.</p>
+    <p>You could send the same traffic through a motorway interchange and a neighbourhood crossroads and get numbers out. But that's like asking who would win, a heavyweight champion or a primary schooler. The result is overwhelming, and it tells you nothing.</p>
+    <p>The default is right-hand traffic, as in the US, Korea and most of Europe. Switch to left-hand traffic, as in the UK, Japan and Australia, and the whole junction flips as if in a mirror, and the left and right turns in this text swap places. As we'll see later, in traffic a left turn and a right turn are far more different than you might think.</p>
+
+    <h2>2. How to read the numbers</h2>
+    <p>At the top left of each panel is the report card for the whole junction, and at the bottom left one for each approach. There are a lot of numbers, but taken one at a time they're easy.</p>
+    <p><b>Throughput (veh/h)</b>: how many vehicles the junction gets through in an hour. The simulator counts the cars that left in the last 15 minutes and multiplies by 4. If 300 cars left in 15 minutes, that's 1,200 veh/h. If throughput stays below the traffic coming in, the difference is piling up in a queue somewhere.</p>
+    <p><b>Average delay (s)</b>: the time lost because of the junction. If a trip that would take 20 seconds on an empty road took 50, the delay is 30 seconds. Waiting at the lights, crawling behind the car in front and waiting for a gap all count.</p>
+    <p>Cars that haven't got out yet count too. The display shows whichever is larger: the average for cars that left in the last 15 minutes, or the average time waited so far by cars still queuing or inside the junction. Count only the cars that got out, and a junction so jammed that nobody leaves would show a delay of zero. The most jammed junction would pass for the fastest.</p>
+    <p><b>LOS (level of service)</b>: a grade from A to F given to the average delay. It follows the US Highway Capacity Manual (HCM), which uses different scales for junctions with and without lights.</p>
+    <table>
+      <tr><th>LOS</th><th>Signalised (s)</th><th>Unsignalised, roundabout (s)</th></tr>
+      <tr><td>A</td><td>≤ 10</td><td>≤ 10</td></tr>
+      <tr><td>B</td><td>≤ 20</td><td>≤ 15</td></tr>
+      <tr><td>C</td><td>≤ 35</td><td>≤ 25</td></tr>
+      <tr><td>D</td><td>≤ 55</td><td>≤ 35</td></tr>
+      <tr><td>E</td><td>≤ 80</td><td>≤ 50</td></tr>
+      <tr><td>F</td><td>&gt; 80</td><td>&gt; 50</td></tr>
+    </table>
+    <p>So the same 30-second wait earns a C at a signalised junction and a D at a roundabout. Officially, LOS F means "the traffic flow has broken down". Unofficially, it means Monday morning.</p>
+    <p>Interchanges get no LOS. Several junctions at the ends of the ramps are tangled up with the motorway, so the scale for a single junction doesn't apply. Compare their average delays directly instead.</p>
+    <p><b>Stops (per vehicle)</b>: how many times, on average, a car comes to a complete stop on its way through. A stop counts once the speed falls almost to zero (0.3 m/s or less). A second stop only counts after the car has got back up to 3 m/s. One stop in the queue and one at the stop line make 2. Even with the same delay, stopping and starting more often is more tiring for the driver and burns more fuel.</p>
+    <p><b>Near misses</b>: moments when two cars almost collided but didn't. What counts as "almost" is explained in chapter 5. If you've raised the crash chance, the number of actual crashes appears next to it.</p>
+    <p><b>Theoretical capacity (veh/h)</b>: the most vehicles per hour that could get in on this approach, worked out with a textbook traffic engineering formula. It's there so you can check whether the simulation results are realistic.</p>
+    <p>Roundabouts use the HCM formula. Here <i>v</i><sub>c</sub> is the number of circulating vehicles per hour passing right in front of the entry.</p>
+    <div class="math"><i>c</i> = 1380 · <i>e</i><sup>−0.00102 · <i>v</i><sub>c</sub></sup></div>
+    <p>The more cars circulating, the fewer gaps to enter, so the capacity falls. If 600 cars an hour pass in front of an entry, then 1380 × e<sup>−0.612</sup> ≈ 1380 × 0.542 ≈ 748 cars is the most that can get in there.</p>
+    <p>For a signalised junction, multiply two numbers: the most cars per hour that can cross the stop line while the light is green (the saturation flow), and the share of each cycle that is green.</p>
+
+    <h2>3. The seven junctions</h2>
+    <p>The simulator has seven kinds of junction. The first five are at-grade junctions, where roads meet on the ground. The last two are interchanges, where roads cross one above the other.</p>
+
+    <details><summary>Signalised junction</summary>
+      <figure><img src="img/signal.webp" alt="Signalised junction" width="720" height="720" loading="lazy"></figure>
+      <p>The most familiar junction. In a word, what the lights do is take turns. While the north–south traffic goes, the east–west traffic waits, and when the time is up they swap. Cars that could hit each other are never let in at the same time.</p>
+      <p>Every change of turn wastes a little time. During the 3 seconds of amber only cars already close to the stop line get through, and then for 2 seconds every direction has red. Even after the light turns green, the first car takes about 2 more seconds to get going. So changing too often wastes time, and changing too rarely leaves the other side waiting a long time.</p>
+      <p>You can play with this tug of war yourself in the advanced settings. You choose who goes in what order (the signal phasing) and how long each green lasts (the signal control). You can also give each approach 1 to 3 lanes. The "Vehicle-actuated" control is rather quick on the uptake: if no car appears within 35 m of the stop line for 3 seconds, it ends the green early, and it skips any direction with nobody waiting.</p>
+      <p>As an aside, the world's first traffic light went up on 9 December 1868 outside the Houses of Parliament in London. It was a gas lamp, not electric, and a policeman standing beside it turned it by hand to switch between red and green. Less than a month later, on 2 January 1869, leaking gas exploded and badly injured the policeman working it. Traffic lights didn't appear on British roads again for decades. The views of London's police seem to have been fully taken into account.</p>
+      <details class="more"><summary>More detail</summary>
+        <p>A phase is a group of movements that go together. The diagrams below follow the driving side you've chosen. In left-hand traffic, left and right turns swap.</p>
+        <div class="phfig" data-fig="phases"></div>
+        <ul>
+          <li><b>Two-phase permissive</b>: north–south goes once, east–west goes once. Cars turning left find their own gaps in the oncoming traffic. Fast, but it jams when many cars turn left.</li>
+          <li><b>Protected left turns</b>: left turns get a green of their own. Safe, but each cycle gets longer.</li>
+          <li><b>Split by approach</b>: north, west, south and east go one at a time. Nobody's paths cross, but splitting into four makes it the slowest.</li>
+          <li><b>Auto</b>: single-lane junctions use two-phase permissive; two- and three-lane junctions use protected left turns.</li>
+        </ul>
+        <p>The control decides how long each green lasts.</p>
+        <ul>
+          <li><b>Fixed time</b>: repeats a set cycle as it is.</li>
+          <li><b>Webster</b>: works out a suitable cycle from the traffic.</li>
+          <li><b>Vehicle-actuated</b>: keeps the green while cars keep coming, and moves on when they stop.</li>
+        </ul>
+        <details class="more"><summary>Even more detail (you're still here..?)</summary>
+          <p><b>Wasted time</b>: take two junctions with a 60-second cycle. Every change of phase brings 3 seconds of amber and 2 seconds of all-red.</p>
+          <div class="sbars">
+            <div class="sbar"><span class="sl">2 phases</span><div class="st"><i class="g" style="flex:25"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g2" style="flex:25"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i></div><span class="sv">50 s green</span></div>
+            <div class="sbar"><span class="sl">4 phases</span><div class="st"><i class="g" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g2" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i><i class="g2" style="flex:10"></i><i class="a" style="flex:3"></i><i class="r" style="flex:2"></i></div><span class="sv">40 s green</span></div>
+            <p class="skey"><i class="g"></i>green <i class="a"></i>amber 3 s <i class="r"></i>all-red 2 s</p>
+          </div>
+          <p>Go from two phases to four and the amber and all-red double too. In the same 60 seconds, green drops from 50 seconds to 40. The 2 seconds the first car takes to get going after the green comes on are also lost once per phase. That's why split by approach is the slowest.</p>
+          <p><b>Control</b>: an example of how the three controls share out three cycles at a two-phase junction where north–south is busier than east–west.</p>
+          <div class="sbars">
+            <div class="sbar"><span class="sl">Fixed</span><div class="st"><i class="g" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g" style="flex:25"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:25"></i><i class="x" style="flex:5"></i><i class="e" style="flex:30"></i></div></div>
+            <div class="sbar"><span class="sl">Webster</span><div class="st"><i class="g" style="flex:38"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:22"></i><i class="x" style="flex:5"></i><i class="g" style="flex:38"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:22"></i><i class="x" style="flex:5"></i><i class="g" style="flex:38"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:22"></i><i class="x" style="flex:5"></i></div></div>
+            <div class="sbar"><span class="sl">Actuated</span><div class="st"><i class="g" style="flex:30"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:12"></i><i class="x" style="flex:5"></i><i class="g" style="flex:45"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:7"></i><i class="x" style="flex:5"></i><i class="g" style="flex:22"></i><i class="x" style="flex:5"></i><i class="g2" style="flex:18"></i><i class="x" style="flex:5"></i><i class="e" style="flex:46"></i></div></div>
+            <p class="skey"><i class="g"></i>north–south green <i class="g2"></i>east–west green <i class="x"></i>amber + all-red (example)</p>
+          </div>
+          <p>Fixed time repeats the same lengths every time. It never looks at the traffic.</p>
+          <p>Webster works out a cycle from the traffic and gives the busier direction more green. It recalculates at the end of every cycle, but if the traffic stays the same, so does the answer. The cycle comes from the formula below and is kept between 40 and 150 seconds.</p>
+          <div class="math"><i>C</i><sub>0</sub> = (1.5<i>L</i> + 5) / (1 − <i>Y</i>)</div>
+          <p>L is the time lost in each cycle, 4 seconds per phase in this simulator. Y is the sum, over the phases, of the incoming traffic on each phase's busiest lane divided by its saturation flow. For example, with two phases (L = 8 s) and Y = 0.7, C<sub>0</sub> = (12 + 5) ÷ 0.3 ≈ 57 seconds.</p>
+          <p>Vehicle-actuated control doesn't fix the cycle length in advance. A green lasts at least 7 seconds and at most 45. In between, it ends once no car has been within 35 m of the stop line for 3 seconds. So every cycle is a different length, and a direction full of cars gets up to 45 seconds of green.</p>
+        </details>
+      </details>
+    </details>
+
+    <details><summary>Priority junction (no lights)</summary>
+      <figure><img src="img/stop.webp" alt="Priority junction" width="720" height="720" loading="lazy"></figure>
+      <p>A junction run by a single sign, with no lights. Cars on the main road carry straight on without stopping. Cars coming out of the side road stop at the line and go when a gap opens on the main road. You see them at the ends of side streets and on country roads.</p>
+      <p>The upside is no pointless waiting. At a signalised junction you sit at a red even when the road is empty, but here you can go as soon as there's a gap. So when traffic is light, it's actually faster than a signalised junction.</p>
+      <p>The downside shows when the main road gets busy. When cars on the main road come nose to tail, the gaps disappear and the side-road queue grows without end. It's riskier too. A four-way junction has 32 points where paths meet (conflict points), and 16 of them are where two paths cross each other. A signalised junction sorts these points out by time; a priority junction leaves everything to the drivers' eyes and judgement.</p>
+      <p>Side-road drivers are required to have patience. Main-road drivers are required to have nothing at all.</p>
+    </details>
+
+    <details><summary>Single-lane roundabout</summary>
+      <figure><img src="img/roundabout.webp" alt="Single-lane roundabout" width="720" height="720" loading="lazy"></figure>
+      <p>A junction built around a round island: cars go round in one direction and leave at the exit they want. There's just one rule. Cars already going round come first, and cars coming in wait for a gap.</p>
+      <p>The rule is newer than you'd think. It was in November 1966 that the UK Ministry of Transport announced it would bring in "give way to traffic already on the roundabout". Before that, nobody had priority, so cars trying to get in pushed in at every gap. Once the ring filled up with newcomers, the cars that needed to leave couldn't get out, and the whole junction ground to a halt. Everyone tried to get in first, so nobody got out. This simulator locked up in exactly the same way while I was building it. History repeats itself.</p>
+      <p>Roundabouts are known as safe because of their conflict points. A four-way junction had 32; a roundabout has only 8. What's more, all 8 are where cars moving the same way merge or split. A car being hit side-on at right angles is built out of the design.</p>
+      <p>With no lights, cars hardly stop when it's quiet. But once the traffic grows and the gaps in the ring vanish, the queue suddenly lengthens. Drivers who leave without indicating kindly bring that moment forward.</p>
+    </details>
+
+    <details><summary>Two-lane roundabout</summary>
+      <figure><img src="img/roundabout2.webp" alt="Two-lane roundabout" width="720" height="720" loading="lazy"></figure>
+      <p>A single-lane roundabout widened to two lanes. There are two lanes on the ring and two on each entry, so two cars can go in at once. Naturally, it handles more cars.</p>
+      <p>But adding a lane brings two problems. First, a car going round in the inner lane has to cross the outer lane to leave. That's one more place to collide. Second, some cars change lanes on the ring. Fortuijn, the Dutch traffic engineer who designed the turbo roundabout described below, also pointed out that two-lane roundabouts, for all their capacity, let cars through at higher speeds.</p>
+      <p>Drivers read the dashed line between the two lanes in different ways. To some it's a line never to be crossed; to others, a suggestion. Turn up the share of aggressive drivers and see for yourself how many views a single dashed line can inspire.</p>
+    </details>
+
+    <details><summary>Turbo roundabout</summary>
+      <figure><img src="img/turbo-lanes.webp" alt="How the lanes of a turbo roundabout divide" width="720" height="720" loading="lazy"><figcaption>The paths of cars coming in from the west. <span class="c-org">Orange</span> came in by the right-hand lane, <span class="c-cyan">cyan</span> by the left-hand lane. Each follows the lane it chose all the way through, and the two paths never meet on the ring.</figcaption></figure>
+      <p>A roundabout designed in the Netherlands to fix the problems of the two-lane roundabout we've just seen. It was devised in 1996 by Fortuijn at Delft University of Technology, and the first one was built in 2000.</p>
+      <p>The idea is simple. If changing lanes on the ring is the problem, make it impossible. A turbo roundabout puts a low kerb between the two lanes, so the lane you chose can't be left while you're on the ring. And it draws the lanes as a spiral rather than a circle, so following the inner lane leads you to the exit without crossing the outer lane.</p>
+      <p>Making the spiral is surprisingly simple: join two half-circles whose centres are offset by one lane width (3.5 m). Within each half, every line is an ordinary circle. But as you pass the point where the two halves meet, the centre changes, and the inner lane becomes the outer lane. So a car that has followed the inner lane for half a turn finds itself in the outer lane without ever turning the wheel. The two steps at the edge of the island and the kerb that curves out towards the exit all come from this offset.</p>
+      <p>In return, drivers must decide before they go in. Which lane to take at the entry depends on which exit they want, and once inside they can't change their minds. The kerb keeps that decision for them. Very firmly.</p>
+      <p>The turbo roundabout in this simulator has its main road running east–west. Only the main-road exits have two lanes; the side-road exits have one. When the main road is busy, the turbo handles 15 to 20% more cars than the two-lane roundabout. Put it next to a two-lane roundabout and turn up the aggressive drivers. You'll see what happens to near misses where there's simply no room to cut in.</p>
+    </details>
+
+    <details><summary>Diamond interchange</summary>
+      <figure><img src="img/diamond.webp" alt="Diamond interchange" width="720" height="720" loading="lazy"></figure>
+      <p>From here on, the roads cross one above the other. In a diamond interchange the motorway runs over the local road on a bridge. To get off or on, cars use slip roads (ramps). The four ramps meet the local road on either side of the motorway, and seen from above they form a diamond, hence the name.</p>
+      <p>Motorway traffic carries on with no lights; there are lights only at the two places where the ramps meet the local road. It's simple and takes up little land. You can also choose versions where those two places have stop signs or small roundabouts instead of lights.</p>
+      <p>Its weakness is that the two junctions sit close together. When the queue at one grows long, it blocks the other one, the cars coming down the ramp back up, and in the end the queue can reach the motorway itself. The drivers on the motorway are always the last to find out.</p>
+      <p>On interchanges, the control panel's "Show level" lets you fade out the upper or lower level. Use it when you're curious what's going on under the bridge.</p>
+    </details>
+
+    <details><summary>Cloverleaf interchange</summary>
+      <figure><img src="img/clover.webp" alt="Cloverleaf interchange" width="720" height="720" loading="lazy"></figure>
+      <p>An interchange that handles every direction without a single traffic light. The secret is the looped ramps in the four corners. From above, the four loops look like a four-leaf clover, hence the name.</p>
+      <p>Its way of turning left is fun. At an ordinary junction a left turn has to cross the oncoming traffic, but a cloverleaf doesn't need to. You first peel off to the right, go 270 degrees round a loop, and then merge in the direction you want. To go left, turn right three times.</p>
+      <p>Its weakness is the weaving section. Cars coming off a loop onto the motorway and cars leaving the motorway for the very next loop have to swap lanes within a short stretch. That's fine when traffic is light, but as it grows this becomes the bottleneck. Choose "Cloverleaf + C-D roads" from the junction list, and a separate road alongside the motorway (a collector-distributor road) moves the weaving off the motorway.</p>
+      <p>The cloverleaf was patented in 1915 by Arthur Hale, a civil engineer from Maryland. America's first cloverleaf opened in 1929 in Woodbridge, New Jersey. In the end it couldn't cope with the growing traffic and was torn down in 2006; it has been rebuilt as a partial cloverleaf that keeps only some of the loops.</p>
+    </details>
+
+    <h2>4. How do the drivers move?</h2>
+    <p>Nobody steers the cars on screen one by one. Every car looks around every tenth of a second and decides what to do next by the rules below. The first four are decisions the drivers make; the last is how the path a car follows is drawn. Each comes with a short explanation first, and the formulas and worked examples are tucked away under "More detail". You don't have to open them. It won't be on the exam. I did study all of it, of course, in case it came up in my project interview. I'd stay up all night learning traffic engineering, of all things.</p>
+
+    <details><summary>Following the car ahead: IDM</summary>
+      <p>Drivers want two things at once. They want to drive at their chosen speed, and they want to keep a safe distance from the car in front. The IDM (Intelligent Driver Model) combines the two wishes in one formula and decides how hard to press the accelerator or the brake right now. It was published in 2000 by Treiber, Hennecke and Helbing in Germany.</p>
+      <p>With a clear road ahead, the driver accelerates hard up to the speed they want. As they close in on the car in front they ease off the accelerator, and when they get too close they brake. If the car in front is slower, they slow down early, even with plenty of distance left. It puts into numbers what people do without thinking when they drive.</p>
+      <p>Drivers have slightly different temperaments too. Car drivers keep a gap of 0.9 to 1.3 seconds behind the car in front; bus and lorry drivers leave a little more, 1.3 to 1.7 seconds. And an IDM driver never runs into the car in front. That's why "Intelligent" is in the name. So to see a crash in this simulator, you have to cause one on purpose. Chapter 5 shows you how.</p>
+      <details class="more"><summary>More detail</summary>
+        <div class="toy" data-toy="idm"></div>
+        <p>The IDM acceleration formula is:</p>
+        <div class="math"><i>v̇</i> = <i>a</i> [ 1 − (<i>v</i> / <i>v</i><sub>0</sub>)<sup>4</sup> − (<i>s</i>* / <i>s</i>)<sup>2</sup> ],&emsp; <i>s</i>* = <i>s</i><sub>0</sub> + <i>vT</i> + <i>v</i> Δ<i>v</i> / (2√(<i>ab</i>))</div>
+        <p>Lots of symbols, but the meaning is simple.</p>
+        <ul>
+          <li>v is my speed now, v₀ the speed I want to drive at, a the most acceleration my car can manage, and b how hard I'm comfortable braking.</li>
+          <li>s is the gap to the car in front, and Δv is my speed minus its speed. A positive Δv means I'm closing in.</li>
+          <li>s* is the gap I'd like to keep right now: the minimum gap when standing, s₀, plus the distance vT covered in T seconds, plus the extra distance needed if I'm closing in.</li>
+          <li>Inside the brackets, (v/v₀)⁴ is the "nearly at my speed, ease off" part, and (s*/s)² is the "too close, brake" part.</li>
+        </ul>
+        <p>Example 1: driving at the same speed as the car in front. My speed v = 10 m/s, desired speed v₀ = 13.9 m/s, a = 1.5 m/s², b = 2 m/s², s₀ = 2 m, T = 1.2 s, gap s = 20 m, and the car in front also at 10 m/s, so Δv = 0.</p>
+        <ol>
+          <li>Gap I'd like: s* = 2 + 10 × 1.2 + 0 = 14 m</li>
+          <li>Speed term: (10 ÷ 13.9)⁴ = 0.719⁴ ≈ 0.268</li>
+          <li>Gap term: (14 ÷ 20)² = 0.49</li>
+          <li>Acceleration: 1.5 × (1 − 0.268 − 0.49) = 1.5 × 0.242 ≈ +0.36 m/s². There's room in the gap, so I speed up gently.</li>
+        </ol>
+        <p>Example 2: the same, except the car in front is doing only 7 m/s. I'm closing in by 3 m every second, so Δv = 3 m/s.</p>
+        <ol>
+          <li>Extra gap needed because I'm closing in: 10 × 3 ÷ (2 × √(1.5 × 2)) = 30 ÷ 3.46 ≈ 8.66 m</li>
+          <li>Gap I'd like: s* = 2 + 12 + 8.66 = 22.66 m</li>
+          <li>Gap term: (22.66 ÷ 20)² ≈ 1.284</li>
+          <li>Acceleration: 1.5 × (1 − 0.268 − 1.284) ≈ −0.83 m/s². There's still 20 m to go, but I'm closing in, so I brake early.</li>
+        </ol>
+      </details>
+    </details>
+
+    <details><summary>Changing lanes: MOBIL</summary>
+      <p>On a road with several lanes, the next lane sometimes looks less jammed. The grass is always greener. The rule that decides whether to change lanes then is MOBIL, short for Minimizing Overall Braking Induced by Lane changes: keep the total braking caused by lane changes to a minimum. It was published in 2007 by Kesting, Treiber and Helbing.</p>
+      <p>Before changing lanes, a driver weighs two things. First, whether what they gain is bigger than what others lose. Second, whether cutting in would force the car behind in the new lane to brake hard. How much a driver cares about others' losses is set by a single number, the politeness factor. That number is exactly what separates an ordinary driver from an aggressive one.</p>
+      <details class="more"><summary>More detail</summary>
+        <div class="toy" data-toy="mobil"></div>
+        <p>To change lanes, both conditions below must hold. The left one is the incentive condition, the right one the safety condition.</p>
+        <div class="math">(<i>ã</i><sub>c</sub> − <i>a</i><sub>c</sub>) + <i>p</i> [ (<i>ã</i><sub>n</sub> − <i>a</i><sub>n</sub>) + (<i>ã</i><sub>o</sub> − <i>a</i><sub>o</sub>) ] &gt; Δ<i>a</i><sub>th</sub>&emsp;&emsp; <i>ã</i><sub>n</sub> ≥ −<i>b</i><sub>safe</sub></div>
+        <ul>
+          <li>a_c is my acceleration. A tilde (~) means "after the lane change".</li>
+          <li>a_n is the acceleration of the car that would end up behind me in the new lane. If I cut in, it usually loses out.</li>
+          <li>a_o is the acceleration of the car that was behind me in my current lane. When I leave, its way opens up, so it usually gains.</li>
+          <li>p is the politeness factor. At 0 I don't care about others at all; at 1 I treat their loss as my own.</li>
+          <li>Δa_th is the least gain that makes a change worthwhile; the default is 0.1 m/s².</li>
+          <li>b_safe is the hardest braking I'm willing to force on the new car behind.</li>
+        </ul>
+        <p>Say Δa_th = 0.1, and changing lanes raises my acceleration from 0.2 to 1.0 m/s² (a gain of +0.8), drops the new car behind from 0.5 to −3.5 m/s² (a loss of −4.0), and raises the old car behind from 0.0 to 0.4 m/s² (a gain of +0.4). In the same situation, two drivers decide differently.</p>
+        <table>
+          <tr><th></th><th>Ordinary driver (p = 0.5, b_safe = 2)</th><th>Aggressive driver (p = 0, b_safe = 5)</th></tr>
+          <tr><td>Incentive</td><td>0.8 + 0.5 × (−4.0 + 0.4) = −1.0 → below 0.1, fails</td><td>0.8 + 0 = 0.8 → above 0.1, passes</td></tr>
+          <tr><td>Safety</td><td>−3.5 is below −2, fails</td><td>−3.5 is above −5, passes</td></tr>
+          <tr><td>Result</td><td>Stays put</td><td>Cuts in. The car behind brakes at 3.5 m/s²</td></tr>
+        </table>
+        <p>Being rude isn't enough on its own to make someone cut in. Only a driver who ignores others (p = 0) and also doesn't mind forcing them to brake hard (b_safe = 5) actually cuts in.</p>
+        <p>Drivers like the kerb lane. Moving out to the overtaking lane (the left in right-hand traffic, the right in left-hand traffic) adds 0.3 to the least gain needed, and moving back towards the kerb takes 0.3 off. So overtaking mostly happens in the overtaking lane, and a car that has finished overtaking drifts back to the kerb lane as long as it loses nothing. On a roundabout, the value is 0.4, so cars only change lanes for a clear gain. No lane changes happen within 40 m of a stop line, and a car that has just changed lanes won't change again for 4 seconds.</p>
+      </details>
+    </details>
+
+    <details><summary>Going into a gap: gap acceptance</summary>
+      <p>Where a driver has to give way, such as on the side road of a priority junction or at a roundabout entry, they decide for themselves whether to go. To do so they compare two times: how long until the next car with priority gets here, and how long it takes me to get completely clear. If the first is comfortably longer than the second, they go.</p>
+      <p>At a roundabout entry, they check one more thing. The time until the next car on the ring arrives must be longer than a reference time (the critical gap).</p>
+      <p>The first version of this simulator had no such reference. But however long I ran it, the jam at that roundabout near my university from the introduction never appeared. However many cars I sent, the roundabout swallowed them with ease. It performed far too well compared with reality. I puzzled over why for a while, and in the end the problem wasn't the road but the drivers. They darted into any gap that was big enough on paper, even one with zero seconds to spare. Mathematically perfect driving, but people don't drive like that. They wait until a gap looks comfortably big. Gather nothing but perfect drivers, and the junction's results become unrealistically perfect too.</p>
+      <p>So now the reference is a value measured by watching drivers at real roundabouts: 4.7 seconds for a single-lane roundabout, and for a two-lane roundabout 4.9 seconds in the outer lane and 5.5 seconds in the inner lane. A car following the one in front into the same gap also goes in at least 2.5 to 2.7 seconds after it. These values were set so that they match the roundabout capacity curves in the traffic engineering textbook (HCM).</p>
+      <p>The reference differs a little from driver to driver. Each time a car is created, its driver's temperament is drawn at random. Car drivers vary from accepting gaps 0.4 seconds shorter than the reference to waiting for gaps 0.5 seconds longer; bus and lorry drivers wait for gaps 0.2 to 0.8 seconds longer; aggressive drivers go into gaps 0.6 to 1 second shorter. On top of that, the "Accepted gap" slider in the advanced settings shifts the reference for every driver at once.</p>
+      <p>Two touches of realism have been added. First, a driver who has stopped doesn't move off the instant a gap appears. The gap has to keep looking fine for 1 second before they go: a reaction time to make sure it's a real gap. At a roundabout entry, drivers are half ready from watching the cars on the ring, so 0.5 seconds is enough.</p>
+      <p>Second, a driver waiting at a roundabout entry doesn't know where the cars on the ring will leave. So they treat any car that isn't indicating as one that will keep going round, even if it's actually about to leave right in front of them. Indicators are the only way to tell, and by default only 30% of drivers use them. Aggressive drivers never do.</p>
+      <details class="more"><summary>More detail</summary>
+        <div class="toy" data-toy="gap"></div>
+        <p>Picture a car (4.5 m long, top acceleration 1.5 m/s²) stopped at the line that has to cross the main road. The stretch where it could meet main-road traffic starts 2 m in front of it and is 3 m long.</p>
+        <ol>
+          <li>Distance to clear: 2 m to the stretch + 3 m of stretch + 4.5 m of car + 0.5 m to spare = 10 m. The tail of the car has to leave the stretch too, so the car's length is added.</li>
+          <li>Time to cover 10 m from standing: √(2 × 10 ÷ 1.5) = √13.3 ≈ 3.65 s</li>
+          <li>Margin: 0.5 × (mean accepted gap 2.0 s × this driver's factor 1.0) + 0.5 = 1.5 s</li>
+          <li>So it can only go if the main-road car arrives later than 3.65 + 1.5 = 5.15 s.</li>
+        </ol>
+        <p>If a main-road car doing 10 m/s is 40 m away, it arrives in 4 seconds, so our driver waits. At 60 m, they still wait. At first it's 6 seconds and looks fine, but after the 1-second reaction time the car has come to 50 m, which is 5 seconds, shorter than 5.15. At 70 m, there's still 60 m, or 6 seconds, left after 1 second, so they go.</p>
+        <p>The driver factor is set for each driver, between 0.8 and 1.25 for cars and between 1.1 and 1.4 for buses and lorries. The bigger the vehicle, the bigger the gap it waits for.</p>
+        <p>At a roundabout entry, the reference isn't used as it is: it's compared after taking off 1.5 seconds. Real drivers judge the gap while rolling up, but cars in this simulator come to a full stop at the line and then pull away. To make up for it, they pull away 1.5 times harder than usual. Both values were set so that entry capacity matches the HCM curves.</p>
+      </details>
+    </details>
+
+    <details><summary>Amber lights and the dilemma zone</summary>
+      <p>The moment the light turns amber, a driver near the stop line has to decide. Stopping means braking unreasonably hard; going on risks getting caught by the red. The stretch where neither choice feels right is called the dilemma zone.</p>
+      <p>Drivers in this simulator follow one rule: "stop if you can stop comfortably, otherwise go." In real life, plenty of drivers remember only the "otherwise go" part.</p>
+      <details class="more"><summary>More detail</summary>
+        <div class="toy" data-toy="dilemma"></div>
+        <p>The ordinary drivers in this simulator drive at 45 to 55 km/h, so they almost never meet a dilemma zone. The aggressive drivers, at 58 to 65 km/h, get right up to its edge.</p>
+        <p>To stop exactly at a stop line d ahead from speed v, a car has to brake this hard:</p>
+        <div class="math"><i>b</i><sub>need</sub> = <i>v</i><sup>2</sup> / (2<i>d</i>)</div>
+        <p>Driving at 50 km/h (13.9 m/s) and seeing the amber 25 m before the stop line, the braking needed is 13.9² ÷ (2 × 25) = 193.2 ÷ 50 = 3.86 m/s². The simulator treats 3.0 m/s² as the limit for stopping comfortably, so this driver carries on.</p>
+        <p>At the same speed with the stop line 40 m ahead, it's 193.2 ÷ 80 = 2.42 m/s², below 3.0, so they stop.</p>
+        <p>Even a car that went in late can clear the junction during the 2 seconds of all-red that follow.</p>
+      </details>
+    </details>
+
+    <details><summary>The path a car follows: Bézier curves</summary>
+      <p>The path a car takes when it turns inside a junction is a smooth curve the computer drew in advance. That curve is a Bézier curve. If you've ever drawn a curve with the pen tool in Photoshop or Illustrator, you've already used one.</p>
+      <p>Four points fix one curve. The two end points are where the curve starts and finishes. The two middle points are handles that set which way the curve leaves each end. Line the handles up with the road, and the straight lane flows into the turn without a kink.</p>
+      <p>The first person to use this curve in car design was de Casteljau at the French carmaker Citroën, in 1959. But Citroën kept it a secret. Meanwhile Pierre Bézier, an engineer at the rival Renault, found the same curve independently and made it widely known in the 1960s. Thanks to Citroën guarding the technique so carefully against its rivals, the curve now bears the name of a rival's engineer.</p>
+      <details class="more"><summary>More detail</summary>
+        <div class="toy" data-toy="bezier"></div>
+        <p>The formula below is those three rounds of marking points, written out on one line.</p>
+        <div class="math"><i>B</i>(<i>t</i>) = (1−<i>t</i>)<sup>3</sup> <i>P</i><sub>0</sub> + 3(1−<i>t</i>)<sup>2</sup><i>t</i> <i>P</i><sub>1</sub> + 3(1−<i>t</i>)<i>t</i><sup>2</sup> <i>P</i><sub>2</sub> + <i>t</i><sup>3</sup> <i>P</i><sub>3</sub>,&emsp; 0 ≤ <i>t</i> ≤ 1</div>
+        <p>t is how far along the curve you are. At t = 0 you're at the start P₀, at t = 1 at the end P₃, and in between at a blend of the four points. The curve leaves P₀ heading towards P₁ and arrives at P₃ coming from the direction of P₂.</p>
+        <p>For example, take a car heading north that turns right to go east. Units are metres; x points east and y north.</p>
+        <ol>
+          <li>P₀ = (0, 0) is the stop line and P₁ = (0, 5) is 5 m north of it. The two points line up northwards, so the car sets off in the direction it was already going.</li>
+          <li>P₂ = (5, 10) and P₃ = (10, 10) line up eastwards, so the car arrives facing east.</li>
+          <li>At the halfway point (t = 0.5) the four points are weighted 0.125, 0.375, 0.375 and 0.125.</li>
+          <li>x = 0.375 × 5 + 0.125 × 10 = 3.125, y = 0.375 × 5 + 0.375 × 10 + 0.125 × 10 = 6.875</li>
+          <li>So the midpoint of the turn is (3.125, 6.875).</li>
+        </ol>
+        <p>Once the path is fixed, the simulator also has to decide how fast it can be driven. The tighter the curve, the slower a car must go. The simulator accepts up to 2.8 m/s² of sideways push in a bend (lateral acceleration) and works out a speed limit from that. r is the radius of the curve.</p>
+        <div class="math"><i>v</i><sub>max</sub> = √(<i>a</i><sub>lat</sub> · <i>r</i>)</div>
+        <ul>
+          <li>Radius 10 m: √(2.8 × 10) = √28 ≈ 5.3 m/s, about 19 km/h</li>
+          <li>Radius 18 m: √(2.8 × 18) = √50.4 ≈ 7.1 m/s, about 26 km/h</li>
+        </ul>
+        <p>The radius comes from the circle through three neighbouring points on the path, and the tightest value along the whole path is used. However tight the curve, though, the limit never drops below 3 m/s.</p>
+      </details>
+    </details>
+
+    <h2>5. Aggressive drivers</h2>
+    <p>The drivers described so far are all rather well mannered. But the road isn't full of people like that. Raise the "Aggressive drivers" slider and that share of the cars starts bending the rules. The slider goes from 0% to 30%. At 0% it's a simulation; at 30% it's a documentary.</p>
+    <p>A car chosen as an aggressive driver does all seven of the things below. You've probably seen every one of them somewhere. Perhaps from the driver's seat.</p>
+    <ol>
+      <li><b>Tailgating</b>: drives right on the tail of the car in front. Where an ordinary driver keeps a gap of 0.9 to 1.3 seconds, it keeps only 0.5 to 0.8. It must be curious about what's in the boot.</li>
+      <li><b>Forcing in</b>: changes lanes even into gaps where the car behind has to brake hard. The very driver from the MOBIL table in chapter 4.</li>
+      <li><b>Queue jumping</b>: if four or more cars are queuing in its lane, it shoots ahead in the empty left-turn lane next door, then forces its way back into its own lane 15 m before the stop line. The four cars in the queue lose a little faith in humanity.</li>
+      <li><b>Pushing in</b>: at roundabouts and priority junctions, it takes narrow gaps an ordinary driver would have waited out. The car with priority has no choice but to brake for it. Its philosophy: giving way is something you receive, not something you do.</li>
+      <li><b>Rolling stops</b>: at the stop line of a priority junction it never comes to a full stop and just rolls on through. In its dictionary, STOP is a suggestion.</li>
+      <li><b>Running ambers and reds</b>: goes through on amber even when it could stop comfortably, and goes through on red too if the red came on less than a second ago. To these drivers, amber doesn't mean "stop if you can". It means "floor it".</li>
+      <li><b>Blocking the box</b>: drives into the junction even when there's no room for it on the far side. It gets stuck in the middle and blocks the cars that set off on the next green. It's stuck, everyone else is stuck. Fair, at least.</li>
+    </ol>
+    <p>On top of that, aggressive drivers need only 0.3 seconds to pull away into a gap. They never use their indicators. They think indicators are an optional extra.</p>
+    <p>Aggressive drivers are marked with a pink outline. The moment they force in, jump the queue or run a light, the outline flashes and a "!" appears over the car, and if that makes another car have a near miss, a yellow ring spreads out at the spot. It's there so you can see at a glance who caused what and who got the fright. You can switch it off with "Mark aggressive drivers" in the settings. Real life has no such option.</p>
+
+    <details><summary>How near misses are counted</summary>
+      <p>With the default settings, cars never actually collide. However suddenly someone cuts in, the car behind somehow avoids it by braking hard. That's not good driving; it's the IDM from chapter 4. Instead, the simulator counts every moment when cars very nearly collided.</p>
+      <p>The yardstick is TTC (time to collision): how many seconds until the two cars would collide if both kept their current speeds. When it drops below 1.5 seconds, that counts as one near miss. The tool the US Federal Highway Administration (FHWA) uses to judge the safety of traffic simulations (SSAM) picks out dangerous moments the same way. One incident between the same two cars counts only once.</p>
+      <details class="more"><summary>More detail</summary>
+        <div class="math">TTC = gap to the car in front / (my speed − its speed)</div>
+        <p>It's only worked out when I'm at least 3 m/s faster than the car in front. Rolling slowly up to the back of a queue isn't a dangerous moment.</p>
+        <p>For example, if I'm doing 15 m/s and a car that cut in front of me is doing 7 m/s, we're closing in by 8 m every second.</p>
+        <ul>
+          <li>With a 15 m gap to the car that cut in, TTC = 15 ÷ 8 = 1.875 s, so it isn't a near miss.</li>
+          <li>With a 9 m gap, TTC = 9 ÷ 8 = 1.125 s, so it's one near miss.</li>
+        </ul>
+      </details>
+    </details>
+
+    <details><summary>Crash chance</summary>
+      <p>Raise "Crash chance" in the advanced settings, and every near miss becomes a real crash with that probability: the driver behind fails to react for 2 seconds and really does hit the car in front. At 10%, one near miss in ten, so the junction with more near misses also has more crashes. Set it to 0 and things stop at near misses, as before.</p>
+      <p>The cars involved stand where they are for 3 minutes with their hazard lights on, blocking the lane. On screen a red outline flashes, with a warning triangle above it. The cars behind go round if the next lane is free and wait if there's no way round. You can watch the jam spread back from there.</p>
+      <p>If you want to see a crash right away, press "One crash". In both panels, the next near miss becomes a crash whatever the chance. Press it again while waiting to cancel.</p>
+      <p>The drivers involved are believed to get out straight after the crash and debate whose fault it was. That part hasn't been simulated. Even computers don't like calculations that never finish.</p>
+    </details>
+
+    <h2>6. What this simulator doesn't know</h2>
+    <p>This simulator was made to compare what changes when you change the shape of a junction. It can't predict how many seconds your local crossroads will actually be jammed. Here, honestly, is what real life has and this simulator leaves out.</p>
+    <ul>
+      <li><b>Pedestrians and cyclists</b>: none. At a real roundabout, a single car stopped at a zebra crossing on an exit can hold up the whole ring.</li>
+      <li><b>Motorbikes</b>: none. In cities full of motorbikes weaving between cars, the traffic behaves quite differently.</li>
+      <li><b>Rerouting</b>: cars only go to the destination they started with. However jammed it gets ahead, they never take another road. It's a world without satnavs.</li>
+      <li><b>Surrounding roads</b>: each junction stands alone. Its lights aren't coordinated with the next junction's, and the roads cars leave by are always empty.</li>
+      <li><b>Weather and time of day</b>: no rainy days, no nights, no slippery roads. In here it's always a clear afternoon.</li>
+      <li><b>Assumed values</b>: the roundabout critical gaps come from measurements of real drivers. But the rest, such as 30% of drivers using indicators, a 1-second reaction time and a 2-second accepted gap, weren't measured in the field; they're just plausible choices. You can change all of them in the advanced settings.</li>
+      <li><b>Validation</b>: the results have been checked against the textbook (HCM) capacity formulas, but never against data measured at real junctions.</li>
+      <li><b>Aggressive driving</b>: real aggressive driving has been boiled down to seven behaviours. Real drivers are far more creative.</li>
+    </ul>
+    <p>Finally, nobody in this simulator looks at their phone while driving. That is the most unrealistic assumption on this site.</p>
+
+    <details class="src"><summary>Sources</summary>
+      <ul>
+        <li>Give-way rule at roundabouts, 1966: <a href="https://api.parliament.uk/historic-hansard/written_answers/1966/nov/02/roundabouts-give-way-rule" target="_blank" rel="noopener">Hansard, 2 November 1966</a></li>
+        <li>Roundabouts locking up before the rule: <a href="https://www.roads.org.uk/articles/roundabouts/taming-streets" target="_blank" rel="noopener">roads.org.uk, Taming streets</a></li>
+        <li>32 conflict points against 8: <a href="https://webarchive.library.unt.edu/web/20161101052211/http://safety.fhwa.dot.gov/intersection/roundabouts" target="_blank" rel="noopener">FHWA Roundabouts (archived)</a>, <a href="https://iowadot.gov/media/12697/download" target="_blank" rel="noopener">Iowa DOT ICE Guidance</a></li>
+        <li>Turbo roundabout devised in 1996: <a href="https://international.fhwa.dot.gov/programs/tbp/docs/35976_FHWA_HPIP_Turbo_Roundabout_Factsheet_v05_Release_508.pdf" target="_blank" rel="noopener">FHWA Turbo Roundabout Factsheet</a></li>
+        <li>First turbo roundabout, 2000: <a href="https://turboroundabout.com/turbo-roundabout.html" target="_blank" rel="noopener">turboroundabout.com</a></li>
+        <li>Higher speeds through two-lane roundabouts: <a href="https://swov.nl/node/156409" target="_blank" rel="noopener">SWOV, Fortuijn — Turbo roundabouts: design principles and safety performance</a></li>
+        <li>The first traffic light and its explosion: <a href="https://en.wikipedia.org/wiki/History_of_traffic_lights" target="_blank" rel="noopener">Wikipedia, History of traffic lights</a></li>
+        <li>The cloverleaf patent and Woodbridge: <a href="https://transportationhistory.org/2024/05/24/1915-a-pioneering-development-in-highway-design" target="_blank" rel="noopener">Transportation History, 24 May 1915</a>, <a href="https://www.hmdb.org/m.asp?m=126308" target="_blank" rel="noopener">HMdb, Woodbridge Cloverleaf</a></li>
+        <li>IDM: <a href="https://arxiv.org/abs/cond-mat/0002177" target="_blank" rel="noopener">Treiber, Hennecke, Helbing (2000), arXiv</a></li>
+        <li>MOBIL: <a href="https://fis.tu-dresden.de/portal/en/publications/modeling-lanechanging-decisions-with-mobil(ba8d3782-d462-4da9-90c8-da96007748f4).html" target="_blank" rel="noopener">Treiber &amp; Kesting, Modeling lane-changing decisions with MOBIL</a></li>
+        <li>TTC threshold of 1.5 s: <a href="https://www.fhwa.dot.gov/publications/research/safety/08051/05a.cfm" target="_blank" rel="noopener">FHWA SSAM Final Report</a></li>
+        <li>Bézier curves and de Casteljau: <a href="https://en.wikipedia.org/wiki/B%C3%A9zier_curve" target="_blank" rel="noopener">Wikipedia, Bézier curve</a>, <a href="https://cris.unibo.it/retrieve/bb078320-33fa-4f7f-b175-14d2f4cff26c/2025-03-07_Editorial_SI_PdC.pdf" target="_blank" rel="noopener">Citroën's secrecy (University of Bologna editorial)</a></li>
+      </ul>
+    </details>
+   </div>
+  </section>
+</main>
+
+<footer class="wrap" data-i18n="footer"></footer>
+
+<script type="module" src="js/app.js"></script>
+<div id="tip" hidden></div>
+</body>
+</html>
