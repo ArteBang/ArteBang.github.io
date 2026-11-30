@@ -839,6 +839,11 @@ function applyLang(next) {
   refreshAll(); updateLoading(); updateCharts(); radioRelang();
 }
 document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+// the advanced settings open and close (a button, not <details>: Safari would not open that one)
+$("advSum").addEventListener("click", () => {
+  const box = $("adv"), open = box.hidden;
+  box.hidden = !open; $("advSum").setAttribute("aria-expanded", String(open));
+});
 // "the manual is further down": a smooth scroll to it
 document.querySelectorAll(".mlink").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); $("explain").scrollIntoView({ behavior: "smooth" }); }));
 
