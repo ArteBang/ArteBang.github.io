@@ -3,10 +3,10 @@
 // The image is drawn in the canonical (left-hand traffic) frame; right-hand
 // traffic flips it horizontally together with everything else on the panel.
 
-import { V2, add, sub, mul, mag, unit, leftOf, dot, cross, bezier, arc, distToPolyline, Lane, Rng, PI, clamp } from "./geom.js?v=7d7";
-import { LaneKind as K, armDir } from "./network.js?v=7d7";
+import { V2, add, sub, mul, mag, unit, leftOf, dot, cross, bezier, arc, distToPolyline, Lane, Rng, PI, clamp } from "./geom.js?v=7d8";
+import { LaneKind as K, armDir } from "./network.js?v=7d8";
 import { mk, mix, mulc, rgbi, clamp01, sstep, rnd, fbm, Img, sdSeg, sdBoxSeg, sdRoundBox,
-         insidePoly, sdPoly, drawVehicleInto } from "./paint.js?v=7d7";
+         insidePoly, sdPoly, drawVehicleInto } from "./paint.js?v=7d8";
 
 export const SUNX = 0.45, SUNY = 0.55;   // shadow offset per metre of height (sun to the upper left)
 

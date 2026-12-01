@@ -342,11 +342,8 @@
     .ctrl #basic { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; align-content: start; }
     .ctrl #basic > .note, .ctrl #basic > .wide { grid-column: 1 / -1; }
     .ctrl #basic > .row { align-content: start; }   /* (A and B side by side: both from the top) */
-    /* the panels and the radio fit on the screen above the drawer; the page clicks into place there
-       (the browser's own snap: our hand-made one sometimes landed in the wrong place) */
-    html { scroll-snap-type: y proximity; }
-    header.wrap { scroll-snap-align: start; }
-    #stage:not(.fs) #radioBar { scroll-snap-align: end; scroll-margin-bottom: calc(var(--peek, 118px) + 8px); }   /* (the radio's bottom edge lands just above the drawer) */
+    /* the panels and the radio fit on the screen above the drawer. (No scroll snap: a hand-made one
+       sometimes landed in the wrong place, and Safari's own pulled the page back up too eagerly.) */
     #stage { width: 100%; margin: 0 auto;
       max-width: max(640px, calc(2 * (100vh - var(--peek, 118px) - var(--stageX, 120px)) + 14px)); }
   }
@@ -1129,7 +1126,7 @@
 
 <footer class="wrap" data-i18n="footer"></footer>
 
-<script type="module" src="js/app.js?v=7d7"></script>
+<script type="module" src="js/app.js?v=7d8"></script>
 <div id="tip" hidden></div>
 </body>
 </html>
