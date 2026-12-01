@@ -1,8 +1,8 @@
 // Web Worker: renders a junction's scenery off the main thread. An interchange gets
 // two images: a coarse one of the whole area and a sharper one of the middle (and a bridge deck).
-import { buildNetwork } from "./network.js?v=7c4";
-import { renderGround, renderDeck, deckPx } from "./ground.js?v=7c4";
-import { defaultLooks } from "./paint.js?v=7c4";
+import { buildNetwork } from "./network.js?v=7c6";
+import { renderGround, renderDeck, deckPx } from "./ground.js?v=7c6";
+import { defaultLooks } from "./paint.js?v=7c6";
 
 const looks = defaultLooks();
 const nCars = looks.filter((l) => l.kind === 0).length;

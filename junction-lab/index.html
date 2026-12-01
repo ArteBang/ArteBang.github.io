@@ -208,12 +208,12 @@
   #radioBar .idle.on { opacity: 1; }
   #radioBar .idle.tip { color: #8d8aa6; }
   /* adverts in a warm yellow; the long corner in green */
-  #radioBar .tx.ad { color: #efbd55; }
+  #radioBar .tx.spot { color: #efbd55; }
   #radioBar .tk[hidden] { display: none; }
   /* the long corner: lines standing still, two rows at most (a longer one is shown in parts, ▸) */
   #radioBar .corner { flex: 1 1 auto; min-width: 0; height: 2.6em; display: flex; align-items: center; word-break: keep-all; color: #55c472; }
   #radioBar .corner .more { color: #6f6c86; }
-  #radioBar .corner.ad { color: #efbd55; }
+  #radioBar .corner.spot { color: #efbd55; }
   #radioBar .corner[hidden] { display: none; }
   #radioBar .corner.in { animation: cornerIn .5s ease-out; }
   @keyframes cornerIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -279,13 +279,13 @@
   details summary { cursor: pointer; color: var(--ink); padding: 6px 12px; list-style: none; border-top: 2px dotted var(--line); }
   details summary::before { content: "▶ "; color: var(--mag); }
   details[open] summary::before { content: "▼ "; }
-  /* the advanced settings: a button and a box rather than <details> (which Safari would not open here) */
-  .advsum { display: block; width: 100%; text-align: left; cursor: pointer; color: var(--ink); background: none; border: 0;
+  /* the advanced settings: a button and a box rather than <details> (and never class/id "adv" or "ad": ad blockers hide those) */
+  .xsetsum { display: block; width: 100%; text-align: left; cursor: pointer; color: var(--ink); background: none; border: 0;
     padding: 6px 12px; border-top: 2px dotted var(--line); font: inherit; }
-  .advsum::before { content: "▶ "; color: var(--mag); }
-  .advsum[aria-expanded="true"]::before { content: "▼ "; }
-  .adv[hidden] { display: none !important; }
-  .adv { padding: 2px 12px 10px; }
+  .xsetsum::before { content: "▶ "; color: var(--mag); }
+  .xsetsum[aria-expanded="true"]::before { content: "▼ "; }
+  .xset[hidden] { display: none !important; }
+  .xset { padding: 2px 12px 10px; }
   .lanerow { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
   .lanerow[hidden], .row[hidden], .btn[hidden] { display: none; }
   .lanerow .k { color: var(--dim); }
@@ -316,9 +316,9 @@
 
   /* ---------- the controls under the panels: side by side in columns ---------- */
   .ctrl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
-  .ctrl h2, .ctrl .advbox, .ctrl .mlink { grid-column: 1 / -1; }
-  .ctrl .advbox .adv { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
-  @media (min-width: 1100px) { .ctrl .advbox .adv { grid-template-columns: 1fr 1fr 1fr; } }
+  .ctrl h2, .ctrl .xsetbox, .ctrl .mlink { grid-column: 1 / -1; }
+  .ctrl .xsetbox .xset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+  @media (min-width: 1100px) { .ctrl .xsetbox .xset { grid-template-columns: 1fr 1fr 1fr; } }
 
   /* ---------- phone ---------- */
   @media (max-width: 699px) {
@@ -347,7 +347,7 @@
     .panel { aspect-ratio: 1 / 1; }
   }
 </style>
-<script>if(/[?&]debug/.test(location.search)){var dbgShow=function(m){var b=document.getElementById("dbg");if(!b){b=document.createElement("pre");b.id="dbg";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:999;margin:0;padding:8px;max-height:40vh;overflow:auto;background:#300;color:#fff;font:12px monospace;white-space:pre-wrap;pointer-events:none";(document.body||document.documentElement).appendChild(b);}b.textContent+=m+"\n";};addEventListener("error",function(e){if(e.message)dbgShow("ERR "+e.message+" @ "+(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno);},true);addEventListener("unhandledrejection",function(e){dbgShow("REJ "+(e.reason&&(e.reason.stack||e.reason)));});addEventListener("load",function(){dbgShow("loaded OK · "+navigator.userAgent);});document.addEventListener("click",function(e){if(!e.target.closest||!e.target.closest("#advSum"))return;setTimeout(function(){var a=document.getElementById("adv"),cs=getComputedStyle(a),r=a.getBoundingClientRect(),k=a.children,nh=0,i;for(i=0;i<k.length;i++)if(k[i].hidden||getComputedStyle(k[i]).display==="none")nh++;var f=k[0],fr=f&&f.getBoundingClientRect(),fs=f&&getComputedStyle(f),bx=document.getElementById("advBox").getBoundingClientRect(),bs=document.getElementById("basic").getBoundingClientRect();dbgShow("ADV hidden="+a.hidden+" display="+cs.display+" vis="+cs.visibility+" h="+Math.round(r.height)+" w="+Math.round(r.width)+" top="+Math.round(r.top)+" parent="+(a.parentNode&&a.parentNode.id)+" cols="+cs.gridTemplateColumns);dbgShow("ROWS n="+k.length+" hiddenRows="+nh+(f?" first: "+f.className+" display="+fs.display+" h="+Math.round(fr.height)+" w="+Math.round(fr.width)+" text="+(f.textContent||"").slice(0,20):""));dbgShow("BOX h="+Math.round(bx.height)+" · BASIC h="+Math.round(bs.height)+" n="+document.getElementById("basic").children.length);},80);},true);}</script>
+<script>if(/[?&]debug/.test(location.search)){var dbgShow=function(m){var b=document.getElementById("dbg");if(!b){b=document.createElement("pre");b.id="dbg";b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:999;margin:0;padding:8px;max-height:40vh;overflow:auto;background:#300;color:#fff;font:12px monospace;white-space:pre-wrap;pointer-events:none";(document.body||document.documentElement).appendChild(b);}b.textContent+=m+"\n";};addEventListener("error",function(e){if(e.message)dbgShow("ERR "+e.message+" @ "+(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno);},true);addEventListener("unhandledrejection",function(e){dbgShow("REJ "+(e.reason&&(e.reason.stack||e.reason)));});addEventListener("load",function(){dbgShow("loaded OK · "+navigator.userAgent);});}</script>
 </head>
 <body>
 <header class="wrap">
@@ -421,9 +421,9 @@
       <h2 class="first" data-i18n="controls"></h2>
       <div class="group" id="basic"></div>
       <div class="group" id="view"></div>
-      <div class="advbox" id="advBox">
-        <button type="button" class="advsum" id="advSum" aria-expanded="false" aria-controls="adv" data-i18n="advanced" onclick="var a=document.getElementById('adv');a.hidden=!a.hidden;this.setAttribute('aria-expanded',String(!a.hidden))"></button>
-        <div class="adv" id="adv" hidden></div>
+      <div class="xsetbox" id="xsetBox">
+        <button type="button" class="xsetsum" id="xsetSum" aria-expanded="false" aria-controls="xset" data-i18n="advanced" onclick="var a=document.getElementById('xset');a.hidden=!a.hidden;this.setAttribute('aria-expanded',String(!a.hidden))"></button>
+        <div class="xset" id="xset" hidden></div>
       </div>
     </aside>
   </div>
@@ -1102,7 +1102,7 @@
 
 <footer class="wrap" data-i18n="footer"></footer>
 
-<script type="module" src="js/app.js?v=7c4"></script>
+<script type="module" src="js/app.js?v=7c6"></script>
 <div id="tip" hidden></div>
 </body>
 </html>

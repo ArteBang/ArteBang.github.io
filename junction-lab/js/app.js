@@ -1,13 +1,13 @@
 // Junction Lab page: two panels, controls, charts. Stage 1 of the upgrade
 // (port of the C++ signal / roundabout simulator, responsive layout, drive side).
 
-import { Pair, defaultParams, losLetter, DT } from "./sim.js?v=7c4";
-import { Sound } from "./audio.js?v=7c4";
-import { Radio, Announcer } from "./radio.js?v=7c4";
-import { buildSprites, drawPanel, drawArmLabels, drawStats, PanelView, DEST_COL } from "./draw.js?v=7c4";
-import { clamp } from "./geom.js?v=7c4";
-import { renderExplainFigs } from "./explainfig.js?v=7c4";
-import { initExplainToys } from "./explaintoys.js?v=7c4";
+import { Pair, defaultParams, losLetter, DT } from "./sim.js?v=7c6";
+import { Sound } from "./audio.js?v=7c6";
+import { Radio, Announcer } from "./radio.js?v=7c6";
+import { buildSprites, drawPanel, drawArmLabels, drawStats, PanelView, DEST_COL } from "./draw.js?v=7c6";
+import { clamp } from "./geom.js?v=7c6";
+import { renderExplainFigs } from "./explainfig.js?v=7c6";
+import { initExplainToys } from "./explaintoys.js?v=7c6";
 
 const GROUND_K = 6, GROUND_W = 960;       // 160 m x 160 m of fine scenery around a junction
 // (flat junctions) a coarse image under it reaching to the ends of the 250 m arms, so a panel
@@ -18,7 +18,7 @@ const FLAT_GROUND = [{ k: GROUND_K, W: GROUND_W, lhalf: 300, idx: 1 }, { k: 3, W
 const IC_GROUND = [{ k: 4, W: 1360, lhalf: 460, idx: 1 }, { k: 8, deck: true, idx: 2 }, { k: 1.5, W: 1380, lhalf: 460, idx: 0 }];
 const VIEW_SPAN = 110, IC_SPAN = 400;      // metres across the shorter side at the default zoom
 const SPEEDS = [1, 2, 4, 8, 16, 32];
-import { TYPES, isRingType, isSignalType, signalLanesOf, isInterchange } from "./network.js?v=7c4";
+import { TYPES, isRingType, isSignalType, signalLanesOf, isInterchange } from "./network.js?v=7c6";
 const BASE_TYPES = ["signal", "stop", "roundabout", "roundabout2", "turbo"];   // what the menu lists
 const IC_TYPES = ["diamond", "diamondStop", "diamondRbt", "clover", "cloverCD"];
 
@@ -265,7 +265,7 @@ const sprites = buildSprites();
 const groundCache = new Map(), groundPending = new Set();
 let worker = null;
 try {
-  worker = new Worker(new URL("./ground-worker.js?v=7c4", import.meta.url), { type: "module" });
+  worker = new Worker(new URL("./ground-worker.js?v=7c6", import.meta.url), { type: "module" });
   worker.onmessage = (e) => storeGround(e.data);
   worker.onerror = () => { worker = null; };
 } catch (e) { worker = null; }
@@ -293,10 +293,10 @@ function requestGround(sim) {
     const m = { ...msg, specs: [{ ...sp, n: specs.length }] };
     if (i === 0) worker.postMessage(m); else setTimeout(() => worker && worker.postMessage(m), 0);
   });
-  else import("./ground.js?v=7c4").then(async ({ renderGround }) => {   // fallback: paint on the main thread
-    const { buildNetwork } = await import("./network.js?v=7c4");
+  else import("./ground.js?v=7c6").then(async ({ renderGround }) => {   // fallback: paint on the main thread
+    const { buildNetwork } = await import("./network.js?v=7c6");
     const net = buildNetwork(msg.type, P);
-    const { renderDeck, deckPx } = await import("./ground.js?v=7c4");
+    const { renderDeck, deckPx } = await import("./ground.js?v=7c6");
     specs.forEach((sp, i) => setTimeout(() => {
       const W = sp.deck ? deckPx(net, sp.k) : sp.W;
       storeGround({ key, W, half: W / (2 * sp.k), idx: sp.idx, deck: !!sp.deck, n: specs.length,
@@ -646,7 +646,7 @@ function buildControls() {
     (() => { const l = el("label"); refreshers.push(() => { l.textContent = T().glossaryLbl; }); return tip(el("div", { class: "row full" }, [l]), "glossary"); })(),
   );
 
-  const adv = $("adv");
+  const adv = $("xset");
   // per-arm demand, listed N E S W as shown on screen
   for (let d = 0; d < 4; d++) {
     const arm = () => dispOf(d);   // dispOf is its own inverse
@@ -949,7 +949,7 @@ const announcer = new Announcer({
 const TICK = 70, BREATH = [10, 18];   // px a second; s between two lines (at random)
 const ticker = { items: [], last: 0, nextAt: 0 };
 function tickerAdd(text, link, x, ad) {
-  const tx = el("span", { class: ad ? "tx ad" : "tx" });
+  const tx = el("span", { class: ad ? "tx spot" : "tx" });
   tx.append(el("span", { class: "sep", text: "◆" }));
   tx.append(document.createTextNode(text));
   if (link) { tx.append(" "); tx.append(el("a", { href: link, target: "_blank", rel: "noopener", text: "▶" })); }
@@ -1002,7 +1002,7 @@ function runCorner(next, go) {
     if (!parts.length) {
       if (k >= lines.length) { endCorner(); go(); return; }
       const L = lines[k++];
-      box.classList.toggle("ad", !!L.ad); parts = cornerParts(L, box);
+      box.classList.toggle("spot", !!L.ad); parts = cornerParts(L, box);
     }
     const P = parts.shift();
     fillCorner(box, P.text, P.links, P.more);
