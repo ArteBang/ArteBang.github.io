@@ -335,6 +335,15 @@ const TOYS = [
     thumbImg: "junction-lab/img/thumb.jpg",
   },
   {
+    title: { en: "Pour Exactly Half", ko: "물 반 따르기" },
+    desc: {
+      en: "Pour exactly half into strangely shaped bottles. You get one shot.",
+      ko: "이상하게 생긴 병에 정확히 반만 따르세요. 기회는 한 번.",
+    },
+    tags: ["game", "party"], href: "half-pour/",
+    thumbImg: "half-pour/img/thumb.jpg",
+  },
+  {
     title: { en: "Sliding Puzzle", ko: "슬라이딩 퍼즐" },
     desc: {
       en: "Slide the tiles back in order on a 3×3, 4×4 or 5×5 board. Beat your best time.",
@@ -939,6 +948,7 @@ const TAG_NAMES = {
   game: { en: "game", ko: "게임" },
   math: { en: "math", ko: "수학" },
   visual: { en: "visual", ko: "시각화" },
+  party: { en: "party", ko: "파티" },
 };
 const tagName = (tag) => (TAG_NAMES[tag] ? TAG_NAMES[tag][lang] : tag);
 

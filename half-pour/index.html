@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pour Exactly Half · ARTE_BANG</title>
+<meta name="description" content="Pour exactly half into strangely shaped bottles. One shot only.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+  /* 슬라이딩 퍼즐과 같은 픽셀 UI: 모서리가 깎인 테두리 + 아래로 떨어지는 검은 그림자 */
+  :root {
+    --bg: #07060d; --panel: #110e1f; --line: #3a3260; --ink: #e8e6f5; --dim: #8a84a8;
+    --cyan: #22f2ff; --mag: #ff2bd6; --yel: #ffe14a; --org: #ffa300; --red: #ff3d6e;
+    --display: "VT323", "Courier New", monospace;
+    --body: "Galmuri11", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;   /* 갈무리가 안 불러와지면 고딕으로 (기본 monospace는 윈도우에서 바탕체가 됨) */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--ink); font-family: var(--body); font-size: 11px; line-height: 1.8;
+    background-image: radial-gradient(#16132a 1px, transparent 1.2px); background-size: 8px 8px;
+    -webkit-font-smoothing: none;
+  }
+  html[lang="ko"] body { word-break: keep-all; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+  .px { background: var(--panel); box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line), 0 6px 0 0 #000; }
+
+  header.wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 8px; gap: 12px; }
+  .home { font-family: var(--display); font-size: 26px; text-decoration: none; line-height: 1; }
+  .home .a { color: var(--cyan); } .home .b { color: var(--mag); }
+  .home:hover .a, .home:hover .b { color: var(--yel); }
+  .right { display: flex; gap: 14px; align-items: center; }
+  button { font-family: var(--body); font-size: 11px; line-height: 1.8; cursor: pointer; }
+  .btn, .lang button {
+    color: var(--dim); padding: 1px 8px; position: relative; top: 0; border: 0; background: var(--panel);
+    box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line);
+  }
+  .btn:hover, .lang button:hover { color: var(--ink); }
+  .btn[aria-pressed="true"] { background: var(--yel); color: #05040a; box-shadow: 0 -2px 0 0 var(--yel), 0 2px 0 0 var(--yel), -2px 0 0 0 var(--yel), 2px 0 0 0 var(--yel); }
+  .lang { display: flex; gap: 10px; }
+  .lang button[aria-pressed="true"] { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag); }
+  .go {
+    font-size: 13px; padding: 3px 14px; color: #05040a; background: var(--mag); border: 0; position: relative; top: 0;
+    box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag), 0 5px 0 0 #6b1d5c;
+  }
+  .go:active { top: 3px; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag), 0 2px 0 0 #6b1d5c; }
+  .go.alt { background: var(--cyan); box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan), 0 5px 0 0 #0a5d66; }
+
+  h1 { margin: 10px 0 6px; font-family: var(--body); font-weight: 700; font-size: 44px; line-height: 1.1; color: var(--org); text-shadow: 4px 4px 0 #6b1d5c; }
+  @media (max-width: 520px) { h1 { font-size: 33px; text-shadow: 3px 3px 0 #6b1d5c; } }
+  .sub { margin: 0 0 18px; color: var(--dim); }
+  .sub::before { content: "> "; color: var(--mag); }
+
+  .hud { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; color: var(--dim); }
+  .hud b { font-family: var(--display); font-size: 30px; font-weight: 400; color: var(--yel); text-shadow: 2px 2px 0 #5a4a00; }
+  .model { color: var(--cyan); white-space: nowrap; }
+
+  .stage {
+    position: relative; margin: 0 2px; display: grid; place-items: center; padding: 10px 0; overflow: hidden;
+    cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .stage.locked { cursor: default; }
+  #cv { display: block; width: min(360px, 100%, calc((100svh - 260px) * 0.526)); min-width: 220px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  /* 안내 상자: 어두운 속 + 네온 테두리 + 검은 그림자 (슬라이딩 퍼즐의 CLEAR! 배너와 같은 계열) */
+  /* 첫 안내: 노란 말풍선 + 검은 도트 글씨, 위아래로 둥실둥실. 꼬리는 픽셀 계단 모양 */
+  .callout { position: absolute; left: 50%; top: 120px; transform: translate(-50%, -100%); width: max-content; max-width: 94%; pointer-events: none; transition: opacity .2s; z-index: 3; }
+  .callout.off { opacity: 0; }
+  .bubble {
+    position: relative; background: var(--yel); color: #0a0814; text-align: center; padding: 7px 16px 6px;
+    box-shadow: 0 -2px 0 0 #0a0814, 0 2px 0 0 #0a0814, -2px 0 0 0 #0a0814, 2px 0 0 0 #0a0814, 4px 6px 0 0 rgba(0, 0, 0, .55);
+    animation: bob 1.3s ease-in-out infinite alternate;
+  }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+  @media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }
+  .bubble::before, .bubble::after { content: ""; position: absolute; top: 100%; left: 50%; }   /* 꼬리는 아래로 (병 입구를 가리킴) */
+  .bubble::before { width: 16px; height: 11px; margin-left: -8px; background: #0a0814;
+    clip-path: polygon(0 0, 16px 0, 16px 5px, 14px 5px, 14px 8px, 12px 8px, 12px 11px, 4px 11px, 4px 8px, 2px 8px, 2px 5px, 0 5px); }
+  .bubble::after { width: 12px; height: 9px; margin-left: -6px; background: var(--yel);
+    clip-path: polygon(0 0, 12px 0, 12px 3px, 10px 3px, 10px 6px, 8px 6px, 8px 9px, 4px 9px, 4px 6px, 2px 6px, 2px 3px, 0 3px); }
+  .bubble .main { font-family: var(--display); font-size: 26px; line-height: 1.05; }
+  .bubble .once { font-family: var(--display); font-size: 30px; line-height: 1.05; }
+  html[lang="ko"] .bubble .main { font-family: var(--body); font-weight: 700; font-size: 15px; line-height: 1.6; }
+  html[lang="ko"] .bubble .once { font-family: var(--body); font-weight: 700; font-size: 19px; line-height: 1.5; }
+  .bubble .once:empty { display: none; }
+  .shake { animation: shake .34s steps(1, end) 1; }
+  @keyframes shake {
+    0% { transform: translate(-7px, 4px); } 15% { transform: translate(6px, -5px); } 30% { transform: translate(-5px, -2px); }
+    45% { transform: translate(4px, 3px); } 60% { transform: translate(-3px, 1px); } 75% { transform: translate(2px, -1px); } 100% { transform: none; }
+  }
+  /* 커피 김: 무대 전체(캔버스 바깥 배경까지)를 뒤에서 한꺼번에 흐리게 → 경계 사각형이 생기지 않음.
+     그 위로 부드러운 김 덩어리들이 아래에서 위로 피어오름 */
+  .fog { position: absolute; inset: 0; pointer-events: none; z-index: 2; --f: 0; visibility: hidden;
+    background: rgba(205, 200, 222, calc(var(--f) * .16)); }
+  .fog .puff { position: absolute; width: 90%; aspect-ratio: 1.3; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(232, 228, 244, calc(var(--f) * .55)), rgba(232, 228, 244, calc(var(--f) * .25)) 55%, transparent);
+    animation: puffup var(--d) linear infinite; animation-delay: var(--dl); opacity: 0; }
+  @keyframes puffup {
+    0% { transform: translate(-50%, 0) scale(.6); opacity: 0; }
+    20% { opacity: 1; }
+    70% { opacity: .85; }
+    100% { transform: translate(calc(-50% + var(--dx)), -70%) scale(1.25); opacity: 0; }
+  }
+  #fxc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .mk-line.true.roll { box-shadow: 0 -2px 0 0 rgba(255, 43, 214, .35), 0 2px 0 0 rgba(255, 43, 214, .35); height: 4px; }
+  .keys { position: absolute; right: 12px; bottom: 6px; color: #4a4470; pointer-events: none; }
+  @media (hover: none) { .keys { display: none; } }
+
+  /* 결과 선과 이름표: 무대 전체 폭으로 긋고, 이름표는 오른쪽 끝에 */
+  .marks { position: absolute; inset: 0; pointer-events: none; }
+  .mk-line { position: absolute; left: 0; right: 0; height: 2px; opacity: 0; transition: opacity .2s; }
+  .mk-label {
+    position: absolute; right: 12px; opacity: 0; transition: opacity .2s; white-space: nowrap;
+    background: #0a0814; padding: 0 8px; --c: var(--line);
+    box-shadow: 0 -2px 0 0 var(--c), 0 2px 0 0 var(--c), -2px 0 0 0 var(--c), 2px 0 0 0 var(--c), 0 4px 0 0 #000;
+    font-family: var(--display); font-size: 26px; line-height: 1.1;
+  }
+  html[lang="ko"] .mk-label { font-family: var(--body); font-weight: 700; font-size: 15px; line-height: 1.6; }
+  .mk-line.on, .mk-label.on { opacity: 1; }
+  .mk-line.roll, .mk-label.roll { opacity: 1; transition: none; }
+  .mk-label.pop { animation: pop .45s steps(4) 1; transform-origin: right center; }
+  .mk-line.pop { animation: flash .45s steps(3) 1; }
+  @keyframes pop { 0% { transform: scale(1.6); } 100% { transform: none; } }
+  @keyframes flash { 0% { box-shadow: 0 0 0 3px var(--mag); } 100% { box-shadow: none; } }
+  .mk-line.me { background: var(--yel); }
+  .mk-line.true { background: var(--mag); }
+  .mk-line.eye { background: repeating-linear-gradient(90deg, var(--dim) 0 6px, transparent 6px 12px); }
+  .mk-label.me { --c: var(--yel); color: var(--yel); }
+  .mk-label.true { --c: var(--mag); color: var(--mag); }
+  .mk-label.eye { --c: var(--line); color: var(--dim); font-weight: 400; }
+
+  /* 결과 창: 선 세 개가 다 나온 뒤 무대 전체를 반투명하게 덮고, 그 위에 내 % → 점수 → 한마디 → 버튼 순서로 */
+  .verdict {
+    position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center; background: rgba(7, 6, 13, .84); cursor: default;
+    opacity: 0; transition: opacity .35s; pointer-events: none;
+  }
+  .verdict.on { opacity: 1; pointer-events: auto; }
+  .v-cap { color: var(--dim); font-size: 12px; }
+  html[lang="ko"] .v-cap { font-weight: 700; font-size: 14px; }
+  .v-pct { font-family: var(--display); font-size: 58px; line-height: .9; color: var(--yel); text-shadow: 3px 3px 0 #5a4a00; }
+  .v-pct small { font-size: 30px; }
+  /* 50%와의 차이: 적게 부었으면 시안, 많이 부었으면 주황 */
+  .v-diff { margin-top: 6px; min-height: 1.8em; color: var(--dim); font-size: 13px; }
+  html[lang="ko"] .v-diff { font-weight: 700; }
+  .v-diff b { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1; vertical-align: -3px; margin: 0 4px; }
+  .v-diff.under b { color: var(--cyan); }
+  .v-diff.over b { color: var(--org); }
+  .v-diff.exact b { color: var(--yel); }
+  .score { margin-top: 10px; font-family: var(--display); font-size: 104px; line-height: .85; color: var(--cyan); text-shadow: 5px 5px 0 #0a5d66; min-height: 88px; }
+  .score small { font-size: 34px; color: var(--dim); text-shadow: none; margin-left: 6px; }
+  @media (max-width: 520px) { .score { font-size: 88px; } .v-pct { font-size: 50px; } }
+  .perfect { display: inline-block; margin-left: 12px; vertical-align: 14px; font-family: var(--display); font-size: 22px; line-height: 1.1; background: var(--yel); color: #05040a; padding: 0 8px; text-shadow: none; }
+  .comment { margin: 12px 0 0; color: var(--ink); font-size: 13px; min-height: 1.8em; max-width: 30em; }
+  .comment:not(:empty)::before { content: "▶ "; color: var(--yel); }
+  .verdict .go { margin-top: 18px; }
+
+  section.panel { margin: 26px 2px 30px; padding: 0 0 14px; }
+  section.panel h2 { margin: 0 0 10px; padding: 2px 10px; font-size: 11px; font-weight: 400; background: var(--line); color: var(--ink); text-transform: uppercase; }
+  section.panel h2::before { content: "■ "; color: var(--mag); }
+  .panel > :not(h2) { margin-left: 14px; margin-right: 14px; }
+  .total { font-family: var(--display); font-size: 72px; line-height: .9; color: var(--yel); text-shadow: 3px 3px 0 #5a4a00; }
+  .total small { font-size: 28px; color: var(--dim); text-shadow: none; }
+  .rank { margin-top: 6px; font-weight: 700; font-size: 20px; color: var(--org); text-shadow: 2px 2px 0 #6b1d5c; }
+  table { border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: right; padding: 2px 10px 2px 0; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 400; color: var(--mag); border-bottom: 2px dotted var(--line); }
+  td { color: var(--ink); }
+  .ai { margin-top: 14px; color: var(--dim); }
+  .row { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; }
+  .share-out { color: var(--yel); margin-top: 10px; min-height: 1.8em; }
+
+  .dev { margin: 28px 2px 30px; padding: 12px; border: 1px dashed var(--line); color: var(--dim); }
+  .dev label { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .dev label span:first-child { width: 150px; }
+  .dev input[type=range] { flex: 1; }
+  .dev output { width: 52px; text-align: right; color: var(--ink); }
+  .dev select, .dev button { font-family: var(--body); font-size: 11px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 3px 6px; }
+  .dev pre { margin: 8px 0 0; color: var(--cyan); white-space: pre-wrap; font-family: var(--body); }
+  footer.wrap { padding-top: 6px; padding-bottom: 30px; color: var(--dim); }
+
+  /* ---------- 처음 화면: 혼자 하기 / 같이 하기 ---------- */
+  .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 26px 2px 40px; }
+  @media (max-width: 560px) { .menu { grid-template-columns: 1fr; } }
+  .mode { text-align: left; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .mode b { font-size: 22px; line-height: 1.3; }
+  .mode span { font-size: 12px; font-weight: 400; opacity: .8; }
+  .setup .count { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; }
+  .setup .count span { font-family: var(--display); font-size: 34px; color: var(--yel); min-width: 1.4em; text-align: center; }
+  .setup .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; }
+  .setup input {
+    width: 100%; font-family: var(--body); font-size: 13px; color: var(--ink); background: #0a0814; border: 0; padding: 4px 8px;
+    box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line);
+  }
+  .setup input:focus { outline: none; box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan); }
+
+  /* ---------- 별 ---------- */
+  .stars { letter-spacing: 1px; white-space: nowrap; }
+  .stars i { font-style: normal; color: var(--yel); }
+  .stars i.e { color: #3a3260; }
+  .hud .app { color: var(--dim); }
+  .v-stars { margin-top: 8px; color: var(--dim); font-size: 12px; min-height: 1.8em; }
+  .v-stars .stars { font-size: 18px; margin: 0 6px; }
+
+  /* ---------- 병 설명 꼬리표 (조각상·맥주·꿀) ---------- */
+  /* 병 정보: 무대 바로 위. 이름(색)과 특징(밝은 회색)을 색으로 구분, 테두리는 시안 */
+  .rules {
+    margin: 0 2px 12px; padding: 6px 12px; background: #0b1220; color: var(--ink);
+    box-shadow: 0 -2px 0 0 #1e5a63, 0 2px 0 0 #1e5a63, -2px 0 0 0 #1e5a63, 2px 0 0 0 #1e5a63, 0 5px 0 0 #000;
+    font-family: var(--display); font-size: 22px; line-height: 1.2; min-height: 60px;
+  }
+  html[lang="ko"] .rules { font-family: var(--body); font-size: 14px; line-height: 1.8; }
+  .rules .nm { font-weight: 700; color: var(--cyan); }
+  .rules .lq { font-weight: 700; }
+  .rules .ft { color: #cfcbe6; }
+  .rules .k { color: var(--dim); }
+  .rules.hide { visibility: hidden; }
+  /* 새 병이 정해지면: 상자가 살짝 튀어나오며 테두리가 한 번 번쩍, 세 줄이 0.09초 간격으로 왼쪽에서 밀려 들어옴 */
+  .rules.enter { animation: rulesPop .45s steps(6, end) 1; }
+  .rules.enter > div { animation: rulesLine .28s steps(4, end) both; }
+  .rules.enter > div:nth-child(2) { animation-delay: .09s; }
+  .rules.enter > div:nth-child(3) { animation-delay: .18s; }
+  @keyframes rulesPop {
+    0% { transform: scale(.94); box-shadow: 0 -2px 0 0 #22f2ff, 0 2px 0 0 #22f2ff, -2px 0 0 0 #22f2ff, 2px 0 0 0 #22f2ff, 0 0 18px 2px rgba(34, 242, 255, .55); background: #12303a; }
+    40% { transform: scale(1.02); }
+    100% { transform: none; }
+  }
+  @keyframes rulesLine { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 같이 하기: 폰 넘기기 화면 ---------- */
+  /* 룰렛: 병 이름과 액체 이름이 슬롯처럼 돌아감 */
+  .slot { position: absolute; left: 0; right: 0; top: 14px; z-index: 4; text-align: center; pointer-events: none; }
+  .slot div { font-family: var(--display); font-size: 34px; line-height: 1.1; text-shadow: 3px 3px 0 #000; }
+  html[lang="ko"] .slot div { font-family: var(--body); font-weight: 700; font-size: 22px; line-height: 1.6; }
+  .slot .s-v { color: var(--cyan); }
+  .slot.land { animation: pop .4s steps(4) 1; }
+  .turn {
+    position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 20px; text-align: center; background: rgba(7, 6, 13, .92); cursor: default;
+  }
+  .turn .t-name { font-weight: 700; font-size: 30px; color: var(--yel); text-shadow: 3px 3px 0 #6b1d5c; line-height: 1.3; }
+  .turn .t-sub { color: var(--dim); font-size: 13px; }
+  .turn .go { margin-top: 10px; font-size: 16px; padding: 6px 22px; }
+
+  /* ---------- 같이 하기: 순위표 ---------- */
+  .ptable td.loser { color: var(--red); font-weight: 700; }
+  .ptable tr.last td { background: rgba(255, 61, 110, .12); }
+  .penalty { margin-top: 14px; font-weight: 700; font-size: 20px; color: var(--red); text-shadow: 2px 2px 0 #4a0a1e; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="home" href="../"><span class="a">ARTE</span>_<span class="b">BANG</span></a>
+  <div class="right">
+    <button type="button" class="btn" id="snd" data-t="sound"></button>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ko">한국어</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+
+  <!-- 처음 화면 -->
+  <section class="menu" id="menu">
+    <button type="button" class="go mode" id="mSolo"><b data-t="solo"></b><span data-t="soloSub"></span></button>
+    <button type="button" class="go alt mode" id="mParty"><b data-t="party"></b><span data-t="partySub"></span></button>
+  </section>
+
+  <!-- 같이 하기 준비 -->
+  <section class="panel px setup" id="setup" hidden>
+    <h2 data-t="setupTitle"></h2>
+    <div class="count"><button type="button" class="btn" id="pMinus">−</button><span id="pCount"></span><button type="button" class="btn" id="pPlus">+</button><span data-t="people" style="font-family:var(--body);font-size:12px;color:var(--dim);min-width:0"></span></div>
+    <div class="names" id="names"></div>
+    <div class="row"><button type="button" class="go" id="pStart" data-t="start"></button><button type="button" class="btn" id="pBack" data-t="back"></button></div>
+  </section>
+
+  <div id="game" hidden>
+    <div class="hud">
+      <span><b id="round"></b> <span id="roundNote"></span></span>
+    </div>
+    <div class="rules" id="rules"></div>
+    <div class="stage px" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="marks" id="marks">
+        <canvas id="fxc"></canvas>
+        <div class="mk-line eye" id="lnEye"></div><div class="mk-line true" id="lnTrue"></div><div class="mk-line me" id="lnMe"></div>
+        <div class="mk-label eye" id="lbEye"></div><div class="mk-label true" id="lbTrue"></div><div class="mk-label me" id="lbMe"></div>
+      </div>
+      <div class="callout" id="callout"><div class="bubble"><div class="main" id="cMain"></div><div class="once" id="cOnce"></div></div></div>
+      <div class="fog" id="fog">
+        <i class="puff" style="left:30%;top:55%;--d:5.2s;--dl:0s;--dx:12%"></i>
+        <i class="puff" style="left:70%;top:65%;--d:6.1s;--dl:-1.7s;--dx:-10%"></i>
+        <i class="puff" style="left:50%;top:40%;--d:4.6s;--dl:-3.1s;--dx:8%"></i>
+        <i class="puff" style="left:22%;top:20%;--d:5.7s;--dl:-2.4s;--dx:-6%"></i>
+        <i class="puff" style="left:78%;top:28%;--d:5.0s;--dl:-4.2s;--dx:10%"></i>
+        <i class="puff" style="left:50%;top:80%;--d:6.6s;--dl:-0.9s;--dx:-12%"></i>
+      </div>
+      <div class="keys" id="keys"></div>
+      <div class="verdict" id="verdict">
+        <div class="v-cap" id="vCap"></div>
+        <div class="v-pct" id="vPct"></div>
+        <div class="v-diff" id="vDiff"></div>
+        <div class="score" id="score"></div>
+        <p class="comment" id="comment"></p>
+        <div class="v-stars" id="vStars"></div>
+        <button type="button" class="go" id="next" hidden></button>
+      </div>
+      <div class="slot" id="slot" hidden><div class="s-v" id="slotV"></div><div class="s-l" id="slotL"></div></div>
+      <div class="turn" id="turn" hidden>
+        <div class="t-name" id="tName"></div>
+        <div class="t-sub" id="tSub"></div>
+        <button type="button" class="go" id="tReady" data-t="ready"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 혼자 하기 결과 -->
+  <section class="panel px" id="final" hidden>
+    <h2 data-t="resultTitle"></h2>
+    <div class="total" id="total"></div>
+    <div class="rank" id="rank"></div>
+    <table id="table"></table>
+    <p class="ai" data-t="ai"></p>
+    <div class="row">
+      <button type="button" class="go" id="share" data-t="share"></button>
+      <button type="button" class="go alt" id="again" data-t="again"></button>
+      <button type="button" class="btn" id="home1" data-t="home"></button>
+    </div>
+    <div class="share-out" id="shareOut"></div>
+  </section>
+
+  <!-- 같이 하기 결과 -->
+  <section class="panel px" id="pfinal" hidden>
+    <h2 data-t="rankTitle"></h2>
+    <table class="ptable" id="ptable"></table>
+    <div class="penalty" id="penalty"></div>
+    <div class="row">
+      <button type="button" class="go" id="pAgain" data-t="again2"></button>
+      <button type="button" class="btn" id="home2" data-t="home"></button>
+    </div>
+  </section>
+
+  <div class="dev" id="dev" hidden>
+    <div>DEV · prototype tuning (?dev 로 열림 / D 키)</div>
+    <label><span>full-bottle time (s)</span><input type="range" id="dFill" min="2" max="10" step="0.5"><output id="oFill"></output></label>
+    <label><span>fall time spout→floor (s)</span><input type="range" id="dFall" min="0.05" max="0.6" step="0.05"><output id="oFall"></output></label>
+    <label><span>flow ramp-up (s)</span><input type="range" id="dRamp" min="0" max="1.5" step="0.1"><output id="oRamp"></output></label>
+    <label><span>show true half while pouring</span><input type="checkbox" id="dShow"></label>
+    <label><span>vessel for next bottle</span>
+      <select id="dFam"><option value="">(rule)</option></select>
+      <button type="button" id="dRegen">regenerate</button></label>
+    <pre id="dInfo"></pre>
+  </div>
+</main>
+<footer class="wrap" data-t="footer"></footer>
+
+<script>
+/* =========================================================
+   TEXT
+   {liq} 등은 지금 병에 담는 액체 이름으로 바뀜 (LIQ 표 참고)
+   ========================================================= */
+const TEXT = {
+  ko: {
+    title: "물 반 따르기",
+    sub: "이상하게 생긴 병에 정확히 반만 따르세요. 기회는 한 번.",
+    solo: "혼자 하기", soloSub: "병 다섯 개 코스. 평균 점수로 칭호를 받습니다.",
+    party: "같이 하기", partySub: "폰을 돌려 가며 한 병씩. 꼴찌가 벌칙입니다.",
+    setupTitle: "같이 하기", people: "명", player: "플레이어 {n}", start: "시작 >", back: "뒤로",
+    turnName: "{name} 차례!", turnSub: "폰을 {name}에게 넘겨 주세요. 다른 사람은 구경만.", ready: "준비 완료",
+    hintReady: "화면을 터치하면 {liq} 붓기를 시작합니다",
+    hintPour: "손을 떼면 멈춥니다!",
+    hintOnce: "기회는 단 한 번!",
+    keys: "스페이스바로도 부을 수 있습니다",
+    practice: "연습 · 점수에 안 들어감",
+    trueStars: "진짜 난이도", appStars2: "겉보기",
+    lgMe: "내 {liq}", vCap: "내가 부은 {liq}",
+    dUnder: "50%보다 <b>{d}%p</b> 적음", dOver: "50%보다 <b>{d}%p</b> 많음", dExact: "<b>50%</b> 그대로!", dSpill: "<b>넘침</b> 측정 불가",
+    lgEye: "높이 절반", lgTrue: "진짜 절반", lgRoll: "진짜 절반은…",
+    sound: "소리", resultTitle: "결과", rankTitle: "순위",
+    footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
+    next: "다음 병 >", finish: "결과 보기 >", nextP: "다음 사람 >",
+    cOverflow: "목표는 50%였습니다. 바닥 청소는 100%입니다.",
+    cEmpty: "붓기는 하셨습니다. 아마도.",
+    cPerfect: "50.0%. 소수점까지 반입니다. 혹시 적분하셨어요?",
+    cTrap: "높이로 재셨군요. 높이는 반인데 {liqEun} {f}%입니다.",
+    cReverse: "이번 병은 그냥 높이 절반이 정답이었습니다. 의심이 많으시네요.",
+    cHorn: "끝이 안 보이는 병의 절반은 입구 바로 아래에 있었습니다.",
+    c1: "거의 반입니다. 바텐더 하셔도 되겠습니다.",
+    c5: "계량컵 회사가 긴장하기 시작했습니다.",
+    c15: "\"반쯤\"이라는 말은 이럴 때 쓰라고 있습니다.",
+    cBad: "{liqEul} 따른 것만은 확실합니다.",
+    ranks: [[95, "인간 계량컵"], [85, "숙련된 바텐더"], [70, "눈대중 상위권"], [50, "대충 반"], [30, "높이 신봉자"], [0.0001, "물 붓는 사람"], [-1, "바닥 청소 담당"]],
+    ai: "참고로 AI는 이 게임에서 매번 100점입니다. 적분을 하거든요. 대신 컵을 들 손이 없습니다.",
+    share: "공유하기", again: "다시 하기", again2: "한 판 더", home: "처음으로", copied: "복사했습니다.",
+    shareLine: "물 반 따르기 {sq} {s}점",
+    pts: "점", bottle: "병",
+    cols: ["순위", "이름", "병", "진짜 난이도", "부은 양", "점수"],
+    penalty: "벌칙: {names}",
+    noteFlat: "납작한 조각상입니다. 두께가 일정합니다",
+    noteHoney: "꿀은 불규칙하게 나오고, 손을 떼도 한참 흘러내립니다",
+    notePunt: "바닥 가운데 기둥은 꽉 찬 유리입니다",
+    appStars: "겉보기 난이도",
+    liq_water: "아무 효과 없는 기본 액체",
+    liq_wine: "꿀렁꿀렁 끊겨 나옵니다",
+    liq_beer: "거품은 높이에 포함되지 않습니다",
+    liq_cola: "세게 부으면 거품이 확 솟습니다. 거품은 높이에 포함되지 않고, 입구를 넘으면 넘친 것으로 칩니다",
+    liq_cocktail: "얼음이 같이 떨어져 수면을 밀어 올립니다. 다 부은 뒤 얼음을 손으로 빼고 재니, 얼음을 뺀 칵테일이 절반이어야 합니다",
+    liq_metal: "식으면서 줄어듭니다. 식은 뒤의 양으로 판정합니다",
+    liq_coffee: "뜨거운 김이 화면을 뿌옇게 가립니다",
+    liq_honey: "안 나오다가 훅 쏟아지고, 손을 떼도 한참 주욱 흘러내립니다",
+    cColaSpill: "거품이 넘쳤습니다. 콜라는 천천히 따르는 겁니다.",
+    cCooled: "식으면서 {d}%p 줄었습니다. 쇳물은 넉넉하게.",
+  },
+  en: {
+    title: "POUR EXACTLY HALF",
+    sub: "Fill each weird bottle to exactly half. You get one pour.",
+    solo: "SOLO", soloSub: "A five-bottle course. Your average earns you a title.",
+    party: "WITH FRIENDS", partySub: "Pass the phone, one bottle each. Last place gets the penalty.",
+    setupTitle: "with friends", people: "players", player: "Player {n}", start: "START >", back: "BACK",
+    turnName: "{name}'S TURN!", turnSub: "Hand the phone to {name}. Everyone else just watches.", ready: "READY",
+    hintReady: "TOUCH THE SCREEN TO START POURING",
+    hintPour: "LET GO TO STOP!",
+    hintOnce: "ONE SHOT ONLY!",
+    keys: "space bar works too",
+    practice: "practice · not scored",
+    trueStars: "REAL DIFFICULTY", appStars2: "looked",
+    lgMe: "YOU", vCap: "YOU POURED",
+    dUnder: "<b>{d}%p</b> UNDER 50%", dOver: "<b>{d}%p</b> OVER 50%", dExact: "<b>EXACTLY 50%</b>", dSpill: "<b>SPILLED</b>",
+    lgEye: "HALF HEIGHT", lgTrue: "TRUE HALF", lgRoll: "TRUE HALF IS…",
+    sound: "Sound", resultTitle: "result", rankTitle: "ranking",
+    footer: "ideas and design: arte bang · code built with ai assistance",
+    next: "NEXT BOTTLE >", finish: "RESULTS >", nextP: "NEXT PLAYER >",
+    cOverflow: "The target was 50%. The floor got 100%.",
+    cEmpty: "You did pour. Technically.",
+    cPerfect: "50.0%. Half, to the decimal. Did you integrate?",
+    cTrap: "You went by height. Half the height, but only {f}% of the {liqEn}.",
+    cReverse: "This one really was just half the height. Trust issues?",
+    cHorn: "Half of an endless bottle sat right under the rim.",
+    c1: "Practically half. You could tend bar.",
+    c5: "Measuring-cup companies are getting nervous.",
+    c15: "This is what people mean by \"about half\".",
+    cBad: "{LiqEn} was definitely poured.",
+    ranks: [[95, "Human Measuring Cup"], [85, "Seasoned Bartender"], [70, "Good Eye"], [50, "Roughly Half"], [30, "Height Believer"], [0.0001, "Person Who Pours Water"], [-1, "Floor Cleaner"]],
+    ai: "For the record, an AI scores 100 every time. It integrates. It just has no hands to hold the jug.",
+    share: "SHARE", again: "AGAIN", again2: "ONE MORE ROUND", home: "MENU", copied: "Copied.",
+    shareLine: "Pour Exactly Half {sq} {s} pts",
+    pts: "pts", bottle: "Bottle",
+    cols: ["#", "name", "vessel", "real", "poured", "score"],
+    penalty: "PENALTY: {names}",
+    noteFlat: "FLAT STATUE. CONSTANT THICKNESS",
+    noteHoney: "HONEY COMES OUT IN LUMPS AND KEEPS DRIPPING AFTER YOU LET GO",
+    notePunt: "THE PILLAR IN THE MIDDLE IS SOLID GLASS",
+    appStars: "LOOKS",
+    liq_water: "PLAIN. NO TRICKS",
+    liq_wine: "GLUGS OUT IN BURSTS",
+    liq_beer: "FOAM DOES NOT COUNT TOWARD THE HEIGHT",
+    liq_cola: "POUR HARD AND THE FOAM SHOOTS UP. FOAM DOESN'T COUNT, BUT IF IT SPILLS OVER, YOU SPILLED",
+    liq_cocktail: "ICE FALLS IN AND PUSHES THE SURFACE UP. AFTERWARDS A HAND PULLS THE ICE OUT, SO THE COCKTAIL ALONE MUST BE HALF",
+    liq_metal: "SHRINKS AS IT COOLS. JUDGED AFTER COOLING",
+    liq_coffee: "HOT STEAM FOGS UP THE SCREEN",
+    liq_honey: "NOTHING, THEN A SUDDEN GLOB. KEEPS STRETCHING DOWN AFTER YOU LET GO",
+    cColaSpill: "The foam spilled over. Cola is poured slowly.",
+    cCooled: "It shrank {d}%p as it cooled. Pour metal generously.",
+  },
+};
+let lang = (() => {
+  try { const s = localStorage.getItem("lang"); if (s === "en" || s === "ko") return s; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en";
+})();
+const T = (k) => TEXT[lang][k];
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : ""));
+
+/* =========================================================
+   SOUND (메인 페이지와 같은 방식: 전부 Web Audio로 합성)
+   ========================================================= */
+let actx = null, master = null, noiseBuf = null, muted = false;
+try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
+function audio() {
+  if (muted) return null;
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+    master = actx.createGain(); master.gain.value = 0.6; master.connect(actx.destination);
+    noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function blips(freqs, step, vol = 0.06) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  freqs.forEach((f, i) => {
+    const o = a.createOscillator(); o.type = "square"; o.frequency.value = f;
+    const g = a.createGain(), st = t + i * step, len = i === freqs.length - 1 ? step * 2.5 : step;
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(vol, st + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + len * 0.95);
+    o.connect(g).connect(master); o.start(st); o.stop(st + len);
+  });
+}
+const sndLine = (n) => blips([660 + n * 220], 0.05, 0.04);
+const sndPerfect = () => blips([784, 988, 1319, 1568], 0.06, 0.05);
+const sndAlarm = () => blips([220, 220], 0.1, 0.05);
+// 잡음 한 방: 대역통과 필터를 거친 짧은 타격음 (스네어 한 번)
+function hit(a, at, freq, q, vol, dur, type = "bandpass") {
+  const src = a.createBufferSource(); src.buffer = noiseBuf;
+  const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  src.connect(f).connect(g).connect(master); src.start(at, Math.random() * 0.8, dur + 0.05);
+}
+function thump(a, at, f0, f1, vol, dur) {
+  const o = a.createOscillator(); o.type = "sine";
+  o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+  const g = a.createGain(); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(master); o.start(at); o.stop(at + dur + 0.02);
+}
+// 두구두구 (오케스트라 스네어 롤 흉내). 세 겹으로 쌓음
+//   ① 스네어: 잡음(대역통과 ~2kHz)으로 "착" + 삼각파 190Hz로 북통 울림. 1초에 18번 → 28번으로 빨라지고,
+//      세기는 0.05 → 0.42로 커짐 (p² 곡선이라 끝에서 확 커짐). 왼손·오른손처럼 한 번 걸러 조금 약하게, 타이밍도 ±3ms 흔들림
+//   ② 팀파니 웅웅: 65Hz 사인파를 1초에 11번 출렁이게 해서 깔고, 점점 크게
+//   ③ 심벌 스웰: 고음 잡음이 아주 작게 시작해서 끝으로 갈수록 차오름
+//   끝나는 순간(sec초)에 sndReveal()의 쾅이 이어짐
+function sndDrumroll(sec, out) {
+  const a = audio(); if (!a) return;
+  out = out || master;
+  const t0 = a.currentTime + 0.02, end = t0 + sec;
+  // ① 스네어
+  let t = 0, k = 0;
+  while (t < sec) {
+    const p = t / sec, vel = (0.05 + 0.37 * p * p) * (k % 2 ? 0.86 : 1) * (0.9 + Math.random() * 0.2);
+    const at = t0 + t + (Math.random() - 0.5) * 0.006;
+    const src = a.createBufferSource(); src.buffer = noiseBuf;
+    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1900 + Math.random() * 500; bp.Q.value = 0.7;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vel, at + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.065);
+    src.connect(bp).connect(g).connect(out); src.start(at, Math.random() * 0.9, 0.08);
+    const o = a.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(200, at); o.frequency.exponentialRampToValueAtTime(160, at + 0.04);
+    const g2 = a.createGain();
+    g2.gain.setValueAtTime(vel * 0.5, at); g2.gain.exponentialRampToValueAtTime(0.0001, at + 0.045);
+    o.connect(g2).connect(out); o.start(at); o.stop(at + 0.05);
+    t += 1 / (18 + 10 * p); k++;
+  }
+  // ② 팀파니 웅웅: 65Hz × (1초에 11번 출렁이는 음량)
+  const tim = a.createOscillator(); tim.type = "sine"; tim.frequency.value = 65;
+  const lfo = a.createOscillator(); lfo.frequency.value = 11;
+  const lfoAmt = a.createGain(); lfoAmt.gain.value = 0.5;
+  const trem = a.createGain(); trem.gain.value = 0.5;
+  const tg = a.createGain();
+  tg.gain.setValueAtTime(0.0001, t0); tg.gain.exponentialRampToValueAtTime(0.35, end);
+  lfo.connect(lfoAmt).connect(trem.gain);
+  tim.connect(trem).connect(tg).connect(out);
+  tim.start(t0); lfo.start(t0); tim.stop(end + 0.05); lfo.stop(end + 0.05);
+  // ③ 심벌 스웰
+  const cy = a.createBufferSource(); cy.buffer = noiseBuf; cy.loop = true;
+  const hp = a.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 5500;
+  const cg = a.createGain();
+  cg.gain.setValueAtTime(0.0001, t0); cg.gain.exponentialRampToValueAtTime(0.11, end);
+  cy.connect(hp).connect(cg).connect(out); cy.start(t0); cy.stop(end + 0.05);
+}
+// 점수와 한마디가 나올 때: 킥 + 스네어 한 방 ("쿵짝"을 동시에)
+function sndScoreHit() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  thump(a, t, 150, 50, 0.55, 0.25);
+  hit(a, t, 2000, 0.7, 0.32, 0.14);
+  hit(a, t, 5000, 0.6, 0.08, 0.3, "highpass");
+}
+/* 군중 소리: 사람 목소리 = 톱니파(성대) → 모음 필터 두 개(입 모양).
+   "와아": 모음 '아'(800Hz, 1200Hz), 음이 살짝 올라감.  "우우": 모음 '우'(320Hz, 800Hz), 음이 내려감.
+   사람 수만큼(16명) 음 높이·시작 시각을 흩어서 겹치고, 숨소리(잡음)를 약간 섞음 */
+function crowd(a, t, o) {
+  const bus = a.createGain(); bus.gain.value = 4;      // 모음 필터가 소리를 많이 깎아서 4배로 보충 (점수 쿵짝과 비슷한 크기)
+  const f1 = a.createBiquadFilter(); f1.type = "bandpass"; f1.frequency.value = o.f1; f1.Q.value = 4;
+  const f2 = a.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = o.f2; f2.Q.value = 5;
+  const g2 = a.createGain(); g2.gain.value = 0.6;
+  bus.connect(f1).connect(master); bus.connect(f2).connect(g2).connect(master);
+  for (let i = 0; i < 16; i++) {
+    const st = t + Math.random() * 0.12, p0 = o.p0 * (0.7 + Math.random() * 0.7), len = o.len * (0.75 + Math.random() * 0.4);
+    const v = a.createOscillator(); v.type = "sawtooth";
+    v.frequency.setValueAtTime(p0, st); v.frequency.exponentialRampToValueAtTime(p0 * o.glide, st + len);
+    const vib = a.createOscillator(); vib.frequency.value = 4 + Math.random() * 3;
+    const va = a.createGain(); va.gain.value = p0 * 0.02; vib.connect(va).connect(v.frequency);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(o.vol, st + o.atk); g.gain.exponentialRampToValueAtTime(0.0001, st + len);
+    v.connect(g).connect(bus); v.start(st); vib.start(st); v.stop(st + len + 0.05); vib.stop(st + len + 0.05);
+  }
+  const n = a.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  const ng = a.createGain();
+  ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(o.vol * 6, t + o.atk); ng.gain.exponentialRampToValueAtTime(0.0001, t + o.len);
+  n.connect(ng).connect(bus); n.start(t); n.stop(t + o.len + 0.05);
+}
+function sndCheer() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  crowd(a, t, { f1: 800, f2: 1250, p0: 260, glide: 1.25, len: 1.5, atk: 0.12, vol: 0.05 });
+  // 박수: 짧은 고음 잡음 '짝'을 1.6초 동안 70번 무작위로, 뒤로 갈수록 드문드문
+  for (let i = 0; i < 70; i++) {
+    const q = Math.random(), at = t + 0.1 + 1.6 * q * q;
+    hit(a, at, 1500 + Math.random() * 1500, 1.2, 0.09 * (1 - q * 0.7), 0.035);
+  }
+}
+function sndBoo() {
+  const a = audio(); if (!a) return;
+  crowd(a, a.currentTime, { f1: 330, f2: 800, p0: 150, glide: 0.8, len: 1.6, atk: 0.3, vol: 0.06 });
+}
+// 쾅: 낮은 북 + 심벌(고음 잡음이 길게 퍼짐)
+// 두구두구는 전부 합성 (샘플 없음). 두구두구가 진행되는 동안의 소리는 rollBus 하나로 모아서, 중간에 끊을 때 한 번에 줄임
+let rollBus = null;
+function playRollSound(sec) {
+  const a = audio(); if (!a) return;
+  rollBus = a.createGain(); rollBus.gain.value = 1; rollBus.connect(master);
+  sndDrumroll(sec, rollBus);
+}
+function stopRollSound(soft) {
+  if (!rollBus || !actx) return;
+  rollBus.gain.setTargetAtTime(0, actx.currentTime, soft ? 0.12 : 0.02);
+  rollBus = null;
+}
+// 페이크 뒤 훅 올라갈 때: 0.18초 동안 300 → 1500Hz로 미끄러져 올라감
+const sndSnap = () => slideUp(300, 1500, 0.18, 0.05);
+function slideUp(f0, f1, dur, vol) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = "square"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.06);
+}
+function sndReveal() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime;
+  thump(a, t, 130, 40, 0.6, 0.35);
+  hit(a, t, 6000, 0.5, 0.22, 1.3, "highpass");
+  hit(a, t, 1800, 0.8, 0.3, 0.12);
+}
+const sndSplash = () => {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, src = a.createBufferSource(); src.buffer = noiseBuf;
+  const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(2500, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.6);
+  const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+  src.connect(f).connect(g).connect(master); src.start(t, 0, 0.8);
+};
+// 붓는 소리: 잡음 → (1) 공명 대역통과 필터: 남은 공기 기둥 길이로 음높이가 정해짐  (2) 낮은 물소리
+//   공기 기둥 L(m) = 입구~수면 거리. 한쪽 막힌 관의 공명 f = 343 / (4L)
+//   예) 병 높이 25cm, 빈 병 L=0.25 → 343Hz / 수면이 입구 2cm 아래 L=0.02 → 4288Hz
+//   부피가 아니라 "높이"로 계산하므로 소리가 정답을 알려 주지 않음
+let pour = null;
+function pourSoundStart() {
+  const a = audio(); if (!a || pour) return;
+  const src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 7;
+  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700;
+  const g1 = a.createGain(), g2 = a.createGain(); g1.gain.value = 0; g2.gain.value = 0;
+  src.connect(bp).connect(g1).connect(master);
+  src.connect(lp).connect(g2).connect(master);
+  src.start();
+  pour = { src, bp, g1, g2 };
+}
+function pourSoundUpdate(level, hit) {   // level: 수면 높이(0~1), hit: 지금 물이 수면에 닿는 세기(0~1)
+  if (!pour) return;
+  const t = actx.currentTime;
+  const L = Math.max(0.012, (1 - level) * 0.25);
+  pour.bp.frequency.setTargetAtTime(Math.min(5000, 343 / (4 * L)), t, 0.05);
+  pour.g1.gain.setTargetAtTime(0.5 * hit, t, 0.04);
+  pour.g2.gain.setTargetAtTime(0.25 * hit, t, 0.04);
+}
+function pourSoundStop() {
+  if (!pour) return;
+  const p = pour; pour = null;
+  const t = actx.currentTime;
+  p.g1.gain.setTargetAtTime(0, t, 0.05); p.g2.gain.setTargetAtTime(0, t, 0.05);
+  p.src.stop(t + 0.4);
+}
+["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, () => { if (!muted) audio(); }, { passive: true }));
+
+/* =========================================================
+   LIQUIDS: 그릇에 따라 담는 액체가 달라짐
+   c: 몸통 색, c2: 몸통 무늬 색, s: 수면 색, st: 물줄기 색 (r, g, b)
+   foam: 맥주 거품 / visc: 꿀처럼 느리게 흐름
+   ko: 이름, eun: "은/는" 붙인 꼴, eul: "을/를" 붙인 꼴
+   ========================================================= */
+const LIQ = {
+  water:    { c: [23, 150, 170], c2: [20, 128, 150], s: [168, 251, 255], st: [120, 245, 255], ko: "물", eun: "물은", eul: "물을", en: "water" },
+  wine:     { c: [130, 18, 50], c2: [105, 12, 40], s: [220, 70, 110], st: [170, 30, 70], ko: "와인", eun: "와인은", eul: "와인을", en: "wine" },
+  cocktail: { c: [214, 60, 140], c2: [180, 45, 118], s: [255, 170, 215], st: [255, 120, 185], ko: "칵테일", eun: "칵테일은", eul: "칵테일을", en: "cocktail", ice: true },
+  beer:     { c: [228, 150, 20], c2: [200, 125, 15], s: [255, 215, 110], st: [245, 180, 50], ko: "맥주", eun: "맥주는", eul: "맥주를", en: "beer", foam: "beer" },
+  honey:    { c: [235, 160, 15], c2: [205, 135, 10], s: [255, 215, 90], st: [245, 180, 40], ko: "꿀", eun: "꿀은", eul: "꿀을", en: "honey", visc: true },
+  cola:     { c: [62, 26, 14], c2: [48, 19, 10], s: [130, 66, 38], st: [92, 40, 22], ko: "콜라", eun: "콜라는", eul: "콜라를", en: "cola", foam: "cola" },
+  metal:    { c: [255, 110, 20], c2: [230, 70, 10], s: [255, 210, 120], st: [255, 160, 60], ko: "쇳물", eun: "쇳물은", eul: "쇳물을", en: "molten metal", cool: true },
+  coffee:   { c: [110, 60, 30], c2: [90, 48, 24], s: [190, 130, 80], st: [140, 80, 40], ko: "커피", eun: "커피는", eul: "커피를", en: "coffee", steam: true },
+};
+const liqWords = (id) => {
+  const q = LIQ[id];
+  return lang === "ko" ? { liq: q.ko, liqEun: q.eun, liqEul: q.eul } : { liq: q.en, liqEn: q.en, LiqEn: q.en[0].toUpperCase() + q.en.slice(1) };
+};
+
+/* =========================================================
+   VESSELS
+   모든 길이의 단위는 "병 높이". t = 높이(0 바닥 ~ 1 입구)
+   rev (회전체): r(t) = 반지름, rin(t) = 가운데 꽉 찬 기둥의 반지름(펀트 병)
+                 높이 t의 단면 넓이 ∝ r² − rin²
+   flat (납작한 조각상): 왼쪽 가장자리 L(t), 오른쪽 가장자리 R(t). 두께가 일정하므로 단면 넓이 ∝ R − L
+                 줄마다 안쪽이 한 덩어리라서 공기가 갇히는 주머니가 생기지 않음
+   ========================================================= */
+const rnd = (a, b) => a + Math.random() * (b - a);
+const sphere = (t, c, R) => (Math.abs(t - c) < R ? Math.sqrt(R * R - (t - c) * (t - c)) : 0);
+// 가로·세로 반지름이 다른 공: 높이 c를 중심으로 세로 반지름 R, 가로 반지름 w
+const ell = (t, c, R, w) => (Math.abs(t - c) < R ? w * Math.sqrt(1 - ((t - c) / R) ** 2) : 0);
+// 점 [t, 값] 목록을 직선으로 이은 함수
+const lin = (pts) => (t) => {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) {
+    const [t0, v0] = pts[i - 1], [t1, v1] = pts[i];
+    return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+  }
+  return pts[pts.length - 1][1];
+};
+const between = (t, a, b, v) => (t >= a && t <= b ? v : 0);
+
+// 액체가 정해지지 않은 병은 이 중에서 무작위 (가중치). 꿀은 같이 하기에서만
+const ANY = [["water", 5], ["beer", 1.5], ["wine", 1], ["cocktail", 1], ["cola", 1], ["coffee", 0.8], ["honey", 0.9]];
+// gen: 부를 때마다 모양이 조금씩 달라지는 무작위 가족 / 나머지는 모양이 정해진 병
+// w: 뽑힐 가중치, party: 같이 하기에만 나옴, legend: 보스 자리에만 드물게
+const VESSELS = [
+  { id: "CYL", liq: "water", ko: "원통", en: "CYLINDER", make: () => ({ r: () => 0.3 }) },
+  { id: "CON", gen: true, w: 1, liq: "cocktail", ko: "칵테일 잔", en: "COCKTAIL GLASS", make: () => {
+    const w = rnd(0.28, 0.36), a = rnd(0.04, 0.25), p = rnd(0.8, 1.5);
+    return { r: (t) => w * (a + (1 - a) * Math.pow(t, p)) };
+  } },
+  { id: "BWL", gen: true, w: 1, liq: "wine", ko: "와인잔", en: "WINE GLASS", make: () => {
+    const w = rnd(0.28, 0.36), q = rnd(0.6, 1.4), lip = rnd(0, 0.25);
+    return { r: (t) => w * Math.pow(Math.max(0, 1 - (1 - t) * (1 - t)), 0.5 * q) * (1 - lip * t * t * (3 - 2 * t)) };
+  } },
+  { id: "FLK", gen: true, w: 1, liq: ANY, ko: "플라스크", en: "FLASK", make: () => {
+    const w = rnd(0.28, 0.36), s = rnd(0.45, 0.8), n = rnd(0.13, 0.3), c = rnd(0.7, 1.6);
+    return { r: (t) => w * (t < s ? n + (1 - n) * Math.pow(1 - t / s, c) : n) };
+  } },
+  { id: "BED", gen: true, w: 1, liq: ANY, ko: "구슬 병", en: "BEAD BOTTLE", make: () => {
+    const k = Math.random() < 0.5 ? 2 : 3, neck = rnd(0.035, 0.06);
+    let R = [];
+    for (let i = 0; i < k; i++) R.push(rnd(0.1, 0.34));
+    const total = R.reduce((s, x) => s + 2 * x, 0) + 0.12, f = Math.min(1, 0.9 / total);
+    R = R.map((x) => x * f);
+    const C = []; let y = 0;
+    for (const x of R) { C.push(y + x); y += 2 * x + rnd(0.0, 0.05); }
+    return { r: (t) => { let r = 0; for (let i = 0; i < k; i++) r = Math.max(r, sphere(t, C[i], R[i])); return t > C[0] ? Math.max(r, neck) : r; } };
+  } },
+  { id: "HRG", gen: true, w: 1, liq: ANY, ko: "모래시계 병", en: "HOURGLASS", make: () => {
+    // 절반은 위아래가 똑같은 모래시계(u = 1), 절반은 한쪽이 조금 작은 모래시계
+    const w = rnd(0.28, 0.36), m = rnd(0.1, 0.3), p = rnd(1.3, 2.6), u = Math.random() < 0.5 ? 1 : rnd(0.75, 0.97), top = Math.random() < 0.5;
+    return { r: (t) => { const b = w * (m + (1 - m) * Math.pow(Math.abs(2 * t - 1), p)); return (t > 0.5) === top ? b * u : b; } };
+  } },
+  // ---- 모양이 정해진 병 ----
+  { id: "NCY", liq: ANY, ko: "거의 원통", en: "ALMOST A CYLINDER", make: () => ({ r: (t) => 0.3 * (1 - 0.1 * t) }) },
+  { id: "SPH", liq: ANY, ko: "공", en: "BALL", make: () => ({ r: (t) => Math.max(ell(t, 0.45, 0.45, 0.33), between(t, 0.82, 1, 0.05)) }) },
+  { id: "WAV", liq: ANY, ko: "물결 병", en: "WAVY BOTTLE", make: () => ({ r: (t) => 0.3 * (0.6 + 0.35 * Math.sin(2 * Math.PI * 1.5 * t + 0.7)) / 0.95 }) },
+  { id: "PNT", liq: "wine", ko: "펀트 병", en: "PUNTED BOTTLE", note: "notePunt", make: () => ({ r: () => 0.27, rin: (t) => (t < 0.45 ? 0.22 * (1 - t / 0.45) : 0) }) },
+  { id: "STP", liq: ANY, ko: "계단 3단", en: "3-STEP TOWER", make: () => ({ r: (t) => 0.33 * (t < 1 / 3 ? 1 : t < 2 / 3 ? 2 / 3 : 1 / 3) }) },
+  { id: "RST", liq: ANY, ko: "거꾸로 계단", en: "UPSIDE-DOWN STEPS", make: () => ({ r: (t) => 0.33 * (t < 1 / 3 ? 1 / 3 : t < 2 / 3 ? 2 / 3 : 1) }) },
+  { id: "FNL", liq: ANY, ko: "깔때기", en: "FUNNEL", make: () => ({ r: (t) => (t < 0.55 ? 0.03 : 0.03 + 0.3 * Math.pow((t - 0.55) / 0.45, 0.8)) }) },
+  { id: "NDL", liq: ANY, ko: "바늘 + 큰 공", en: "NEEDLE + BALL", make: () => ({ r: (t) => Math.max(between(t, 0, 0.62, 0.02), ell(t, 0.78, 0.2, 0.33), between(t, 0.95, 1, 0.04)) }) },
+  { id: "PWN", liq: ANY, ko: "체스 폰", en: "CHESS PAWN", make: () => {
+    const body = lin([[0, .28], [.06, .28], [.08, .22], [.12, .22], [.14, .18], [.2, .15], [.45, .075], [.5, .12], [.53, .12], [.56, .06], [.62, .06]]);
+    return { r: (t) => Math.max(t <= 0.62 ? body(t) : 0, ell(t, 0.76, 0.2, 0.17), between(t, 0.93, 1, 0.045)) };
+  } },
+  { id: "ROK", liq: ANY, ko: "체스 룩", en: "CHESS ROOK", make: () => ({ r: lin([[0, .3], [.06, .3], [.08, .24], [.12, .24], [.14, .2], [.75, .15], [.78, .22], [.86, .22], [.88, .18], [1, .18]]) }) },
+  { id: "BSP", liq: ANY, ko: "체스 비숍", en: "CHESS BISHOP", make: () => {
+    const body = lin([[0, .28], [.06, .28], [.08, .21], [.12, .21], [.14, .17], [.5, .07], [.53, .12], [.56, .12], [.58, .07], [.6, .07]]);
+    return { r: (t) => Math.max(t <= 0.6 ? body(t) : 0, ell(t, 0.74, 0.16, 0.14), ell(t, 0.94, 0.045, 0.05), between(t, 0.9, 1, 0.035)) };
+  } },
+  { id: "QEN", liq: ANY, ko: "체스 퀸", en: "CHESS QUEEN", make: () => ({ r: lin([[0, .3], [.06, .3], [.08, .23], [.12, .23], [.14, .18], [.62, .07], [.66, .13], [.69, .13], [.71, .08], [.76, .09], [.9, .2], [.93, .2], [1, .16]]) }) },
+  { id: "KNG", liq: ANY, ko: "체스 킹", en: "CHESS KING", make: () => ({ r: lin([[0, .3], [.06, .3], [.08, .23], [.12, .23], [.14, .18], [.6, .08], [.63, .14], [.66, .14], [.68, .09], [.73, .1], [.84, .17], [.87, .17], [.89, .06], [.92, .06], [.94, .09], [1, .09]]) }) },
+  { id: "PIN", liq: ANY, ko: "볼링핀", en: "BOWLING PIN", make: () => ({ r: lin([[0, .11], [.05, .15], [.2, .2], [.32, .2], [.45, .15], [.6, .07], [.68, .065], [.78, .1], [.86, .1], [.94, .07], [1, .04]]) }) },
+  { id: "RLY", liq: ANY, ko: "오뚝이", en: "ROLY-POLY", make: () => ({ r: (t) => Math.max(sphere(t, 0.32, 0.32), ell(t, 0.8, 0.17, 0.17), between(t, 0.6, 0.66, 0.08), between(t, 0.94, 1, 0.05)) }) },
+  { id: "TRO", liq: ANY, ko: "트로피", en: "TROPHY", make: () => {
+    const foot = lin([[0, .24], [.05, .24], [.07, .14], [.1, .1], [.13, .04], [.45, .04]]);
+    return { r: (t) => (t < 0.45 ? foot(t) : 0.04 + 0.28 * Math.pow((t - 0.45) / 0.55, 0.6)) };
+  } },
+  { id: "BLB", liq: ANY, ko: "전구", en: "LIGHT BULB", make: () => ({ r: (t) => Math.max(t < 0.3 ? (Math.floor(t / 0.05) % 2 ? 0.09 : 0.11) : 0, between(t, 0.3, 0.42, 0.12), ell(t, 0.66, 0.3, 0.3), between(t, 0.93, 1, 0.04)) }) },
+  { id: "ICE", liq: ANY, ko: "아이스크림 콘", en: "ICE CREAM CONE", make: () => ({ r: (t) => Math.max(t < 0.62 ? 0.012 + 0.23 * (t / 0.62) : 0, ell(t, 0.78, 0.2, 0.27), between(t, 0.95, 1, 0.05)) }) },
+  { id: "RKT", liq: ANY, ko: "로켓", en: "ROCKET", make: () => ({ r: lin([[0, .26], [.1, .2], [.18, .14], [.6, .14], [.8, .1], [.92, .05], [1, .04]]) }) },
+  { id: "BER", liq: "beer", ko: "맥주잔", en: "BEER GLASS", make: () => ({ r: lin([[0, .22], [.85, .28], [.9, .3], [1, .28]]) }) },
+  { id: "PIL", liq: "beer", ko: "필스너 잔", en: "PILSNER GLASS", make: () => ({ r: lin([[0, .09], [.08, .1], [1, .25]]) }) },
+  { id: "WEI", liq: "beer", ko: "바이젠 잔", en: "WEIZEN GLASS", make: () => ({ r: lin([[0, .12], [.25, .13], [.5, .16], [.78, .24], [.9, .22], [1, .23]]) }) },
+  { id: "PCH", liq: "beer", ko: "맥주 피처", en: "BEER PITCHER", make: () => ({ r: lin([[0, .3], [.15, .31], [.7, .26], [1, .23]]) }) },
+  { id: "STN", liq: "beer", ko: "맥주 조끼", en: "BEER STEIN", make: () => ({ r: lin([[0, .27], [.06, .24], [.12, .24], [.5, .27], [.88, .24], [.94, .24], [1, .26]]) }) },
+  { id: "HNY", party: true, liq: "honey", ko: "꿀단지", en: "HONEY JAR", note: "noteHoney", make: () => ({ r: lin([[0, .22], [.1, .3], [.55, .32], [.75, .26], [.8, .2], [.85, .21], [1, .21]]) }) },
+  // ---- 납작한 조각상 (반투명 대리석) ----
+  { id: "VEN", flat: true, liq: "metal", ko: "밀로의 비너스", en: "VENUS DE MILO", note: "noteFlat", make: () => ({
+    L: lin([[0, -.15], [.08, -.15], [.2, -.14], [.32, -.15], [.42, -.12], [.48, -.1], [.56, -.13], [.62, -.15], [.66, -.15], [.69, -.12], [.72, -.04], [.78, -.04], [.8, -.065], [.86, -.072], [.93, -.068], [.97, -.055], [1, -.035]]),
+    R: lin([[0, .15], [.08, .14], [.2, .15], [.34, .18], [.42, .14], [.48, .11], [.56, .13], [.62, .15], [.66, .155], [.69, .12], [.72, .045], [.78, .045], [.8, .065], [.86, .075], [.93, .065], [.97, .05], [1, .035]]),
+    bumps: [[0, .85, .01, .018, .012], [-.022, .875, .012, .008, -.01], [.025, .875, .012, .008, -.01], [-.055, .6, .035, .03, .015], [.06, .6, .035, .03, .015], [0, .47, .06, .05, .012], [.02, .27, .1, .12, .015]],
+    deco: [[.815, -.012, .815, .012], [.05, -.12, .3, .05], [.1, -.04, .33, .12], [.33, -.13, .4, .15], [.2, .08, .02, .1], [.25, -.1, .05, -.06]],
+  }) },
+  { id: "MOA", flat: true, liq: "metal", ko: "모아이", en: "MOAI", note: "noteFlat", make: () => ({
+    L: lin([[0, -.16], [.5, -.16], [.55, -.14], [.9, -.14], [.95, -.12], [1, -.1]]),
+    R: lin([[0, .12], [.3, .12], [.33, .16], [.38, .17], [.4, .14], [.44, .13], [.46, .16], [.49, .13], [.52, .13], [.55, .19], [.58, .2], [.6, .15], [.7, .13], [.72, .17], [.75, .17], [.78, .12], [.95, .11], [1, .08]]),
+    bumps: [[.11, .735, .05, .02, .025], [.08, .7, .03, .02, -.02], [.06, .6, .06, .06, .015], [-.08, .69, .02, .09, .015], [.0, .2, .1, .12, .012]],
+    deco: [[.6, -.06, .6, -.1], [.12, -.12, .2, .08], [.15, -.12, .23, .08], [.47, .08, .47, .14], [.3, -.14, .3, .1]],
+  }) },
+  { id: "TOR", flat: true, liq: "metal", ko: "토르소", en: "TORSO", note: "noteFlat", make: () => ({
+    L: lin([[0, -.13], [.12, -.16], [.22, -.17], [.32, -.14], [.42, -.12], [.55, -.14], [.68, -.165], [.78, -.21], [.84, -.2], [.88, -.15], [.92, -.07], [1, -.055]]),
+    R: lin([[0, .12], [.12, .15], [.22, .17], [.32, .15], [.42, .12], [.55, .14], [.68, .16], [.78, .2], [.84, .2], [.88, .16], [.92, .07], [1, .055]]),
+    // 돌출 [가로 위치, 높이, 가로 반경, 세로 반경, 높이(음수면 움푹)]: 가슴·복근·옆구리·어깨·허벅지
+    bumps: [
+      [-.075, .705, .065, .045, .035], [.075, .705, .065, .045, .035],                     // 대흉근
+      [-.035, .6, .03, .028, .013], [.035, .6, .03, .028, .013], [-.035, .535, .03, .028, .013], [.035, .535, .03, .028, .013],
+      [-.035, .47, .03, .028, .012], [.035, .47, .03, .028, .012],                         // 복근 6칸
+      [0, .41, .012, .01, -.02],                                                           // 배꼽
+      [-.12, .42, .035, .06, .02], [.12, .42, .035, .06, .02],                             // 옆구리
+      [-.13, .57, .02, .012, .008], [-.135, .6, .02, .012, .008], [-.13, .63, .02, .012, .008],
+      [.13, .57, .02, .012, .008], [.135, .6, .02, .012, .008], [.13, .63, .02, .012, .008], // 앞톱니근
+      [-.17, .8, .04, .05, .03], [.17, .8, .04, .05, .03],                                 // 어깨
+      [0, .93, .04, .05, .02],                                                             // 목
+      [-.13, .2, .05, .07, .015], [.13, .2, .05, .07, .015],                               // 엉덩이 옆
+      [-.07, .06, .06, .08, .02], [.07, .06, .06, .08, .02],                               // 허벅지
+    ],
+    // 홈 [t0, x0, t1, x1]: 가슴 아래 주름, 배 가운데 줄, V라인, 쇄골 아래, 허벅지 사이
+    deco: [[.665, -.13, .66, -.02], [.665, .13, .66, .02], [.64, 0, .43, 0], [.505, -.06, .505, .06], [.57, -.06, .57, .06],
+      [.36, -.11, .2, -.03], [.36, .11, .2, .03], [.83, -.03, .82, -.13], [.83, .03, .82, .13], [.17, 0, 0, 0]],
+  }) },
+  { id: "DEV", flat: true, liq: "coffee", ko: "단종 위기 인간 개발자 흉상", en: "BUST OF A DISCONTINUED HUMAN DEV", note: "noteFlat", make: () => ({
+    L: lin([[0, -.13], [.06, -.13], [.08, -.27], [.28, -.28], [.33, -.2], [.36, -.08], [.44, -.07], [.47, -.11], [.6, -.13], [.72, -.13], [.8, -.125], [.86, -.14], [.9, -.17], [.94, -.14], [1, -.07]]),
+    R: lin([[0, .13], [.06, .13], [.08, .27], [.28, .28], [.33, .2], [.36, .08], [.44, .07], [.47, .11], [.6, .13], [.72, .13], [.8, .12], [.86, .15], [.9, .16], [.95, .12], [1, .07]]),
+    bumps: [[0, .64, .012, .03, .014], [-.07, .62, .03, .03, .008], [.07, .62, .03, .03, .008], [0, .5, .06, .03, .01], [-.15, .26, .08, .1, .02], [.15, .26, .08, .1, .02], [0, .9, .12, .05, .02]],
+    deco: [[.75, -.1, .75, -.03], [.69, -.1, .69, -.03], [.69, -.1, .75, -.1], [.69, -.03, .75, -.03], [.75, .03, .75, .1], [.69, .03, .69, .1], [.69, .03, .75, .03], [.69, .1, .75, .1], [.73, -.03, .73, .03], [.56, -.03, .56, .03], [.32, -.04, .22, -.05], [.32, .04, .22, .05], [.07, -.13, .07, .13]],
+  }) },
+  { id: "GAB", legend: true, liq: "water", ko: "가브리엘의 나팔", en: "GABRIEL'S HORN", make: () => ({ r: (t) => 0.3 / (10 - 9 * t) }) },
+];
+const VBYID = Object.fromEntries(VESSELS.map((v) => [v.id, v]));
+// 병마다 한 줄 특징 (생김새 설명일 뿐, 정답 힌트는 아님)
+const VFEAT = {
+  CYL: ["아무 함정 없는 연습용 원통", "A PRACTICE CYLINDER. NO TRICKS"], CON: ["마티니를 닮은 잔", "LOOKS LIKE A MARTINI GLASS"],
+  BWL: ["둥근 볼에 담는 잔", "A ROUND BOWL OF A GLASS"], FLK: ["실험실에서 빌려 온 플라스크", "BORROWED FROM THE LAB"],
+  BED: ["구슬을 꿴 듯한 병", "BEADS ON A STRING"], HRG: ["허리가 잘록한 병", "A BOTTLE WITH A WAIST"],
+  NCY: ["원통처럼 생긴 병", "LOOKS LIKE A CYLINDER"], SPH: ["목이 짧은 둥근 병", "A ROUND BOTTLE WITH A SHORT NECK"],
+  WAV: ["옆선이 출렁이는 병", "WAVY SIDES"], PNT: ["바닥 가운데 기둥은 꽉 찬 유리입니다", "THE PILLAR IN THE MIDDLE IS SOLID GLASS"],
+  STP: ["반지름이 3 : 2 : 1인 탑", "RADII 3 : 2 : 1"], RST: ["반지름이 1 : 2 : 3인 탑", "RADII 1 : 2 : 3"],
+  FNL: ["아래가 막힌 깔때기", "A FUNNEL WITH A CLOSED END"], NDL: ["바늘처럼 가는 목 위에 큰 공", "A BIG BALL ON A NEEDLE"],
+  PWN: ["꼭대기에 구멍을 뚫은 체스 말", "A CHESS PIECE WITH A HOLE ON TOP"], ROK: ["꼭대기에 구멍을 뚫은 체스 말", "A CHESS PIECE WITH A HOLE ON TOP"],
+  BSP: ["꼭대기에 구멍을 뚫은 체스 말", "A CHESS PIECE WITH A HOLE ON TOP"], QEN: ["꼭대기에 구멍을 뚫은 체스 말", "A CHESS PIECE WITH A HOLE ON TOP"],
+  KNG: ["꼭대기에 구멍을 뚫은 체스 말", "A CHESS PIECE WITH A HOLE ON TOP"], PIN: ["속이 빈 볼링핀", "A HOLLOW BOWLING PIN"],
+  RLY: ["넘어지지 않는 오뚝이", "IT NEVER FALLS OVER"], TRO: ["받침대 속까지 비어 있는 트로피", "HOLLOW ALL THE WAY DOWN TO THE BASE"],
+  BLB: ["꼭지에 구멍을 낸 전구", "A BULB WITH A HOLE IN THE TIP"], ICE: ["콘 끝까지 채워야 하는 아이스크림", "THE CONE FILLS UP TOO"],
+  RKT: ["발사 전 연료 주입", "FUELING BEFORE LAUNCH"], BER: ["평범한 맥주잔", "AN ORDINARY BEER GLASS"],
+  PIL: ["길쭉한 필스너 잔", "A TALL PILSNER GLASS"], WEI: ["위가 불룩한 바이젠 잔", "A WEIZEN GLASS, WIDE AT THE TOP"],
+  PCH: ["큼직한 맥주 피처", "A BIG BEER PITCHER"], STN: ["묵직한 맥주 조끼", "A HEAVY BEER STEIN"], HNY: ["배가 불룩한 꿀단지", "A POT-BELLIED HONEY JAR"],
+  VEN: ["납작한 조각상 · 두께가 일정합니다", "FLAT STATUE · CONSTANT THICKNESS"], MOA: ["납작한 조각상 · 두께가 일정합니다", "FLAT STATUE · CONSTANT THICKNESS"],
+  TOR: ["납작한 조각상 · 두께가 일정합니다", "FLAT STATUE · CONSTANT THICKNESS"], DEV: ["납작한 조각상 · 두께가 일정합니다", "FLAT STATUE · CONSTANT THICKNESS"],
+  GAB: ["끝이 보이지 않는 나팔", "A HORN WITH NO END IN SIGHT"],
+};
+const vfeat = (b) => (VFEAT[b.id] || ["", ""])[lang === "ko" ? 0 : 1];
+
+// 병 하나 만들기: 단면 넓이를 2000칸으로 쌓아 부피표를 만들고, 난이도 별까지 계산
+function makeVessel(id) {
+  const spec = VBYID[id], g = spec.make(), flat = !!spec.flat;
+  let liq = spec.liq;
+  if (liq === ANY) {
+    // 방금 나온 액체는 가중치 ×0.2, 그 전 두 판에 나온 액체는 ×0.5 → 같은 액체가 연달아 나오기 어려움
+    const opts = ANY.filter(([l]) => l !== "honey" || mode === "party")
+      .map(([l, w]) => [l, w * (recentLiq[0] === l ? 0.2 : recentLiq.slice(1, 3).includes(l) ? 0.5 : 1)]);
+    let x = Math.random() * opts.reduce((a, [, w]) => a + w, 0); liq = opts.find(([, w]) => (x -= w) <= 0)[0];
+    const mouthHalf = flat ? Math.min(-g.L(1), g.R(1)) : g.r(1);
+    if (liq === "cocktail" && mouthHalf * HB < 14) liq = "water";          // 얼음(한 변 약 20칸)이 들어갈 입구가 없으면 물로
+  }
+  const area = flat ? (t) => Math.max(0, g.R(t) - g.L(t)) : (t) => g.r(t) ** 2 - (g.rin ? g.rin(t) ** 2 : 0);
+  const half = flat ? (t) => (g.R(t) - g.L(t)) / 2 : (t) => g.r(t);       // 눈에 보이는 반폭
+  const N = 2000, V = new Float64Array(N + 1), A = new Float64Array(N + 1);
+  A[0] = area(0);
+  for (let i = 1; i <= N; i++) { A[i] = area(i / N); V[i] = V[i - 1] + (A[i - 1] + A[i]) / 2 / N; }
+  const tot = V[N], meanA = tot;                 // t 범위가 0~1이라 ∫A dt = 평균 넓이
+  for (let i = 0; i <= N; i++) V[i] /= tot;
+  const volAt = (t) => { if (t <= 0) return 0; if (t >= 1) return 1; const x = t * N, i = Math.floor(x); return V[i] + (V[i + 1] - V[i]) * (x - i); };
+  const heightAt = (v) => {
+    if (v <= 0) return 0; if (v >= 1) return 1;
+    let lo = 0, hi = N;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (V[m] < v) lo = m; else hi = m; }
+    const span = V[hi] - V[lo]; return (lo + (span > 0 ? (v - V[lo]) / span : 0)) / N;
+  };
+  // 가장 좁은 통로(반폭)와 가장 넓은 곳
+  let gapMin = Infinity, wMax = 0;
+  for (let i = 0; i <= 400; i++) {
+    const t = i / 400, hw = half(t), gap = flat ? hw : g.r(t) - (g.rin ? g.rin(t) : 0);
+    if (t >= 0.05) gapMin = Math.min(gapMin, gap);
+    wMax = Math.max(wMax, flat ? Math.max(-g.L(t), g.R(t)) : g.r(t));
+  }
+  const T50 = volAt(0.5) * 100, h50 = heightAt(0.5);
+  // 진짜 난이도 = 함정 점수(0~3) + 민감도 점수(0~2), 최소 1
+  //   함정: 높이 절반까지 부었을 때 50%에서 얼마나 먼가.  |T−50| < 5 → 0, < 15 → 1, < 30 → 2, 그 이상 → 3
+  //   민감도: 진짜 절반 높이에서 수면을 병 높이의 1%만 틀려도 부피가 몇 %p 틀리나 = A(진짜 절반) ÷ 평균 넓이
+  //           (원통은 정확히 1.00)  < 1.2 → 0, < 2.5 → 1, 그 이상 → 2
+  const trap = Math.abs(T50 - 50), sens = area(h50) / meanA;
+  const realStars = Math.max(1, Math.min(5, (trap < 5 ? 0 : trap < 15 ? 1 : trap < 30 ? 2 : 3) + (sens < 1.2 ? 0 : sens < 2.5 ? 1 : 2)));
+  // 겉보기 난이도 = 생김새가 얼마나 요란한가 (정답 위치와 무관 → 힌트가 되지 않음)
+  //   반폭이 커졌다 작아졌다 방향을 바꾼 횟수(최대 2점) + 반폭이 오르내린 총량(가장 넓은 폭의 1.5배, 3배를 넘을 때 1점씩)
+  let turns = 0, tv = 0, dir = 0, prev = half(0);
+  for (let i = 1; i <= 200; i++) {
+    const w = half(i / 200), d = w - prev;
+    tv += Math.abs(d);
+    if (Math.abs(d) > wMax * 0.004) { const s = Math.sign(d); if (dir && s !== dir) turns++; dir = s; }
+    prev = w;
+  }
+  tv /= wMax;
+  const appStars = Math.max(1, Math.min(5, 1 + Math.min(2, turns) + (tv > 1.5 ? 1 : 0) + (tv > 3 ? 1 : 0) + (flat ? 1 : 0)));
+  const serial = String(1000 + Math.floor(Math.random() * 9000));   // 무작위 가족은 일련번호로 구분
+  return { id, spec, flat, g, liq, volAt, heightAt, T: T50, half: h50, gapMin, wMax, sens, realStars, appStars,
+    name: () => (lang === "ko" ? spec.ko : spec.en) + (spec.gen ? ` #${serial}` : "") };
+}
+// 픽셀로 그렸을 때 너무 좁은 목·입구가 없는지 (블록 3칸 이상, 입구 반폭 5칸 이상, 폭이 캔버스를 넘지 않음)
+function drawable(b) {
+  const mouth = b.flat ? Math.min(-b.g.L(1), b.g.R(1)) : b.g.r(1);
+  return b.gapMin * HB >= 3 && mouth * HB >= 5 && b.wMax * HB <= 76;
+}
+const POOL = VESSELS.filter((v) => !v.legend && v.id !== "CYL");
+// 최근에 나온 병 12개를 기억해 두고(이 브라우저, 판이 바뀌어도 유지), 다시 걸리면 80% 확률로 다시 뽑음
+let recent = (() => { try { return JSON.parse(localStorage.getItem("hp-recent") || "[]"); } catch (e) { return []; } })();
+let recentLiq = (() => { try { return JSON.parse(localStorage.getItem("hp-recent-liq") || "[]"); } catch (e) { return []; } })();
+function rememberLiq(l) {
+  recentLiq = [l, ...recentLiq].slice(0, 4);
+  try { localStorage.setItem("hp-recent-liq", JSON.stringify(recentLiq)); } catch (e) {}
+}
+function remember(id) {
+  recent = [id, ...recent.filter((x) => x !== id)].slice(0, 12);
+  try { localStorage.setItem("hp-recent", JSON.stringify(recent)); } catch (e) {}
+}
+// avoid: 이번 코스에서 이미 나온 병 (절대 다시 안 나옴)
+function pick(ok, party, tries = 400, avoid = null, fresh = true) {
+  const list = POOL.filter((v) => (party || !v.party) && !(avoid && avoid.has(v.id))), wsum = list.reduce((s, v) => s + (v.w || 1), 0);
+  for (let i = 0; i < tries; i++) {
+    let x = Math.random() * wsum, v = list[0];
+    for (const c of list) { x -= c.w || 1; if (x <= 0) { v = c; break; } }
+    if (fresh && i < tries / 2 && recent.includes(v.id) && Math.random() < 0.8) continue;
+    const b = makeVessel(v.id);
+    if (drawable(b) && ok(b)) return b;
+  }
+  return makeVessel("CYL");
+}
+const isWeird = (b) => b.appStars >= 3 || b.gapMin < 0.5 * b.wMax;
+// 혼자 하기 라운드 규칙: 1 원통(연습) / 2·3 적게 붓는 함정과 많이 붓는 함정(순서는 무작위) / 4 역함정 / 5 보스
+const course = new Set();      // 이번 코스에 나온 병
+function soloBottle(n) {
+  if (devFam) return makeVessel(devFam);
+  if (n === 0) return makeVessel("CYL");
+  const P2 = (ok) => pick(ok, false, 400, course);
+  const under = () => P2((b) => b.T < 30), over = () => P2((b) => b.T > 70);
+  if (n === 1) return swapped ? over() : under();
+  if (n === 2) return swapped ? under() : over();
+  // 4번: 반은 역함정(진짜 절반이 높이 절반에서 병 높이의 1% 안쪽), 반은 아무 병
+  //   역함정을 T(높이 절반까지의 부피)로 거르면 안 됨: 허리가 가는 병은 부피 2%p 차이가 높이로는 8~10% 차이가 되기 때문
+  if (n === 3) return Math.random() < 0.5 ? P2((b) => Math.abs(b.half - 0.5) < 0.01 && isWeird(b)) : P2(() => true);
+  // 5번 보스: 10%는 가브리엘의 나팔, 나머지는 진짜 난이도 ★4 이상인 병 중 무작위
+  if (Math.random() < 0.1 && !recent.includes("GAB")) return makeVessel("GAB");
+  return P2((b) => b.realStars >= 4);
+}
+// 같이 하기: 모든 병 이름을 섞은 주머니에서 하나씩 꺼냄 → 주머니가 빌 때까지 같은 병이 다시 안 나옴
+//   (가브리엘의 나팔은 주머니 밖에서 3% 확률로 끼어듦)
+let bag = [];
+function partyBottle() {
+  if (devFam) return makeVessel(devFam);
+  if (Math.random() < 0.03) return makeVessel("GAB");
+  for (let tries = 0; tries < 80; tries++) {
+    if (!bag.length) {
+      bag = POOL.map((v) => v.id);
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      bag.sort((x, y) => recent.includes(x) - recent.includes(y));   // 최근에 나온 병은 주머니 뒤쪽으로
+    }
+    const b = makeVessel(bag.shift());
+    if (drawable(b)) return b;
+  }
+  return makeVessel("CYL");
+}
+
+/* =========================================================
+   CANVAS (2px 블록 픽셀)
+   ========================================================= */
+const PX = 2;                 // 블록 하나 = 화면 2px
+const W = 180, H = 342;       // 캔버스 크기(블록) — 위쪽은 말풍선과 붓는 병 자리
+const HB = 190;               // 병 높이(블록)
+const YB = H - 16;            // 병 바닥이 있는 줄
+const CX = W / 2;
+const SPOUT_Y = 104;           // 물줄기가 시작하는 줄 (붓는 병의 입구)
+const cv = document.getElementById("cv");
+cv.width = W; cv.height = H;
+const ctx = cv.getContext("2d");
+const img = ctx.createImageData(W, H);
+const buf = new Uint32Array(img.data.buffer);
+const rgba = (r, g, b, a = 255) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;   // 리틀엔디언. >>> 0 으로 부호 없는 수로 만들어야 buf[i]와 === 비교가 됨
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));  // a와 b를 k 비율로 섞은 색
+const C = {
+  bg: rgba(17, 14, 31), glass: rgba(26, 22, 46), wall: rgba(185, 179, 216), floor: rgba(42, 35, 64), solid: rgba(60, 54, 92),
+  drop: rgba(160, 250, 255), mag: rgba(255, 43, 214), spout: rgba(90, 84, 120),
+};
+const BG = [17, 14, 31], MARBLE = [214, 208, 232];
+let bottle, mask, wallCells, solidCells, pal;
+// 병 모양을 칸(블록) 단위 지도로: mask = 액체가 들어가는 칸, wallCells = 벽, solidCells = 꽉 찬 유리(펀트)
+function buildMask(b) {
+  mask = new Uint8Array(W * H); solidCells = [];
+  const g = b.g;
+  for (let i = 0; i < HB; i++) {
+    const t = (i + 0.5) / HB, y = YB - i;
+    if (b.flat) {
+      const l = g.L(t) * HB, r = g.R(t) * HB;
+      for (let x = 0; x < W; x++) { const dx = x + 0.5 - CX; if (dx >= l && dx <= r) mask[y * W + x] = 1; }
+    } else {
+      const rr = g.r(t) * HB, ri = g.rin ? g.rin(t) * HB : 0;
+      for (let x = 0; x < W; x++) {
+        const d = Math.abs(x + 0.5 - CX);
+        if (d <= rr && d > ri) mask[y * W + x] = 1; else if (d <= ri) solidCells.push(y * W + x);
+      }
+    }
+  }
+  // 벽: 안쪽 칸에 붙어 있는 바깥 칸 (입구보다 위 줄은 제외 → 입구는 뚫려 있음)
+  wallCells = [];
+  const top = YB - HB + 1;
+  for (let y = top; y <= YB + 1; y++)
+    for (let x = 1; x < W - 1; x++) {
+      if (mask[y * W + x]) continue;
+      let near = false;
+      for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (mask[(y + dy) * W + x + dx]) { near = true; break; }
+      if (near) wallCells.push(y * W + x);
+    }
+  // 색: 조각상이면 반투명 대리석 너머로 액체가 보이게 대리석 색을 섞음
+  const L = LIQ[b.liq];
+  pal = {
+    inside: rgba(26, 22, 46), wall: rgba(...(b.flat ? [226, 222, 242] : [185, 179, 216])),
+    w1: rgba(...L.c), w2: rgba(...L.c2), surf: rgba(...L.s), stream: rgba(...L.st),
+    foam1: L.foam === "cola" ? rgba(206, 160, 118) : rgba(255, 246, 222), foam2: L.foam === "cola" ? rgba(176, 128, 90) : rgba(232, 220, 192),
+    drop: rgba(...mix(L.s, [255, 255, 255], 0.2)),
+  };
+  if (b.flat) statueShade(b);
+  else { toneIdx = null; }
+}
+/* 조각상 음영: 높이 지도를 만들고, 왼쪽 위 앞에서 오는 빛으로 밝기를 계산한 뒤 대리석 색 6단계로 디더링.
+   높이 h(u, t)  (u = 가로 위치, t = 높이, 단위는 병 높이)
+     = 둥근 몸통: 줄마다 가운데가 볼록 → 반폭 w, 가운데에서의 거리 s일 때  1.6·w·√(1 − (s/w)²)
+     + 돌출(bumps): 높이 × exp(−(Δu/반경)² − (Δt/반경)²)   예) 대흉근 하나 = 0.035 높이, 가로 0.065 · 세로 0.045 반경
+     − 홈(deco 선분): 0.012 × exp(−(선분까지 거리 / 0.006)²)
+   밝기 = 0.28 + 0.72 × max(0, 법선 · 빛)   (법선은 h를 옆 칸과 빼서 구한 기울기로)
+   반투명: 빈 곳은 대리석 색, 액체가 찬 곳은 대리석 45% + 액체 55%
+   대리석 결: sin으로 만든 가는 물결 줄을 한 단계 어둡게 */
+const MARBLE_RAMP = [[44, 40, 64], [80, 74, 104], [122, 116, 148], [164, 158, 190], [204, 200, 226], [236, 233, 248]];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+let dryC = null, wetC = null, surfC = null, toneIdx = null;
+function statueShade(b) {
+  const g = b.g, bumps = g.bumps || [], grooves = g.deco || [];
+  const hAt = (u, t) => {
+    const l = g.L(t), r = g.R(t), w = (r - l) / 2, c = (r + l) / 2, sx = (u - c) / w;
+    let h = 1.6 * w * Math.sqrt(Math.max(0, 1 - sx * sx));
+    for (const [bu, bt, ru, rt, bh] of bumps) h += bh * Math.exp(-(((u - bu) / ru) ** 2) - (((t - bt) / rt) ** 2));
+    for (const [t0, x0, t1, x1] of grooves) {
+      const dx = x1 - x0, dt = t1 - t0, len2 = dx * dx + dt * dt || 1e-9;
+      const k = Math.max(0, Math.min(1, ((u - x0) * dx + (t - t0) * dt) / len2));
+      const d2 = (u - x0 - k * dx) ** 2 + (t - t0 - k * dt) ** 2;
+      h -= 0.012 * Math.exp(-d2 / 0.000036);
+    }
+    return h;
+  };
+  const Lx = -0.5, Ly = 0.55, Lz = 0.67, e = 1 / HB;
+  const Lq = LIQ[b.liq];
+  dryC = new Uint32Array(W * H); wetC = new Uint32Array(W * H); surfC = new Uint32Array(W * H); toneIdx = new Int8Array(W * H).fill(-1);
+  for (let i = 0; i < HB; i++) for (let x = 0; x < W; x++) {
+    const y = YB - i, idx = y * W + x;
+    if (!mask[idx]) continue;
+    const u = (x + 0.5 - CX) / HB, t = (i + 0.5) / HB;
+    const du = (hAt(u + e, t) - hAt(u - e, t)) / (2 * e), dt = (hAt(u, t + e) - hAt(u, t - e)) / (2 * e);
+    const nl = Math.hypot(du, dt, 1), lit = Math.max(0, (-du * Lx - dt * Ly + Lz) / nl);
+    let v = (0.28 + 0.72 * lit) * (MARBLE_RAMP.length - 1);
+    const vein = Math.abs(Math.sin(u * 55 + 7 * Math.sin(t * 9 + u * 4) + t * 18)) < 0.07;
+    v += (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 0.9 - (vein ? 0.8 : 0);
+    const ti = Math.max(0, Math.min(MARBLE_RAMP.length - 1, Math.round(v)));
+    toneIdx[idx] = ti;
+    dryC[idx] = rgba(...mix(BG, MARBLE_RAMP[ti], 0.85));
+  }
+  paintWet(Lq.c, Lq.s);
+}
+function paintWet(c, s) {
+  for (let i = 0; i < W * H; i++) if (toneIdx[i] >= 0) { const tone = MARBLE_RAMP[toneIdx[i]]; wetC[i] = rgba(...mix(tone, c, 0.55)); surfC[i] = rgba(...mix(tone, s, 0.6)); }
+}
+// 쇳물이 식는 정도 k(0~1)에 맞춰 액체 색을 주황 → 짙은 회색으로
+const COOLED = { c: [92, 88, 102], c2: [78, 74, 88], s: [150, 146, 162] };
+function recolor(k) {
+  const L = LQ();
+  const c = mix(L.c, COOLED.c, k), c2 = mix(L.c2, COOLED.c2, k), s = mix(L.s, COOLED.s, k);
+  pal.w1 = rgba(...c); pal.w2 = rgba(...c2); pal.surf = rgba(...s);
+  if (toneIdx) paintWet(c, s);
+}
+const mouthL = () => (bottle.flat ? bottle.g.L(1) : -bottle.g.r(1));
+const mouthR = () => (bottle.flat ? bottle.g.R(1) : bottle.g.r(1));
+const baseHalf = () => (bottle.flat ? (bottle.g.R(0) - bottle.g.L(0)) / 2 : bottle.g.r(0));
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const P = { fill: 5, fall: 0.3, ramp: 0.6, show: false };   // 튜닝값 (DEV 패널에서 바꿈)
+let mode = "menu";            // menu | solo | party
+let state = "menu";           // menu | setup | turn | roulette | ready | pouring | settling | result | final | pfinal
+let round = 0, swapped = Math.random() < 0.5, devFam = "";
+let vol = 0, spilled = 0, foam = 0;   // 병 속 액체(0~1), 넘친 양, 맥주 거품(부피 비율)
+let parcels = [], drops = [], puddle = 0;
+let holdT = 0, lastHit = 0, hitRate = 0, wave = 0, clock = 0, relT = -1, relQ = 0;
+let honeyBuf = 0, honeyBurst = false, honeyNext = 0;
+let ice = [], iceFall = [], iceDrops = [], iceDisp = 0;   // 칵테일 얼음: 떠 있는 얼음, 떨어지는 얼음, 떨어질 시각들, 얼음이 밀어 올린 부피
+let coolT = -1, coolV0 = 0;
+let iceRemT = -1, hand = null, iceDisp0 = 0;             // 얼음 빼기: 경과 시간, 손 위치, 빼기 전 밀어 올린 부피                              // 쇳물 식히기: 경과 시간, 식기 전 부피
+let steam = [], fogNow = 0;                              // 커피 김, 지금 화면이 흐린 정도(0~1)   // 꿀: 입구에 고여 있는 양, 지금 훅 나오는 중인지, 상태가 바뀌는 시각
+let res = null;               // 지금 병의 결과
+const results = [];           // 혼자 하기 결과
+let players = [], turn = 0, partyRound = 1;   // 같이 하기
+const ROUNDS = 5;
+
+const LQ = () => LIQ[bottle.liq];
+/* 액체마다 붓는 도구와 붓는 방식이 다름
+   rest/pour: 쉴 때·부을 때 기울기(라디안, 0이면 입구가 오른쪽을 향해 수평. 양수일수록 입구가 아래로)
+   ramp: 최대 유량까지 걸리는 시간(초), fill: 병 하나를 다 채우는 시간 배율
+   glug: 꿀렁꿀렁 주파수(Hz). 병 속에 공기가 들어가며 흐름이 끊겼다 이어짐 → 유량이 50~100%로 출렁 (평균 약 82%)
+   thin: 가는 물줄기 */
+const POUR = {
+  water:    { kind: "faucet", fixed: true, rest: 0, pour: 1, ramp: 0.6, fill: 1 },
+  wine:     { kind: "wine",      rest: -0.08,  pour: 0.62, ramp: 0.4,  fill: 0.85, glug: 2.6 },
+  beer:     { kind: "keg", fixed: true, rest: 0, pour: 1, ramp: 0.35, fill: 0.9 },
+  cocktail: { kind: "shaker",    rest: -0.08, pour: 0.75, ramp: 0.05, fill: 0.9 },
+  honey:    { kind: "bear",      rest: -0.08,  pour: 1.0,  ramp: 0.6,  fill: 1.6 },
+  cola:     { kind: "pet",       rest: -0.08, pour: 0.7,  ramp: 0.5,  fill: 0.9 },
+  metal:    { kind: "crucible",  rest: -0.08, pour: 0.7,  ramp: 1.2,  fill: 1.1 },
+  coffee:   { kind: "gooseneck", rest: -0.08,  pour: 0.5,  ramp: 0.4,  fill: 1.5, thin: true },
+};
+const PR = () => POUR[bottle.liq];
+// 지금 유량 배율: 처음 15%에서 ramp초 동안 100%로 + 꿀렁꿀렁
+function flowNow() {
+  const pr = PR(), ramp = pr.ramp * (P.ramp / 0.6);
+  let q = 0.15 + 0.85 * Math.min(1, ramp ? holdT / ramp : 1);
+  if (pr.glug) q *= 0.5 + 0.5 * Math.sqrt(Math.max(0, Math.sin(2 * Math.PI * pr.glug * holdT)));
+  return q;
+}
+let tilt = 0;   // 붓는 도구의 지금 기울기
+const fillTime = () => P.fill * PR().fill;                       // 꿀 1.6배, 드립 주전자 1.5배 느리게
+const gAcc = () => 2 * (YB - SPOUT_Y) / (P.fall * P.fall) * (LQ().visc ? 0.4 : 1);   // 꿀은 천천히 떨어짐 → 공중에 떠 있는 양이 많음
+// 보이는 수면: 액체 부피 + 떠 있는 얼음이 밀어 올린 부피(얼음 부피의 90%, 아르키메데스)
+const level = () => bottle.heightAt(Math.min(1, vol + iceDisp));
+// 진짜 절반선: 액체가 정확히 50%일 때 수면이 와야 할 높이 (얼음이 있으면 그만큼 위)
+const trueHalf = () => (iceDisp > 0 ? bottle.heightAt(Math.min(1, 0.5 + iceDisp)) : bottle.half);
+const surfaceY = () => YB + 1 - level() * HB;                          // 수면이 있는 캔버스 y
+
+function setBottle(b) {
+  bottle = b; buildMask(b); tilt = POUR[b.liq].rest;
+  vol = 0; spilled = 0; foam = 0; parcels = []; drops = []; puddle = 0; wave = 0; holdT = 0; relT = -1; spillWarned = false;
+  honeyBuf = 0; honeyBurst = false; honeyNext = 0;
+  ice = []; iceFall = []; iceDisp = 0; coolT = -1; steam = [];
+  // 칵테일: 얼음 2~5개가 붓기 시작한 뒤 0.2~2.2초 사이 무작위 시각에 떨어짐. 하나에 병 부피의 1.2~2.2%
+  // 칵테일: 얼음 2~4개가 붓기 시작한 뒤 0.2~2.2초 사이 무작위 시각에 떨어짐. 하나에 병 부피의 3~5% → 수면을 5~18%p 밀어 올림
+  iceDrops = b.liq === "cocktail" ? Array.from({ length: 2 + Math.floor(Math.random() * 3) }, () => ({ at: 0.2 + Math.random() * 2, v: 0.03 + Math.random() * 0.02 })) : [];
+  iceRemT = -1; hand = null;
+}
+function newBottle() {
+  clearLater(); res = null; $("slot").hidden = true;
+  document.getElementById("verdict").classList.remove("on");
+  if (mode === "solo") { const b = soloBottle(round); setBottle(b); course.add(b.id); remember(b.id); rememberLiq(b.liq); state = "ready"; }
+  else { state = "turn"; }
+  renderUI();
+}
+
+/* ---------- input: 누르고 있는 동안 붓기, 한 번뿐 ---------- */
+const stage = document.getElementById("stage");
+function press() { if (state !== "ready") return; state = "pouring"; holdT = 0; pourSoundStart(); renderUI(); }
+function release() {
+  if (state !== "pouring") return;
+  state = "settling";
+  if (LQ().visc) { relT = 0; relQ = flowNow() / fillTime(); honeyBuf += relQ * 0.9; }   // 꿀: 손을 떼는 순간 입구 쪽에 0.9초어치가 더 매달려 있음
+  renderUI();
+}
+stage.addEventListener("pointerdown", (e) => { if (e.target.closest("#verdict, #turn")) return; e.preventDefault(); press(); });
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
+addEventListener("blur", release);
+stage.addEventListener("contextmenu", (e) => e.preventDefault());
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); if (!e.repeat) press(); }
+  if (e.key === "Enter") { if (!nextBtn.hidden) nextBtn.click(); else if (state === "turn") document.getElementById("tReady").click(); }
+  if ((e.key === "d" || e.key === "D") && !e.repeat) devEl.hidden = !devEl.hidden;
+});
+addEventListener("keyup", (e) => { if (e.code === "Space") release(); });
+
+/* ---------- 꿀 ----------
+   기울이는 동안 나와야 할 꿀(보통 유량 q)은 먼저 입구에 고임(honeyBuf). 입구는 두 상태를 오감:
+     막힘: 아무것도 안 나옴. 입구에 매달린 꿀 방울만 점점 커짐
+     훅:   고인 꿀을 q의 4배 속도로 쏟아냄 → 굵은 덩어리가 툭 떨어짐
+   손을 떼면: 그 순간 0.9초어치가 더 매달려 있고(release에서 더함), 이번엔 끊기지 않고 가는 줄로 주욱 늘어지며 다 흘러내림.
+   막힘이 길수록 다음 훅이 커지고, 언제 멈출지 예측하기 어려움 */
+function honeyStep(dt) {
+  const base = state === "pouring" ? flowNow() / fillTime() : relQ;
+  let out = 0;
+  if (state === "pouring") {
+    holdT += dt; honeyBuf += base * dt;
+    if (clock >= honeyNext) {
+      honeyBurst = !honeyBurst;
+      // 막힘 0.3~0.9초 (아무것도 안 나옴, 입구에 꿀 방울만 커짐) ↔ 훅 0.12~0.3초 (고인 꿀을 보통의 4배 속도로 쏟음)
+      honeyNext = clock + (honeyBurst ? 0.12 + Math.random() * 0.18 : 0.3 + Math.random() * 0.6);
+    }
+    if (honeyBurst) { out = Math.min(honeyBuf, base * 4 * dt); if (honeyBuf <= 1e-6) { honeyBurst = false; honeyNext = clock + 0.3 + Math.random() * 0.6; } }
+  } else if (honeyBuf > 0) {
+    // 손을 뗀 뒤: 끊기지 않고 가늘게 주욱 늘어지며 흐름. 남은 양의 60%/초 또는 보통 유량의 45% 중 큰 쪽
+    if (relT >= 0) relT += dt;
+    out = Math.min(honeyBuf, Math.max(base * 0.45, honeyBuf * 0.6) * dt);
+    if (honeyBuf - out < base * 0.01) out = honeyBuf;
+  }
+  if (out > 0) { honeyBuf -= out; parcels.push({ y: SPOUT_Y, vy: 10, v: out, q: (out / dt) * fillTime(), te: clock }); }
+}
+
+/* ---------- 칵테일 얼음 ----------
+   정해 둔 시각이 되면 입구에서 얼음이 떨어짐 → 수면에 닿으면 떠서 얼음 부피의 90%만큼 수면을 밀어 올림.
+   (액체가 너무 적어 얼음이 뜰 수 없을 때도 단순하게 같은 규칙으로 계산) */
+function iceStep(dt) {
+  if (state === "pouring") for (const d of iceDrops) if (!d.done && holdT >= d.at) {
+    d.done = true;
+    iceFall.push({ x: CX + rnd(-1, 1), y: SPOUT_Y, vy: 20, vx: rnd(-14, 14), v: d.v, size: Math.round(12 + d.v * 200) });   // 한 변 18~22칸
+    blips([1800 + Math.random() * 400], 0.02, 0.03);                      // 얼음 부딪히는 짤그랑
+  }
+  const sy = surfaceY(), g = gAcc();
+  for (const f of iceFall) {
+    f.vy += g * 0.6 * dt; f.y += f.vy * dt; f.x += f.vx * dt;
+    if (f.y >= sy - 1) {
+      f.dead = true;
+      // 수면 위 빈자리로 둥둥 밀려남: 이미 떠 있는 얼음과 가장 덜 겹치는 자리를 후보 12개 중에서 고름
+      const hw = Math.max(0, surfHalf() * HB - f.size / 2 - 1);
+      let best = 0, bestD = -1;
+      for (let k = 0; k < 12; k++) {
+        const dx = (Math.random() * 2 - 1) * hw;
+        const d = ice.reduce((m, c) => Math.min(m, Math.abs(c.dx - dx)), 999);
+        if (d > bestD) { bestD = d; best = dx; }
+      }
+      ice.push({ dx: best, v: f.v, size: f.size, ph: Math.random() * 6 });
+      iceDisp += f.v * 0.9;
+      if (vol + iceDisp > 1) { spilled += vol + iceDisp - 1; vol = Math.max(0, 1 - iceDisp); spill(); }
+      wave = Math.min(3, wave + 1.2);
+    }
+  }
+  iceFall = iceFall.filter((f) => !f.dead);
+}
+// 지금 수면 높이에서의 반폭 (얼음을 수면 안쪽에 띄우려고)
+function surfHalf() {
+  const t = Math.min(0.999, level());
+  return bottle.flat ? (bottle.g.R(t) - bottle.g.L(t)) / 2 : bottle.g.r(t);
+}
+/* ---------- 커피 김: 수면에서 김 덩어리가 피어올라 0.8~1.6초 동안 흔들리며 올라감 ---------- */
+function steamStep(dt) {
+  if (vol > 0.01) {
+    const n = Math.random() < dt * 45 ? 1 : 0, hw = surfHalf() * HB;
+    for (let k = 0; k < n + (Math.random() < dt * 12 ? 1 : 0); k++) steam.push({ x: CX + rnd(-hw, hw), y: surfaceY() - 1, vy: -rnd(8, 16), life: rnd(0.8, 1.6), ph: Math.random() * 6 });
+  }
+  for (const p of steam) { p.y += p.vy * dt; p.x += Math.sin(clock * 3 + p.ph) * 6 * dt; p.life -= dt; }
+  steam = steam.filter((p) => p.life > 0);
+}
+
+/* ---------- simulation ---------- */
+function step(dt) {
+  clock += dt;
+  if (!bottle || state === "menu" || state === "setup") return;
+  const g = gAcc(), lq = LQ(), pr = PR();
+  const goal = state === "pouring" ? pr.pour + (pr.glug ? 0.04 * Math.sin(2 * Math.PI * pr.glug * holdT) : 0) : pr.rest;
+  tilt += (goal - tilt) * Math.min(1, dt * 10);                          // 0.1초쯤에 걸쳐 기울어짐
+  if (lq.visc) honeyStep(dt);
+  else if (state === "pouring") {
+    holdT += dt;
+    const q = flowNow() / fillTime();                                    // 유량(병 부피/초)
+    parcels.push({ y: SPOUT_Y, vy: 30, v: q * dt, q: q * fillTime(), te: clock });
+  }
+  let landed = 0;
+  const sy = surfaceY();
+  for (const p of parcels) {
+    p.vy += g * dt; p.y += p.vy * dt;
+    if (p.y >= sy) {
+      p.dead = true; landed += p.v;
+      const room = 1 - iceDisp;                                            // 얼음이 차지한 만큼 액체 자리가 줄어듦
+      if (vol + p.v > room) { spilled += vol + p.v - room; vol = room; spill(); } else vol += p.v;
+      // 거품: 맥주는 들어간 양의 70% / 콜라는 세게 부을수록 많이 (약하게 30% ~ 최대 세기 140%)
+      if (lq.foam === "beer") foam += p.v * 0.7;
+      if (lq.foam === "cola") foam += p.v * (0.3 + 1.1 * Math.min(1, p.q));
+      if (Math.random() < 0.35 * p.q) splash(sy, p.vy);
+    }
+  }
+  parcels = parcels.filter((p) => !p.dead);
+  // 거품 꺼지는 속도: 맥주는 1초에 약 10% (오래 남음), 콜라는 1초에 약 53% (확 솟았다 금방 꺼짐)
+  //   콜라를 최대 세기로 계속 부으면 거품이 병 부피의 약 40%까지 쌓임 → 액체가 60%쯤 되면 거품이 넘침
+  if (lq.foam) foam *= Math.exp(-(lq.foam === "cola" ? 0.75 : 0.1) * dt);
+  if (foam > 1 - vol - iceDisp) {
+    if (lq.foam === "cola" && state !== "result") { if (!spilled) spill(); spilled += foam - (1 - vol - iceDisp); }   // 콜라 거품이 넘치면 넘친 것
+    foam = Math.max(0, 1 - vol - iceDisp);
+  }
+  if (lq.ice) iceStep(dt);
+  if (lq.steam) steamStep(dt);
+  hitRate = hitRate * 0.85 + (landed / dt) * fillTime() * 0.15;          // 0~1: 지금 떨어지는 세기
+  if (landed > 0) lastHit = clock;
+  wave = Math.min(3, wave + hitRate * dt * 9) * Math.exp(-2.2 * dt);
+
+  for (const d of drops) {
+    d.vy += g * 0.5 * dt; d.x += d.vx * dt; d.y += d.vy * dt;
+    if (d.spill && d.y >= YB + 1) { d.dead = true; puddle = Math.min(W / 2 - 2, puddle + 0.08); }
+    else if (!d.spill && d.y > surfaceY() && d.vy > 0) d.dead = true;
+    if (d.y > H) d.dead = true;
+  }
+  drops = drops.filter((d) => !d.dead);
+
+  if (pour) { try { pourSoundUpdate(level(), Math.min(1, hitRate)); } catch (e) {} }
+  if (state === "settling" && !parcels.length && honeyBuf <= 1e-6 && !iceFall.length && clock - lastHit > 0.7) {
+    pourSoundStop();
+    if (lq.ice && ice.length && !spilled) {
+      /* 얼음 빼기 (1.7초): 손이 위에서 내려옴(0~0.6초) → 얼음을 쥠(0.6초) → 들어 올림(0.6~1.4초).
+         들어 올리는 동안 얼음이 밀어 올렸던 부피가 0으로 줄어 수면이 내려감 */
+      if (iceRemT < 0) { iceRemT = 0; iceDisp0 = iceDisp; }
+      iceRemT += dt;
+      const sy = YB + 1 - bottle.heightAt(Math.min(1, vol + iceDisp0)) * HB;
+      if (iceRemT < 0.6) hand = { y: -40 + (sy - 6 + 40) * smooth(iceRemT / 0.6), grab: false };
+      else {
+        if (!hand.grab) { hand.grab = true; blips([1500, 1900], 0.03, 0.03); }
+        const k = smooth(Math.min(1, (iceRemT - 0.6) / 0.8));
+        hand.y = sy - 6 + (-60 - (sy - 6)) * k;
+        iceDisp = iceDisp0 * (1 - smooth(Math.min(1, (iceRemT - 0.6) / 0.35)));
+      }
+      if (iceRemT >= 1.7) { ice = []; iceDisp = 0; hand = null; judge(); }
+    } else if (lq.cool && !spilled && vol > 0.005) {
+      // 쇳물: 1.4초 동안 식으면서 부피가 6% 줄어듦 (금속이 굳을 때 실제로 수 % 줄어듦). 색도 주황 → 짙은 회색
+      if (coolT < 0) { coolT = 0; coolV0 = vol; }
+      coolT += dt;
+      const k = smooth(Math.min(1, coolT / 1.4));
+      vol = coolV0 * (1 - 0.06 * k);
+      recolor(k);
+      if (coolT >= 1.7) judge();
+    } else judge();
+  }
+}
+function splash(y, vy) {
+  for (let k = 0; k < 2; k++) drops.push({ x: CX + rnd(-2, 2), y: y - 1, vx: rnd(-40, 40), vy: -rnd(20, 60) * Math.min(1.5, vy / 300) });
+}
+function spill() {
+  for (let k = 0; k < 3; k++) {
+    const side = Math.random() < 0.5 ? -1 : 1, edge = side < 0 ? mouthL() : mouthR();
+    drops.push({ x: CX + edge * HB + side * 1.5, y: YB - HB, vx: side * rnd(5, 25), vy: rnd(0, 20), spill: true });
+  }
+  if (!spillWarned) { spillWarned = true; sndSplash(); }
+}
+let spillWarned = false;
+
+/* ---------- draw ---------- */
+function draw() {
+  buf.fill(C.bg);
+  if (!bottle) { ctx.putImageData(img, 0, 0); return; }
+  const set = (x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c; };
+  for (let x = 0; x < W; x++) set(x, YB + 2, C.floor);                             // 바닥
+  const st = bottle.flat;
+  for (let i = 0; i < W * H; i++) if (mask[i]) buf[i] = st ? dryC[i] : pal.inside;  // 병 안쪽 (조각상은 음영 넣은 반투명 대리석)
+  // 액체: 열마다 출렁임을 더한 수면 높이까지 채움. 맥주는 그 위에 거품 층
+  const L = level() * HB, Ftop = foam > 0.001 ? bottle.heightAt(Math.min(1, vol + iceDisp + foam)) * HB : L;
+  for (let x = 0; x < W; x++) {
+    const wv = L > 0.5 ? wave * (Math.sin(x * 0.35 - clock * 9) * 0.6 + Math.sin(x * 0.8 + clock * 6) * 0.4) : 0;
+    const top = Math.min(HB, L + wv), ftop = Math.min(HB, Ftop + wv * 0.5);
+    for (let i = 0; i < Math.max(top, ftop); i++) {
+      const idx = (YB - i) * W + x;
+      if (!mask[idx]) continue;
+      if (i < top) buf[idx] = st ? (i >= top - 1 ? surfC[idx] : wetC[idx]) : i >= top - 1 && ftop <= top ? pal.surf : ((x + i) % 7 === 0 ? pal.w2 : pal.w1);
+      else buf[idx] = (x * 3 + i * 5) % 7 < 2 ? pal.foam2 : pal.foam1;            // 거품 (맥주는 크림색, 콜라는 갈색)
+    }
+  }
+  for (const i of solidCells) buf[i] = C.solid;                                     // 꽉 찬 유리 기둥 (펀트)
+  // 떠 있는 얼음: 90%는 잠기고 10%만 수면 위로. 반투명한 흰색
+  const blend = (idx, c, a) => { const o = buf[idx]; buf[idx] = rgba(Math.round((o & 255) * (1 - a) + c[0] * a), Math.round(((o >> 8) & 255) * (1 - a) + c[1] * a), Math.round(((o >> 16) & 255) * (1 - a) + c[2] * a)); };
+  if (ice.length) {
+    const sy = surfaceY();
+    for (const [k, c] of ice.entries()) {
+      // 손에 쥐었으면 손바닥 아래에 차례로 매달려 올라감
+      const held = hand && hand.grab;
+      const x0 = Math.round(held ? CX - 14 + k * 8 - c.size / 2 + c.size / 2 : CX + c.dx - c.size / 2);
+      const y0 = Math.round(held ? hand.y + 10 + (k % 2) * 4 : sy - c.size * 0.12 + Math.sin(clock * 2 + c.ph) * 0.8);
+      for (let y = y0; y < y0 + c.size; y++) for (let x = x0; x < x0 + c.size; x++) {
+        if (x < 0 || x >= W || y < 0 || y >= H) continue;
+        const edge = y === y0 || x === x0 || y === y0 + c.size - 1 || x === x0 + c.size - 1;
+        blend(y * W + x, edge ? [240, 250, 255] : [200, 230, 245], edge ? 0.8 : 0.45);
+      }
+    }
+  }
+  if (hand) drawHand(hand.y);
+  for (const f of iceFall) for (let y = Math.round(f.y); y < f.y + f.size; y++) for (let x = Math.round(f.x - f.size / 2); x < f.x + f.size / 2; x++) if (x >= 0 && x < W && y >= 0 && y < H) blend(y * W + x, [220, 240, 250], 0.7);
+  // 커피 김 덩어리
+  for (const p of steam) for (let y = Math.round(p.y) - 2; y <= Math.round(p.y) + 1; y++) for (let x = Math.round(p.x) - 3; x <= Math.round(p.x) + 3; x++)
+    if (x >= 0 && x < W && y >= 0 && y < H) blend(y * W + x, [214, 208, 226], 0.3 * Math.min(1, p.life));
+  // 커피 김이 화면 전체를 가림: 부은 양에 따라 점점 진해짐 (병의 15%를 부으면 최대). 결과 화면에서는 걷힘
+  const fogK = LQ().steam && (state === "pouring" || state === "settling") ? Math.min(1, 0.25 + vol / 0.08) : 0;   // 붓자마자 25%, 병의 6%쯤 부으면 최대
+  fogNow += (fogK - fogNow) * 0.08;
+  // 최대일 때: 7px 흐림 + 대비 55% + 밝기 115% → 수면 경계가 거의 안 보임
+  // 캔버스만 흐리게 하면 캔버스 테두리가 사각형으로 드러나므로, 무대 위 덮개가 뒤 화면 전체를 흐리게 함
+  const fg = $("fog");
+  if (fogNow > 0.02) {
+    const bf = `blur(${(fogNow * 9).toFixed(1)}px) contrast(${(1 - fogNow * 0.5).toFixed(2)}) brightness(${(1 + fogNow * 0.2).toFixed(2)})`;
+    if (fg.dataset.bf !== bf) { fg.dataset.bf = bf; fg.style.backdropFilter = fg.style.webkitBackdropFilter = bf; fg.style.setProperty("--f", Math.min(1, fogNow * 1.1).toFixed(2)); }
+    fg.style.visibility = "visible";
+  } else if (fg.style.visibility !== "hidden") { fg.style.visibility = "hidden"; fg.dataset.bf = ""; }
+  // 물줄기: 공중에 있는 덩어리들을 위아래로 이어서 그림 (손을 떼면 꼬리가 떨어지는 게 보임)
+  // 물줄기: 0.06초 안에 연달아 나온 덩어리끼리만 이어서 그림 → 끊겨 나온 꿀은 따로 떨어지는 덩어리로 보임
+  const thick = (q) => (PR().thin ? 1 : q > 2.2 ? 3 : q > 0.6 ? 2 : 1);   // 반폭(칸). 꿀이 훅 나올 때는 6칸 굵기
+  for (let i = 0; i < parcels.length; i++) {
+    const p = parcels[i], n = parcels[i + 1], w = thick(p.q);
+    const ya = p.y, yb = n && n.te - p.te < 0.06 ? n.y : p.y + 2;
+    for (let y = Math.floor(Math.min(ya, yb)); y <= Math.max(ya, yb); y++) for (let x = CX - w; x < CX + w; x++) set(x, y, pal.stream);
+  }
+  // 꿀: 막혀 있는 동안 입구에 매달린 방울이 고인 양만큼 커짐 (반지름 1~5칸)
+  if (LQ().visc && state === "pouring" && !honeyBurst && honeyBuf > 0) {
+    const base = flowNow() / fillTime(), r = 1 + Math.min(4, Math.sqrt(honeyBuf / base) * 3);
+    for (let y = SPOUT_Y; y <= SPOUT_Y + 2 * r; y++) for (let x = CX - r; x <= CX + r; x++)
+      if ((x - CX) ** 2 + (y - SPOUT_Y - r) ** 2 <= r * r) set(x, y, pal.stream);
+  }
+  for (const d of drops) set(d.x, d.y, pal.drop);
+  if (puddle > 0) { const b = baseHalf() * HB; for (let x = CX - b - puddle - 2; x < CX + b + puddle + 2; x++) if (!mask[(YB + 1) * W + (x | 0)]) set(x, YB + 1, pal.w1); }
+  for (const i of wallCells) buf[i] = pal.wall;                                     // 벽
+  toolTop = H;
+  if (state !== "roulette" && state !== "turn") { if (PR().fixed) drawFixed(PR().kind, tilt); else drawPourer(PR().kind, tilt); }
+  placeCallout();
+  if (P.show && (state === "ready" || state === "pouring" || state === "settling")) {
+    const y = Math.round(YB + 0.5 - trueHalf() * HB); for (let x = 0; x < W; x++) if ((x >> 1) % 2) set(x, y, C.mag);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/* ---------- 붓는 도구 그리기 ----------
+   도구는 입구(CX, SPOUT_Y)를 축으로 돌아감 → 기울기가 바뀌어도 물줄기는 늘 같은 자리로 떨어짐.
+   도구 자기 좌표: lx = 입구에서 몸통 쪽으로 (음수), ly = 몸통 축에서 옆으로.
+   화면의 칸 하나하나를 거꾸로 돌려서 도구 좌표로 바꾼 뒤 "여기에 무슨 색이 있나"를 물어봄 */
+const PC = (r, g, b) => rgba(r, g, b);
+const POURER_C = {
+  dark: PC(10, 8, 20),
+  wine: PC(28, 72, 44), wineHi: PC(80, 150, 100), label: PC(226, 214, 180), labelRed: PC(140, 30, 50),
+  beer: PC(96, 52, 18), beerHi: PC(170, 110, 50), beerLabel: PC(230, 190, 60), beerLabel2: PC(180, 40, 30),
+  steel: PC(176, 180, 196), steelHi: PC(236, 238, 246), steelLo: PC(112, 116, 132),
+  black: PC(52, 50, 62), blackHi: PC(124, 122, 136),
+  amber: PC(222, 142, 22), amberHi: PC(255, 200, 90), cap: PC(250, 230, 110), white: PC(240, 240, 240),
+  glass: PC(170, 200, 220), glow: PC(80, 230, 70), cola: PC(62, 26, 14), colaLabel: PC(200, 30, 40),
+  iron: PC(62, 58, 72), ember: PC(255, 150, 40), hot: PC(255, 220, 120), rod: PC(120, 116, 130),
+};
+const tube = (lx, a, b, r0, r1) => lx > a && lx <= b ? r0 + (r1 - r0) * (lx - a) / (b - a) : -1;   // a~b 구간에서 반지름이 r0→r1로 변하는 관
+const inCirc = (lx, ly, cx, cy, r) => (lx - cx) ** 2 + (ly - cy) ** 2 <= r * r;
+const SHAPES = {
+  // 와인병: 긴 목 → 어깨 → 몸통, 몸통에 라벨
+  wine(lx, ly) {
+    const a = Math.abs(ly), K = POURER_C;
+    if (lx > -1.5 && lx <= 0.5 && a <= 2.1) return K.wine;
+    let r = tube(lx, -11, 0.5, 1.6, 1.6); if (r < 0) r = tube(lx, -16, -11, 4.6, 1.6); if (r < 0) r = tube(lx, -40, -16, 4.6, 4.6);
+    if (r < 0 || a > r) return 0;
+    if (lx > -34 && lx < -22 && a < r - 0.6) return Math.abs(lx + 28) < 1 ? K.labelRed : K.label;
+    return ly < -r + 1.3 ? K.wineHi : K.wine;
+  },
+  // 맥주병: 짧은 목, 갈색, 노란 라벨
+  beer(lx, ly) {
+    const a = Math.abs(ly), K = POURER_C;
+    if (lx > -1.5 && lx <= 0.5 && a <= 2) return K.beer;
+    let r = tube(lx, -9, 0.5, 1.5, 1.5); if (r < 0) r = tube(lx, -14, -9, 4, 1.5); if (r < 0) r = tube(lx, -32, -14, 4, 4);
+    if (r < 0 || a > r) return 0;
+    if (lx > -27 && lx < -19 && a < r - 0.5) return Math.abs(lx + 23) < 1 ? K.beerLabel2 : K.beerLabel;
+    return ly < -r + 1.2 ? K.beerHi : K.beer;
+  },
+  // 콜라 페트병: 투명 플라스틱 몸통 안에 콜라, 빨간 라벨, 병목의 고리
+  pet(lx, ly) {
+    const a = Math.abs(ly), K = POURER_C;
+    if (lx > -1.5 && lx <= 0.5 && a <= 1.9) return K.steelHi;              // 입구
+    if (lx > -5 && lx <= -4 && a <= 2.4) return K.steelHi;                 // 병목 고리
+    let r = tube(lx, -7, 0.5, 1.6, 1.6); if (r < 0) r = tube(lx, -13, -7, 4.2, 1.6); if (r < 0) r = tube(lx, -38, -13, 4.2, 4.2);
+    if (r < 0 || a > r) return 0;
+    if (lx > -30 && lx < -21 && a < r - 0.3) return Math.abs(lx + 25.5) < 1 ? K.white : K.colaLabel;
+    if (a > r - 0.8) return K.glass;                                         // 투명 플라스틱 테두리
+    return lx < -15 ? K.cola : K.glass;                                      // 기울인 병 안쪽 콜라
+  },
+  // 칵테일 셰이커: 은색 통 + 뚜껑, 입구에 거름망 구멍
+  shaker(lx, ly) {
+    const a = Math.abs(ly), K = POURER_C;
+    let r = tube(lx, -8, 0.5, 3.6, 2.4); const cap = r >= 0; if (r < 0) r = tube(lx, -30, -8, 5, 5);
+    if (r < 0 || a > r) return 0;
+    if (lx > -0.5 && Math.round(ly) % 2 === 0) return K.dark;                 // 거름망
+    if (cap && lx < -7) return K.steelLo;
+    return ly < -r + 1.4 ? K.steelHi : ly > r - 1.5 ? K.steelLo : K.steel;
+  },
+  // 주전자: 짧은 주둥이 + 둥근 몸통 + 손잡이
+  kettle(lx, ly) {
+    const K = POURER_C, a = Math.abs(ly);
+    const sp = tube(lx, -10, 0.5, 2, 1.2); if (sp >= 0 && a <= sp) return K.steel;
+    if (inCirc(lx, ly, -18, 1, 8.5)) return ly < -5 ? K.steelHi : ly > 6 ? K.steelLo : K.steel;
+    if (inCirc(lx, ly, -18, -8.5, 2)) return K.steelLo;                       // 뚜껑 꼭지
+    const d = Math.hypot(lx + 28, ly - 1); if (d > 4.5 && d < 6.2 && lx < -26) return K.black;   // 손잡이
+    return 0;
+  },
+  // 드립 주전자(구스넥): 아주 가늘고 긴 주둥이
+  gooseneck(lx, ly) {
+    const K = POURER_C, a = Math.abs(ly);
+    const sp = tube(lx, -16, 0.5, 1.2, 0.8); if (sp >= 0 && a <= sp) return K.black;
+    if (inCirc(lx, ly, -24, 3, 7.5)) return ly < -1 ? K.blackHi : K.black;
+    const d = Math.hypot(lx + 33, ly - 3); if (d > 3.5 && d < 5.2 && lx < -31) return K.black;
+    return 0;
+  },
+  // 곰돌이 꿀병: 노즐 → 노란 뚜껑 → 머리(귀) → 몸통
+  bear(lx, ly) {
+    const K = POURER_C, a = Math.abs(ly);
+    if (lx > -3 && lx <= 0.5 && a <= 0.9) return K.white;
+    if (lx > -6 && lx <= -3 && a <= 2.3) return K.cap;
+    if (inCirc(lx, ly, -10.5, -1.8, 0.8) || inCirc(lx, ly, -10.5, 1.8, 0.8)) return K.dark;   // 눈
+    if (inCirc(lx, ly, -11, 0, 5) || inCirc(lx, ly, -13, -5, 2) || inCirc(lx, ly, -13, 5, 2)) return ly < -3 ? K.amberHi : K.amber;
+    if (inCirc(lx, ly, -22, 0, 7.5)) return ly < -5 ? K.amberHi : K.amber;
+    return 0;
+  },
+  // 비커: 투명한 유리 테두리 + 안쪽 형광 용액 + 눈금
+  beaker(lx, ly) {
+    const K = POURER_C, a = Math.abs(ly);
+    if (lx > -18 && lx <= 0.5 && a <= 5) {
+      if (a > 4 || lx < -17 || (lx > -0.5 && a > 3)) return K.glass;
+      if (ly < -3 && Math.round(lx) % 3 === 0) return K.glass;                // 눈금
+      return lx < -9 ? K.glow : 0;
+    }
+    return 0;
+  },
+  // 도가니: 시뻘건 쇳물이 담긴 쇠 그릇 + 긴 집게 손잡이
+  crucible(lx, ly) {
+    const K = POURER_C, a = Math.abs(ly);
+    const r = tube(lx, -12, 0.5, 6, 4);
+    if (r >= 0 && a <= r) return lx > -1 ? K.hot : a > r - 1.5 ? K.iron : lx > -4 ? K.ember : K.iron;
+    if (lx > -40 && lx <= -12 && Math.abs(ly + 1) <= 0.8) return K.rod;
+    return 0;
+  },
+};
+const TOOL_S = 2;   // 붓는 도구 확대 배율: 실제로 따르는 크기처럼 크게. 화면 밖으로 나가는 부분은 잘림
+function drawPourer(kind, a) {
+  const f = SHAPES[kind], cs = Math.cos(a), sn = Math.sin(a), MX = CX, MY = SPOUT_Y - 1;
+  const x0 = 0, x1 = Math.min(W - 1, MX + 14), y0 = 0, y1 = Math.min(H - 1, MY + 40);
+  const bw = x1 - x0 + 1, tmp = new Uint32Array(bw * (y1 - y0 + 1));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const dx = x + 0.5 - MX, dy = y + 0.5 - MY;
+    const lx = (dx * cs + dy * sn) / TOOL_S, ly = (-dx * sn + dy * cs) / TOOL_S;   // 화면 → 도구 좌표 (거꾸로 회전한 뒤 배율로 나눔)
+    tmp[(y - y0) * bw + (x - x0)] = f(lx, ly) || 0;
+  }
+  // 칠하고, 바깥쪽 가장자리에 검은 테두리 한 칸
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const v = tmp[(y - y0) * bw + (x - x0)];
+    if (v) { buf[y * W + x] = v; if (y < toolTop) toolTop = y; continue; }
+    const n = (xx, yy) => xx >= x0 && xx <= x1 && yy >= y0 && yy <= y1 && tmp[(yy - y0) * bw + (xx - x0)];
+    if (n(x + 1, y) || n(x - 1, y) || n(x, y + 1) || n(x, y - 1)) buf[y * W + x] = POURER_C.dark;
+  }
+}
+
+// 말풍선: 따르는 도구의 가장 높은 칸보다 4칸 위에 꼬리 끝이 오게 (도구를 가리지 않음)
+let toolTop = H, calloutTop = -1, rulesFor = null;
+function placeCallout() {
+  if (state !== "ready" || toolTop >= H) return;
+  const st = stage.getBoundingClientRect(), c = cv.getBoundingClientRect();
+  const top = Math.round(c.top - st.top + (toolTop - 4) * (c.height / H) - 12);
+  if (top !== calloutTop) { calloutTop = top; $("callout").style.top = top + "px"; }
+}
+
+/* ---------- 얼음 빼는 손: 손목이 위에서 내려오고, 손가락 네 개가 아래를 향함 ---------- */
+function drawHand(yb) {
+  const SK = PC(240, 196, 160), SH = PC(204, 150, 116), OL = POURER_C.dark, CF = PC(90, 140, 220);
+  const fill = (x0, y0, x1, y1, c) => { for (let y = Math.round(y0); y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && x < W && y >= 0 && y < H) buf[y * W + x] = c; };
+  fill(CX - 9, yb - 60, CX + 9, yb - 16, CF);                 // 소매
+  fill(CX - 12, yb - 16, CX + 12, yb, SK);                   // 손바닥
+  fill(CX - 12, yb - 16, CX - 10, yb, SH);
+  for (let k = 0; k < 4; k++) fill(CX - 12 + k * 6, yb, CX - 8 + k * 6, yb + 9 - (k === 0 || k === 3 ? 2 : 0), k % 2 ? SH : SK);   // 손가락
+  fill(CX + 12, yb - 12, CX + 16, yb - 4, SK);               // 엄지
+  for (let x = CX - 13; x <= CX + 13; x++) { if (yb - 17 >= 0) buf[Math.round(yb - 17) * W + x] = OL; }
+}
+
+/* ---------- 고정된 도구: 수도꼭지, 맥주통 ----------
+   움직이지 않고, open(0 잠김 ~ 1 열림)에 따라 손잡이만 돌아감. 출구는 늘 (CX, SPOUT_Y) */
+const scratch = new Uint32Array(W * H);
+function drawFixed(kind, open) {
+  scratch.fill(0);
+  drawFixedSmall(kind, open, scratch);
+  // 출구(MX, MY)를 기준으로 TOOL_S배 확대: 화면 칸 (x, y)는 작은 그림의 (MX + (x−MX)/S, MY + (y−MY)/S) 칸 색
+  const MX = CX, MY = SPOUT_Y - 1;
+  for (let y = 0; y < H; y++) {
+    const sy = Math.floor(MY + 0.5 + (y - MY - 0.5) / TOOL_S);
+    if (sy < 0 || sy >= H) continue;
+    for (let x = 0; x < W; x++) {
+      const sx = Math.floor(MX + (x - MX) / TOOL_S), v = sx >= 0 && sx < W ? scratch[sy * W + sx] : 0;
+      if (v) { buf[y * W + x] = v; if (y < toolTop) toolTop = y; }
+    }
+  }
+}
+function drawFixedSmall(kind, open, buf) {
+  const K = POURER_C, MX = CX, MY = SPOUT_Y - 1;
+  const box = (x0, y0, x1, y1, c) => { for (let y = Math.round(y0); y <= y1; y++) for (let x = Math.round(x0); x <= x1; x++) if (x >= 0 && x < W && y >= 0 && y < H) buf[y * W + x] = c; };
+  const shade = (x0, y0, x1, y1, hi, mid, lo) => { box(x0, y0, x1, y1, mid); box(x0, y0, x1, y0, hi); box(x0, y1, x1, y1, lo); };
+  const line = (x0, y0, x1, y1, c, w = 1) => {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) + 1;
+    for (let k = 0; k <= n; k++) box(x0 + (x1 - x0) * k / n - (w >> 1), y0 + (y1 - y0) * k / n - (w >> 1), x0 + (x1 - x0) * k / n + (w >> 1), y0 + (y1 - y0) * k / n + (w >> 1), c);
+  };
+  if (kind === "faucet") {
+    // 벽에서 나온 관 → 밸브 → 아래로 꺾인 꼭지. 밸브 위 십자 손잡이가 열수록 돌아감(가로 막대가 짧아 보임)
+    box(MX - 50, MY - 18, MX - 47, MY - 4, K.steelLo);                     // 벽 받침
+    shade(MX - 47, MY - 14, MX + 2, MY - 9, K.steelHi, K.steel, K.steelLo); // 가로 관
+    shade(MX - 3, MY - 9, MX + 2, MY - 2, K.steelHi, K.steel, K.steelLo);   // 내려오는 꼭지
+    shade(MX - 4, MY - 2, MX + 3, MY, K.steel, K.steelLo, K.steelLo);       // 꼭지 끝
+    shade(MX - 21, MY - 17, MX - 12, MY - 8, K.steelHi, K.steel, K.steelLo); // 밸브 몸통
+    box(MX - 17, MY - 21, MX - 16, MY - 17, K.steelLo);                     // 손잡이 축
+    const c = Math.cos(open * 1.25), half = Math.max(1, Math.round(7 * c));
+    box(MX - 16 - half, MY - 23, MX - 16 + half, MY - 22, K.steel);         // 손잡이 막대
+    box(MX - 17, MY - 25, MX - 16, MY - 21, K.steelHi);
+    box(MX - 16 - half - 1, MY - 23, MX - 16 - half, MY - 22, PC(60, 120, 230));   // 파란 끝
+    box(MX - 16 + half, MY - 23, MX - 16 + half + 1, MY - 22, PC(230, 60, 60));    // 빨간 끝
+  } else if (kind === "keg") {
+    // 나무 맥주통: 가운데가 불룩한 통 + 쇠테 두 줄 + 놋쇠 꼭지 + 위로 선 손잡이(열면 앞으로 젖혀짐)
+    const cx = MX - 34, top = MY - 30, bot = MY + 1, hh = (bot - top) / 2, my = (top + bot) / 2;
+    const WOOD = [PC(150, 92, 44), PC(124, 74, 34), PC(176, 112, 56)];
+    for (let y = top; y <= bot; y++) {
+      const k = (y - my) / hh, half = Math.round(14 + 3 * Math.sqrt(Math.max(0, 1 - k * k)));
+      for (let x = cx - half; x <= cx + half; x++) {
+        let col = WOOD[((x - cx + 40) >> 2) % 2];                            // 세로 널빤지 무늬
+        if (x === cx - half || x === cx + half) col = K.dark;
+        if (x - cx < -half + 3) col = WOOD[1];                                // 왼쪽 그늘
+        if (x - cx > half - 4 && x - cx < half) col = WOOD[2];                // 오른쪽 빛
+        if (Math.abs(y - (top + 6)) <= 1 || Math.abs(y - (bot - 6)) <= 1) col = PC(70, 66, 78);   // 쇠테
+        if (y === top || y === bot) col = K.dark;
+        if (x >= 0 && x < W && y >= 0) buf[y * W + x] = col;
+      }
+    }
+    const BRASS = [PC(240, 200, 90), PC(200, 156, 50), PC(140, 100, 30)];
+    shade(cx + 16, MY - 10, MX + 2, MY - 6, BRASS[0], BRASS[1], BRASS[2]);  // 꼭지 관
+    shade(MX - 3, MY - 6, MX + 2, MY, BRASS[0], BRASS[1], BRASS[2]);        // 꼭지 끝
+    const ang = -Math.PI / 2 + open * 0.9, px = MX - 2, py = MY - 10;        // 손잡이: 세워져 있다가 열면 앞으로 약 50° 젖혀짐
+    line(px, py, px + Math.cos(ang) * 11, py + Math.sin(ang) * 11, K.dark, 2);
+    box(px + Math.cos(ang) * 11 - 1, py + Math.sin(ang) * 11 - 2, px + Math.cos(ang) * 11 + 1, py + Math.sin(ang) * 11 + 2, PC(30, 26, 40));
+  }
+}
+
+/* ---------- judge ---------- */
+let reveal = 0;
+// 점수 = 100 × (1 − u^1.5)^4,  u = 오차/50
+//   오차 1.8%p → 97.3점 / 5%p → 87.9 / 10%p → 68.7 / 20%p → 31.1 / 37.5%p(원뿔 함정에 그대로 걸림) → 1.5 / 50%p(넘침) → 0
+const scoreOf = (e) => 100 * Math.pow(1 - Math.pow(Math.min(50, e) / 50, 1.5), 4);
+function judge() {
+  const f = spilled > 0 ? 100 : vol * 100;
+  const e = spilled > 0 ? 50 : Math.abs(f - 50);
+  const s = scoreOf(e), lv = level();
+  let c;
+  if (spilled > 0) c = "cOverflow";
+  else if (f < 3) c = "cEmpty";
+  else if (e <= 0.1) c = "cPerfect";
+  else if (bottle.id === "GAB") c = "cHorn";
+  else if (Math.abs(bottle.T - 50) > 15 && Math.abs(lv - 0.5) < 0.03) c = "cTrap";
+  else if (bottle.id !== "CYL" && Math.abs(bottle.half - 0.5) < 0.01 && e > 10) c = "cReverse";
+  else c = e <= 1 ? "c1" : e <= 5 ? "c5" : e <= 15 ? "c15" : "cBad";
+  if (spilled > 0 && LQ().foam === "cola" && vol < 1 - iceDisp - 1e-6) c = "cColaSpill";
+  else if (coolT >= 0 && c !== "cPerfect" && c !== "cEmpty") c = "cCooled";
+  res = { f, e, s, c, level: spilled > 0 ? 1 : lv, trueLevel: trueHalf(), perfect: e <= 0.1 && !spilled, overflow: spilled > 0, bottle,
+    shrink: coolT >= 0 ? (coolV0 - vol) * 100 : 0 };
+  if (mode === "solo") results[round] = res; else players[turn].res = res;
+  state = "result"; reveal = 0;
+  renderUI();
+  later(500, () => { reveal = 1; sndLine(1); renderUI(); });
+  later(1500, () => { reveal = 2; sndLine(2); renderUI(); });
+  later(2300, () => startRoll(ROLL_SEC));
+}
+// 결과 연출용 타이머 (다음 병으로 넘어가면 전부 취소)
+let timers = [];
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+function clearLater() { timers.forEach(clearTimeout); timers = []; roll = null; sparks = []; flash = 0; stopRollSound(); }
+
+/* ---------- 두구두구: 진짜 절반선이 무대 꼭대기에서 내려와 제자리에 쾅 ----------
+   내려오는 위치 y(p) = 위 + (목표 − 위) × (1 − (1 − p)³)   (p = 지난 시간 / 2초)
+   → 처음엔 빠르게 떨어지고, 드럼이 커질수록 목표 근처에서 살금살금 기어감.
+   예) p = 0.5 → 거리의 87.5% 지점, p = 0.8 → 99.2% 지점
+   떨림: 진폭 4px × sin(πp) → 중간에 가장 크게 떨리고, 끝(p=1)에는 0이라 정확히 목표에 멈춤 */
+const ROLL_SEC = 2.0;
+let roll = null, sparks = [], flash = 0, flashY = 0;
+const fxc = document.getElementById("fxc"), fctx = fxc.getContext("2d");
+const SPARK = ["#ff2bd6", "#ffe14a", "#22f2ff", "#ffffff"];
+function trueY() {
+  const st = stage.getBoundingClientRect(), c = cv.getBoundingClientRect();
+  return c.top - st.top + (YB + 0.5 - (res ? res.trueLevel : bottle.half) * HB) * (c.height / H);
+}
+function startRoll(sec) {
+  const dpr = window.devicePixelRatio || 1;
+  fxc.width = Math.round(stage.clientWidth * dpr); fxc.height = Math.round(stage.clientHeight * dpr);
+  // 방식 고르기: 35% 여기저기 헤매기, 나머지 중 40%는 페이크(여유가 없으면 그냥 내려옴)
+  const wander = Math.random() < 0.35 ? pickWander() : null;
+  roll = { t0: performance.now(), D: sec * 1000, y0: -6, y: -6, trail: [], wander, fake: wander ? null : pickFake() };
+  playRollSound(sec);
+  requestAnimationFrame(fxLoop);
+}
+function emit(n, y, spread, up) {
+  const w = stage.clientWidth;
+  for (let i = 0; i < n; i++) sparks.push({
+    x: Math.random() * w, y, vx: (Math.random() - 0.5) * spread, vy: -(up * (0.3 + Math.random() * 0.7)),
+    life: 0.4 + Math.random() * 0.6, c: SPARK[(Math.random() * SPARK.length) | 0], s: Math.random() < 0.3 ? 4 : 2,
+  });
+}
+/* 페이크 지점 고르기 (40% 확률).
+   - 내 물 선이 진짜 절반보다 40px 이상 아래에 있으면 → 내 물 선까지 내려가서 "맞혔나?" 하게 만듦
+   - 아니면 진짜 절반과 병 바닥 사이의 35~75% 지점
+   - 아래로 50px도 여유가 없으면 페이크 없음 */
+function pickFake() {
+  if (Math.random() > 0.4) return null;
+  const st = stage.getBoundingClientRect(), c = cv.getBoundingClientRect(), k = c.height / H;
+  const yAt = (t) => c.top - st.top + (YB + 0.5 - t * HB) * k;
+  const y1 = yAt(res.trueLevel), mine = yAt(res.level), floor = yAt(0) - 6;
+  if (mine - y1 >= 40 && Math.random() < 0.6) return mine;
+  if (floor - y1 < 50) return null;
+  return y1 + (floor - y1) * (0.35 + Math.random() * 0.4);
+}
+/* 여기저기 헤매기: 병 안의 무작위 지점 5~6곳을 들렀다가 마지막에 진짜 절반으로.
+   들르는 지점끼리는 병 높이의 25% 이상 떨어지게 해서 크게크게 움직임.
+   시간표: 0~88% 구간을 지점 수로 나눠, 각 칸의 앞 55%는 미끄러져 이동(smoothstep), 뒤 45%는 그 자리에서 부들부들.
+   마지막 88~100%에 진짜 절반으로 이동해서 쾅 */
+function pickWander() {
+  const st = stage.getBoundingClientRect(), c = cv.getBoundingClientRect(), k = c.height / H;
+  const yAt = (t) => c.top - st.top + (YB + 0.5 - t * HB) * k;
+  const n = 5 + (Math.random() < 0.5 ? 1 : 0), pts = [];
+  let prev = 1.2;                                              // 무대 꼭대기에서 출발
+  for (let i = 0; i < n; i++) {
+    let t; do t = 0.05 + Math.random() * 0.9; while (Math.abs(t - prev) < 0.25);
+    pts.push(yAt(t)); prev = t;
+  }
+  return pts;
+}
+const smooth = (q) => q * q * (3 - 2 * q);
+let fxLast = 0;
+function fxLoop(now) {
+  const dt = Math.min(0.05, (now - (fxLast || now)) / 1000); fxLast = now;
+  if (roll) {
+    const p = Math.min(1, (now - roll.t0) / roll.D), y1 = trueY();
+    const shake = (a) => (Math.random() * 2 - 1) * a;
+    if (roll.wander) {
+      const W = roll.wander, n = W.length, seg = 0.88 / n;
+      if (p < 0.88) {
+        const i = Math.floor(p / seg), q = (p - i * seg) / seg, from = i ? W[i - 1] : roll.y0;
+        roll.y = q < 0.55 ? from + (W[i] - from) * smooth(q / 0.55) : W[i] + shake(2);
+        if (q >= 0.55 && roll.stop !== i) { roll.stop = i; blips([660 + 90 * i], 0.04, 0.03); }   // 멈출 때마다 톡 (점점 높게)
+      } else {
+        const q = (p - 0.88) / 0.12;
+        roll.y = W[n - 1] + (y1 - W[n - 1]) * smooth(q);
+      }
+    } else if (!roll.fake) {
+      // 보통: 1 − (1 − p)³ 으로 내려옴
+      roll.y = roll.y0 + (y1 - roll.y0) * (1 - Math.pow(1 - p, 3)) + shake(4 * Math.sin(Math.PI * p));
+    } else if (p < 0.72) {
+      // 페이크 ①: 0~72% 구간에 가짜 지점까지 같은 모양으로 내려감
+      const q = p / 0.72;
+      roll.y = roll.y0 + (roll.fake - roll.y0) * (1 - Math.pow(1 - q, 3)) + shake(4 * Math.sin(Math.PI * q));
+    } else if (p < 0.9) {
+      // 페이크 ②: 72~90% 구간은 가짜 지점에서 부들부들 버팀 (여기가 정답인 척)
+      roll.y = roll.fake + shake(2);
+    } else {
+      // 페이크 ③: 마지막 10%(0.2초)에 진짜 절반으로 훅 올라감. 가속했다가 감속 (smoothstep)
+      const q = (p - 0.9) / 0.1, s2 = q * q * (3 - 2 * q);
+      roll.y = roll.fake + (y1 - roll.fake) * s2;
+      if (!roll.snapped) { roll.snapped = true; sndSnap(); emit(30, roll.fake, 200, 420); }
+    }
+    roll.trail.push(roll.y); if (roll.trail.length > 14) roll.trail.shift();
+    emit(1 + Math.round(5 * p), roll.y, 160, 120 + 200 * p);
+    placeMarks();
+    if (p >= 1) impact(y1);
+  }
+  for (const s of sparks) { s.vy += 520 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt; }
+  sparks = sparks.filter((s) => s.life > 0);
+  if (flash > 0) flash = Math.max(0, flash - dt * 3.5);
+  drawFx();
+  if (roll || sparks.length || flash > 0) requestAnimationFrame(fxLoop); else fxLast = 0;
+}
+function drawFx() {
+  const dpr = window.devicePixelRatio || 1, W2 = fxc.width / dpr;
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fctx.clearRect(0, 0, W2, fxc.height / dpr);
+  if (roll) {                                                     // 잔상: 지나온 자리에 옅어지는 자홍 줄
+    roll.trail.forEach((y, i) => {
+      fctx.globalAlpha = (i / roll.trail.length) * 0.45;
+      fctx.fillStyle = "#ff2bd6"; fctx.fillRect(0, Math.round(y / 2) * 2 - 1, W2, 2);
+    });
+  }
+  if (flash > 0) {                                                // 쾅 하는 순간의 흰 섬광
+    fctx.globalAlpha = flash; fctx.fillStyle = "#ffffff";
+    const h = 2 + Math.round(14 * flash / 2) * 2;
+    fctx.fillRect(0, Math.round(flashY - h / 2), W2, h);
+    fctx.globalAlpha = flash * 0.18; fctx.fillRect(0, 0, W2, fxc.height / dpr);
+  }
+  for (const s of sparks) {                                       // 불꽃: 2px 격자에 맞춘 사각형
+    fctx.globalAlpha = Math.min(1, s.life * 2.5); fctx.fillStyle = s.c;
+    fctx.fillRect(Math.round(s.x / 2) * 2, Math.round(s.y / 2) * 2, s.s, s.s);
+  }
+  fctx.globalAlpha = 1;
+}
+function impact(y) {
+  roll = null; flash = 1; flashY = y;
+  emit(110, y, 640, 380);
+  reveal = 3; stopRollSound(true); sndReveal(); renderUI();
+  stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+  ["lnTrue", "lbTrue"].forEach((id) => { const el = document.getElementById(id); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); });
+  later(900, countUp);
+}
+// 50%와의 차이. 표시값(소수 첫째 자리)끼리 빼서, 화면의 47.0%와 "3.0%p 적음"이 항상 맞아떨어지게
+function diffInfo(r) {
+  if (r.overflow) return ["over", T("dSpill")];
+  const d = Math.round(r.f * 10) / 10 - 50;
+  if (Math.abs(d) < 0.05) return ["exact", T("dExact")];
+  return d < 0 ? ["under", fmt(T("dUnder"), { d: (-d).toFixed(1) })] : ["over", fmt(T("dOver"), { d: d.toFixed(1) })];
+}
+function showDiff(r) {
+  const el = document.getElementById("vDiff"), [cls, html] = diffInfo(r);
+  el.className = "v-diff " + cls; el.innerHTML = html;
+}
+
+/* ---------- 별: ★★★☆☆ ---------- */
+const starHTML = (n) => `<span class="stars">${"<i>★</i>".repeat(n)}${'<i class="e">★</i>'.repeat(5 - n)}</span>`;
+
+/* 결과 창: 줄마다 "나타남(숫자는 올라감) → 소리 → 0.45초 쉼 → 다음 줄"
+   % → 50%와의 차이 → 점수(+ 한마디, 쿵짝) → 진짜 난이도 별 → 버튼 */
+const GAP = 450, COUNT = 600, SCORE_COUNT = 1600;   // 점수는 1.6초 동안, 끝으로 갈수록 느려지며 올라감
+const sndTick = () => blips([988], 0.05, 0.045);          // %·차이·별 줄은 같은 높이(시) 소리
+function countNum(el, goal, render, done, dur = COUNT, pw = 3) {
+  const t0 = performance.now();
+  (function tick(now) {
+    const q = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - q, pw);   // pw가 클수록 끝에서 더 느려짐
+    el.innerHTML = render(goal * e, q === 1);
+    if (q < 1) requestAnimationFrame(tick); else done();
+  })(t0);
+}
+const commentText = (r) => fmt(T(r.c), Object.assign({ f: r.f.toFixed(1), d: (r.shrink || 0).toFixed(1) }, liqWords(r.bottle.liq)));
+const starsLine = (b) => `${T("trueStars")} ${starHTML(b.realStars)} <span style="opacity:.7">(${T("appStars2")} ${b.appStars}★)</span>`;
+function countUp() {
+  const r = res, v = document.getElementById("verdict");
+  const pct = document.getElementById("vPct"), sc = document.getElementById("score"), cm = document.getElementById("comment"), vs = document.getElementById("vStars");
+  pct.innerHTML = ""; sc.innerHTML = ""; cm.textContent = ""; vs.innerHTML = ""; document.getElementById("vDiff").innerHTML = "";
+  v.classList.add("on");
+  const steps = [
+    (next) => countNum(pct, r.overflow ? 100 : r.f, (x, end) => x.toFixed(1) + "<small>%</small>" + (end && r.overflow ? "<small>+</small>" : ""), () => { sndTick(); next(); }),
+    (next) => { showDiff(r); sndTick(); next(); },
+    (next) => countNum(sc, r.s, (x, end) => x.toFixed(1) + `<small>${T("pts")}</small>` + (end && r.perfect ? '<span class="perfect">PERFECT</span>' : ""),
+      () => {
+        cm.textContent = commentText(r);                                    // 점수가 멈추는 순간 한마디도 같이
+        sndScoreHit();
+        // 85점 이상: 탄성 / 40점 미만(넘침 포함): 야유 / 그 사이: 쿵짝만
+        if (r.perfect) { later(120, sndPerfect); later(200, sndCheer); }
+        else if (r.s >= 85) later(150, sndCheer);
+        else if (r.overflow) { later(120, sndAlarm); later(250, sndBoo); }
+        else if (r.s < 40) later(150, sndBoo);
+        next();
+      }, SCORE_COUNT, 5),
+    (next) => { vs.innerHTML = starsLine(r.bottle); sndTick(); next(); },
+    () => { nextBtn.hidden = false; },
+  ];
+  const run = (i) => later(i === 0 ? 300 : GAP, () => steps[i](() => run(i + 1)));
+  run(0);
+}
+
+/* =========================================================
+   흐름: 처음 화면 → (혼자 하기 | 같이 하기 준비) → 병 → 결과
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const nextBtn = $("next");
+function show(id, on) { $(id).hidden = !on; }
+function goMenu() {
+  clearLater(); mode = "menu"; state = "menu"; bottle = null;
+  ["final", "pfinal", "setup", "game"].forEach((id) => show(id, false)); show("menu", true);
+  renderUI(); scrollTo({ top: 0, behavior: "smooth" });
+}
+function startSolo() {
+  mode = "solo"; results.length = 0; round = 0; swapped = Math.random() < 0.5; course.clear();
+  ["menu", "final", "pfinal", "setup"].forEach((id) => show(id, false)); show("game", true);
+  newBottle();
+}
+// ---- 같이 하기 준비: 인원 2~8명, 이름 입력 ----
+let pCount = 3;
+const savedNames = (() => { try { return JSON.parse(localStorage.getItem("hp-names") || "[]"); } catch (e) { return []; } })();
+function renderSetup() {
+  $("pCount").textContent = pCount;
+  const box = $("names"), cur = [...box.querySelectorAll("input")].map((i) => i.value);
+  box.innerHTML = "";
+  for (let i = 0; i < pCount; i++) {
+    const inp = document.createElement("input");
+    inp.maxLength = 12; inp.placeholder = fmt(T("player"), { n: i + 1 });
+    inp.value = cur[i] != null ? cur[i] : savedNames[i] || "";
+    box.appendChild(inp);
+  }
+}
+$("pMinus").addEventListener("click", () => { pCount = Math.max(2, pCount - 1); renderSetup(); });
+$("pPlus").addEventListener("click", () => { pCount = Math.min(8, pCount + 1); renderSetup(); });
+$("mSolo").addEventListener("click", startSolo);
+$("mParty").addEventListener("click", () => { state = "setup"; show("menu", false); show("setup", true); renderSetup(); renderUI(); });
+$("pBack").addEventListener("click", goMenu);
+$("pStart").addEventListener("click", () => {
+  const names = [...$("names").querySelectorAll("input")].map((inp, i) => inp.value.trim() || fmt(T("player"), { n: i + 1 }));
+  try { localStorage.setItem("hp-names", JSON.stringify(names)); } catch (e) {}
+  startParty(names);
+});
+function startParty(names) {
+  mode = "party"; players = names.map((name) => ({ name, res: null })); turn = 0;
+  ["menu", "final", "pfinal", "setup"].forEach((id) => show(id, false)); show("game", true);
+  newBottle();
+}
+// ---- 같이 하기: 폰 넘기기 → 병 뽑기(룰렛) → 붓기 ----
+$("tReady").addEventListener("click", () => {
+  if (state !== "turn") return;
+  const prev = turn > 0 && players[turn - 1].res ? players[turn - 1].res.bottle.id : null;
+  roulette(partyBottle());
+});
+// 1.4초 동안 다른 병들을 휙휙 보여 주다가(간격 0.06초 → 0.2초로 점점 느려짐) 진짜 병에서 멈춤
+/* 룰렛 (1.1초): 병과 액체가 각자 따로 돌다가 멈춤. 간격 0.04초 → 0.16초로 점점 느려지고,
+   마지막 0.25초는 병이 먼저 멈추고 액체가 한 번 더 돌다 멈춤 → 끝까지 긴장 */
+const LIQ_IDS = ["water", "wine", "beer", "cola", "cocktail", "coffee", "honey", "metal"];
+const liqName = (id) => (lang === "ko" ? LIQ[id].ko : LIQ[id].en.toUpperCase());
+const liqCSS = (id) => `rgb(${mix(LIQ[id].st, [255, 255, 255], 0.25).join(",")})`;
+function roulette(finalB) {
+  state = "roulette"; renderUI();
+  const slot = $("slot"), sv = $("slotV"), sl = $("slotL");
+  slot.hidden = false; slot.classList.remove("land");
+  const t0 = performance.now(), D = 1100, VSTOP = 850;
+  let nextV = 0, nextL = 0, vDone = false;
+  (function spin() {
+    if (state !== "roulette") { slot.hidden = true; return; }
+    const el = performance.now() - t0;
+    if (el >= D) {
+      // 멈춤: 결과를 0.7초 동안 크게 보여 준 뒤 슬롯을 치우고, 그다음에 도구·말풍선·병 정보가 나옴
+      setBottle(finalB); remember(finalB.id); rememberLiq(finalB.liq);
+      sv.textContent = finalB.name(); sl.textContent = liqName(finalB.liq); sl.style.color = liqCSS(finalB.liq);
+      slot.classList.add("land"); blips([784, 1175, 1568], 0.06, 0.05);
+      later(700, () => { slot.hidden = true; slot.classList.remove("land"); state = "ready"; renderUI(); });
+      return;
+    }
+    if (!vDone && el >= VSTOP) { vDone = true; setBottle(finalB); sv.textContent = finalB.name(); blips([660], 0.05, 0.045); }
+    if (!vDone && el >= nextV) {
+      const b = pick(() => true, true, 30, null, false);
+      setBottle(b); sv.textContent = b.name();
+      nextV = el + 40 + 120 * (el / VSTOP) ** 2;
+      blips([520 + Math.random() * 200], 0.025, 0.022);
+    }
+    if (el >= nextL) {
+      const id = LIQ_IDS[Math.floor(Math.random() * LIQ_IDS.length)];
+      sl.textContent = liqName(id); sl.style.color = liqCSS(id);
+      nextL = el + 40 + 120 * (el / D) ** 2;
+      if (vDone) blips([900 + Math.random() * 300], 0.025, 0.022);
+    }
+    requestAnimationFrame(spin);
+  })();
+}
+nextBtn.addEventListener("click", () => {
+  nextBtn.blur();
+  if (mode === "solo") { if (round < ROUNDS - 1) { round++; newBottle(); } else showFinal(); }
+  else { if (turn < players.length - 1) { turn++; newBottle(); } else showPartyFinal(); }
+});
+
+// ---- 혼자 하기 결과 ----
+let finalAvg = 0;
+const rankName = (avg) => { const ranks = T("ranks"); return avg === 0 ? ranks[ranks.length - 1][1] : ranks.find(([min]) => avg >= min)[1]; };
+function showFinal() {
+  state = "final";
+  const scored = results.slice(1);
+  finalAvg = scored.reduce((s, r) => s + r.s, 0) / scored.length;
+  renderFinal();
+  show("final", true);
+  $("final").scrollIntoView({ behavior: "smooth", block: "center" });
+  renderUI();
+}
+function renderFinal() {
+  const scored = results.slice(1);
+  $("total").innerHTML = finalAvg.toFixed(1) + `<small> ${T("pts")}</small>`;
+  $("rank").textContent = rankName(finalAvg);
+  $("table").innerHTML = scored.map((r, i) =>
+    `<tr><td>${T("bottle")} ${i + 2}</td><td>${r.bottle.name()}</td><td>${starHTML(r.bottle.realStars)}</td><td>${r.overflow ? "💦" : r.f.toFixed(1) + "%"}</td><td>${r.s.toFixed(1)}</td></tr>`).join("");
+}
+const square = (r) => (r.overflow ? "💦" : r.e <= 1 ? "🟩" : r.e <= 5 ? "🟨" : r.e <= 15 ? "🟧" : "🟥");
+$("share").addEventListener("click", async () => {
+  const line = fmt(T("shareLine"), { sq: results.slice(1).map(square).join(""), s: finalAvg.toFixed(1) });
+  try { await navigator.clipboard.writeText(line); $("shareOut").textContent = T("copied") + "  " + line; }
+  catch (e) { $("shareOut").textContent = line; }
+});
+$("again").addEventListener("click", () => { $("shareOut").textContent = ""; startSolo(); scrollTo({ top: 0, behavior: "smooth" }); });
+$("home1").addEventListener("click", goMenu);
+
+// ---- 같이 하기 결과: 점수 순위, 꼴찌(동점이면 모두) 벌칙 ----
+function showPartyFinal() {
+  state = "pfinal";
+  renderPartyFinal();
+  show("pfinal", true);
+  $("pfinal").scrollIntoView({ behavior: "smooth", block: "center" });
+  sndReveal();
+  renderUI();
+}
+function renderPartyFinal() {
+  const C = T("cols"), sorted = players.map((p, i) => ({ ...p, i })).sort((a, b) => b.res.s - a.res.s);
+  const worst = sorted[sorted.length - 1].res.s, losers = sorted.filter((p) => p.res.s === worst);
+  $("ptable").innerHTML = `<tr>${C.map((c) => `<th>${c}</th>`).join("")}</tr>` + sorted.map((p, k) => {
+    const last = p.res.s === worst, rank = sorted.findIndex((q) => q.res.s === p.res.s) + 1;
+    return `<tr class="${last ? "last" : ""}"><td>${rank}</td><td class="${last ? "loser" : ""}">${p.name}</td><td>${p.res.bottle.name()}</td><td>${starHTML(p.res.bottle.realStars)}</td><td>${p.res.overflow ? "💦" : p.res.f.toFixed(1) + "%"}</td><td>${p.res.s.toFixed(1)}</td></tr>`;
+  }).join("");
+  $("penalty").textContent = fmt(T("penalty"), { names: losers.map((p) => p.name).join(", ") });
+}
+$("pAgain").addEventListener("click", () => { startParty(players.map((p) => p.name)); scrollTo({ top: 0, behavior: "smooth" }); });
+$("home2").addEventListener("click", goMenu);
+
+/* 결과 선 세 개와 이름표를 무대 위에 배치.
+   선의 높이 = 캔버스에서 그 높이에 해당하는 줄을 화면 좌표로 바꾼 값.
+   이름표는 선 바로 위(겹치면 선 아래, 그래도 겹치면 더 아래)로 */
+function placeMarks() {
+  if (!bottle) return;
+  const r = res, inRes = state === "result" && r;
+  const items = [["Me", 1, inRes ? r.level : 0, fmt(T("lgMe"), liqWords(bottle.liq))],
+                 ["Eye", 2, 0.5, T("lgEye")],
+                 ["True", 3, r ? r.trueLevel : bottle.half, roll ? T("lgRoll") : T("lgTrue")]];
+  const st = stage.getBoundingClientRect(), c = cv.getBoundingClientRect(), k = c.height / H;
+  const placed = [];
+  items.map(([id, n, t, label]) => {
+    const rolling = id === "True" && !!roll;
+    return { id, on: !!inRes && (reveal >= n || rolling), roll: rolling, y: rolling ? roll.y : c.top - st.top + (YB + 0.5 - t * HB) * k, label };
+  })
+    .sort((a, b) => a.y - b.y)
+    .forEach((m) => {
+      const ln = $("ln" + m.id), lb = $("lb" + m.id);
+      ln.classList.toggle("on", m.on); lb.classList.toggle("on", m.on);
+      ln.classList.toggle("roll", m.roll); lb.classList.toggle("roll", m.roll);
+      ln.style.top = Math.round(m.y - 1) + "px";
+      lb.textContent = m.label;
+      if (!m.on) return;
+      const h = lb.offsetHeight + 4;
+      let top = m.y - h - 2;                                  // 선 위
+      const hit = (y) => placed.some((p) => y < p + h && y + h > p);
+      if (hit(top)) top = m.y + 6;                           // 겹치면 선 아래
+      while (hit(top)) top += 4;                             // 그래도 겹치면 조금씩 내림
+      placed.push(top);
+      lb.style.top = Math.round(top) + "px";
+    });
+}
+addEventListener("resize", () => { if (bottle) placeMarks(); });
+
+function renderUI() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((n) => (n.textContent = T(n.dataset.t)));
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("snd").setAttribute("aria-pressed", String(!muted));
+  if (state === "setup") [...$("names").querySelectorAll("input")].forEach((inp, i) => (inp.placeholder = fmt(T("player"), { n: i + 1 })));
+  if (mode === "menu") return;
+  // HUD
+  if (mode === "solo") {
+    $("round").textContent = `BOTTLE ${round + 1}/${ROUNDS}`;
+    $("roundNote").textContent = round === 0 ? "· " + T("practice") : "";
+  } else {
+    $("round").textContent = `${players[turn].name}`;
+    $("roundNote").textContent = `· ${turn + 1}/${players.length}`;
+  }
+  const showB = bottle && state !== "turn" && state !== "roulette";   // 룰렛이 다 돈 뒤에야 병 정보가 나옴
+  // 병 정보 세 줄: 병 이름: 특징 / 액체 이름: 특징 / 겉보기 난이도
+  if (showB) {
+    const lq = LIQ[bottle.liq], lc = `rgb(${mix(lq.st, [255, 255, 255], 0.25).join(",")})`;
+    const html =
+      `<div><span class="nm">${bottle.name()}</span>: <span class="ft">${vfeat(bottle)}</span></div>` +
+      `<div><span class="lq" style="color:${lc}">${lang === "ko" ? lq.ko : lq.en.toUpperCase()}</span>: <span class="ft">${T("liq_" + bottle.liq)}</span></div>` +
+      `<div><span class="k">${T("appStars")}</span> ${starHTML(bottle.appStars)}</div>`;
+    // 내용이 바뀔 때만 다시 씀 (매번 새로 쓰면 줄들이 새로 생겨서 등장 효과가 계속 다시 재생됨)
+    if ($("rules").dataset.html !== html) { $("rules").dataset.html = html; $("rules").innerHTML = html; }
+  }
+  $("rules").classList.toggle("hide", !showB);
+  if (showB && rulesFor !== bottle) {                // 새 병의 정보가 처음 보이는 순간에만
+    rulesFor = bottle;
+    const rb = $("rules"); rb.classList.remove("enter"); void rb.offsetWidth; rb.classList.add("enter");
+    clearTimeout(rb._t); rb._t = setTimeout(() => rb.classList.remove("enter"), 800);   // 효과는 딱 한 번
+    blips([523, 784], 0.05, 0.035);
+  }
+  // 폰 넘기기 화면
+  show("turn", state === "turn");
+  if (state === "turn") {
+    $("tName").textContent = fmt(T("turnName"), { name: players[turn].name });
+    $("tSub").textContent = fmt(T("turnSub"), { name: players[turn].name });
+  }
+  // 말풍선
+  const lw = bottle ? liqWords(bottle.liq) : liqWords("water");
+  $("cMain").textContent = state === "pouring" ? T("hintPour") : fmt(T("hintReady"), lw);
+  $("cOnce").textContent = state === "ready" ? T("hintOnce") : "";
+  $("callout").classList.toggle("pour", state === "pouring");
+  $("callout").classList.toggle("off", state !== "ready");
+  calloutTop = -1;                                                       // 말풍선 위치는 다음 그림에서 도구 높이를 재서 정함
+  $("keys").textContent = state === "ready" ? T("keys") : "";
+  stage.classList.toggle("locked", state !== "ready" && state !== "pouring");
+  // 결과 창
+  $("vCap").textContent = bottle ? fmt(T("vCap"), lw) : "";
+  placeMarks();
+  const inRes = state === "result" || state === "final" || state === "pfinal";
+  if (!inRes) { $("verdict").classList.remove("on"); nextBtn.hidden = true; }
+  else if (res && !nextBtn.hidden) {                                    // 언어를 바꿨을 때 결과 창 글자도 바꿈
+    $("comment").textContent = commentText(res);
+    $("score").innerHTML = res.s.toFixed(1) + `<small>${T("pts")}</small>` + (res.perfect ? '<span class="perfect">PERFECT</span>' : "");
+    $("vStars").innerHTML = starsLine(res.bottle);
+    showDiff(res);
+  }
+  nextBtn.textContent = mode === "solo" ? (round < ROUNDS - 1 ? T("next") : T("finish")) : (turn < players.length - 1 ? T("nextP") : T("finish"));
+  if (state === "final" || state === "pfinal") nextBtn.hidden = true;
+  if (state === "final") renderFinal();
+  if (state === "pfinal") renderPartyFinal();
+  devInfo();
+}
+
+document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => {
+  lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch (e) {} renderUI();
+}));
+$("snd").addEventListener("click", () => {
+  muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {}
+  if (muted) pourSoundStop(); else blips([523, 784], 0.06);
+  renderUI();
+});
+
+/* ---------- DEV panel ---------- */
+const devEl = $("dev");
+if (new URLSearchParams(location.search).has("dev")) devEl.hidden = false;
+[["dFill", "oFill", "fill"], ["dFall", "oFall", "fall"], ["dRamp", "oRamp", "ramp"]].forEach(([i, o, k]) => {
+  const el = $(i), out = $(o);
+  el.value = P[k]; out.textContent = P[k];
+  el.addEventListener("input", () => { P[k] = Number(el.value); out.textContent = el.value; devInfo(); });
+});
+$("dShow").addEventListener("change", (e) => { P.show = e.target.checked; });
+const famSel = $("dFam");
+VESSELS.forEach((v) => famSel.insertAdjacentHTML("beforeend", `<option value="${v.id}">${v.id} ${v.ko}</option>`));
+famSel.addEventListener("change", () => { devFam = famSel.value; });
+$("dRegen").addEventListener("click", () => {
+  if (!(state === "ready" || state === "result")) return;
+  clearLater(); res = null; setBottle(devFam ? makeVessel(devFam) : mode === "party" ? partyBottle() : soloBottle(round)); state = "ready"; renderUI();
+});
+function devInfo() {
+  if (!bottle) return;
+  const g = gAcc(), d = YB - SPOUT_Y;
+  const lagHalf = Math.sqrt(2 * (d - bottle.half * HB) / g) / fillTime() * 100;
+  $("dInfo").textContent =
+    `${bottle.id}  T(높이 절반까지의 부피) = ${bottle.T.toFixed(1)}%  진짜 절반 높이 = ${(bottle.half * 100).toFixed(1)}%  민감도 = ${bottle.sens.toFixed(2)}\n` +
+    `겉보기 ★${bottle.appStars}  진짜 ★${bottle.realStars}  손 뗀 뒤 더 들어가는 양(절반 근처, 최대 유량) ${lagHalf.toFixed(1)}%p\n` +
+    `현재 ${(vol * 100).toFixed(2)}%  거품 ${(foam * 100).toFixed(1)}%  state=${state}`;
+}
+
+/* ---------- loop ---------- */
+goMenu();
+let last = performance.now();
+(function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (dt > 0) step(dt);
+  if (mode !== "menu") draw();
+  if (devEl.hidden === false && (state === "pouring" || state === "settling")) devInfo();
+  requestAnimationFrame(loop);
+})(last);
+</script>
+</body>
+</html>
