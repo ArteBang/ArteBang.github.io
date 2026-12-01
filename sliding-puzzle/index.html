@@ -11,7 +11,7 @@
 <style>
   :root {
     --bg: #07060d; --panel: #110e1f; --line: #3a3260; --ink: #e8e6f5; --dim: #8a84a8;
-    --cyan: #22f2ff; --mag: #ff2bd6; --yel: #ffe14a; --org: #ffa300;
+    --cyan: #22f2ff; --mag: #ff2bd6; --yel: #ffe14a; --org: #ffa300; --red: #ff3d6e;
     --display: "VT323", monospace; --body: "Galmuri11", monospace; --bold: "Galmuri11", monospace;
   }
   * { box-sizing: border-box; }
@@ -22,6 +22,7 @@
     -webkit-font-smoothing: none; font-smooth: never;
   }
   a { color: inherit; }
+  [hidden] { display: none !important; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
 
   /* pixel border: notched corners + hard drop shadow */
@@ -57,9 +58,12 @@
   }
   .seg button:hover, .btn:hover { color: var(--ink); }
   .seg button:active, .btn:active { top: 3px; box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line), 0 2px 0 0 #000; }
+  .seg button:disabled { opacity: .3; cursor: not-allowed; top: 0; }
   .seg button[aria-pressed="true"] { background: var(--cyan); color: #05040a; box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan), 0 5px 0 0 #0a5d66; }
   .btn[aria-pressed="true"] { background: var(--yel); color: #05040a; box-shadow: 0 -2px 0 0 var(--yel), 0 2px 0 0 var(--yel), -2px 0 0 0 var(--yel), 2px 0 0 0 var(--yel), 0 5px 0 0 #7a6a10; }
   .btn.go { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag), 0 5px 0 0 #6b1d5c; }
+  .btn.rage { color: var(--red); }
+  .btn.rage:hover { color: #ff9db4; }
   kbd { font-family: var(--body); font-size: 11px; opacity: .65; }
 
   .lang { display: flex; gap: 10px; }
@@ -67,6 +71,12 @@
   .lang button[aria-pressed="true"] { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag); }
 
   canvas#board { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; image-rendering: pixelated; }
+  canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; display: none; image-rendering: pixelated; }
+  .shake { animation: shake .34s steps(1, end) 1; }
+  @keyframes shake {
+    0% { transform: translate(-7px, 4px); } 15% { transform: translate(6px, -5px); } 30% { transform: translate(-5px, -2px); }
+    45% { transform: translate(4px, 3px); } 60% { transform: translate(-3px, 1px); } 75% { transform: translate(2px, -1px); } 100% { transform: none; }
+  }
   .hint { min-height: 1.8em; margin-top: 4px; text-align: center; color: var(--yel); }
   .hint:not(:empty)::before { content: "▶ "; }
 
@@ -76,6 +86,17 @@
   .hud .v { display: block; font-family: var(--display); font-size: 40px; line-height: .9; color: var(--yel); text-shadow: 2px 2px 0 #5a4a00; }
   .result { margin: 22px 2px 0; min-height: 3.6em; color: var(--dim); }
   .result b { color: var(--cyan); font-weight: 400; }
+  .result b.pf { color: var(--yel); }
+  .result b.bad { color: var(--red); }
+  .trace { margin: 16px 2px 0; overflow-x: auto; }
+  .trace .tk { color: var(--dim); margin-bottom: 4px; }
+  .trace .tn { color: var(--dim); margin-top: 4px; }
+  canvas#tracecv { display: block; image-rendering: pixelated; }
+  .rpbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 14px; margin: 2px 2px 18px; }
+  .rpbar .btn:disabled { opacity: .35; cursor: default; top: 0; }
+  .rppos { color: var(--dim); min-width: 5em; }
+  canvas#tracecv { cursor: pointer; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px 18px; margin: 12px 2px 0; }
 
   section.panel { margin: 2px 2px 30px; padding: 0 0 12px; }
   section.panel h2 {
@@ -90,7 +111,10 @@
   th { font-weight: 400; color: var(--mag); border-bottom: 2px dotted var(--line); }
   td { color: var(--ink); }
   tr:nth-child(odd) td { background: rgba(255,255,255,.02); }
+  tr.sec td { background: none; color: var(--cyan); padding-top: 10px; text-transform: uppercase; }
+  tr.sec td::before { content: "· "; color: var(--mag); }
   td.na { color: #4a4470; }
+  td.pf { color: var(--yel); }
   .tablewrap { overflow-x: auto; }
   .note { margin-top: 10px; margin-bottom: 0; color: var(--dim); }
   .reset { margin-top: 14px; margin-bottom: 4px; }
@@ -118,26 +142,50 @@
           <button type="button" data-size="4">4×4</button>
           <button type="button" data-size="5">5×5</button>
         </div>
+        <div class="seg" id="games" role="group">
+          <button type="button" data-game="speed" data-i18n="gameSpeed">Speed</button>
+          <button type="button" data-game="opt" data-i18n="gameOpt">Optimal</button>
+        </div>
         <div class="seg" id="modes" role="group">
           <button type="button" data-mode="click" data-i18n="modeClick">Click</button>
           <button type="button" data-mode="hover" data-i18n="modeHover">Hover</button>
         </div>
         <button type="button" class="btn" id="fringe" data-i18n="fringe">Fringe colors</button>
+        <button type="button" class="btn" id="mark" data-i18n="mark">Mark placed</button>
         <button type="button" class="btn" id="sound" data-i18n="sound">Sound</button>
         <button type="button" class="btn go" id="scramble"><span data-i18n="scramble">Scramble</span> <kbd>Space</kbd></button>
+        <button type="button" class="btn rage" id="rage" data-i18n="rage">Rage</button>
       </div>
 
       <div class="boardbox">
         <canvas id="board"></canvas>
         <div class="hint" id="hint"></div>
       </div>
+      <div class="rpbar" id="rpbar" hidden>
+        <button type="button" class="btn" id="rpFirst" aria-label="first">|◀</button>
+        <button type="button" class="btn" id="rpPrev" aria-label="previous">◀</button>
+        <button type="button" class="btn go" id="rpPlay"></button>
+        <button type="button" class="btn" id="rpNext" aria-label="next">▶</button>
+        <button type="button" class="btn" id="rpSpeed"></button>
+        <span class="rppos" id="rpPos"></span>
+      </div>
 
       <div class="hud">
-        <div class="px"><span class="k" data-i18n="time">time</span><span class="v" id="time">0.000</span></div>
-        <div class="px"><span class="k" data-i18n="moves">moves</span><span class="v" id="moves">0</span></div>
-        <div class="px"><span class="k" data-i18n="tps">TPS</span><span class="v" id="tps">0.00</span></div>
+        <div class="px"><span class="k" id="k1"></span><span class="v" id="v1">0.000</span></div>
+        <div class="px"><span class="k" id="k2"></span><span class="v" id="v2">0</span></div>
+        <div class="px"><span class="k" id="k3"></span><span class="v" id="v3">0.00</span></div>
       </div>
       <div class="result" id="result"></div>
+      <div class="trace" id="trace" hidden>
+        <div class="tk" data-i18n="traceTitle"></div>
+        <canvas id="tracecv"></canvas>
+        <div class="tn" data-i18n="traceNote"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="retry" hidden><span data-i18n="retry">Restart</span> <kbd>R</kbd></button>
+        <button type="button" class="btn" id="replay" hidden></button>
+        <button type="button" class="btn" id="mine" hidden data-i18n="mine">My solve</button>
+      </div>
     </div>
 
     <div>
@@ -156,10 +204,15 @@
 </main>
 
 <footer class="wrap" data-i18n="footer"></footer>
+<canvas id="fx"></canvas>
 
-<!-- Optimal solver (IDA* + Manhattan distance + linear conflict). Runs in a Web Worker. -->
-<script id="solver-src" type="text/plain">
-function solveOptimal(board, n, onBound) {
+<!-- Optimal solver: IDA* with Manhattan distance + linear conflict.
+     solve(): recursive, runs to the end; used in a Web Worker.
+     run(budget): the same search as a loop with an explicit stack, so it can stop and resume;
+     used by the page itself in small slices where workers are blocked (some embeds).
+     Result: the optimal length and the path (the list of cells the blank moves into). -->
+<script>
+function makeSolver(board, n) {
   const N = n * n;
   const b = Uint8Array.from(board);
   // dist[t*N+p] : Manhattan distance of tile t at position p from its goal (t-1)
@@ -198,50 +251,96 @@ function solveOptimal(board, n, onBound) {
   const rowLC = new Int8Array(n), colLC = new Int8Array(n);
   let lc = 0;
   for (let k = 0; k < n; k++) { rowLC[k] = lineLC(true, k); colLC[k] = lineLC(false, k); lc += rowLC[k] + colLC[k]; }
-  if (md === 0) return 0;
-  const FOUND = -1;
-  function dfs(g, bound, prev) {
-    const h = md + lc, f = g + h;
-    if (f > bound) return f;
-    if (h === 0) return FOUND;
-    let min = 1e9;
-    const list = nbr[blank];
-    for (let i = 0; i < list.length; i++) {
-      const from = list[i];
-      if (from === prev) continue;
-      const t = b[from], to = blank;
+
+  // stack slot d = the move made from depth d to depth d+1 (what is needed to undo it)
+  const M = 256;
+  const sPrev = new Int16Array(M + 1), sI = new Uint8Array(M + 1), sFrom = new Int16Array(M), sTo = new Int16Array(M);
+  const sDmd = new Int8Array(M), sHz = new Uint8Array(M), sK1 = new Int8Array(M), sK2 = new Int8Array(M), sO1 = new Int8Array(M), sO2 = new Int8Array(M);
+  let bound = md + lc, next = 1e9, d = 0, entering = true, started = false, result = null;
+  sPrev[0] = -1;
+  function undo() {
+    d--;
+    const from = sFrom[d], to = sTo[d], k1 = sK1[d], k2 = sK2[d], o1 = sO1[d], o2 = sO2[d];
+    if (sHz[d]) { lc += o1 + o2 - colLC[k1] - colLC[k2]; colLC[k1] = o1; colLC[k2] = o2; }
+    else { lc += o1 + o2 - rowLC[k1] - rowLC[k2]; rowLC[k1] = o1; rowLC[k2] = o2; }
+    md -= sDmd[d]; b[from] = b[to]; b[to] = 0; blank = to;
+  }
+  // expand up to `budget` nodes; returns {opt, path} when done, null when it needs to be called again
+  function run(budget, onBound) {
+    if (result) return result;
+    if (!started) {
+      started = true;
+      if (md === 0) return (result = { opt: 0, path: [] });
+      if (onBound) onBound(bound);
+    }
+    while (budget-- > 0) {
+      if (entering) {
+        entering = false;
+        const h = md + lc, f = d + h;
+        if (f > bound) { if (f < next) next = f; undo(); continue; }
+        if (h === 0) return (result = { opt: d, path: Array.from(sFrom.subarray(0, d)) });
+        sI[d] = 0;
+      }
+      const list = nbr[blank];
+      let i = sI[d];
+      while (i < list.length && list[i] === sPrev[d]) i++;
+      if (i >= list.length) {
+        if (d === 0) { bound = next; next = 1e9; entering = true; if (onBound) onBound(bound); }  // next iteration
+        else undo();
+        continue;
+      }
+      sI[d] = i + 1;
+      const from = list[i], to = blank, t = b[from];
       const dmd = dist[t * N + to] - dist[t * N + from];
       b[to] = t; b[from] = 0; blank = from; md += dmd;
       const horiz = ((from / n) | 0) === ((to / n) | 0);
       let k1, k2, o1, o2;
       if (horiz) { k1 = from % n; k2 = to % n; o1 = colLC[k1]; o2 = colLC[k2]; colLC[k1] = lineLC(false, k1); colLC[k2] = lineLC(false, k2); lc += colLC[k1] + colLC[k2] - o1 - o2; }
       else { k1 = (from / n) | 0; k2 = (to / n) | 0; o1 = rowLC[k1]; o2 = rowLC[k2]; rowLC[k1] = lineLC(true, k1); rowLC[k2] = lineLC(true, k2); lc += rowLC[k1] + rowLC[k2] - o1 - o2; }
-      const r = dfs(g + 1, bound, to);
-      if (r === FOUND) return FOUND;
-      if (r < min) min = r;
-      // undo
-      if (horiz) { lc += o1 + o2 - colLC[k1] - colLC[k2]; colLC[k1] = o1; colLC[k2] = o2; }
-      else { lc += o1 + o2 - rowLC[k1] - rowLC[k2]; rowLC[k1] = o1; rowLC[k2] = o2; }
-      md -= dmd; b[from] = t; b[to] = 0; blank = to;
+      sFrom[d] = from; sTo[d] = to; sDmd[d] = dmd; sHz[d] = horiz ? 1 : 0; sK1[d] = k1; sK2[d] = k2; sO1[d] = o1; sO2[d] = o2;
+      d++; sPrev[d] = to; entering = true;
     }
-    return min;
+    return null;
   }
-  let bound = md + lc;
-  for (;;) {
-    if (onBound) onBound(bound);
-    const r = dfs(0, bound, -1);
-    if (r === FOUND) return bound;
-    bound = r;
+  // the same search as plain recursion: faster, but runs to the end in one go (used inside the worker)
+  function solve(onBound) {
+    if (md === 0) return { opt: 0, path: [] };
+    const FOUND = -1, path = [];
+    function dfs(g, prev) {
+      const h = md + lc, f = g + h;
+      if (f > bound) return f;
+      if (h === 0) return FOUND;
+      let min = 1e9;
+      const list = nbr[blank];
+      for (let i = 0; i < list.length; i++) {
+        const from = list[i];
+        if (from === prev) continue;
+        const t = b[from], to = blank;
+        const dmd = dist[t * N + to] - dist[t * N + from];
+        b[to] = t; b[from] = 0; blank = from; md += dmd;
+        const horiz = ((from / n) | 0) === ((to / n) | 0);
+        let k1, k2, o1, o2;
+        if (horiz) { k1 = from % n; k2 = to % n; o1 = colLC[k1]; o2 = colLC[k2]; colLC[k1] = lineLC(false, k1); colLC[k2] = lineLC(false, k2); lc += colLC[k1] + colLC[k2] - o1 - o2; }
+        else { k1 = (from / n) | 0; k2 = (to / n) | 0; o1 = rowLC[k1]; o2 = rowLC[k2]; rowLC[k1] = lineLC(true, k1); rowLC[k2] = lineLC(true, k2); lc += rowLC[k1] + rowLC[k2] - o1 - o2; }
+        const r = dfs(g + 1, to);
+        if (r === FOUND) { path.push(from); return FOUND; }
+        if (r < min) min = r;
+        if (horiz) { lc += o1 + o2 - colLC[k1] - colLC[k2]; colLC[k1] = o1; colLC[k2] = o2; }
+        else { lc += o1 + o2 - rowLC[k1] - rowLC[k2]; rowLC[k1] = o1; rowLC[k2] = o2; }
+        md -= dmd; b[from] = t; b[to] = 0; blank = to;
+      }
+      return min;
+    }
+    for (;;) {
+      if (onBound) onBound(bound);
+      const r = dfs(0, -1);
+      if (r === FOUND) return { opt: bound, path: path.reverse() };
+      bound = r;
+    }
   }
+  return { run, solve };
 }
-if (typeof self !== "undefined" && typeof window === "undefined") {
-  self.onmessage = (e) => {
-    const { board, n } = e.data;
-    const opt = solveOptimal(board, n, (bd) => self.postMessage({ bound: bd }));
-    self.postMessage({ opt });
-  };
-}
-if (typeof module !== "undefined") module.exports = { solveOptimal };
+if (typeof module !== "undefined") module.exports = { makeSolver };
 </script>
 
 <script>
@@ -251,16 +350,31 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     en: {
       title: "SLIDING PUZZLE",
       sub: "Put the tiles back in order. The timer starts on your first move.",
-      modeClick: "Click", modeHover: "Hover", fringe: "Fringe colors", sound: "Sound", scramble: "Scramble",
-      time: "time", moves: "moves", tps: "TPS",
+      gameSpeed: "Speed", gameOpt: "Optimal",
+      modeClick: "Click", modeHover: "Hover", fringe: "Fringe colors", mark: "Mark placed", sound: "Sound", scramble: "Scramble", rage: "Rage",
+      retry: "Restart", replay: "Show optimal", giveUp: "Show answer", mine: "Replay my solve", dist: "distance", play: "play", pause: "pause",
+      traceTitle: "Remaining optimal distance after each move",
+      traceNote: "Red columns are mistakes: after that move, the remaining optimal count went up instead of down. Every slide changes it by exactly 1, up or down, so undoing one wrong move takes one more move. That is why each mistake costs exactly 2 moves. Click a column to go back to that move.",
+      mistakes: (l) => `Mistakes: <b class="bad">${l.length}</b> · ` + l.slice(0, 6).map(([i, t]) => `move ${i} (tile ${t})`).join(", ") + (l.length > 6 ? ", …" : ""),
+      time: "time", moves: "moves", tps: "TPS", target: "target", left: "tiles left", flips: "flips",
       hintHover: "click the board to start hover mode",
+      waitOpt: (bd) => `computing the optimal solution… (at least ${bd} moves)`,
+      findNext: (k) => `find tile ${k}`,
+      trapHint: "unsolvable",
       solved: (t, m) => `Solved in <b>${t}</b> s with <b>${m}</b> moves.`,
       optimal: (o, e, x) => `Optimal: <b>${o}</b> moves · Efficiency <b>${e}</b> (+${x})`,
+      perfect: (o) => `<b class="pf">PERFECT</b> · exactly the optimal <b>${o}</b> moves. You and the optimal solution are one.`,
       computing: (bd) => `Optimal: computing… (at least ${bd} moves)`,
       noOpt: "Optimal is not computed for 5×5.",
+      gaveUp: (o) => `Answer shown (optimal <b>${o}</b> moves). This board will not be recorded.`,
+      noRecord: "You looked at the answer, so this solve is not recorded.",
+      rageStart: "Flipped it. Put the tiles back, starting with 1. Flipped boards are not recorded.",
+      fixed: (t) => `Put back in <b>${t}</b> s. Flipped boards are not recorded.`,
+      trap: (a, b) => `You swapped <b>${a}</b> and <b>${b}</b>. No amount of sliding can solve this. With the blank in its home cell and exactly two tiles swapped, the arrangement is an odd permutation. Every slide flips both the parity of the permutation and the parity of the blank's distance from home, so whenever the blank is back home the permutation is odd again, and the solved state (even) is never reached. Flipping it again.`,
       statsTitle: "stats", recentTitle: "recent solves", reset: "reset records", resetConfirm: "click again to delete all records",
-      statsNote: "Moves count single tiles: sliding 3 tiles at once is 3 moves, the same unit the optimal solver uses. Efficiency = optimal ÷ your moves (1.000 means you found an optimal solution). ao5/ao12 drop the best and worst solve.",
-      rows: { solves: "solves", best: "best time", ao5: "ao5", ao12: "ao12", mean: "mean time", bestMoves: "fewest moves", eff: "mean efficiency", bestEff: "best efficiency" },
+      statsNote: "Every tile that moves one cell counts as one move, so sliding three tiles at once counts as 3. The optimal solution is counted the same way. The closer Efficiency is to 1, the closer you were to the optimal solution, and exactly 1.000 is a PERFECT. The closer it is to 0, the more you are saying: forget the optimal solution, I am the truth. ao5 and ao12 average your last 5 or 12 solves after dropping the fastest and the slowest. Optimal-mode solves and flipped boards are not counted in the speed records.",
+      secSpeed: "speed", secOpt: "optimal mode", secRage: "rage",
+      rows: { solves: "solves", best: "best time", ao5: "ao5", ao12: "ao12", mean: "mean time", bestMoves: "fewest moves", eff: "mean efficiency", bestEff: "best efficiency", perfect: "PERFECT", eff90: "best time (eff ≥ 0.9)", optSolved: "boards solved", flips: "flips", bestFix: "fastest put-back", traps: "fell for the swap" },
       cols: { n: "#", time: "time", moves: "moves", opt: "optimal", eff: "eff.", tps: "TPS" },
       empty: "no solves yet",
       footer: "ideas and design: arte bang · code built with ai assistance",
@@ -268,16 +382,31 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     ko: {
       title: "슬라이딩 퍼즐",
       sub: "타일을 순서대로 맞추세요. 첫 이동과 함께 타이머가 시작됩니다.",
-      modeClick: "클릭", modeHover: "호버", fringe: "프린지 색", sound: "소리", scramble: "섞기",
-      time: "시간", moves: "이동", tps: "TPS",
+      gameSpeed: "스피드", gameOpt: "최적해",
+      modeClick: "클릭", modeHover: "호버", fringe: "프린지 색", mark: "제자리 표시", sound: "소리", scramble: "섞기", rage: "빡침",
+      retry: "처음부터", replay: "최적해 보기", giveUp: "정답 보기", mine: "내 풀이 보기", dist: "남은 거리", play: "재생", pause: "일시정지",
+      traceTitle: "수마다 남은 최적 거리",
+      traceNote: "빨간 막대가 실수입니다. 그 수를 두고 나서 남은 최적 수가 오히려 늘어났다는 뜻입니다. 한 칸 밀 때마다 남은 최적 수는 꼭 1씩 늘거나 줄기 때문에, 잘못 둔 한 수를 되돌리려면 한 수가 더 듭니다. 그래서 실수 한 번은 정확히 2수 손해입니다. 막대를 누르면 그 수로 돌아가 볼 수 있습니다.",
+      mistakes: (l) => `실수 <b class="bad">${l.length}</b>번 · ` + l.slice(0, 6).map(([i, t]) => `${i}번째 수(타일 ${t})`).join(", ") + (l.length > 6 ? ", …" : ""),
+      time: "시간", moves: "이동", tps: "TPS", target: "목표", left: "남은 타일", flips: "엎은 횟수",
       hintHover: "판을 한 번 클릭하면 호버 모드가 시작됩니다",
+      waitOpt: (bd) => `최적해 계산 중… (최소 ${bd}수 이상)`,
+      findNext: (k) => `${k}번 타일을 찾아 누르세요`,
+      trapHint: "풀 수 없는 배치",
       solved: (t, m) => `<b>${t}</b>초, <b>${m}</b>수 만에 완성.`,
       optimal: (o, e, x) => `최적해 <b>${o}</b>수 · Efficiency <b>${e}</b> (+${x})`,
+      perfect: (o) => `<b class="pf">PERFECT</b> · 최적해 <b>${o}</b>수 그대로. 최적해와 한 몸이 되셨군요.`,
       computing: (bd) => `최적해 계산 중… (최소 ${bd}수 이상)`,
       noOpt: "5×5는 최적해를 계산하지 않습니다.",
+      gaveUp: (o) => `정답을 봤습니다 (최적해 <b>${o}</b>수). 이 판은 기록되지 않습니다.`,
+      noRecord: "정답을 본 판이라 기록되지 않습니다.",
+      rageStart: "엎었습니다. 1번부터 차례로 다시 꽂으세요. 엎은 판은 기록에 남지 않습니다.",
+      fixed: (t) => `<b>${t}</b>초 만에 다시 꽂았습니다. 엎은 판은 기록에 남지 않습니다.`,
+      trap: (a, b) => `<b>${a}</b>와 <b>${b}</b>를 바꿔 꽂았습니다. 이 배치는 밀어서는 절대 풀 수 없습니다. 빈칸이 제자리에 있고 타일 두 장만 바뀐 배치는 홀치환입니다. 타일을 한 번 밀 때마다 치환의 parity와 빈칸이 제자리에서 떨어진 거리의 parity가 함께 뒤집히므로, 빈칸이 제자리로 돌아올 때마다 치환은 다시 홀치환이고, 정답(짝치환)에는 영원히 도달하지 못합니다. 그래서 다시 엎습니다.`,
       statsTitle: "통계", recentTitle: "최근 기록", reset: "기록 초기화", resetConfirm: "한 번 더 누르면 모든 기록이 지워집니다",
-      statsNote: "이동 수는 타일 한 칸 단위로 셉니다. 타일 3개를 한 번에 밀면 3수이고, 최적해도 같은 단위입니다. Efficiency = 최적해 ÷ 내 이동 수 (1.000이면 최적해로 푼 것). ao5/ao12는 최고·최저 기록을 뺀 평균입니다.",
-      rows: { solves: "완성 횟수", best: "최고 기록", ao5: "ao5", ao12: "ao12", mean: "평균 시간", bestMoves: "최소 이동", eff: "평균 Efficiency", bestEff: "최고 Efficiency" },
+      statsNote: "이동 수는 타일이 한 칸 움직일 때마다 1씩 셉니다. 타일 세 개를 한 번에 밀면 3수로 치고, 최적해도 같은 방식으로 셉니다. Efficiency는 1에 가까울수록 최적해에 가깝고, 딱 1.000이면 PERFECT입니다. 0에 가까울수록 최적해고 뭐고 내가 곧 진리라는 뜻입니다. ao5와 ao12는 최근 5판, 12판에서 가장 빠른 기록과 가장 느린 기록을 하나씩 빼고 낸 평균입니다. 최적해 모드 기록과 엎은 판은 스피드 기록에 넣지 않습니다.",
+      secSpeed: "스피드", secOpt: "최적해 모드", secRage: "빡침",
+      rows: { solves: "완성 횟수", best: "최고 기록", ao5: "ao5", ao12: "ao12", mean: "평균 시간", bestMoves: "최소 이동", eff: "평균 Efficiency", bestEff: "최고 Efficiency", perfect: "PERFECT", eff90: "최고 기록 (Eff ≥ 0.9)", optSolved: "푼 판", flips: "엎은 횟수", bestFix: "다시 꽂기 최고", traps: "함정에 빠진 횟수" },
       cols: { n: "#", time: "시간", moves: "이동", opt: "최적해", eff: "Eff.", tps: "TPS" },
       empty: "아직 기록이 없습니다",
       footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
@@ -291,40 +420,102 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   // ---------- settings & records ----------
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const settings = Object.assign({ size: 4, mode: "click", fringe: false, sound: true }, load("sp-settings-v1", {}));
-  let records = load("sp-records-v1", []);
+  const settings = Object.assign({ size: 4, mode: "click", game: "speed", fringe: false, mark: false, sound: true, rpSpeed: 1 }, load("sp-settings-v1", {}));
+  if (settings.game === "opt" && settings.size > 4) settings.size = 4;
+  if (![0.5, 1, 2].includes(settings.rpSpeed)) settings.rpSpeed = 1;
+  let records = load("sp-records-v1", []);              // {sid, size, time, moves, opt, ts, game, tries?}
+  let rageStats = load("sp-rage-v1", {});                // size -> {flips, traps, best}
+  const rageStat = (s) => (rageStats[s] ??= { flips: 0, traps: 0, best: null });
+  const saveRage = () => save("sp-rage-v1", rageStats);
 
   // ---------- state ----------
-  let n, board, blank, moves, startT, endT, phase, armed, curId = 0, solveId = 0;
-  const jobs = new Map(); // scramble id -> {worker, opt, bound}
+  // phase: wait (optimal mode, solver still running) | ready | running | solved | replay | shown | rage | fixed
+  let n, board, blank, moves, startT, endT, phase, armed, initial, curGame = "speed";
+  let curId = 0, solveId = Date.now();                   // ids stay unique across visits
+  let curSolved = false, lastSolve = null, givenUp = false, perfectShown = false, rstep = 0;
+  let trail = [], analysis = null, replayMine = false;     // trail: cells the blank moved into, one tile at a time
+  const jobs = new Map(); // scramble id -> {worker, opt, path, bound}
 
   const $ = (id) => document.getElementById(id);
   const cv = $("board"), ctx = cv.getContext("2d", { alpha: false, desynchronized: true });
+  const fx = $("fx"), fctx = fx.getContext("2d");
 
   // ---------- solver worker ----------
-  const workerURL = URL.createObjectURL(new Blob([$("solver-src").textContent], { type: "text/javascript" }));
+  let workerURL = null;
+  try {
+    workerURL = URL.createObjectURL(new Blob([
+      `const makeSolver = ${makeSolver.toString()};\n` +
+      `self.onmessage = (e) => { const r = makeSolver(e.data.board, e.data.n).solve((bd) => self.postMessage({ bound: bd })); self.postMessage({ opt: r.opt, path: r.path }); };`,
+    ], { type: "text/javascript" }));
+  } catch (e) {}
+  // job: {opt, path, bound, done, cancel, worker, wd (watchdog timer), timer (slice timer)}
   function startSolver(id, b, size) {
-    if (size > 4) return;
-    let w;
-    try { w = new Worker(workerURL); } catch (e) { return; }
-    const job = { worker: w, opt: null, bound: null };
+    if (size > 4) return false;
+    const job = { opt: null, path: null, bound: null, done: false, cancel: false, worker: null, wd: 0, timer: 0 };
     jobs.set(id, job);
+    let w = null;
+    try { if (workerURL) w = new Worker(workerURL); } catch (e) { w = null; }
+    if (!w) { solveHere(id, job, b, size); return true; }
+    job.worker = w;
+    const fallback = () => {
+      if (job.done || job.cancel || job.worker !== w) return;
+      clearTimeout(job.wd); w.terminate(); job.worker = null;
+      solveHere(id, job, b, size);
+    };
+    // a working worker reports its first bound within milliseconds; silence means it is blocked
+    job.wd = setTimeout(fallback, 1500);
+    w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); fallback(); };
     w.onmessage = (e) => {
-      if (e.data.bound != null) { job.bound = e.data.bound; if (id === curId && phase === "solved") showResult(); return; }
-      job.opt = e.data.opt; w.terminate(); job.worker = null;
-      const rec = records.find((r) => r.sid === id && r.opt == null);
-      if (rec) { rec.opt = job.opt; save("sp-records-v1", records); renderStats(); }
-      if (id === curId) showResult();
+      clearTimeout(job.wd);
+      if (e.data.bound != null) solverBound(id, job, e.data.bound);
+      else solverDone(id, job, e.data);
     };
     w.postMessage({ board: b, n: size });
+    return true;
   }
-  function dropJob(id) { const j = jobs.get(id); if (j && j.worker) j.worker.terminate(); jobs.delete(id); }
+  // fallback without workers: run the solver in ~10 ms slices, and not at all while a solve is being timed
+  function solveHere(id, job, b, size) {
+    const s = makeSolver(b, size), onB = (bd) => solverBound(id, job, bd);
+    const step = () => {
+      if (job.cancel || job.done) return;
+      if (phase === "running") { job.timer = setTimeout(step, 150); return; }
+      const t0 = performance.now();
+      let r = null;
+      do r = s.run(2000, onB); while (!r && performance.now() - t0 < 10);
+      if (r) solverDone(id, job, r); else job.timer = setTimeout(step, 0);
+    };
+    job.timer = setTimeout(step, 0);
+  }
+  function solverBound(id, job, bd) {
+    job.bound = bd;
+    if (id === curId) { updateHint(); if (lastSolve) showResult(); }
+  }
+  function solverDone(id, job, r) {
+    job.done = true; job.opt = r.opt; job.path = r.path;
+    if (job.worker) { job.worker.terminate(); job.worker = null; }
+    const rec = records.find((x) => x.sid === id && x.opt == null);
+    if (rec) { rec.opt = job.opt; save("sp-records-v1", records); renderStats(); }
+    if (id === curId) optKnown(); else jobs.delete(id);
+  }
+  function dropJob(id) {
+    const j = jobs.get(id);
+    if (j) { j.cancel = true; clearTimeout(j.wd); clearTimeout(j.timer); if (j.worker) j.worker.terminate(); }
+    jobs.delete(id);
+  }
+  function optKnown() {
+    const j = jobs.get(curId);
+    if (phase === "wait") { phase = "ready"; draw(); }
+    if (phase === "solved" && lastSolve && !perfectShown && lastSolve.moves === j.opt) { perfectShown = true; fanfare(); draw(); }
+    hud(); updateHint(); showResult(); updateActions();
+  }
 
   // ---------- puzzle ----------
   function scramble() {
+    stopRage(); cancelReplay();
     // abandon the unfinished scramble's solver; keep solvers of finished solves running
-    if (phase !== "solved") dropJob(curId);
-    n = settings.size;
+    if (!curSolved) dropJob(curId);
+    else { const j = jobs.get(curId); if (j && j.done) jobs.delete(curId); }
+    n = settings.size; curGame = settings.game;
     const N = n * n;
     const a = Array.from({ length: N }, (_, i) => (i + 1) % N);
     do {
@@ -341,26 +532,29 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
       const z = a.indexOf(0), d = (n - 1 - ((z / n) | 0)) + (n - 1 - (z % n));
       if ((inv & 1) !== (d & 1)) { const x = a[0] && a[1] ? 0 : 2, y = a[0] && a[1] ? 1 : 3; [a[x], a[y]] = [a[y], a[x]]; }
     } while (isSolvedArr(a));
-    board = a; blank = a.indexOf(0);
-    moves = 0; startT = 0; endT = 0; phase = "ready"; armed = false;
+    board = a; blank = a.indexOf(0); initial = a.slice();
+    moves = 0; startT = 0; endT = 0; armed = false; trail = []; analysis = null;
+    curSolved = false; lastSolve = null; givenUp = false; perfectShown = false;
+    if (n === 3 && !T3) setTimeout(table3, 0);
     curId = ++solveId;
-    startSolver(curId, a.slice(), n);
+    const started = startSolver(curId, a.slice(), n);
+    phase = curGame === "opt" && started ? "wait" : "ready";
     $("result").innerHTML = "";
-    updateHint(); draw(); hud();
+    updateHint(); draw(); hud(); updateActions(); drawTrace();
   }
   function isSolvedArr(a) { for (let i = 0; i < a.length - 1; i++) if (a[i] !== i + 1) return false; return true; }
 
   // move blank to (r,c) along its row or column; returns true if moved
   function slideTo(r, c, silent) {
-    if (phase === "solved") return false;
+    if (phase !== "ready" && phase !== "running") return false;
     const br = (blank / n) | 0, bc = blank % n;
     if (r === br && c === bc) return false;
     if (r !== br && c !== bc) return false;
     const step = r === br ? (c > bc ? 1 : -1) : (r > br ? n : -n);
     const target = r * n + c;
-    if (phase === "ready") { phase = "running"; startT = performance.now(); tick(); }
+    if (phase === "ready") { phase = "running"; startT = performance.now(); tick(); updateActions(); }
     let k = 0;
-    while (blank !== target) { board[blank] = board[blank + step]; blank += step; moves++; k++; }
+    while (blank !== target) { board[blank] = board[blank + step]; blank += step; moves++; k++; trail.push(blank); }
     board[blank] = 0;
     const solved = isSolvedArr(board);
     if (solved) { endT = performance.now(); phase = "solved"; }
@@ -371,12 +565,164 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   }
   function finish() {
     armed = false;
-    jingle(); draw(); hud();
-    const job = jobs.get(curId);
-    records.push({ sid: curId, size: n, time: Math.round(endT - startT), moves, opt: job ? job.opt : null, ts: Date.now() });
-    if (records.length > 2000) records = records.slice(-2000);
-    save("sp-records-v1", records);
-    updateHint(); showResult(); renderStats();
+    const j = jobs.get(curId), time = Math.round(endT - startT);
+    lastSolve = { time, moves };
+    analysis = analyze();
+    perfectShown = !!(j && j.opt != null && moves === j.opt);
+    if (perfectShown) fanfare(); else jingle();
+    draw(); hud();
+    if (!givenUp) {
+      const opt = j ? j.opt : null;
+      const old = curGame === "opt" ? records.find((r) => r.sid === curId) : null;
+      if (old) { old.tries = (old.tries || 1) + 1; if (moves < old.moves) { old.moves = moves; old.time = time; } }
+      else records.push({ sid: curId, size: n, time, moves, opt, ts: Date.now(), game: curGame, ...(curGame === "opt" ? { tries: 1 } : {}) });
+      if (records.length > 2000) records = records.slice(-2000);
+      save("sp-records-v1", records);
+    }
+    curSolved = true;
+    updateHint(); showResult(); renderStats(); updateActions(); drawTrace();
+  }
+
+  // ---------- 3x3 mistake analysis ----------
+  // Every 3x3 position's optimal distance, by BFS from the goal over the 181,440 solvable positions
+  // (about 0.1 s, done once). A move is a mistake when the distance after it is larger than before;
+  // a single move always changes the distance by exactly 1, so each mistake costs 2 moves.
+  let T3 = null;
+  const FACT9 = [40320, 5040, 720, 120, 24, 6, 2, 1, 1];
+  function rank9(a) { let r = 0; for (let i = 0; i < 9; i++) { let c = 0; for (let j = i + 1; j < 9; j++) if (a[j] < a[i]) c++; r += c * FACT9[i]; } return r; }
+  function table3() {
+    if (T3) return T3;
+    const D = new Uint8Array(362880).fill(255), Q = new Uint8Array(181440 * 9), s = new Uint8Array(9);
+    Q.set([1, 2, 3, 4, 5, 6, 7, 8, 0]); D[rank9(Q.subarray(0, 9))] = 0;
+    let head = 0, tail = 1;
+    while (head < tail) {
+      for (let k = 0; k < 9; k++) s[k] = Q[head * 9 + k];
+      head++;
+      const z = s.indexOf(0), d = D[rank9(s)], r = (z / 3) | 0, c = z % 3;
+      for (const p of [r > 0 ? z - 3 : -1, r < 2 ? z + 3 : -1, c > 0 ? z - 1 : -1, c < 2 ? z + 1 : -1]) {
+        if (p < 0) continue;
+        s[z] = s[p]; s[p] = 0;
+        const q = rank9(s);
+        if (D[q] === 255) { D[q] = d + 1; Q.set(s, tail * 9); tail++; }
+        s[p] = s[z]; s[z] = 0;
+      }
+    }
+    return (T3 = D);
+  }
+  function analyze() {
+    if (n !== 3 || !initial) return null;
+    const D = table3(), s = initial.slice();
+    let z = s.indexOf(0);
+    const ds = [D[rank9(s)]], bad = [];
+    trail.forEach((p, i) => {
+      const t = s[p];
+      s[z] = t; s[p] = 0; z = p;
+      const d = D[rank9(s)];
+      if (d > ds[ds.length - 1]) bad.push([i + 1, t]);
+      ds.push(d);
+    });
+    return { ds, bad };
+  }
+  // bar per position: height = remaining optimal distance; red = went up (mistake); yellow = current replay step
+  let traceCW = 1;
+  function drawTrace() {
+    const el = $("trace");
+    if (!analysis || phase === "rage" || phase === "fixed") { el.hidden = true; return; }
+    el.hidden = false;
+    const c = $("tracecv"), dpr = window.devicePixelRatio || 1, ds = analysis.ds, cols = ds.length;
+    const avail = el.clientWidth || 300, cw = Math.max(2, Math.min(12, Math.floor(avail / cols))), uh = 3;
+    traceCW = cw;
+    const H = (Math.max(...ds) + 1) * uh, W = cols * cw, gap = cw >= 5 ? 1 : 0;
+    const cur = phase === "replay" && replayMine ? rstep : -1;
+    c.style.width = W + "px"; c.style.height = H + "px";
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const g = c.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    g.fillStyle = "#3a3260"; g.fillRect(0, H - 1, W, 1);
+    for (let i = 0; i < cols; i++) {
+      g.fillStyle = i === cur ? "#ffe14a" : i > 0 && ds[i] > ds[i - 1] ? "#ff3d6e" : "#22f2ff";
+      g.fillRect(i * cw, H - Math.max(1, ds[i] * uh), cw - gap, Math.max(1, ds[i] * uh));
+    }
+  }
+
+  // optimal mode: start the same board over
+  function retry() {
+    if (curGame !== "opt" || n > 4 || !initial) return;
+    if (!["running", "solved", "shown", "replay"].includes(phase)) return;
+    cancelReplay();
+    board = initial.slice(); blank = board.indexOf(0);
+    moves = 0; startT = 0; endT = 0; phase = "ready"; armed = false; lastSolve = null; perfectShown = false;
+    trail = []; analysis = null;
+    updateHint(); draw(); hud(); showResult(); updateActions(); drawTrace();
+  }
+
+  // replay from the scramble: the optimal path, or (mine) the player's own moves with mistakes marked.
+  // rp.i = how many moves of rp.path are on the board; the board is rebuilt from the scramble on every seek.
+  let rp = null;
+  const RP_MS = 320, SPEEDS = [0.5, 1, 2];
+  function cancelReplay() { if (rp) { clearTimeout(rp.timer); rp = null; } rpUI(); }
+  function startReplay(mine, at) {
+    const j = jobs.get(curId), done = ["solved", "shown", "replay"].includes(phase);
+    let path;
+    if (mine) { if (!analysis || !done) return; path = trail.slice(); }
+    else {
+      if (!j || !j.path || !initial) return;
+      if (phase === "running") { givenUp = true; endT = performance.now(); }   // looked at the answer mid-solve
+      else if (!done) return;
+      path = j.path;
+    }
+    cancelReplay();
+    phase = "replay"; armed = false; replayMine = !!mine;
+    rp = { path, i: 0, mine: !!mine, mark: -1, playing: at == null, timer: 0 };
+    rpSeek(at ?? 0);
+    updateHint(); showResult(); updateActions();
+    if (rp.playing) rp.timer = setTimeout(rpTick, 450);
+  }
+  // put the first i moves on the board; returns true if move i was a mistake
+  function rpSeek(i) {
+    i = Math.max(0, Math.min(rp.path.length, i));
+    board = initial.slice(); blank = board.indexOf(0);
+    let from = -1;
+    for (let k = 0; k < i; k++) { const to = rp.path[k]; from = blank; board[blank] = board[to]; board[to] = 0; blank = to; }
+    rp.i = i; rstep = i;
+    rp.mark = rp.mine && i > 0 && analysis.ds[i] > analysis.ds[i - 1] ? from : -1;   // the cell the mistaken tile moved into
+    draw(); hud(); drawTrace(); rpUI();
+    return rp.mark >= 0;
+  }
+  function rpTick() {
+    if (!rp || !rp.playing) return;
+    const bad = rpSeek(rp.i + 1);
+    if (bad) buzz(); else blip(1);
+    if (rp.i >= rp.path.length) { rp.playing = false; rpUI(); return; }
+    const iv = RP_MS / settings.rpSpeed;
+    rp.timer = setTimeout(rpTick, bad ? iv * 3 : iv);           // linger on a mistake
+  }
+  function rpToggle() {
+    if (!rp) return;
+    clearTimeout(rp.timer);
+    if (rp.playing) rp.playing = false;
+    else {
+      if (rp.i >= rp.path.length) rpSeek(0);
+      rp.playing = true; rp.timer = setTimeout(rpTick, 120);
+    }
+    rpUI();
+  }
+  function rpStep(d) {
+    if (!rp) return;
+    clearTimeout(rp.timer); rp.playing = false;
+    const bad = rpSeek(rp.i + d);
+    if (d > 0) { if (bad) buzz(); else blip(1); }
+  }
+  function rpUI() {
+    const bar = $("rpbar");
+    bar.hidden = !rp;
+    if (!rp) return;
+    const t = T();
+    $("rpPlay").textContent = rp.playing ? t.pause : t.play;
+    $("rpSpeed").textContent = settings.rpSpeed + "×";
+    $("rpPos").textContent = `${rp.i} / ${rp.path.length}`;
+    $("rpPrev").disabled = $("rpFirst").disabled = rp.i === 0;
+    $("rpNext").disabled = rp.i >= rp.path.length;
   }
 
   // ---------- sound (synthesized, no files) ----------
@@ -386,6 +732,7 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     if (actx.state === "suspended") actx.resume();
     return actx;
   }
+  const snd = () => (settings.sound ? audio() : null);
   function tone(a, t0, f0, f1, dur, vol, type) {
     const o = a.createOscillator(), g = a.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t0);
@@ -395,15 +742,35 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   }
   // short square-wave tick; slightly higher pitch when several tiles slide at once
   function blip(k) {
-    if (!settings.sound) return;
-    const a = audio(); if (!a) return;
+    const a = snd(); if (!a) return;
     const f = 620 * Math.pow(1.06, Math.min(k, 4) - 1);
     tone(a, a.currentTime, f, f * 0.55, 0.045, 0.07, "square");
   }
   function jingle() {
-    if (!settings.sound) return;
-    const a = audio(); if (!a) return;
+    const a = snd(); if (!a) return;
     [523, 659, 784, 1047].forEach((f, i) => tone(a, a.currentTime + 0.02 + i * 0.07, f, f, 0.12, 0.06, "square"));
+  }
+  function fanfare() {
+    const a = snd(); if (!a) return;
+    [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(a, a.currentTime + 0.02 + i * 0.055, f, f, 0.1, 0.055, "square"));
+    [1047, 1319, 1568].forEach((f) => tone(a, a.currentTime + 0.4, f, f, 0.5, 0.03, "square"));
+  }
+  // the flip: a burst of filtered noise plus a low thump
+  function crash() {
+    const a = snd(); if (!a) return;
+    const len = (a.sampleRate * 0.5) | 0, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; f.type = "lowpass"; f.frequency.value = 1800; g.gain.value = 0.45;
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+    tone(a, a.currentTime, 150, 42, 0.28, 0.3, "sine");
+  }
+  function clack() { const a = snd(); if (!a) return; const f = 240 + Math.random() * 260; tone(a, a.currentTime, f, f * 0.6, 0.035, 0.03, "square"); }
+  function snapIn() { const a = snd(); if (!a) return; tone(a, a.currentTime, 1250, 760, 0.03, 0.06, "square"); }
+  function buzz() { const a = snd(); if (!a) return; tone(a, a.currentTime, 150, 110, 0.09, 0.06, "square"); }
+  function wahwah() {
+    const a = snd(); if (!a) return;
+    [[392, 370, 0.2], [370, 349, 0.2], [349, 233, 0.55]].forEach(([f0, f1, d], i) => tone(a, a.currentTime + i * 0.24, f0, f1, d, 0.06, "square"));
   }
   // unlock audio on the first interaction so the first tick isn't late
   ["pointerdown", "keydown"].forEach((e) => window.addEventListener(e, () => { if (settings.sound) audio(); }, { capture: true, once: true }));
@@ -414,6 +781,8 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     "0": [7,5,5,5,7], "1": [2,6,2,2,7], "2": [7,1,7,4,7], "3": [7,1,3,1,7], "4": [5,5,7,1,1],
     "5": [7,4,7,1,7], "6": [7,4,7,5,7], "7": [7,1,2,2,2], "8": [7,5,7,5,7], "9": [7,5,7,1,7],
     "C": [7,4,4,4,7], "L": [4,4,4,4,7], "E": [7,4,6,4,7], "A": [2,5,7,5,5], "R": [6,5,6,5,5], "!": [2,2,2,0,2],
+    "P": [6,5,6,4,4], "F": [7,4,6,4,4], "T": [7,2,2,2,2], "I": [7,2,2,2,7], "X": [5,5,2,5,5], "D": [6,5,5,5,6],
+    "O": [7,5,5,5,7], "S": [7,4,7,1,7],
   };
   // tile colors: [base, light, dark, ink]
   const PLAIN = ["#f2e6c9", "#fffaf0", "#b39c74", "#2a1f3d"];
@@ -425,6 +794,8 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     ["#a77dff", "#d6c2ff", "#5a3aa8", "#160b2b"],
   ];
   const U = 20, G = 1, F = 3; // tile, gap, frame (in pixel units)
+  const slotX = (i) => F + G + (i % n) * (U + G) + U / 2;          // cell centre, in pixel units
+  const slotY = (i) => F + G + ((i / n) | 0) * (U + G) + U / 2;
   let P = 1, off = 0, L = 0;
   // canvas is sized to an exact multiple of the pixel unit, so every dot is the same size
   function resize() {
@@ -454,19 +825,22 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   const NUMFONT = "Rubik";
   let fontReady = false, cache = new Map(), cacheKey = "";
   if (document.fonts) document.fonts.load(`700 40px ${NUMFONT}`).then(() => { fontReady = true; draw(); }).catch(() => {});
-  function sprite(t) {
+  // ip = "in place": the tile sits on its own goal cell (underlined when "Mark placed" is on)
+  function sprite(t, ip) {
     const key = `${P}|${n}|${settings.fringe}|${fontReady}`;
     if (key !== cacheKey) { cache.clear(); cacheKey = key; }
-    let sp = cache.get(t);
+    const ck = t * 2 + (ip ? 1 : 0);
+    let sp = cache.get(ck);
     if (sp) return sp;
     sp = document.createElement("canvas");
     sp.width = sp.height = U * P;
     const c = sp.getContext("2d");
     const fill = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x * P, y * P, w * P, h * P); };
-    fill(0, 0, U, U, "#0a0814");
     if (!t) {
+      fill(0, 0, U, U, "#0a0814");
       for (let yy = 0; yy < U; yy += 2) for (let xx = (yy / 2) % 2 ? 1 : 0; xx < U; xx += 2) fill(xx, yy, 1, 1, "#17132b");
     } else {
+      // corners stay transparent so a tile flying over the page has notched corners too
       let pal = PLAIN;
       if (settings.fringe) { const gr = ((t - 1) / n) | 0, gc = (t - 1) % n; pal = FRINGE[Math.min(gr, gc) % FRINGE.length]; }
       const [base, light, dark, ink] = pal;
@@ -480,9 +854,19 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
       const m = c.measureText(str);
       const cy = (U - 1) * P / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
       c.fillText(str, (U - 0.5) * P / 2, Math.round(cy));
+      if (ip) { // a small underline under the number
+        const w = Math.max(4, Math.round(m.width / P) - 2);
+        fill(Math.round((U - 1 - w) / 2), U - 5, w, 1, ink);
+      }
     }
-    cache.set(t, sp);
+    cache.set(ck, sp);
     return sp;
+  }
+  function banner(str, border) {
+    const w = (str.length * 4 - 1) * 2 + 10, h = 5 * 2 + 8, bx = Math.round((L - w) / 2), by = Math.round((L - h) / 2);
+    box(bx + 1, by + 1, w, h, "#000");
+    box(bx, by, w, h, border); box(bx + 1, by + 1, w - 2, h - 2, "#0a0814");
+    text(str, L / 2, L / 2, 2, "#ffe14a", "#6b1d5c");
   }
   function draw() {
     if (!board || !cv.width) return;
@@ -493,41 +877,228 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     box(1, 1, L - 2, 1, "#5a4f94"); box(1, 1, 1, L - 2, "#5a4f94");
     box(1, L - 2, L - 2, 1, "#120f24"); box(L - 2, 1, 1, L - 2, "#120f24");
     box(F - 1, F - 1, L - 2 * F + 2, L - 2 * F + 2, "#0a0814");
+    const mark = settings.mark;
     for (let i = 0; i < n * n; i++) {
-      ctx.drawImage(sprite(board[i]), (F + G + (i % n) * (U + G)) * P, (F + G + ((i / n) | 0) * (U + G)) * P);
+      const t = board[i];
+      ctx.drawImage(sprite(t, mark && t === i + 1), (F + G + (i % n) * (U + G)) * P, (F + G + ((i / n) | 0) * (U + G)) * P);
     }
-    if (phase === "solved" && moves > 0) {
-      const w = 6 * 4 * 2 + 8, h = 5 * 2 + 8, bx = Math.round((L - w) / 2), by = Math.round((L - h) / 2);
-      box(bx + 1, by + 1, w, h, "#000");
-      box(bx, by, w, h, "#ff2bd6"); box(bx + 1, by + 1, w - 2, h - 2, "#0a0814");
-      text("CLEAR!", L / 2, L / 2, 2, "#ffe14a", "#6b1d5c");
+    if (phase === "solved" && lastSolve) {
+      const j = jobs.get(curId);
+      if (j && j.opt === lastSolve.moves) banner("PERFECT", "#22f2ff"); else banner("CLEAR!", "#ff2bd6");
+    } else if (phase === "fixed") banner("FIXED", "#00d64a");
+    else if (phase === "rage" && rg && rg.stage === "trap") banner("OOPS", "#ff3d6e");
+    if (phase === "replay" && rp && rp.mark >= 0) {
+      const x = F + G + (rp.mark % n) * (U + G), y = F + G + ((rp.mark / n) | 0) * (U + G), red = "#ff3d6e";
+      box(x - 1, y - 1, U + 2, 2, red); box(x - 1, y + U - 1, U + 2, 2, red);
+      box(x - 1, y - 1, 2, U + 2, red); box(x + U - 1, y - 1, 2, U + 2, red);
     }
   }
 
+  // ---------- rage mode ----------
+  // Tiles fly off the board onto the page (overlay canvas #fx), land in a pile,
+  // and are put back by clicking them in order. The last two may go in either order;
+  // swapping them makes the classic unsolvable position, and the board gets flipped again.
+  let rg = null;
+  const PILE_ALPHA = 0.6;
+  function stopRage() {
+    if (!rg) return;
+    cancelAnimationFrame(rg.raf); clearTimeout(rg.timer);
+    rg = null; fx.style.display = "none";
+  }
+  function rage(fromTrap) {
+    if (!board || !n) return;
+    if (phase === "rage" && !fromTrap) return;
+    cancelReplay();
+    if (!curSolved) dropJob(curId);
+    const N = n * n, st = rageStat(n);
+    st.flips++; saveRage();
+    const tiles = [];
+    for (let i = 0; i < N; i++) if (board[i]) tiles.push({ t: board[i], x0: slotX(i), y0: slotY(i) });
+
+    // where the pile may land: around the board, but inside the visible window (all in pixel units)
+    fx.style.display = "block";
+    const rect = cv.getBoundingClientRect(), s = rect.width / L, m = U * 0.75;
+    let x0 = Math.max(-rect.left / s + m, -0.3 * L), x1 = Math.min((fx.clientWidth - rect.left) / s - m, 1.3 * L);
+    let y0 = Math.max(-rect.top / s + m, 0.05 * L), y1 = Math.min((fx.clientHeight - rect.top) / s - m, 1.35 * L);
+    if (x1 - x0 < L * 0.5) { x0 = U / 2; x1 = L - U / 2; }
+    if (y1 - y0 < L * 0.5) { y0 = U / 2; y1 = L - U / 2; }
+    const g = 9 * L, spots = [];
+    for (const tl of tiles) {
+      // best of 14 random spots = the one farthest from the tiles already placed, so the pile spreads out
+      let best = null, bd = -1;
+      for (let k = 0; k < 14; k++) {
+        const px = x0 + Math.random() * (x1 - x0), py = y0 + Math.random() * (y1 - y0);
+        let d = 1e9;
+        for (const q of spots) d = Math.min(d, Math.hypot(px - q[0], py - q[1]));
+        if (d > bd) { bd = d; best = [px, py]; }
+      }
+      spots.push(best);
+      tl.x1 = best[0]; tl.y1 = best[1];
+      tl.delay = Math.random() * 0.08; tl.T = 0.6 + Math.random() * 0.35;
+      // ballistic arc that lands exactly on (x1, y1) after T seconds
+      tl.vx = (tl.x1 - tl.x0) / tl.T; tl.vy = (tl.y1 - tl.y0 - 0.5 * g * tl.T * tl.T) / tl.T;
+      tl.w = (Math.random() < 0.5 ? -1 : 1) * (7 + Math.random() * 11);
+      tl.aEnd = tl.w * tl.T;
+      tl.x = tl.x0; tl.y = tl.y0; tl.a = 0;
+    }
+    for (let i = tiles.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+
+    if (rg) { cancelAnimationFrame(rg.raf); clearTimeout(rg.timer); }
+    rg = { tiles, g, next: 1, t0: performance.now(), stage: "fly", startT: 0, endT: 0, raf: 0, timer: 0 };
+    board = new Array(N).fill(0); blank = -1;
+    phase = "rage"; armed = false; lastSolve = null;
+    if (!fromTrap) $("result").innerHTML = T().rageStart;
+    const bx = cv.parentElement; bx.classList.remove("shake"); void bx.offsetWidth; bx.classList.add("shake");
+    crash();
+    draw(); hud(); updateHint(); updateActions(); renderStats(); drawTrace();
+    rg.raf = requestAnimationFrame(rageFrame);
+  }
+  function fxTile(t, x, y, a, rect, s, dpr, alpha) {
+    fctx.globalAlpha = alpha ?? 1;
+    fctx.setTransform(1, 0, 0, 1, Math.round((rect.left + x * s) * dpr), Math.round((rect.top + y * s) * dpr));
+    if (a) fctx.rotate(a);
+    const sp = sprite(t, false), h = sp.width / 2;
+    fctx.drawImage(sp, -h, -h);
+  }
+  function rageFrame(now) {
+    if (!rg) return;
+    rg.raf = requestAnimationFrame(rageFrame);
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.round(fx.clientWidth * dpr), H = Math.round(fx.clientHeight * dpr);
+    if (fx.width !== W || fx.height !== H) { fx.width = W; fx.height = H; }
+    fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, W, H);
+    fctx.imageSmoothingEnabled = false;
+    const rect = cv.getBoundingClientRect(), s = rect.width / L, t = (now - rg.t0) / 1000;
+    let moving = false;
+    const going = [];
+    for (const tl of rg.tiles) {
+      if (tl.placed) continue;
+      if (tl.ins) { going.push(tl); continue; }
+      let x, y, a, al = 1;
+      const tt = t - tl.delay;
+      if (tt < 0) { x = tl.x0; y = tl.y0; a = 0; moving = true; }
+      else if (tt < tl.T) { x = tl.x0 + tl.vx * tt; y = tl.y0 + tl.vy * tt + 0.5 * rg.g * tt * tt; a = tl.w * tt; moving = true; }
+      else {
+        if (!tl.landed) { tl.landed = true; clack(); }
+        const b = tt - tl.T;
+        x = tl.x1; y = tl.y1; a = tl.aEnd;
+        al = 1 - (1 - PILE_ALPHA) * Math.min(1, b / 0.3);   // tiles lying in the pile fade a little
+        if (b < 0.22) { y -= 2.5 * Math.abs(Math.sin(Math.PI * b / 0.11)) * (1 - b / 0.22); moving = true; }
+      }
+      if (tl.wig) { const d = (now - tl.wig) / 260; if (d < 1) a += 0.3 * Math.sin(d * Math.PI * 5) * (1 - d); else tl.wig = 0; }
+      tl.x = x; tl.y = y; tl.a = a;
+      fxTile(tl.t, x, y, a, rect, s, dpr, al);
+    }
+    // tiles on their way into a slot are drawn on top
+    for (const tl of going) {
+      const k = Math.min(1, (now - tl.ins.t0) / tl.ins.dur), e = 1 - (1 - k) * (1 - k);
+      if (k >= 1) {
+        tl.placed = true; board[tl.ins.slot] = tl.t; draw(); snapIn();
+        if (rg.tiles.every((q) => q.placed)) { allPlaced(now); return; }
+        continue;
+      }
+      const x = tl.ins.x + (slotX(tl.ins.slot) - tl.ins.x) * e, y = tl.ins.y + (slotY(tl.ins.slot) - tl.ins.y) * e;
+      fxTile(tl.t, x, y, tl.ins.a * (1 - e), rect, s, dpr, PILE_ALPHA + (1 - PILE_ALPHA) * e);
+    }
+    if (rg.stage === "fly" && !moving) { rg.stage = "pile"; rg.startT = now; updateHint(); }
+    hud();
+  }
+  function allPlaced(now) {
+    cancelAnimationFrame(rg.raf); fx.style.display = "none";
+    rg.endT = now;
+    const N = n * n, st = rageStat(n), t = T();
+    if (isSolvedArr(board)) {
+      blank = N - 1; rg.stage = "done"; phase = "fixed";
+      const ms = Math.round(rg.endT - rg.startT);
+      if (st.best == null || ms < st.best) st.best = ms;
+      saveRage(); jingle();
+      $("result").innerHTML = t.fixed(fmt(ms));
+    } else {
+      rg.stage = "trap"; st.traps++; saveRage(); wahwah();
+      $("result").innerHTML = t.trap(N - 2, N - 1);
+      rg.timer = setTimeout(() => rage(true), 2600);
+    }
+    draw(); hud(); updateHint(); renderStats();
+  }
+  // topmost pile tile under the pointer (tiles are rotated squares)
+  function pickTile(cx, cy) {
+    const rect = cv.getBoundingClientRect(), s = rect.width / L;
+    const ux = (cx - rect.left) / s, uy = (cy - rect.top) / s, h = U / 2 + 0.5;
+    for (let i = rg.tiles.length - 1; i >= 0; i--) {
+      const tl = rg.tiles[i];
+      if (tl.placed || tl.ins) continue;
+      const dx = ux - tl.x, dy = uy - tl.y, c = Math.cos(tl.a), sn = Math.sin(tl.a);
+      if (Math.abs(dx * c + dy * sn) <= h && Math.abs(-dx * sn + dy * c) <= h) return tl;
+    }
+    return null;
+  }
+  // the pile can lie over other parts of the page, so listen on the window
+  window.addEventListener("pointerdown", (ev) => {
+    if (phase !== "rage" || !rg || rg.stage !== "pile") return;
+    const tl = pickTile(ev.clientX, ev.clientY);
+    if (!tl) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const left = rg.tiles.filter((q) => !q.placed && !q.ins).length;
+    if (tl.t === rg.next || left <= 2) {   // the last two go in whichever order they are clicked
+      tl.ins = { slot: rg.next - 1, x: tl.x, y: tl.y, a: tl.a, t0: performance.now(), dur: 110 };
+      rg.next++;
+      updateHint();
+    } else { tl.wig = performance.now(); buzz(); }
+  }, { capture: true });
+
+
   // ---------- HUD ----------
   const fmt = (ms) => (ms / 1000).toFixed(3);
-  function elapsed() { return phase === "running" ? performance.now() - startT : phase === "solved" ? endT - startT : 0; }
+  function elapsed() { return phase === "running" ? performance.now() - startT : startT && endT ? endT - startT : 0; }
+  const put = (id, s) => { const el = $(id); if (el.textContent !== s) el.textContent = s; };
   function hud() {
-    const e = elapsed();
-    $("time").textContent = fmt(e);
-    $("moves").textContent = moves;
-    $("tps").textContent = e >= 100 ? (moves / (e / 1000)).toFixed(2) : "0.00";
+    const t = T();
+    let a, b, c;
+    if ((phase === "rage" || phase === "fixed") && rg) {
+      const e = rg.startT ? (rg.endT || performance.now()) - rg.startT : 0;
+      a = [t.time, fmt(e)]; b = [t.left, String(rg.tiles.filter((q) => !q.placed).length)]; c = [t.flips, String(rageStat(n).flips)];
+    } else {
+      const e = elapsed(), mv = String(phase === "replay" || phase === "shown" ? rstep : moves);
+      if (curGame === "opt") {
+        const j = jobs.get(curId);
+        a = [t.target, j && j.opt != null ? String(j.opt) : "…"]; b = [t.moves, mv]; c = [t.time, fmt(e)];
+      } else {
+        a = [t.time, fmt(e)]; b = [t.moves, mv]; c = [t.tps, e >= 100 ? (moves / (e / 1000)).toFixed(2) : "0.00"];
+      }
+      if (replayMine && analysis && (phase === "replay" || phase === "shown")) c = [t.dist, String(analysis.ds[rstep] ?? 0)];
+    }
+    put("k1", a[0]); put("v1", a[1]); put("k2", b[0]); put("v2", b[1]); put("k3", c[0]); put("v3", c[1]);
   }
   function tick() { if (phase !== "running") return; hud(); requestAnimationFrame(tick); }
   function showResult() {
-    if (phase !== "solved") return;
-    const t = T(), e = endT - startT;
-    let html = t.solved(fmt(e), moves);
-    if (n > 4) html += "<br>" + t.noOpt;
-    else {
-      const job = jobs.get(curId);
-      if (job && job.opt != null) html += "<br>" + t.optimal(job.opt, (job.opt / moves).toFixed(3), moves - job.opt);
-      else if (job) html += "<br>" + t.computing(job.bound ?? "…");
-    }
+    if (phase === "rage" || phase === "fixed") return;   // rage mode writes its own messages
+    const t = T(), j = jobs.get(curId);
+    let html = "";
+    if (lastSolve) {
+      html = t.solved(fmt(lastSolve.time), lastSolve.moves);
+      if (n > 4) html += "<br>" + t.noOpt;
+      else if (j && j.opt != null) html += "<br>" + (lastSolve.moves === j.opt ? t.perfect(j.opt) : t.optimal(j.opt, (j.opt / lastSolve.moves).toFixed(3), lastSolve.moves - j.opt));
+      else if (j) html += "<br>" + t.computing(j.bound ?? "…");
+      if (analysis && analysis.bad.length) html += "<br>" + t.mistakes(analysis.bad);
+      if (givenUp) html += "<br>" + t.noRecord;
+    } else if (givenUp && j && j.opt != null) html = t.gaveUp(j.opt);
     $("result").innerHTML = html;
   }
   function updateHint() {
-    $("hint").textContent = settings.mode === "hover" && !armed && phase !== "solved" ? T().hintHover : "";
+    const t = T(), j = jobs.get(curId);
+    let s = "";
+    if (phase === "wait") s = t.waitOpt(j && j.bound != null ? j.bound : "…");
+    else if (phase === "rage" && rg) s = rg.stage === "pile" && rg.next < n * n ? t.findNext(rg.next) : rg.stage === "trap" ? t.trapHint : "";
+    else if (settings.mode === "hover" && !armed && (phase === "ready" || phase === "running")) s = t.hintHover;
+    $("hint").textContent = s;
+  }
+  function updateActions() {
+    const t = T(), j = jobs.get(curId), small = n <= 4;
+    const done = phase === "solved" || phase === "shown" || phase === "replay";
+    $("retry").hidden = !(curGame === "opt" && small && (phase === "running" || done));
+    $("replay").hidden = !(small && j && j.path && (done || (curGame === "opt" && phase === "running")));
+    $("replay").textContent = phase === "running" ? t.giveUp : t.replay;
+    $("mine").hidden = !(analysis && done);
   }
 
   // ---------- stats ----------
@@ -537,31 +1108,46 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     return s.slice(1, -1).reduce((a, b) => a + b, 0) / (k - 2);
   }
   function renderStats() {
-    const t = T(), R = t.rows;
-    const by = {}; [3, 4, 5].forEach((s) => (by[s] = records.filter((r) => r.size === s)));
+    const t = T(), R = t.rows, S = [3, 4, 5], gm = (r) => r.game || "speed";
+    const sp = {}, op = {};
+    S.forEach((s) => { sp[s] = records.filter((r) => r.size === s && gm(r) === "speed"); op[s] = records.filter((r) => r.size === s && gm(r) === "opt"); });
     const cell = (v) => (v == null ? `<td class="na">—</td>` : `<td>${v}</td>`);
-    const row = (label, f) => `<tr><td>${label}</td>${[3, 4, 5].map((s) => cell(by[s].length ? f(by[s], s) : null)).join("")}</tr>`;
-    const effs = (l) => l.filter((r) => r.opt != null && r.moves > 0).map((r) => r.opt / r.moves);
-    $("stats").innerHTML =
-      `<tr><th></th><th>3×3</th><th>4×4</th><th>5×5</th></tr>` +
-      row(R.solves, (l) => l.length) +
-      row(R.best, (l) => fmt(Math.min(...l.map((r) => r.time)))) +
-      row(R.ao5, (l) => { const a = avgOf(l, 5); return a == null ? null : fmt(a); }) +
-      row(R.ao12, (l) => { const a = avgOf(l, 12); return a == null ? null : fmt(a); }) +
-      row(R.mean, (l) => fmt(l.reduce((a, r) => a + r.time, 0) / l.length)) +
-      row(R.bestMoves, (l) => Math.min(...l.map((r) => r.moves))) +
-      row(R.eff, (l, s) => { const e = effs(l); return s > 4 || !e.length ? null : (e.reduce((a, b) => a + b, 0) / e.length).toFixed(3); }) +
-      row(R.bestEff, (l, s) => { const e = effs(l); return s > 4 || !e.length ? null : Math.max(...e).toFixed(3); });
+    const row = (label, src, f) => `<tr><td>${label}</td>${S.map((s) => cell(src[s].length ? f(src[s], s) : null)).join("")}</tr>`;
+    const sec = (label) => `<tr class="sec"><td colspan="4">${label}</td></tr>`;
+    const known = (l) => l.filter((r) => r.opt != null && r.moves > 0);
+    const effs = (l) => known(l).map((r) => r.opt / r.moves);
+    const meanEff = (l, s) => { const e = effs(l); return s > 4 || !e.length ? null : (e.reduce((a, b) => a + b, 0) / e.length).toFixed(3); };
+    const perf = (l, s) => (s > 4 || !known(l).length ? null : known(l).filter((r) => r.moves === r.opt).length);
+    const eff90 = (l, s) => { if (s > 4) return null; const q = known(l).filter((r) => r.opt / r.moves >= 0.9); return q.length ? fmt(Math.min(...q.map((r) => r.time))) : null; };
+    let html =
+      `<tr><th></th><th>3×3</th><th>4×4</th><th>5×5</th></tr>` + sec(t.secSpeed) +
+      row(R.solves, sp, (l) => l.length) +
+      row(R.best, sp, (l) => fmt(Math.min(...l.map((r) => r.time)))) +
+      row(R.ao5, sp, (l) => { const a = avgOf(l, 5); return a == null ? null : fmt(a); }) +
+      row(R.ao12, sp, (l) => { const a = avgOf(l, 12); return a == null ? null : fmt(a); }) +
+      row(R.mean, sp, (l) => fmt(l.reduce((a, r) => a + r.time, 0) / l.length)) +
+      row(R.bestMoves, sp, (l) => Math.min(...l.map((r) => r.moves))) +
+      row(R.eff, sp, meanEff) +
+      row(R.bestEff, sp, (l, s) => { const e = effs(l); return s > 4 || !e.length ? null : Math.max(...e).toFixed(3); }) +
+      row(R.perfect, sp, perf) +
+      row(R.eff90, sp, eff90);
+    if (S.some((s) => op[s].length))
+      html += sec(t.secOpt) + row(R.optSolved, op, (l) => l.length) + row(R.perfect, op, perf) + row(R.eff, op, meanEff);
+    const rs = (s) => rageStats[s] || { flips: 0, traps: 0, best: null };
+    const rrow = (label, f) => `<tr><td>${label}</td>${S.map((s) => cell(rs(s).flips ? f(rs(s)) : null)).join("")}</tr>`;
+    if (S.some((s) => rs(s).flips))
+      html += sec(t.secRage) + rrow(R.flips, (r) => r.flips) + rrow(R.bestFix, (r) => (r.best == null ? null : fmt(r.best))) + rrow(R.traps, (r) => r.traps);
+    $("stats").innerHTML = html;
 
-    const C = t.cols, mine = by[settings.size];
-    $("recentSize").textContent = `${settings.size}×${settings.size}`;
+    const C = t.cols, mine = (settings.game === "opt" ? op : sp)[settings.size] || [];
+    $("recentSize").textContent = `${settings.size}×${settings.size} · ${settings.game === "opt" ? t.gameOpt : t.gameSpeed}`;
     if (!mine.length) { $("recent").innerHTML = `<tr><td class="na">${t.empty}</td></tr>`; return; }
     const start = mine.length;
     $("recent").innerHTML =
       `<tr><th>${C.n}</th><th>${C.time}</th><th>${C.moves}</th><th>${C.opt}</th><th>${C.eff}</th><th>${C.tps}</th></tr>` +
       mine.slice(-10).reverse().map((r, i) =>
         `<tr><td>${start - i}</td><td>${fmt(r.time)}</td><td>${r.moves}</td>` +
-        cell(r.opt) + cell(r.opt != null ? (r.opt / r.moves).toFixed(3) : null) +
+        cell(r.opt) + (r.opt != null && r.opt === r.moves ? `<td class="pf">1.000</td>` : cell(r.opt != null ? (r.opt / r.moves).toFixed(3) : null)) +
         cell(r.time > 0 ? (r.moves / (r.time / 1000)).toFixed(2) : null) + `</tr>`).join("");
   }
 
@@ -576,17 +1162,19 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
   }
   // hover: blank follows the cursor; diagonal jumps go along the row first, then the column
   function follow(rc) {
-    if (!rc) return;
+    if (!rc) return false;
     const [r, c] = rc, br = (blank / n) | 0;
-    if (r !== br && c !== blank % n) slideTo(br, c, true);
-    slideTo(r, c, true);
+    let moved = false;
+    if (r !== br && c !== blank % n) moved = slideTo(br, c, true);
+    return slideTo(r, c, true) || moved;
   }
   cv.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
+    if (phase !== "ready" && phase !== "running") return;
     const rc = cellAt(ev);
     if (settings.mode === "hover") {
-      if (phase === "solved") return;
-      armed = true; updateHint(); follow(rc);
+      armed = true; updateHint();
+      follow(rc);
       if (ev.pointerType !== "mouse") cv.setPointerCapture(ev.pointerId);
     } else if (rc) slideTo(rc[0], rc[1]);
   });
@@ -598,36 +1186,72 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
 
   window.addEventListener("keydown", (ev) => {
     if (ev.code === "Space") { ev.preventDefault(); scramble(); return; }
-    const br = (blank / n) | 0, bc = blank % n;
+    if (ev.code === "KeyR" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { retry(); return; }
     // arrow = direction the tile moves
     const d = { ArrowLeft: [0, 1], ArrowRight: [0, -1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[ev.key];
     if (!d) return;
     ev.preventDefault();
-    const r = br + d[0], c = bc + d[1];
+    if (phase === "replay" && rp) { if (ev.key === "ArrowLeft") rpStep(-1); else if (ev.key === "ArrowRight") rpStep(1); return; }
+    if (phase !== "ready" && phase !== "running") return;
+    const r = ((blank / n) | 0) + d[0], c = (blank % n) + d[1];
     if (r >= 0 && c >= 0 && r < n && c < n) slideTo(r, c);
   });
 
   // ---------- controls ----------
   function syncButtons() {
-    document.querySelectorAll("#sizes button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size)));
+    document.querySelectorAll("#sizes button").forEach((b) => {
+      b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size));
+      b.disabled = settings.game === "opt" && +b.dataset.size > 4;
+    });
+    document.querySelectorAll("#games button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === settings.game)));
     document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === settings.mode)));
     $("fringe").setAttribute("aria-pressed", String(settings.fringe));
+    $("mark").setAttribute("aria-pressed", String(settings.mark));
     $("sound").setAttribute("aria-pressed", String(settings.sound));
     document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   }
+  const saveSettings = () => save("sp-settings-v1", settings);
   document.querySelectorAll("#sizes button").forEach((b) => b.addEventListener("click", () => {
-    settings.size = +b.dataset.size; save("sp-settings-v1", settings); syncButtons(); scramble(); renderStats(); b.blur();
+    settings.size = +b.dataset.size; saveSettings(); syncButtons(); scramble(); renderStats(); b.blur();
+  }));
+  document.querySelectorAll("#games button").forEach((b) => b.addEventListener("click", () => {
+    b.blur();
+    if (settings.game === b.dataset.game) return;
+    settings.game = b.dataset.game;
+    if (settings.game === "opt" && settings.size > 4) settings.size = 4;
+    saveSettings(); syncButtons(); scramble(); renderStats();
   }));
   document.querySelectorAll("#modes button").forEach((b) => b.addEventListener("click", () => {
-    settings.mode = b.dataset.mode; armed = false; save("sp-settings-v1", settings); syncButtons(); updateHint(); b.blur();
+    settings.mode = b.dataset.mode; armed = false; saveSettings(); syncButtons(); updateHint(); b.blur();
   }));
-  $("fringe").addEventListener("click", (e) => { settings.fringe = !settings.fringe; save("sp-settings-v1", settings); syncButtons(); draw(); e.currentTarget.blur(); });
-  $("sound").addEventListener("click", (e) => { settings.sound = !settings.sound; save("sp-settings-v1", settings); syncButtons(); if (settings.sound) blip(1); e.currentTarget.blur(); });
+  $("fringe").addEventListener("click", (e) => { settings.fringe = !settings.fringe; saveSettings(); syncButtons(); draw(); e.currentTarget.blur(); });
+  $("mark").addEventListener("click", (e) => { settings.mark = !settings.mark; saveSettings(); syncButtons(); draw(); e.currentTarget.blur(); });
+  $("sound").addEventListener("click", (e) => { settings.sound = !settings.sound; saveSettings(); syncButtons(); if (settings.sound) blip(1); e.currentTarget.blur(); });
   $("scramble").addEventListener("click", (e) => { scramble(); e.currentTarget.blur(); });
+  $("rage").addEventListener("click", (e) => { rage(false); e.currentTarget.blur(); });
+  $("retry").addEventListener("click", (e) => { retry(); e.currentTarget.blur(); });
+  $("replay").addEventListener("click", (e) => { startReplay(false); e.currentTarget.blur(); });
+  $("mine").addEventListener("click", (e) => { startReplay(true); e.currentTarget.blur(); });
+  $("rpPlay").addEventListener("click", (e) => { rpToggle(); e.currentTarget.blur(); });
+  $("rpPrev").addEventListener("click", (e) => { rpStep(-1); e.currentTarget.blur(); });
+  $("rpNext").addEventListener("click", (e) => { rpStep(1); e.currentTarget.blur(); });
+  $("rpFirst").addEventListener("click", (e) => { rpStep(-1e4); e.currentTarget.blur(); });
+  $("rpSpeed").addEventListener("click", (e) => {
+    settings.rpSpeed = SPEEDS[(SPEEDS.indexOf(settings.rpSpeed) + 1) % SPEEDS.length]; saveSettings(); rpUI(); e.currentTarget.blur();
+  });
+  // click a column of the distance graph: jump to that move in my solve
+  $("tracecv").addEventListener("click", (ev) => {
+    if (!analysis) return;
+    const i = Math.floor((ev.clientX - ev.currentTarget.getBoundingClientRect().left) / traceCW);
+    if (rp && rp.mine) rpStep(i - rp.i); else startReplay(true, i);
+  });
   let resetArm = 0;
   $("reset").addEventListener("click", (e) => {
     const btn = e.currentTarget;
-    if (Date.now() - resetArm < 4000) { records = []; save("sp-records-v1", records); renderStats(); resetArm = 0; btn.textContent = T().reset; return; }
+    if (Date.now() - resetArm < 4000) {
+      records = []; rageStats = {}; save("sp-records-v1", records); saveRage(); renderStats(); hud();
+      resetArm = 0; btn.textContent = T().reset; return;
+    }
     resetArm = Date.now(); btn.textContent = T().resetConfirm;
     setTimeout(() => { if (resetArm && Date.now() - resetArm >= 4000) { resetArm = 0; btn.textContent = T().reset; } }, 4100);
   });
@@ -638,16 +1262,16 @@ if (typeof module !== "undefined") module.exports = { solveOptimal };
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach((el) => { const v = T()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
     document.title = (lang === "ko" ? "슬라이딩 퍼즐" : "Sliding Puzzle") + " · ARTE_BANG";
-    syncButtons(); updateHint(); showResult(); renderStats();
+    syncButtons(); updateHint(); showResult(); renderStats(); hud(); updateActions(); rpUI();
   }
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 
   new ResizeObserver(resize).observe(cv.parentElement);
+  new ResizeObserver(() => drawTrace()).observe($("trace").parentElement);
   window.addEventListener("resize", resize);
   if (document.fonts) document.fonts.ready.then(draw);
-  phase = "solved"; // so the first scramble does not try to drop a job
-  applyLang(lang);
   scramble();
+  applyLang(lang);
   resize();
 })();
 </script>
