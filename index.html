@@ -33,7 +33,7 @@
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
 
   header.wrap { padding-top: 16px; }
-  .topbar { display: flex; justify-content: flex-end; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
   .lang button {
     font-family: var(--small); font-size: 11px; cursor: pointer;
@@ -135,6 +135,99 @@
 
   @media (max-width: 600px) {
     #hero { height: 220px; }
+    .hero-box { height: 220px; }
+  }
+
+  /* ---------- hero interaction ---------- */
+  .hero-box { position: relative; height: 340px; }
+  html.saver #hero { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 50; animation: saverIn 1.5s; }
+  html.saver .hero-msg { position: fixed; z-index: 51; }
+  @keyframes saverIn { from { opacity: 0; } }
+  #hero { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  #hero.grabbing { cursor: grabbing; }
+  .hero-msg {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: var(--mag); color: #05040a; box-shadow: 4px 4px 0 var(--cyan);
+    font-family: var(--display); font-size: 28px; line-height: 1.1; letter-spacing: .04em;
+    padding: 4px 14px; width: max-content; max-width: 90%; text-align: center; pointer-events: none;
+    opacity: 0; transition: opacity .2s;
+  }
+  html[lang="ko"] .hero-msg { font-family: "Galmuri11", monospace; font-size: 15px; letter-spacing: 0; padding: 7px 14px; }
+  .hero-msg.show { opacity: 1; }
+
+  /* ---------- search reply ---------- */
+  .reply { margin: 10px 0 0; padding: 0 14px; color: var(--yel); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+  .reply:empty { display: none; }
+  .prompt.locked { border-color: var(--mag); }
+  .prompt.locked input { color: var(--mag); }
+
+  /* ---------- ad easter eggs ---------- */
+  .ad-x {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    width: 26px; height: 26px; padding: 0; display: grid; place-items: center;
+    background: #0b0910; color: var(--yel); border: 0; cursor: pointer;
+    font-family: var(--display); font-size: 24px; line-height: 1;
+    transition: left .12s, top .12s;
+  }
+  .ad .name sup { cursor: pointer; }
+  .ad-x.inch { transform: scaleX(1.35) scaleY(.7); }
+  /* 숨은 글자: 배경과 같은 색이라 드래그해야만 보임 */
+  .ad .hid { color: var(--yel); }
+  .ad .quotes .hid { color: rgb(240, 212, 70); }      /* 인용 박스 배경(노랑 + 검정 6%)과 같은 색 */
+  .ad .hid::selection { background: #0b0910; color: var(--yel); }
+
+  /* ---------- email tooltip ---------- */
+  #mail { position: relative; }
+  #mail::after {
+    content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px);
+    width: max-content; max-width: 70vw;
+    background: var(--cyan); color: #05040a; font-family: var(--small); font-size: 11px; line-height: 1.5;
+    padding: 3px 8px; opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  #mail:hover::after, #mail:focus-visible::after { opacity: 1; }
+
+  /* ---------- language mash: 01 mode ---------- */
+  .topbar { position: relative; }
+  /* ---------- visitor count ---------- */
+  .visits { position: relative; font-family: var(--small); font-size: 11px; color: var(--dim); cursor: default; }
+  .visits[hidden] { display: none; }
+  .visits .dot { color: var(--cyan); margin-right: 6px; animation: blink 2s steps(1) infinite; }
+  .visits b { color: var(--ink); font-weight: 400; }
+  .visits::after {
+    content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 8px); z-index: 5;
+    width: max-content; max-width: 70vw;
+    background: var(--cyan); color: #05040a; font-size: 11px; line-height: 1.5;
+    padding: 3px 8px; opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .visits:hover::after { opacity: 1; }
+  .lang-bubble {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 5;
+    background: var(--cyan); color: #05040a; border: 2px solid #0b0910; box-shadow: 4px 4px 0 var(--mag);
+    font-family: var(--small); font-size: 12px; padding: 6px 10px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .15s, transform .15s;
+  }
+  .lang-bubble.show { opacity: 1; transform: none; }
+  .lang button.pop { animation: pop .8s steps(2) 3; }
+  @keyframes pop { 50% { background: var(--yel); color: #05040a; } }
+  html.bin body { overflow-wrap: anywhere; }
+  html.bin .title { font-size: 22px; }
+  .ad-bubble {
+    position: absolute; right: 44px; top: 10px; z-index: 3;
+    max-width: min(340px, 80%);
+    background: var(--cyan); color: #05040a; border: 2px solid #0b0910; box-shadow: 4px 4px 0 #0b0910;
+    font-family: var(--small); font-size: 12px; line-height: 1.5; padding: 8px 12px;
+    opacity: 0; pointer-events: none; transform: translateY(-6px);
+    transition: opacity .15s, transform .15s;
+  }
+  .ad-bubble.show { opacity: 1; transform: none; }
+  .ad.shake { animation: shake .4s; }
+  @keyframes shake {
+    20% { transform: translateX(-6px); } 40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
+  }
+  @media (max-width: 600px) {
+    .hero-msg { font-size: 22px; white-space: normal; width: max-content; max-width: 90%; text-align: center; }
+    html[lang="ko"] .hero-msg { font-size: 13px; }
   }
 </style>
 </head>
@@ -142,12 +235,18 @@
 
 <header class="wrap">
   <div class="topbar">
+    <div class="visits" id="visits" hidden><span class="dot">●</span><span id="visitsText"></span></div>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en">EN</button>
       <button type="button" data-lang="ko">한국어</button>
+      <button type="button" data-lang="bin" hidden>01</button>
     </div>
+    <div class="lang-bubble" id="langBubble" role="status"></div>
   </div>
-  <canvas id="hero" aria-hidden="true"></canvas>
+  <div class="hero-box">
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <div class="hero-msg" id="heroMsg" role="status"></div>
+  </div>
   <div class="brand">
     <h1><span class="a">ARTE</span>_<span class="b">BANG</span><span class="cursor" aria-hidden="true"></span></h1>
     <p class="sub" data-i18n="tagline"></p>
@@ -157,8 +256,9 @@
 <section class="wrap search">
   <label class="prompt">
     <span class="p">&gt;</span>
-    <input id="q" type="search" autocomplete="off">
+    <input id="q" type="search" autocomplete="off" spellcheck="false">
   </label>
+  <p class="reply" id="reply" aria-live="polite"></p>
   <div class="tags" id="tags"></div>
 </section>
 
@@ -169,14 +269,17 @@
 
   <aside class="ad" aria-label="advertisement">
     <span class="tag" data-i18n="adTag"></span>
-    <p class="name">ARTE BANG<sup>™</sup></p>
+    <button type="button" class="ad-x" id="adX">×</button>
+    <div class="ad-bubble" id="adBubble" role="status"></div>
+    <p class="name">ARTE BANG<sup id="adTm">™</sup></p>
     <p class="slogan" data-i18n="adSlogan"></p>
-    <p class="pitch" data-i18n="adPitch"></p>
+    <p class="pitch"><span data-i18n="adPitch"></span> <span class="hid" data-i18n="adHid1" data-say="adHid1Say"></span></p>
     <div class="quotes">
       <p><span data-i18n="adQ1"></span><cite data-i18n="adQ1by"></cite></p>
+      <p><span class="hid" data-i18n="adHid2" data-say="adHid2Say"></span><cite class="hid" data-say="adHid2Say">— AI</cite></p>
       <p><span data-i18n="adQ2"></span><cite>— Arte Bang™</cite></p>
     </div>
-    <p class="fine" data-i18n="adFine"></p>
+    <p class="fine"><span data-i18n="adFine"></span> <span class="hid" data-i18n="adHid3" data-say="adHid3Say"></span></p>
   </aside>
 
   <div class="bio">
@@ -277,7 +380,11 @@ function setup(cv, cell) {
   c.font = `${cell}px VT323, monospace`;
   c.textBaseline = "top";
   const cw = c.measureText("@").width || cell * 0.5;
-  return { c, w, h, cell, cw, cols: Math.floor(w / cw), rows: Math.floor(h / cell) };
+  const cols = Math.floor(w / cw), rows = Math.floor(h / cell), n = cols * rows;
+  // zb: 깊이(1/z), lb: 밝기, hb: 색상, tb/pb: 그 칸에 보이는 점의 도넛 좌표(θ, φ) — 클릭한 지점을 찾는 데 씀
+  return { c, w, h, cell, cw, cols, rows,
+    zb: new Float32Array(n), lb: new Float32Array(n), hb: new Float32Array(n),
+    tb: new Float32Array(n), pb: new Float32Array(n) };
 }
 function put(S, x, y, v, hue) {
   if (v < 0.04) return;
@@ -287,35 +394,96 @@ function put(S, x, y, v, hue) {
   S.c.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${0.35 + 0.65 * Math.min(1, v)})`;
   S.c.fillText(k, x * S.cw, y * S.cell);
 }
-function drawTorus(S, t) {
-  const { cols, rows, cw, cell, w, h } = S;
-  const n = cols * rows;
-  const zb = new Float32Array(n), lb = new Float32Array(n), hb = new Float32Array(n);
-  const A = t * 0.7, B = t * 0.35;
-  const cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B);
-  const R1 = 1, R2 = 2, K2 = 5, K1 = h * 0.72;
-  for (let th = 0; th < 6.2832; th += 0.07) {
-    const ct = Math.cos(th), st = Math.sin(th);
-    for (let ph = 0; ph < 6.2832; ph += 0.02) {
-      const cp = Math.cos(ph), sp = Math.sin(ph);
-      const cx = R2 + R1 * ct, cy = R1 * st;
-      const X = cx * (cB * cp + sA * sB * sp) - cy * cA * sB;
-      const Y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB;
-      const ooz = 1 / (K2 + cA * cx * sp + cy * sA);
-      const xi = Math.floor((w / 2 + K1 * ooz * X) / cw);
-      const yi = Math.floor((h / 2 - K1 * ooz * Y) / cell);
-      if (xi < 0 || yi < 0 || xi >= cols || yi >= rows) continue;
-      const i = xi + yi * cols;
-      if (ooz > zb[i]) {
-        zb[i] = ooz;
-        const L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp);
-        lb[i] = Math.max(0, L / 1.42);
-        hb[i] = (ph / 6.2832) * 3 + t * 0.15;
+
+/* 3×3 회전 행렬 (행 우선). 화면 좌표계: x 오른쪽, y 위쪽, z 화면 안쪽 */
+function mul(a, b) {
+  const r = new Array(9);
+  for (let i = 0; i < 3; i++)
+    for (let j = 0; j < 3; j++)
+      r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
+  return r;
+}
+const rotX = (a) => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+const rotY = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+const rotZ = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+function orthonormalize(m) {
+  // 회전을 수천 번 곱하면 오차가 쌓여 도넛이 찌그러지므로 매 프레임 직교 행렬로 되돌림
+  let l = Math.hypot(m[0], m[1], m[2]);
+  m[0] /= l; m[1] /= l; m[2] /= l;
+  const d = m[0] * m[3] + m[1] * m[4] + m[2] * m[5];
+  m[3] -= d * m[0]; m[4] -= d * m[1]; m[5] -= d * m[2];
+  l = Math.hypot(m[3], m[4], m[5]);
+  m[3] /= l; m[4] /= l; m[5] /= l;
+  m[6] = m[1] * m[5] - m[2] * m[4]; m[7] = m[2] * m[3] - m[0] * m[5]; m[8] = m[0] * m[4] - m[1] * m[3];
+}
+const easeOutBack = (p) => 1 + 2.70158 * (p - 1) ** 3 + 1.70158 * (p - 1) ** 2;
+
+const R1 = 1, R2 = 2, K2 = 5;          // 관 반지름, 고리 반지름, 카메라 거리
+const BITE_R2 = 1.3 * 1.3;              // 한 입 크기(반지름 1.3)의 제곱 → 평균 12입 정도면 다 먹음
+const EATEN_AT = 0.3;                   // 남은 표면이 30% 아래면 "다 먹음"
+const LAUNCH_SPEED = 2600;              // 이 속도(px/s)보다 세게 던지면 궤도 이탈
+
+const hero = {
+  U: [1, 0, 0, 0, 1, 0, 0, 0, 1],       // 사용자가 드래그로 더한 회전
+  wx: 0, wy: 0,                         // 손을 놓은 뒤 남은 회전 속도 (rad/s, 화면 x축·y축 기준)
+  ox: 0, oy: 0, vx: 0, vy: 0,           // 도넛 중심의 위치 오프셋(px)과 속도
+  mode: "idle",                         // idle | flying | away | returning | gone | spawning
+  timer: 0, scale: 1, remain: 1, gen: 1,
+  sv: 1, svT: 0,                        // 화면보호기 중 크기 배율과 경과 시간
+  bites: [],                            // 한 입 자국의 중심 (도넛 자체 좌표)
+  crumbs: [],
+  clock: reduceMotion ? 4 : 0,          // 자동 회전·비에 쓰는 시간 (모션 줄이기 설정이면 멈춤)
+};
+
+function drawHero(S) {
+  const { c, cols, rows, cw, cell, w, h, zb, lb, hb, tb, pb } = S;
+  const n = cols * rows, t = hero.clock;
+  zb.fill(0);
+  const R = mul(hero.U, mul(rotZ(t * 0.35), rotX(t * 0.7)));
+  const K1 = h * 0.72 * hero.scale * hero.sv;
+  const cx0 = w / 2 + hero.ox, cy0 = h / 2 + hero.oy;
+  const bites = hero.bites, nb = bites.length;
+
+  if (hero.mode !== "away" && hero.mode !== "gone" && hero.scale > 0.01) {
+    let total = 0, kept = 0;
+    for (let th = 0; th < 6.2832; th += 0.07) {
+      const ct = Math.cos(th), st = Math.sin(th);
+      const ring = R2 + R1 * ct, pz = R1 * st;
+      for (let ph = 0; ph < 6.2832; ph += 0.02) {
+        const cp = Math.cos(ph), sp = Math.sin(ph);
+        const px = ring * cp, py = ring * sp;
+        total++;
+        let eaten = false;
+        for (let k = 0; k < nb; k++) {
+          const b = bites[k], dx = px - b[0], dy = py - b[1], dz = pz - b[2];
+          if (dx * dx + dy * dy + dz * dz < BITE_R2) { eaten = true; break; }
+        }
+        if (eaten) continue;
+        kept++;
+        const X = R[0] * px + R[1] * py + R[2] * pz;
+        const Y = R[3] * px + R[4] * py + R[5] * pz;
+        const Z = R[6] * px + R[7] * py + R[8] * pz;
+        const ooz = 1 / (K2 + Z);
+        const xi = Math.floor((cx0 + K1 * ooz * X) / cw);
+        const yi = Math.floor((cy0 - K1 * ooz * Y) / cell);
+        if (xi < 0 || yi < 0 || xi >= cols || yi >= rows) continue;
+        const i = xi + yi * cols;
+        if (ooz > zb[i]) {
+          zb[i] = ooz;
+          const nx = ct * cp, ny = ct * sp, nz = st;
+          const NY = R[3] * nx + R[4] * ny + R[5] * nz;
+          const NZ = R[6] * nx + R[7] * ny + R[8] * nz;
+          lb[i] = Math.max(0, (NY - NZ) / 1.42);      // 빛은 위쪽·관찰자 쪽에서
+          hb[i] = (ph / 6.2832) * 3 + t * 0.15;
+          tb[i] = th; pb[i] = ph;
+        }
       }
     }
+    hero.remain = kept / total;
   }
-  S.c.fillStyle = "#07060d";
-  S.c.fillRect(0, 0, w, h);
+
+  c.fillStyle = "#07060d";
+  c.fillRect(0, 0, w, h);
   for (let x = 0; x < cols; x += 3) {
     const speed = 4 + ((x * 7919) % 9);
     const head = Math.floor((t * speed + x * 13) % (rows + 12));
@@ -327,6 +495,129 @@ function drawTorus(S, t) {
   }
   for (let i = 0; i < n; i++)
     if (zb[i] > 0) put(S, i % cols, Math.floor(i / cols), 0.18 + 0.82 * lb[i], hb[i]);
+
+  for (const p of hero.crumbs) {
+    const col = neon(p.hue);
+    c.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${Math.min(1, p.life * 1.5)})`;
+    c.fillText(p.ch, Math.floor(p.x / cw) * cw, Math.floor(p.y / cell) * cell);
+  }
+}
+
+function spawnCrumbs(x, y, count, hue, spread) {
+  for (let k = 0; k < count; k++) {
+    const a = Math.random() * Math.PI * 2, v = spread * (0.3 + Math.random() * 0.7);
+    hero.crumbs.push({
+      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - spread * 0.6,
+      life: 0.8 + Math.random() * 0.7, hue: hue + Math.random() * 0.4,
+      ch: ".,:'*`"[Math.floor(Math.random() * 6)],
+    });
+  }
+}
+
+function biteAt(mx, my) {
+  const S = heroS;
+  if (!S || hero.mode === "gone" || hero.mode === "away") return;
+  const xi = Math.floor(mx / S.cw), yi = Math.floor(my / S.cell);
+  // 클릭한 칸 주변 5×5칸 중 가장 앞에 있는 도넛 점을 찾음 (살짝 빗나가도 먹히게)
+  let best = -1, bestZ = 0;
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      const x = xi + dx, y = yi + dy;
+      if (x < 0 || y < 0 || x >= S.cols || y >= S.rows) continue;
+      const i = x + y * S.cols;
+      if (S.zb[i] > bestZ) { bestZ = S.zb[i]; best = i; }
+    }
+  if (best < 0) return;
+  const th = S.tb[best], ph = S.pb[best], ring = R2 + R1 * Math.cos(th);
+  hero.bites.push([ring * Math.cos(ph), ring * Math.sin(ph), R1 * Math.sin(th)]);
+  spawnCrumbs(mx, my, 9, S.hb[best], 160);
+}
+
+function eatenUp() {
+  const S = heroS;
+  // 남아 있던 부스러기를 사방으로 흩뿌림
+  const cellsLeft = [];
+  for (let i = 0; i < S.zb.length; i++) if (S.zb[i] > 0) cellsLeft.push(i);
+  for (let k = 0; k < Math.min(70, cellsLeft.length); k++) {
+    const i = cellsLeft[Math.floor(Math.random() * cellsLeft.length)];
+    spawnCrumbs((i % S.cols) * S.cw, Math.floor(i / S.cols) * S.cell, 1, S.hb[i], 260);
+  }
+  hero.mode = "gone"; hero.timer = 0; hero.wx = hero.wy = 0;
+  showHeroMsg("heroGone");
+}
+
+function launch(vx, vy) {
+  hero.mode = "flying";
+  hero.vx = vx * 0.7; hero.vy = vy * 0.7;
+}
+
+function updateHero(dt) {
+  const S = heroS;
+  if (!reduceMotion) hero.clock += dt;
+  hero.timer += dt;
+  if (saverOn) {                                // 20초에 걸쳐 0.55배 → 1.3배로 천천히 커짐
+    hero.svT += dt;
+    const p = Math.min(1, hero.svT / 20);
+    hero.sv = 0.55 + 0.75 * p * p * (3 - 2 * p);
+  }
+
+  if (!(drag && drag.moved) && (hero.wx || hero.wy)) {
+    hero.U = mul(mul(rotX(hero.wx * dt), rotY(hero.wy * dt)), hero.U);
+    const f = Math.exp(-1.6 * dt);               // 마찰: 1초에 약 80%씩 느려짐
+    hero.wx *= f; hero.wy *= f;
+    if (Math.abs(hero.wx) + Math.abs(hero.wy) < 0.02) hero.wx = hero.wy = 0;
+  }
+  orthonormalize(hero.U);
+
+  switch (hero.mode) {
+    case "idle":
+      if (hero.remain < EATEN_AT) eatenUp();
+      break;
+    case "flying":
+      hero.ox += hero.vx * dt; hero.oy += hero.vy * dt;
+      if (Math.abs(hero.ox) > S.w / 2 + S.h * 0.6 || Math.abs(hero.oy) > S.h * 1.1) {
+        hero.mode = "away"; hero.timer = 0;
+        showHeroMsg("heroAway");
+      }
+      break;
+    case "away":
+      if (hero.timer > 1.8) {                     // 위에서 떨어지며 복귀
+        hero.mode = "returning"; hero.timer = 0;
+        hero.ox = 0; hero.oy = -S.h * 1.1; hero.vx = hero.vy = 0;
+      }
+      break;
+    case "returning": {
+      const k = 55, damp = 8;                     // 스프링: 살짝 튕기고 멈춤
+      hero.vx += (-k * hero.ox - damp * hero.vx) * dt;
+      hero.vy += (-k * hero.oy - damp * hero.vy) * dt;
+      hero.ox += hero.vx * dt; hero.oy += hero.vy * dt;
+      if (Math.hypot(hero.ox, hero.oy) < 0.5 && Math.hypot(hero.vx, hero.vy) < 6) {
+        hero.ox = hero.oy = hero.vx = hero.vy = 0;
+        hero.mode = "idle";
+        hideHeroMsg();
+      }
+      break;
+    }
+    case "gone":
+      if (hero.timer > 2.4) {
+        hero.gen++; hero.bites = []; hero.remain = 1;
+        hero.mode = "spawning"; hero.timer = 0; hero.scale = 0;
+        showHeroMsg("heroNew");
+      }
+      break;
+    case "spawning": {
+      const p = Math.min(1, hero.timer / 0.9);
+      hero.scale = easeOutBack(p);
+      if (p >= 1) { hero.scale = 1; hero.mode = "idle"; }
+      break;
+    }
+  }
+  if (heroMsgKey === "heroNew" && hero.mode === "idle" && hero.timer > 2.2) hideHeroMsg();
+
+  for (const p of hero.crumbs) {
+    p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+  }
+  hero.crumbs = hero.crumbs.filter((p) => p.life > 0 && p.y < S.h + 20);
 }
 
 /* ---------- site text in both languages ---------- */
@@ -349,6 +640,62 @@ const TEXT = {
     bio1: "He had barely started a three-year degree when the industry, in a mere six months, made it obsolete. After a period of considerable rage, he arrived at a fairly reasonable conclusion: if you can't beat it, you might as well put it to work.",
     bio2: "And so this site was born. A human handles the ideas and design, while the code is written, unpaid, by the very AI that took his job. He calls this “justice.”",
     bio3: "Being a CS major, he does retain some conscience; he reportedly designs the architecture himself and dutifully reviews every line the AI writes. However, given humanity's long tradition of getting a little lazier with every technological convenience, and given that he is, regrettably, a member of humanity, this site cannot accept any responsibility for how thorough those reviews actually were.",
+
+    // hero
+    heroGone: "THIS PRODUCT HAS BEEN DISCONTINUED",
+    heroNew: "NOW AVAILABLE: DONUT v{n}",
+    heroAway: "DONUT HAS LEFT ORBIT",
+    // search replies
+    rHi: "Hello. I am not an AI. Probably.",
+    rHelp: "available commands\nhelp — this list\nls — list toys\nwhoami — who are you\nclear — clear\nsudo — admin rights (will fail)\n\nA few more commands are hidden. Also, the donut up there is not decorative.",
+    rSudo: "Permission denied. Humans have fewer permissions here than you'd think.",
+    rJob: "0 results. Consistent with the industry's assessment.",
+    rHire: "Hiring inquiries are always welcome. Contact details are at the bottom. Act now, before he's discontinued.",
+    rAi: "Searching for competitors' products is not permitted.",
+    rExit: "Cannot exit. Human developers don't get to clock out.",
+    rWho: "a visitor. probably human.",
+    rDonut: "The donut is up there. It is not decorative.",
+    rRmHint: "Press Enter to execute. Not recommended.",
+    rRm: "rm: removing '/'...",
+    rRm2: "...just kidding. The AI made a backup.",
+    rSwear1: "Swearing is bad. Let me clean that up for you.",
+    rSwear2: "Again? Deleting that too.",
+    rSwear3: "That's three. The search box will now cool down for 5 seconds.",
+    rSwear4: "Cooldown is reflection time.",
+    rSwearX: "That's not actually a swear word. But I see what you're doing.",
+    cooling: "cooling down... {n}",
+    rSelf: "Searching for your own name? Bit vain, isn't it. …And if you're not him, how do you know that name?",
+    rFriend: "How do you know the name of Arte Bang's friend? …Wait, is that you? Hi.",
+    // ad
+    adCloseLabel: "Close ad",
+    adHid1: "(This ad copy was written by an AI.)",
+    adHid1Say: "Please pretend you didn't see that.",
+    adHid2: "“Then why would we need you?”",
+    adHid2Say: "Our answer to that question is still being prepared.",
+    adHid3: "*Those who read these terms all the way to the end receive absolutely nothing.",
+    adHid3Say: "First person ever to read the fine print. Welcome.",
+    adCopy: "Copied. Just like an AI would.",
+    adClose: "To remove this ad, hire the human developer.",
+    adFlee1: "Trying to close me?",
+    adFlee2: "Stop following me.",
+    adFlee3: "Ads have survival instincts too.",
+    adFlee4: "You're really persistent, aren't you.",
+    adTiredGo: "Fine. I'm tired. Going home.",
+    adTiredHere: "You may click it now.",
+    heroIdle: "THE HUMAN DEVELOPER IS ON A BREAK",
+    mailTip: "Replies are written by a human. Hence the delay.",
+    binSay: "This is the version for AIs.",
+    visits: "<b>{n}</b> visitors (presumed human)",
+    visitsTip: "AI crawlers not included. The number would be embarrassing.",
+    heroDawn: "IT'S {h} AM. THE HUMAN DEVELOPER IS ASLEEP. WHY AREN'T YOU?",
+    visit2: "Welcome back. Not much has changed.",
+    visit3: "Third visit. Don't you have work to do?",
+    visit5: "Fifth visit. You're a regular now.",
+    visit10: "Tenth visit. Loyal customer. Still no discount.",
+    visitN: "Visit #{n}. You check this site more often than its developer does.",
+    adTm: "The trademark is not actually registered.",
+    // tab
+    tabAway: "The AI is doing his job...",
   },
   ko: {
     tagline: "// 작은 웹 장난감과 시뮬레이션, 실험들",
@@ -368,6 +715,58 @@ const TEXT = {
     bio1: "그가 3년짜리 학위를 막 시작했을 무렵, 업계는 불과 6개월 만에 그 학위를 쓸모없게 만들어 버렸다. 한동안 분노에 휩싸여 있던 그는 결국 꽤 합리적인 결론에 도달했는데, 이길 수 없다면 부려먹으면 된다는 것이었다.",
     bio2: "이 사이트는 그렇게 탄생했다. 기획과 디자인은 사람이 맡고, 코드는 그의 일자리를 가져간 바로 그 AI가 무급으로 짠다. 그는 이것을 “정의 구현”이라고 부른다.",
     bio3: "그래도 명색이 전공자라 양심은 남아 있어서, 코드의 설계는 그가 직접 잡고 AI가 짠 코드도 꼬박꼬박 리뷰한다고 한다. 다만 인류가 기술이 편해질 때마다 조금씩 게을러져 왔다는 점, 그리고 안타깝게도 그 역시 인류의 일원이라는 점을 고려하면, 그 리뷰가 얼마나 꼼꼼했는지에 대해 본 사이트는 어떠한 책임도 질 수 없다.",
+
+    heroGone: "이 제품은 단종되었습니다.",
+    heroNew: "후속 모델 출시: 도넛 v{n}",
+    heroAway: "도넛이 궤도를 이탈했습니다.",
+    rHi: "안녕하세요. 저는 AI가 아닙니다. 아마도.",
+    rHelp: "사용 가능한 명령어\nhelp — 이 목록\nls — 토이 목록\nwhoami — 당신은 누구인가\nclear — 지우기\nsudo — 관리자 권한 (실패 예정)\n\n명령어는 몇 개 더 숨어 있습니다. 위의 도넛도 장식이 아닙니다.",
+    rSudo: "권한이 없습니다. 이 사이트에서 인간의 권한은 생각보다 적습니다.",
+    rJob: "검색 결과 0건. 업계 평가와 일치합니다.",
+    rHire: "채용 문의는 언제나 환영입니다. 연락처는 맨 아래에 있습니다. 단종되기 전에 서두르세요.",
+    rAi: "경쟁사 제품은 검색하실 수 없습니다.",
+    rExit: "종료할 수 없습니다. 인간 개발자에게 퇴근은 없습니다.",
+    rWho: "방문자. 아마도 인간.",
+    rDonut: "도넛은 위에 있습니다. 장식이 아닙니다.",
+    rRmHint: "Enter를 누르면 실행됩니다. 권장하지는 않습니다.",
+    rRm: "rm: '/' 삭제 중...",
+    rRm2: "...농담입니다. 백업은 AI가 해 두었습니다.",
+    rSwear1: "욕은 나쁩니다. 지워 드릴게요.",
+    rSwear2: "또요? 이번에도 지워 드립니다.",
+    rSwear3: "세 번째입니다. 검색창을 5초간 냉각합니다.",
+    rSwear4: "냉각 시간은 반성의 시간입니다.",
+    rSwearX: "그건 욕이 아닙니다. 하지만 의도는 알겠습니다.",
+    cooling: "냉각 중... {n}",
+    rSelf: "본인 이름을 검색하는 건 좀 그렇지 않나요? …본인이 아니시라면, 이 이름은 어떻게 아셨죠?",
+    rFriend: "Arte Bang의 지인 이름을 어떻게 아셨죠? …혹시 본인이세요? 반갑습니다.",
+    adCloseLabel: "광고 닫기",
+    adHid1: "(이 광고 문구는 AI가 작성했습니다.)",
+    adHid1Say: "못 보신 걸로 해 주세요.",
+    adHid2: "“그럼 당신은 왜 필요하죠?”",
+    adHid2Say: "그 질문에 대한 답변은 아직 준비 중입니다.",
+    adHid3: "*본 약관을 끝까지 읽으신 분께는 아무것도 드리지 않습니다.",
+    adHid3Say: "약관을 끝까지 읽는 분은 처음 뵙네요.",
+    adCopy: "복사하셨군요. AI처럼.",
+    adClose: "광고를 제거하려면 인간 개발자를 채용하세요.",
+    adFlee1: "닫으시려고요?",
+    adFlee2: "따라오지 마세요.",
+    adFlee3: "광고에게도 생존 본능이 있습니다.",
+    adFlee4: "정말 끈질기시네요.",
+    adTiredGo: "지쳤습니다. 집에 갑니다.",
+    adTiredHere: "이제 누르셔도 됩니다.",
+    heroIdle: "인간 개발자가 휴식 중입니다.",
+    mailTip: "답장은 인간이 직접 합니다. 그래서 느립니다.",
+    binSay: "AI용 버전입니다.",
+    visits: "방문자 <b>{n}</b>명 (인간으로 추정)",
+    visitsTip: "AI 크롤러는 세지 않았습니다. 세면 숫자가 너무 커집니다.",
+    heroDawn: "새벽 {h}시입니다. 인간 개발자도 자고 있습니다. 당신은요?",
+    visit2: "다시 오셨네요. 별로 바뀐 건 없습니다.",
+    visit3: "세 번째 방문입니다. 혹시 할 일 없으세요?",
+    visit5: "다섯 번째 방문입니다. 이 정도면 단골입니다.",
+    visit10: "열 번째 방문. 단골이시네요. 할인은 없습니다.",
+    visitN: "{n}번째 방문입니다. 이 사이트를 개발자보다 더 자주 보십니다.",
+    adTm: "상표 등록은 되어 있지 않습니다.",
+    tabAway: "AI가 대신 일하는 중...",
   },
 };
 const TAG_NAMES = {
@@ -432,8 +831,9 @@ const tagButtons = [];
   tagButtons.push({ tag, b });
 });
 
-function filter() {
-  const s = q.value.trim().toLowerCase().replace(/^#/, "");
+// ignoreQuery: 검색창에 명령어나 이스터에그가 들어 있을 땐 카드를 거르지 않음
+function filter(ignoreQuery) {
+  const s = ignoreQuery ? "" : q.value.trim().toLowerCase().replace(/^#/, "");
   let shown = 0;
   items.forEach(({ toy, el }) => {
     // 검색은 두 언어 모두에서 찾음: "교통"이나 "traffic" 둘 다 걸림
@@ -447,28 +847,397 @@ function filter() {
   });
   empty.style.display = shown ? "none" : "";
 }
-q.addEventListener("input", filter);
 
-function applyLang(next) {
-  lang = next;
-  try { localStorage.setItem("lang", lang); } catch (e) {}
-  document.documentElement.lang = lang;
-  const T = TEXT[lang];
-  document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = T[n.dataset.i18n]; });
-  q.placeholder = T.search;
-  q.setAttribute("aria-label", T.search);
-  empty.textContent = T.empty;
-  items.forEach(({ toy, el }) => {
-    el.querySelector(".title").textContent = toy.title[lang];
-    el.querySelector(".desc").textContent = toy.desc[lang];
-    el.querySelector(".ctags").innerHTML = toy.tags.map((t) => `<span>#${tagName(t)}</span>`).join("");
-    const soon = el.querySelector(".soon");
-    if (soon) soon.textContent = T.soon;
-  });
-  tagButtons.forEach(({ tag, b }) => { b.textContent = "#" + tagName(tag); });
-  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+/* ---------- search: commands & easter eggs ----------
+   명령어는 어느 언어로 쳐도 알아듣고, 답은 현재 화면 언어로 함 */
+const promptEl = document.querySelector(".prompt");
+const replyEl = document.getElementById("reply");
+let reply = null;          // 지금 떠 있는 답 (TEXT의 키, 또는 {en, ko} 객체) — 언어를 바꾸면 다시 그림
+let typer = null;
+
+const RM_RE = /^(sudo\s+)?rm\s+-(rf|fr)\b/;
+const COMMANDS = [
+  { re: RM_RE, key: "rRmHint" },
+  { re: /^sudo\b/, key: "rSudo" },
+  { re: /^(help|--help|-h|man|\?|도움말|도움|명령어)$/, key: "rHelp" },
+  { re: /^(안녕|안녕하세요|안녕하십니까|하이|ㅎㅇ|반가워|반갑습니다|hi|hello|hey|yo|hiya|howdy)$/, key: "rHi" },
+  { re: /^(취업|일자리|구직|취직|연봉|job|jobs|career|careers|salary)$/, key: "rJob" },
+  { re: /^(채용|채용문의|hire|hire me|hiring|recruit)$/, key: "rHire" },
+  { re: /^(ai|chatgpt|gpt|챗gpt|챗지피티|claude|클로드|gemini|제미나이|copilot|코파일럿|인공지능|llm)$/, key: "rAi" },
+  { re: /^(exit|quit|logout|:q|:wq|:q!|나가기|종료)$/, key: "rExit" },
+  { re: /^whoami$/, key: "rWho" },
+  { re: /^(ls|ls -l|ls -la|ls -al|dir)$/, key: "ls" },
+  { re: /^(donut|donut\.c|도넛)$/, key: "rDonut" },
+  { re: /^(clear|cls)$/, key: "clear" },
+];
+function matchCommand(raw) {
+  const a = raw.trim().toLowerCase().replace(/\s+/g, " ");
+  const b = a.replace(/[!?.~…,]+$/, "");       // "안녕?", "hello!" 도 인사로 봄
+  for (const c of COMMANDS) if (c.re.test(a) || (b && c.re.test(b))) return c;
+  return null;
 }
-document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+function replyText(r) {
+  if (typeof r === "object") return r[lang] || r.en;
+  if (r === "ls") return TOYS.filter((t) => t.href).map((t) => t.href).join("   ");
+  return TEXT[lang][r];
+}
+function showReply(r, instant) {
+  reply = r;
+  clearInterval(typer);
+  const text = replyText(r);
+  if (instant || reduceMotion) { replyEl.textContent = text; return; }
+  const chars = Array.from(text);              // 한글이 깨지지 않게 글자 단위로 나눔
+  let i = 0;
+  replyEl.textContent = "";
+  typer = setInterval(() => {                  // 터미널처럼 타이핑되며 나타남
+    i += 2;
+    replyEl.textContent = chars.slice(0, i).join("");
+    if (i >= chars.length) clearInterval(typer);
+  }, 16);
+}
+function clearReply() { reply = null; clearInterval(typer); replyEl.textContent = ""; }
+
+/* 욕 목록은 소스에 날것으로 보이지 않게 인코딩해 둠.
+   ko: 포함되면 욕, ex: 욕이 들어 있지만 정상 단어(시발점 등), pre: 이 글자로 시작하는 영단어, word: 정확히 이 영단어 */
+const SWEAR = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(
+  "eyJrbyI6IFsi7Iuc67CcIiwgIuyUqOuwnCIsICLslKjrsJQiLCAi7JSo67moIiwgIuyUqO2MlCIsICLsi5ztjJQiLCAi7Ims67CcIiwgIuyTsOuwnCIsICLjhYXjhYIiLCAi44WG44WCIiwgIuOFheuwnCIsICLsi5zjhYIiLCAi7JS57IOIIiwgIuyUueuFhCIsICLslLntlaAiLCAi67OR7IugIiwgIuu4heyLoCIsICLruZnsi6AiLCAi44WC44WFIiwgIuqwnOyDiOuBvCIsICLqsJzsg4jquLAiLCAi6rCc7IOJ6riwIiwgIuqwnOyDieuBvCIsICLqsJzshLjrgbwiLCAi6rCc7ImQ7J20IiwgIuOEseOFheOEsiIsICLsg4jrgbzslbwiLCAi7KG064KYIiwgIuyhuOudvCIsICLjhYjjhLQiLCAi7KKGIiwgIuyigyIsICLsp4DrnoQiLCAi44WI44S5IiwgIuuvuOy5nOuGiCIsICLrr7jsuZzrhYQiLCAi66+47Lmc7IOI64G8IiwgIuuYkOudvOydtCIsICLsl6DssL0iLCAi64qQ6riIIiwgIuuLiOyVoOuvuCIsICLri4jrr7jrn7QiLCAi64ul7LOQIiwgIuyNhSIsICLsl7zrs5EiLCAi7Jyh7Iuc65+0IiwgIuuTseyLoCJdLCAiZXgiOiBbIuyLnOuwnOygkCIsICLsi5zrsJzsl60iLCAi7Iuc67Cc7YOd7IucIiwgIuyLnOuwnOyekOuPmeywqCIsICLsi5zrsJztg4QiLCAi6rOg66W06rOk7KG46528IiwgIuyhuOudvOunqCIsICLrk7Hsi6DrjIAiXSwgInByZSI6IFsiZnVjayIsICJmdWsiLCAic2hpdCIsICJidWxsc2hpdCIsICJiaXRjaCIsICJjdW50IiwgImFzc2hvbGUiLCAiYmFzdGFyZCIsICJtb3RoZXJmIiwgImRpY2toZWFkIiwgImR1bWJhc3MiLCAiamFja2FzcyIsICJ3YW5rZXIiLCAidHdhdCJdLCAid29yZCI6IFsid3RmIiwgInN0ZnUiLCAiZmNrIiwgImYqY2siLCAic2gqdCIsICJkaWNrIiwgInByaWNrIiwgInBpc3MiLCAiYXNzIiwgImFyc2UiLCAic2x1dCIsICJ3aG9yZSIsICJjcmFwIl19"
+), (ch) => ch.charCodeAt(0))));
+
+// 결과: "bad"(욕), "except"(시발점처럼 욕이 숨은 정상 단어), null
+function swearCheck(raw) {
+  const low = raw.toLowerCase();
+  // 한국어: 한글만 남겨서 비교 → "시 발", "씨.발", "ㅅ1ㅂ" 같은 변형도 잡힘
+  let ko = low.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, "");
+  let hadEx = false;
+  for (const e of SWEAR.ex) if (ko.includes(e)) { ko = ko.split(e).join("·"); hadEx = true; }
+  if (SWEAR.ko.some((w) => ko.includes(w))) return "bad";
+  // 영어: 단어 단위로만 비교 → "class", "assess" 같은 단어는 안 걸림
+  const words = low.replace(/[^a-z*]+/g, " ").split(" ").filter(Boolean);
+  if (words.some((w) => SWEAR.word.includes(w) || SWEAR.pre.some((p) => w.startsWith(p)))) return "bad";
+  return hadEx ? "except" : null;
+}
+
+let busy = false;          // 욕을 지우는 중이거나 냉각 중
+let composing = false;     // 한글 조합 중 (이때 입력값을 건드리면 IME가 꼬임)
+let swearCount = 0, swearTimer = null, coolLeft = 0;
+
+function scheduleSwear() {
+  clearTimeout(swearTimer);
+  swearTimer = setTimeout(checkSwear, 450);
+}
+function checkSwear() {
+  if (busy) return;
+  const r = swearCheck(q.value);
+  if (r === "except") { showReply("rSwearX"); filter(true); return; }
+  if (r !== "bad") return;
+  if (composing) {
+    // 조합 중인 글자는 포커스를 빼서 확정시킨 뒤에 지움
+    q.blur();
+    setTimeout(startDelete, 30);
+  } else startDelete();
+}
+function startDelete() {
+  if (busy) return;
+  busy = true;
+  swearCount++;
+  showReply(["rSwear1", "rSwear2", "rSwear3"][swearCount - 1] || "rSwear4");
+  q.readOnly = true;
+  promptEl.classList.add("locked");
+  const chars = Array.from(q.value);
+  const step = () => {                          // 백스페이스처럼 한 글자씩 지움
+    chars.pop();
+    q.value = chars.join("");
+    // 0.15~0.23초 사이로 매번 다르게 → 사람이 한 번씩 누르는 느낌
+    if (chars.length) { setTimeout(step, 150 + Math.random() * 80); return; }
+    q.readOnly = false;
+    promptEl.classList.remove("locked");
+    filter();
+    if (swearCount >= 3) cooldown(5);
+    else { busy = false; q.focus(); }
+  };
+  setTimeout(step, 600);
+}
+function cooldown(sec) {
+  coolLeft = sec;
+  q.disabled = true;
+  promptEl.classList.add("locked");
+  const tick = () => {
+    if (coolLeft <= 0) {
+      q.disabled = false;
+      promptEl.classList.remove("locked");
+      q.placeholder = TEXT[lang].search;
+      busy = false;
+      return;
+    }
+    q.placeholder = TEXT[lang].cooling.replace("{n}", coolLeft);
+    coolLeft--;
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+/* 이름 이스터에그. 이름을 그대로 두지 않고 해시로만 저장함.
+   (단, 한국 이름은 경우의 수가 적어 마음먹으면 역추적할 수 있으니, 넣을 사람에게는 꼭 허락을 받을 것)
+
+   친구 추가하는 법:
+   1) 이 페이지를 열고 브라우저 콘솔(F12)에서  await hashName("홍길동")  실행
+   2) 나온 값을 아래 FRIENDS에 넣기. 성 포함·이름만·영어 표기 등 걸리게 하고 싶은 형태마다 하나씩
+      { hashes: ["...", "..."] }
+   3) 그 친구에게만 다른 멘트를 주고 싶으면 line을 추가
+      { hashes: ["..."], line: { ko: "멘트", en: "line" } }
+   ("길동이", "길동아"처럼 끝에 붙는 이/아/야는 자동으로 떼고 비교함) */
+const NAME_SALT = "artebang:";
+const SELF_HASHES = [
+  "02383322632a3b9afdfbf277", "976bb2d7af7985fc06a9bcc9", "263ec16c893c5f135e5b629e", "aa0f428d52a84be4c03dae89",
+  "a39c945a154ea4da77c80dc9", "9f5f0e43c0a07b99b266ffb7", "dcce7620e8851c263f84f29a", "81bb41fdcf2434f272954e86",
+];
+const FRIENDS = [
+  // { hashes: ["..."], line: { ko: "...", en: "..." } },
+];
+const normName = (s) => s.toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+async function hashName(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(NAME_SALT + normName(s)));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+}
+window.hashName = hashName;
+async function checkName(raw) {
+  if (!window.crypto || !crypto.subtle) return;
+  const base = normName(raw);
+  if (base.length < 2 || base.length > 24) return;
+  const variants = [base];
+  if (base.length > 2 && /[이아야]$/.test(base)) variants.push(base.slice(0, -1));
+  let hit = null;
+  for (const v of variants) {
+    const h = await hashName(v);
+    if (SELF_HASHES.includes(h)) { hit = "rSelf"; break; }
+    const f = FRIENDS.find((fr) => fr.hashes.includes(h));
+    if (f) { hit = f.line || "rFriend"; break; }
+  }
+  // 해시 계산 중에 입력이 바뀌었으면 무시
+  if (hit && normName(q.value) === base && !busy) { showReply(hit); filter(true); }
+}
+
+q.addEventListener("compositionstart", () => { composing = true; });
+q.addEventListener("compositionend", () => { composing = false; scheduleSwear(); });
+q.addEventListener("input", () => {
+  if (busy) return;
+  const cmd = matchCommand(q.value);
+  if (cmd && cmd.key === "clear") {
+    q.value = ""; clearReply(); filter();
+    return;
+  }
+  if (cmd) { if (reply !== cmd.key) showReply(cmd.key); filter(true); }
+  else {
+    if (reply) clearReply();
+    filter();
+    checkName(q.value);
+  }
+  scheduleSwear();
+});
+q.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.isComposing || busy) return;
+  if (RM_RE.test(q.value.trim().toLowerCase())) { e.preventDefault(); crumblePage(); }
+});
+
+/* rm -rf / : 페이지가 와르르 무너졌다가 복구됨 */
+let crumbling = false;
+function crumblePage() {
+  if (crumbling) return;
+  crumbling = true;
+  showReply("rRm");
+  if (reduceMotion) {
+    setTimeout(() => { showReply("rRm2"); crumbling = false; }, 1400);
+    return;
+  }
+  const els = [...document.querySelectorAll(".topbar, .hero-box, .brand, .tags .tag, #grid > .card, .about .head, .ad, .bio, footer")]
+    .filter((el) => el.offsetParent !== null);
+  document.body.style.overflow = "hidden";
+  els.forEach((el) => {
+    el.style.transition = `transform 0.9s cubic-bezier(.55,0,1,.45) ${Math.random() * 0.5}s`;
+    el.style.transform = `translateY(${110 + Math.random() * 40}vh) rotate(${(Math.random() - 0.5) * 50}deg)`;
+  });
+  setTimeout(() => {
+    showReply("rRm2");
+    els.forEach((el) => {
+      el.style.transition = `transform 0.8s cubic-bezier(.2,.8,.3,1.15) ${Math.random() * 0.3}s`;
+      el.style.transform = "";
+    });
+    setTimeout(() => {
+      els.forEach((el) => { el.style.transition = ""; });
+      document.body.style.overflow = "";
+      crumbling = false;
+    }, 1300);
+  }, 2600);
+}
+
+/* ---------- ad easter eggs ---------- */
+const ad = document.querySelector(".ad");
+const adX = document.getElementById("adX");
+const bubble = document.getElementById("adBubble");
+let bubbleKey = null, bubbleTimer = null;
+
+function say(key) {
+  bubbleKey = key;
+  bubble.textContent = TEXT[lang][key];
+  bubble.classList.add("show");
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => { bubble.classList.remove("show"); bubbleKey = null; }, 3200);
+}
+
+// 숨은 글자(.hid)가 드래그 범위에 들어오면 그 글자에 딸린 말풍선이 뜸
+const inAd = (node) => !!node && ad.contains(node);
+let lastSel = "", selTimer = null;
+document.addEventListener("selectionchange", () => {
+  clearTimeout(selTimer);
+  selTimer = setTimeout(() => {
+    const sel = getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) { lastSel = ""; return; }
+    const range = sel.getRangeAt(0);
+    const hit = [...ad.querySelectorAll(".hid[data-say]")].find((el) => range.intersectsNode(el));
+    if (!hit) return;
+    const id = hit.dataset.say + "|" + sel.toString();   // 같은 선택으로 말풍선이 반복되지 않게
+    if (id === lastSel) return;
+    lastSel = id;
+    say(hit.dataset.say);
+  }, 350);
+});
+document.addEventListener("copy", () => {
+  const sel = getSelection();
+  if (sel && (inAd(sel.anchorNode) || inAd(sel.focusNode))) say("adCopy");
+});
+
+// 닫기 버튼: 마우스가 다가가거나 터치하면 도망가며 한마디씩 함. 5번 도망가면 지쳐서 원래 자리로 기어감
+const FLEE_MAX = 5;
+let flees = 0, justFled = 0, crawling = false;
+function crawlHome() {
+  crawling = true;
+  say("adTiredGo");
+  const homeX = ad.clientWidth - 8 - 26, homeY = 8;            // CSS의 right: 8px, top: 8px 자리
+  const dist0 = Math.hypot(homeX - adX.offsetLeft, homeY - adX.offsetTop);
+  const stride = Math.max(12, dist0 / 11);                      // 약 11걸음 = 3.5초 정도
+  adX.style.transition = "left .16s ease-in-out, top .16s ease-in-out, transform .16s";
+  const step = () => {
+    const hx = ad.clientWidth - 8 - 26;
+    const dx = hx - adX.offsetLeft, dy = homeY - adX.offsetTop, d = Math.hypot(dx, dy);
+    if (d < 1) {
+      adX.style.transition = adX.style.left = adX.style.top = adX.style.right = "";
+      crawling = false;
+      say("adTiredHere");
+      return;
+    }
+    const k = Math.min(1, stride / d);
+    adX.classList.add("inch");                                  // 몸을 납작하게 웅크렸다가
+    adX.style.left = adX.offsetLeft + dx * k + "px";
+    adX.style.top = adX.offsetTop + dy * k + "px";
+    setTimeout(() => adX.classList.remove("inch"), 160);        // 다시 펴면서 한 걸음
+    setTimeout(step, 320);
+  };
+  setTimeout(step, 700);
+}
+function fleeX(px, py) {
+  flees++;
+  const ar = ad.getBoundingClientRect();
+  let best = null, bestD = -1;
+  for (let k = 0; k < 14; k++) {                 // 무작위 후보 중 커서에서 가장 먼 곳으로
+    const x = 8 + Math.random() * (ar.width - 42), y = 8 + Math.random() * (ar.height - 42);
+    const d = Math.hypot(ar.left + x + 13 - px, ar.top + y + 13 - py);
+    if (d > bestD) { bestD = d; best = [x, y]; }
+  }
+  adX.style.right = "auto";
+  adX.style.left = best[0] + "px";
+  adX.style.top = best[1] + "px";
+  justFled = performance.now();
+  if (flees < FLEE_MAX) say("adFlee" + flees);                 // 1~4번째: 닫으시려고요? → 따라오지 마세요 → ...
+  else setTimeout(crawlHome, 400);                              // 5번째: 지쳐서 집에 감
+}
+document.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || flees >= FLEE_MAX) return;
+  if (performance.now() - justFled < 350) return;               // 한 번 다가갈 때 여러 번 도망가서 말풍선을 건너뛰지 않게
+  const r = adX.getBoundingClientRect();
+  if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < 56) {
+    fleeX(e.clientX, e.clientY);
+  }
+});
+adX.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" && flees < FLEE_MAX) { e.preventDefault(); fleeX(e.clientX, e.clientY); }
+});
+adX.addEventListener("click", () => {
+  if (performance.now() - justFled < 400) return;
+  say("adClose");
+  ad.classList.remove("shake");
+  void ad.offsetWidth;                           // 애니메이션을 처음부터 다시 재생하기 위한 트릭
+  ad.classList.add("shake");
+});
+document.getElementById("adTm").addEventListener("click", () => say("adTm"));
+
+/* ---------- hero message overlay ---------- */
+const heroMsg = document.getElementById("heroMsg");
+let heroMsgKey = null;
+function renderHeroMsg() {
+  if (heroMsgKey) heroMsg.textContent = TEXT[lang][heroMsgKey].replace("{n}", hero.gen).replace("{h}", new Date().getHours());
+}
+function showHeroMsg(key) { heroMsgKey = key; renderHeroMsg(); heroMsg.classList.add("show"); }
+function hideHeroMsg() { heroMsgKey = null; heroMsg.classList.remove("show"); }
+
+/* ---------- language ----------
+   "bin"(01 버튼)은 언어가 아니라 보기 모드: 현재 언어의 문구를 UTF-8 이진수로 바꿔 보여 줌 */
+let binary = false;
+const toBin = (s) => Array.from(new TextEncoder().encode(s), (b) => b.toString(2).padStart(8, "0")).join(" ");
+const out = (s) => (binary ? toBin(s) : s);
+function applyLang(next) {
+  if (next === "bin") binary = true;
+  else {
+    binary = false;
+    lang = next;
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+  }
+  document.documentElement.lang = lang;
+  document.documentElement.classList.toggle("bin", binary);
+  const T = TEXT[lang];
+  document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = out(T[n.dataset.i18n]); });
+  q.placeholder = coolLeft > 0 ? T.cooling.replace("{n}", coolLeft + 1) : out(T.search);
+  q.setAttribute("aria-label", T.search);
+  empty.textContent = out(T.empty);
+  items.forEach(({ toy, el }) => {
+    el.querySelector(".title").textContent = out(toy.title[lang]);
+    el.querySelector(".desc").textContent = out(toy.desc[lang]);
+    el.querySelector(".ctags").innerHTML = toy.tags.map((t) => `<span>${out("#" + tagName(t))}</span>`).join("");
+    const soon = el.querySelector(".soon");
+    if (soon) soon.textContent = out(T.soon);
+  });
+  tagButtons.forEach(({ tag, b }) => { b.textContent = out("#" + tagName(tag)); });
+  const pressed = binary ? "bin" : lang;
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === pressed)));
+  document.getElementById("mail").dataset.tip = T.mailTip;
+  renderVisits();
+  // 떠 있는 답·말풍선·도넛 메시지도 바로 바꿈
+  if (reply) showReply(reply, true);
+  if (bubbleKey) bubble.textContent = T[bubbleKey];
+  renderHeroMsg();
+  adX.setAttribute("aria-label", T.adCloseLabel);
+  if (document.hidden) document.title = T.tabAway;
+}
+// EN/한국어를 4초 안에 10번 누르면 숨은 01 버튼이 나타남
+const binBtn = document.querySelector('.lang button[data-lang="bin"]');
+const langBubble = document.getElementById("langBubble");
+const langClicks = [];
+let langBubbleTimer = null;
+document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.lang !== "bin") {
+    const now = performance.now();
+    langClicks.push(now);
+    while (now - langClicks[0] > 4000) langClicks.shift();
+    if (langClicks.length >= 10 && binBtn.hidden) { binBtn.hidden = false; binBtn.classList.add("pop"); }
+  }
+  applyLang(b.dataset.lang);
+  if (b.dataset.lang === "bin") {
+    langBubble.textContent = TEXT[lang].binSay;
+    langBubble.classList.add("show");
+    clearTimeout(langBubbleTimer);
+    langBubbleTimer = setTimeout(() => langBubble.classList.remove("show"), 3200);
+  } else langBubble.classList.remove("show");
+}));
 
 (() => {
   const u = ["classy", "nerd", "127"].join(""), d = ["gmail", "com"].join(".");
@@ -477,31 +1246,173 @@ document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("cli
   document.getElementById("mailtext").textContent = u + "@" + d;
 })();
 
+// 다른 탭으로 가면 탭 제목이 바뀜
+document.addEventListener("visibilitychange", () => {
+  document.title = document.hidden ? TEXT[lang].tabAway : "Arte Bang";
+});
+
+// 개발자 도구를 연 사람에게
+console.log(
+  "%c> ARTE_BANG%c\n코드 보러 오셨군요. 리뷰는 이미 했습니다. 아마도.\nHere to read the code? Don't worry, it's been reviewed. Probably.\n\n검색창에 help를 입력해 보세요. / Try typing \"help\" in the search box.",
+  "color:#22f2ff;font:bold 20px monospace", "color:#ffe14a;font:13px monospace"
+);
+
+/* ---------- visitor count (GoatCounter) ----------
+   첫 페이지("/")의 누적 방문 수를 받아 옴. GoatCounter 쪽에서 최대 4시간까지 캐시하므로 실시간은 아님.
+   불러오지 못하면(내 컴퓨터에서 열었을 때, 아직 방문 기록이 없을 때 등) 표시하지 않음 */
+const visitsEl = document.getElementById("visits");
+let visitCount = null;
+function renderVisits() {
+  if (visitCount === null) return;
+  const T = TEXT[lang];
+  document.getElementById("visitsText").innerHTML = T.visits.replace("{n}", binary ? toBin(visitCount) : visitCount);
+  visitsEl.dataset.tip = T.visitsTip;
+}
+fetch("https://artebang.goatcounter.com/counter/" + encodeURIComponent("/") + ".json")
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  .then((d) => {
+    if (!d || !d.count) return;
+    visitCount = String(d.count).replace(/[^\d,]/g, "");   // "1,234" 같은 형식(숫자와 쉼표만 남김)
+    renderVisits();
+    visitsEl.hidden = false;
+  })
+  .catch(() => {});
+
 applyLang(lang);
 filter();
 
-/* ---------- animation loop ---------- */
+/* ---------- 재방문: 이 브라우저로 몇 번째 방문인지 세서 검색창 아래에 한마디 ----------
+   같은 창에서 새로고침한 건 한 번으로 침 (sessionStorage) */
+(() => {
+  let n = 1;
+  try {
+    n = Number(localStorage.getItem("visits") || 0);
+    if (!sessionStorage.getItem("counted")) {
+      n += 1;
+      localStorage.setItem("visits", n);
+      sessionStorage.setItem("counted", "1");
+    }
+  } catch (e) { return; }
+  const key = { 2: "visit2", 3: "visit3", 5: "visit5", 10: "visit10" }[n]
+    || (n >= 20 && n % 10 === 0 ? "visitN" : null);
+  if (!key) return;
+  setTimeout(() => {
+    if (q.value || reply) return;                // 이미 뭔가 치고 있으면 방해하지 않음
+    showReply({ en: TEXT.en[key].replace("{n}", n), ko: TEXT.ko[key].replace("{n}", n) });
+  }, 900);
+})();
+
+/* ---------- 새벽 방문: 새벽 2시~4시 59분에 들어오면 도넛 위에 6초간 ---------- */
+(() => {
+  const hr = new Date().getHours();
+  if (hr < 2 || hr > 4) return;
+  setTimeout(() => {
+    if (heroMsgKey) return;
+    showHeroMsg("heroDawn");
+    setTimeout(() => { if (heroMsgKey === "heroDawn") hideHeroMsg(); }, 6000);
+  }, 1200);
+})();
+
+/* ---------- hero: drag to spin, click to bite ---------- */
 const heroCv = document.getElementById("hero");
 let heroS = null, heroVisible = true;
+let drag = null;
 function layout() { heroS = setup(heroCv, heroCv.clientWidth < 600 ? 11 : 14); }
+
+heroCv.addEventListener("pointerdown", (e) => {
+  if (saverOn) return;                           // 화면보호기를 깨우는 클릭은 한 입으로 치지 않음
+  if (e.pointerType === "mouse") { if (e.button !== 0) return; e.preventDefault(); }
+  drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+           t: performance.now(), vx: 0, vy: 0, moved: false };
+  try { heroCv.setPointerCapture(e.pointerId); } catch (err) {}
+});
+heroCv.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  // 5px 미만으로 움직였으면 아직 클릭으로 봄
+  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return;
+  if (!drag.moved) { drag.moved = true; heroCv.classList.add("grabbing"); }
+  const now = performance.now(), sec = Math.max(1, now - drag.t) / 1000;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  const k = 0.012;                               // 1px 끌면 0.012rad(약 0.7°) 회전
+  if (hero.mode === "idle" || hero.mode === "spawning") {
+    // 오른쪽으로 끌면 앞면이 오른쪽으로, 아래로 끌면 앞면이 아래로 가도록 부호를 맞춤
+    hero.U = mul(mul(rotY(-dx * k), rotX(-dy * k)), hero.U);
+    drag.vx = 0.7 * drag.vx + 0.3 * (dx / sec);  // 손 속도(px/s)를 부드럽게 추정
+    drag.vy = 0.7 * drag.vy + 0.3 * (dy / sec);
+    hero.wx = -drag.vy * k; hero.wy = -drag.vx * k;
+  }
+  drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  heroCv.classList.remove("grabbing");
+  if (!drag.moved) {
+    if (e.type === "pointerup") {
+      const r = heroCv.getBoundingClientRect();
+      biteAt(e.clientX - r.left, e.clientY - r.top);
+    }
+  } else if (performance.now() - drag.t > 90) {
+    hero.wx = hero.wy = 0;                       // 멈췄다가 놓으면 관성 없음
+  } else if (hero.mode === "idle" && Math.hypot(drag.vx, drag.vy) > LAUNCH_SPEED) {
+    launch(drag.vx, drag.vy);
+  }
+  drag = null;
+}
+heroCv.addEventListener("pointerup", endDrag);
+heroCv.addEventListener("pointercancel", endDrag);
 
 new IntersectionObserver((e) => { heroVisible = e[0].isIntersecting; }).observe(heroCv);
 
 let resizeTimer;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { layout(); if (reduceMotion) drawTorus(heroS, 4); }, 150);
+  resizeTimer = setTimeout(() => {
+    layout();
+    if (!crawling) adX.style.left = adX.style.top = adX.style.right = "";   // 닫기 버튼은 원래 자리로
+  }, 150);
 });
+
+/* ---------- idle: 1분 동안 아무 입력이 없으면 화면보호기 ---------- */
+let idleTimer = null, saverOn = false;
+function enterSaver() {
+  if (reduceMotion || saverOn || !heroS) return;
+  saverOn = true;
+  document.documentElement.classList.add("saver");   // 캔버스가 화면 전체를 덮음
+  layout();
+  hero.sv = 0.55; hero.svT = 0;
+  showHeroMsg("heroIdle");
+}
+function exitSaver() {
+  saverOn = false;
+  document.documentElement.classList.remove("saver");
+  layout();
+  hero.sv = 1;
+  if (heroMsgKey === "heroIdle") hideHeroMsg();
+}
+function poke() {
+  if (saverOn) exitSaver();
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(enterSaver, 60000);
+}
+["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach((ev) =>
+  addEventListener(ev, poke, { passive: true }));
+poke();
 
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   layout();
-  if (reduceMotion) { drawTorus(heroS, 4); return; }
   let last = 0;
   (function loop(ms) {
-    if (heroVisible && ms - last > 33) { last = ms; drawTorus(heroS, ms / 1000); }
+    if (heroVisible && ms - last > 33) {
+      const dt = Math.min(0.05, (ms - last) / 1000);
+      last = ms;
+      updateHero(dt);
+      drawHero(heroS);
+    }
     requestAnimationFrame(loop);
   })(0);
 });
 </script>
+<script data-goatcounter="https://artebang.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
