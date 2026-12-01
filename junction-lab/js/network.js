@@ -4,7 +4,7 @@
 // is identical under the mirror, so both modes give exactly the same numbers.
 
 import { V2, add, sub, mul, mag, unit, leftOf, clamp, wrapAngle, cross, dot,
-         bezier, arc, distToPolyline, segIntersect, Lane, PI } from "./geom.js?v=7c6";
+         bezier, arc, distToPolyline, segIntersect, Lane, PI } from "./geom.js?v=7d7";
 
 export const LaneKind = { INBOUND: 0, APPROACH: 1, OUTBOUND: 2, CONNECTOR: 3, ENTRY: 4, RING: 5, EXIT: 6,
   HIGHWAY: 7, RAMP: 8, ACCEL: 9, LINK: 10 };

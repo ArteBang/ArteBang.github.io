@@ -61,7 +61,11 @@
   .seg button[aria-pressed="true"] { background: var(--cyan); color: #05040a; box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan), 0 4px 0 0 #0a5d66; }
   .btn[aria-pressed="true"] { background: var(--yel); color: #05040a; box-shadow: 0 -2px 0 0 var(--yel), 0 2px 0 0 var(--yel), -2px 0 0 0 var(--yel), 2px 0 0 0 var(--yel), 0 4px 0 0 #7a6a10; }
   .btn.go { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag), 0 4px 0 0 #6b1d5c; }
-  select { color: var(--ink); background: var(--panel); border: 0; padding: 3px 6px; box-shadow: var(--edge); max-width: 100%; }
+  select { -webkit-appearance: none; appearance: none; border-radius: 0; cursor: pointer; color: var(--ink); border: 0; max-width: 100%;
+    padding: 4px 28px 4px 8px; box-shadow: var(--edge), 0 4px 0 0 #000;
+    background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23ff2bd6'/%3E%3C/svg%3E") no-repeat right 9px center / 10px 6px; }
+  select:hover, select:focus-visible { outline: 0; box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan), 0 4px 0 0 #000; }
+  select option { background: var(--panel); color: var(--ink); }
   .lang { display: flex; gap: 10px; }
   .lang button { color: var(--dim); padding: 1px 8px; background: var(--panel); border: 0; box-shadow: var(--edge); }
   .lang button[aria-pressed="true"] { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag); }
@@ -315,8 +319,37 @@
   footer.wrap { padding-top: 6px; padding-bottom: 30px; color: var(--dim); }
 
   /* ---------- the controls under the panels: side by side in columns ---------- */
-  .ctrl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
-  .ctrl h2, .ctrl .xsetbox, .ctrl .mlink { grid-column: 1 / -1; }
+  /* a drawer at the bottom of the screen, on every screen: closed, only the handle and the
+     peek row (play, demand, speed) show; open, at most 45% of the height, scrolling inside */
+  .ctrl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; align-content: start;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 1360px; margin: 0 auto; max-height: 45vh; overflow-y: auto;
+    background: rgba(17, 14, 31, .86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transform: translateY(calc(100% - var(--peek, 118px))); transition: transform .25s ease;
+    box-shadow: 0 -2px 0 0 var(--line), 0 -10px 24px rgba(0,0,0,.6); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .ctrl.open { transform: translateY(0); }
+  .ctrl h2, .ctrl .xsetbox, .ctrl .sheet-handle, .ctrl .peek-only { grid-column: 1 / -1; }
+  .ctrl .sheet-handle { display: block; width: 100%; border: 0; background: var(--line); color: var(--ink); padding: 4px 0; cursor: pointer;
+    position: sticky; top: 0; z-index: 2; }   /* (stays at the top while the drawer scrolls: always there to close it) */
+  .ctrl .peek-only { display: grid; grid-template-columns: auto 1fr 1.3fr; gap: 0 22px; align-items: center; }
+  .ctrl .peek-only .playrow { margin: 0; }
+  .ctrl .mlink { display: none; }
+  .mlink.m { display: block; margin: 10px 0 0; order: 2; }
+  body { padding-bottom: calc(var(--peek, 118px) + 14px); }
+  #stage:not(.fs) { display: flex; flex-direction: column; }
+  @media (min-width: 700px) {
+    /* open: the basic controls in two columns, the view ones beside them */
+    .ctrl { grid-template-columns: 2fr 1fr; column-gap: 22px; }
+    .ctrl #basic { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; align-content: start; }
+    .ctrl #basic > .note, .ctrl #basic > .wide { grid-column: 1 / -1; }
+    .ctrl #basic > .row { align-content: start; }   /* (A and B side by side: both from the top) */
+    /* the panels and the radio fit on the screen above the drawer; the page clicks into place there
+       (the browser's own snap: our hand-made one sometimes landed in the wrong place) */
+    html { scroll-snap-type: y proximity; }
+    header.wrap { scroll-snap-align: start; }
+    #stage:not(.fs) #radioBar { scroll-snap-align: end; scroll-margin-bottom: calc(var(--peek, 118px) + 8px); }   /* (the radio's bottom edge lands just above the drawer) */
+    #stage { width: 100%; margin: 0 auto;
+      max-width: max(640px, calc(2 * (100vh - var(--peek, 118px) - var(--stageX, 120px)) + 14px)); }
+  }
   .ctrl .xsetbox .xset { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
   @media (min-width: 1100px) { .ctrl .xsetbox .xset { grid-template-columns: 1fr 1fr 1fr; } }
 
@@ -328,19 +361,13 @@
     .panel { aspect-ratio: 6 / 5; }
     .charts { grid-template-columns: 1fr; }
     .charts canvas { height: 160px; }
-    body { padding-bottom: 130px; }
     body.compact .cmp { margin: 0 -12px 10px; gap: 0 10px; }
-    .ctrl {
-      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 78vh; overflow-y: auto;
-      transform: translateY(calc(100% - var(--peek, 118px))); transition: transform .25s ease;
-      box-shadow: 0 -2px 0 0 var(--line), 0 -10px 24px rgba(0,0,0,.6); padding-bottom: calc(12px + env(safe-area-inset-bottom));
-    }
-    .ctrl.open { transform: translateY(0); }
-    .sheet-handle { display: block; width: 100%; border: 0; background: var(--line); color: var(--ink); padding: 4px 0; }
-    .peek-only { display: block; }
+    .ctrl { display: block; max-height: 78vh; background: var(--panel); }
+    .ctrl .peek-only { display: block; }
+    .ctrl .pk-speed { display: none; }
     .ctrl h2.first { display: none; }
     .stats-overlay-off { display: none; }
-    .ctrl .mlink { display: none; } .mlink.m { display: block; margin: 8px 0 0; }
+    .mlink.m { margin: 8px 0 0; order: 0; }
   }
   @media (max-width: 899px) and (max-height: 520px) and (orientation: landscape) {
     .panels { grid-template-columns: 1fr 1fr; }
@@ -1102,7 +1129,7 @@
 
 <footer class="wrap" data-i18n="footer"></footer>
 
-<script type="module" src="js/app.js?v=7c6"></script>
+<script type="module" src="js/app.js?v=7d7"></script>
 <div id="tip" hidden></div>
 </body>
 </html>

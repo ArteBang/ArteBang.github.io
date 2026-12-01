@@ -2,11 +2,11 @@
 // Everything is drawn in the canonical (left-hand traffic) frame; right-hand
 // traffic flips the whole panel horizontally (x -> -x), text excepted.
 
-import { sub, add, mul, unit, leftOf, clamp } from "./geom.js?v=7c6";
-import { LaneKind as K, armDir, WORK_SPLIT } from "./network.js?v=7c6";
-import { SigState, BIN } from "./sim.js?v=7c6";
-import { SUNX, SUNY } from "./ground.js?v=7c6";
-import { defaultLooks, vehicleSprite, workSprite, rnd } from "./paint.js?v=7c6";
+import { sub, add, mul, unit, leftOf, clamp } from "./geom.js?v=7d7";
+import { LaneKind as K, armDir, WORK_SPLIT } from "./network.js?v=7d7";
+import { SigState, BIN } from "./sim.js?v=7d7";
+import { SUNX, SUNY } from "./ground.js?v=7d7";
+import { defaultLooks, vehicleSprite, workSprite, rnd } from "./paint.js?v=7d7";
 
 export const SPRITE_K = 12;   // sprite resolution, px per metre
 

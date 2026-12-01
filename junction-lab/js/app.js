@@ -1,13 +1,13 @@
 // Junction Lab page: two panels, controls, charts. Stage 1 of the upgrade
 // (port of the C++ signal / roundabout simulator, responsive layout, drive side).
 
-import { Pair, defaultParams, losLetter, DT } from "./sim.js?v=7c6";
-import { Sound } from "./audio.js?v=7c6";
-import { Radio, Announcer } from "./radio.js?v=7c6";
-import { buildSprites, drawPanel, drawArmLabels, drawStats, PanelView, DEST_COL } from "./draw.js?v=7c6";
-import { clamp } from "./geom.js?v=7c6";
-import { renderExplainFigs } from "./explainfig.js?v=7c6";
-import { initExplainToys } from "./explaintoys.js?v=7c6";
+import { Pair, defaultParams, losLetter, DT } from "./sim.js?v=7d7";
+import { Sound } from "./audio.js?v=7d7";
+import { Radio, Announcer } from "./radio.js?v=7d7";
+import { buildSprites, drawPanel, drawArmLabels, drawStats, PanelView, DEST_COL } from "./draw.js?v=7d7";
+import { clamp } from "./geom.js?v=7d7";
+import { renderExplainFigs } from "./explainfig.js?v=7d7";
+import { initExplainToys } from "./explaintoys.js?v=7d7";
 
 const GROUND_K = 6, GROUND_W = 960;       // 160 m x 160 m of fine scenery around a junction
 // (flat junctions) a coarse image under it reaching to the ends of the 250 m arms, so a panel
@@ -18,7 +18,7 @@ const FLAT_GROUND = [{ k: GROUND_K, W: GROUND_W, lhalf: 300, idx: 1 }, { k: 3, W
 const IC_GROUND = [{ k: 4, W: 1360, lhalf: 460, idx: 1 }, { k: 8, deck: true, idx: 2 }, { k: 1.5, W: 1380, lhalf: 460, idx: 0 }];
 const VIEW_SPAN = 110, IC_SPAN = 400;      // metres across the shorter side at the default zoom
 const SPEEDS = [1, 2, 4, 8, 16, 32];
-import { TYPES, isRingType, isSignalType, signalLanesOf, isInterchange } from "./network.js?v=7c6";
+import { TYPES, isRingType, isSignalType, signalLanesOf, isInterchange } from "./network.js?v=7d7";
 const BASE_TYPES = ["signal", "stop", "roundabout", "roundabout2", "turbo"];   // what the menu lists
 const IC_TYPES = ["diamond", "diamondStop", "diamondRbt", "clover", "cloverCD"];
 
@@ -265,7 +265,7 @@ const sprites = buildSprites();
 const groundCache = new Map(), groundPending = new Set();
 let worker = null;
 try {
-  worker = new Worker(new URL("./ground-worker.js?v=7c6", import.meta.url), { type: "module" });
+  worker = new Worker(new URL("./ground-worker.js?v=7d7", import.meta.url), { type: "module" });
   worker.onmessage = (e) => storeGround(e.data);
   worker.onerror = () => { worker = null; };
 } catch (e) { worker = null; }
@@ -293,10 +293,10 @@ function requestGround(sim) {
     const m = { ...msg, specs: [{ ...sp, n: specs.length }] };
     if (i === 0) worker.postMessage(m); else setTimeout(() => worker && worker.postMessage(m), 0);
   });
-  else import("./ground.js?v=7c6").then(async ({ renderGround }) => {   // fallback: paint on the main thread
-    const { buildNetwork } = await import("./network.js?v=7c6");
+  else import("./ground.js?v=7d7").then(async ({ renderGround }) => {   // fallback: paint on the main thread
+    const { buildNetwork } = await import("./network.js?v=7d7");
     const net = buildNetwork(msg.type, P);
-    const { renderDeck, deckPx } = await import("./ground.js?v=7c6");
+    const { renderDeck, deckPx } = await import("./ground.js?v=7d7");
     specs.forEach((sp, i) => setTimeout(() => {
       const W = sp.deck ? deckPx(net, sp.k) : sp.W;
       storeGround({ key, W, half: W / (2 * sp.k), idx: sp.idx, deck: !!sp.deck, n: specs.length,
@@ -611,16 +611,19 @@ function buildControls() {
     tip(rangeRow(() => T().crDemand, 0, 1500, 25, () => P.demand[0], (v) => { P.demand[0] = P.demand[2] = v; }, undefined, IC), "crDemand"),
   ]);
 
-  $("peek").append(playButtons(), demandRow());
+  const wide = (n) => { n.classList.add("wide"); return n; };   // (a whole line in the open drawer: A and B then pair up)
+  const speedRow = () => tip(segRow(() => T().speed, SPEEDS.map((x, i) => ({ v: i, label: () => `x${x}` })), () => settings.speedIdx, (v) => { settings.speedIdx = v; saveSettings(); }), "speed");
+  const pkSpeed = speedRow(); pkSpeed.classList.add("pk-speed");   // (phones have it in full screen; their drawer stays short)
+  $("peek").append(playButtons(), demandRow(), pkSpeed);
 
   $("basic").append(
-    tip(segRow(() => T().grade, [0, 1].map((v) => ({ v, label: () => T().grades[v] })), () => settings.grade, setGrade), "grade"),
+    wide(tip(segRow(() => T().grade, [0, 1].map((v) => ({ v, label: () => T().grades[v] })), () => settings.grade, setGrade), "grade")),
     tip(typeRow(0), "type"), tip(typeRow(1), "type"),
     demandRow(),
     tip(rangeRow(() => T().aggr, 0, 30, 1, () => P.aggrPct, (v) => { P.aggrPct = v; }), "aggr"),
     tip(segRow(() => T().side, [{ v: "R", label: () => T().right }, { v: "L", label: () => T().left }],
       () => settings.side, (v) => { settings.side = v; saveSettings(); }), "side"),
-    tip(segRow(() => T().speed, SPEEDS.map((x, i) => ({ v: i, label: () => `x${x}` })), () => settings.speedIdx, (v) => { settings.speedIdx = v; saveSettings(); }), "speed"),
+    speedRow(),
   );
   const presetLab = el("label"), presets = el("div", { class: "presets" });
   const pdefs = [["quiet", () => T().preset.quiet], ["rush", () => T().preset.rush], ["oneBusy", () => T().preset.oneBusy],
@@ -629,7 +632,7 @@ function buildControls() {
   const pbtns = pdefs.map(([k, f]) => { const b = el("button", { type: "button", class: "btn", onclick: () => applyPreset(k) }); presets.append(b); return [b, f, 0]; });
   pbtns.push(...idefs.map(([k, f]) => { const b = el("button", { type: "button", class: "btn", onclick: () => applyPreset(k) }); presets.append(b); return [b, f, 1]; }));
   refreshers.push(() => { presetLab.textContent = T().presets; for (const [b, f, g] of pbtns) { b.textContent = f(); b.hidden = g !== settings.grade; } });
-  $("basic").append(tip(el("div", { class: "row full" }, [presetLab, presets]), "presets"), playButtons());
+  $("basic").append(wide(tip(el("div", { class: "row full" }, [presetLab, presets]), "presets")), wide(playButtons()));
 
   const viewH = el("h2");
   refreshers.push(() => { viewH.textContent = T().view; });
@@ -685,14 +688,27 @@ function buildControls() {
 
   // phone: bottom sheet
   const sheet = $("ctrl"), handle = $("sheetHandle");
-  handle.addEventListener("click", () => {
-    const open = !sheet.classList.contains("open");
+  const setOpen = (open) => {
     sheet.classList.toggle("open", open);
+    if (!open) sheet.scrollTo({ top: 0, behavior: "smooth" });   // (closed, it shows its top: play, demand, speed)
     handle.setAttribute("aria-expanded", String(open));
     handle.firstElementChild.textContent = open ? T().lessControls : T().moreControls;
-  });
-  const setPeek = () => sheet.style.setProperty("--peek", `${handle.offsetHeight + $("peek").offsetHeight + 6}px`);
-  new ResizeObserver(setPeek).observe($("peek"));
+  };
+  handle.addEventListener("click", () => setOpen(!sheet.classList.contains("open")));
+  // closes from anywhere: a press outside the drawer, or Esc
+  document.addEventListener("pointerdown", (e) => { if (sheet.classList.contains("open") && !sheet.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet.classList.contains("open")) setOpen(false); });
+  // (the drawer's closed height, and what the stage needs besides the panels: the page reserves
+  // room for the first, and the panels shrink on a short screen so that both fit above it)
+  const root = document.documentElement;
+  const setPeek = () => sheet.classList.contains("open") || root.style.setProperty("--peek", `${handle.offsetHeight + $("peek").offsetHeight + 6}px`);
+  const fitStage = () => {
+    const bar = $("radioBar"), top = $("stage").querySelector(".topline");
+    const barH = bar.hidden ? 0 : bar.offsetHeight + parseFloat(getComputedStyle(bar).marginTop);
+    root.style.setProperty("--stageX", `${top.offsetHeight + 10 + barH + 26}px`);
+  };
+  const ro = new ResizeObserver(() => { setPeek(); fitStage(); });
+  for (const n of [$("peek"), handle, $("radioBar"), $("stage").querySelector(".topline")]) ro.observe(n);
   refreshers.push(() => { handle.firstElementChild.textContent = sheet.classList.contains("open") ? T().lessControls : T().moreControls; });
 }
 
