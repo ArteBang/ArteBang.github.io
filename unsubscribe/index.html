@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNSUBSCRIBE · ARTE_BANG</title>
+<meta name="description" content="한국에서는 구독 해지도 방탈출 콘텐츠가 됩니다. 온갖 방해 공작을 뚫고 탈출하세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARTE_BANG">
+<meta property="og:title" content="구독을 해지하세요.">
+<meta property="og:description" content="한국에서는 구독 해지도 방탈출 콘텐츠가 됩니다. 온갖 방해 공작을 뚫고 탈출하세요.">
+<meta property="og:url" content="https://artebang.github.io/unsubscribe/">
+<meta property="og:image" content="https://artebang.github.io/unsubscribe/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="구독을 해지하세요: 질척거리는 챗봇, 3,481번 대기 줄, 잠긴 본인인증 화면">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+  /* ---------- 게임 바깥(사이트 톤): 어두운 배경, 도트 글꼴 ---------- */
+  :root {
+    --bg: #07060d; --panel: #0e0c18; --line: #2a2340; --ink: #e8e6f5; --dim: #8a84a8;
+    --cyan: #22f2ff; --mag: #ff2bd6; --yel: #ffe14a;
+    --px: "Galmuri11", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    /* 가짜 회사 사이트: 반들반들한 기업 톤 */
+    --brand: #5b4bff; --brand2: #8a5bff; --corp: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--bg); color: var(--ink); }
+  body { font-family: var(--px); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+
+  /* 앱 틀: 화면을 꽉 채우고 절대 움직이지 않음. 컴퓨터에선 가운데 폰 폭 */
+  :root { --sb: 34px; }
+  #app { position: fixed; top: 0; bottom: 0; left: 0; right: 0; margin: 0 auto; width: min(100%, 480px); background: #fff; overflow: hidden; }
+  /* 맨 위: 진짜 폰 상태 표시줄 (밝은 앱 위에선 검은 글씨, 통화 화면에선 흰 글씨) */
+  .hud {
+    position: absolute; top: 0; left: 0; right: 0; height: var(--sb); z-index: 40; background: #fff; color: #111;
+    display: flex; align-items: center; padding: 0 12px; font-family: var(--corp); font-size: 13px; white-space: nowrap;
+  }
+  #app.dark .hud { background: #23213a; color: #fff; }
+  .sb-l, .sb-r { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+  .sb-l { padding: 2px 8px 2px 0; }
+  .sb-r { justify-content: flex-end; gap: 5px; }
+  .tm { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .hud .home { font-family: "VT323", monospace; font-size: 16px; color: #111; text-decoration: none; line-height: 1; opacity: .8; }
+  .hud .home b { color: var(--mag); font-weight: 400; }
+  #app.dark .hud .home { color: var(--cyan); }
+  .hud .ic { background: none; border: 0; color: inherit; padding: 2px; position: relative; line-height: 0; }
+  .hud .ic svg { display: block; }
+  .hud .ic .n { position: absolute; top: -5px; right: -8px; background: #ff3b30; color: #fff; font-size: 9px; line-height: 13px; min-width: 13px; padding: 0 3px; border-radius: 7px; font-weight: 700; text-align: center; }
+  .g5 { font-size: 11px; font-weight: 800; }
+  .bat { width: 22px; height: 11px; border: 1.3px solid currentColor; border-radius: 3px; padding: 1px; position: relative; opacity: .9; }
+  .bat::after { content: ""; position: absolute; right: -3.5px; top: 3px; width: 2px; height: 3px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .bat i { display: block; height: 100%; background: currentColor; border-radius: 1px; }
+  .bat.low i { background: #ff3b30; }
+  .bp { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* 가운데 알약: 실시간 현황(D+날짜·누적 결제). 결제되면 잠깐 넓어짐 */
+  .isl { flex: none; height: 24px; min-width: 96px; padding: 0 12px; border-radius: 14px; background: #000; color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; transition: min-width .25s, padding .25s; }
+  .isl #stD { color: #9fe8b9; }
+  .isl .won { color: var(--yel); display: inline-block; }
+  .isl.pay { min-width: 150px; padding: 0 14px; }
+  .isl .won.hit { animation: hit .5s steps(3); }
+  @keyframes hit { 0% { color: #fff; transform: scale(1.25); } }
+  /* 가로 화면: 세로로 돌려 달라는 안내 */
+  .rot { display: none; position: fixed; inset: 0; z-index: 200; background: var(--bg); color: var(--ink); font-family: var(--px); flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; font-size: 14px; }
+  .rot b { font-size: 40px; display: inline-block; transform: rotate(90deg); }
+  @media (orientation: landscape) and (pointer: coarse) and (max-height: 560px) { .rot { display: flex; } }
+
+  /* 문자 알림: 폰 상단 알림처럼 내려옴 */
+  .toasts { position: fixed; top: calc(var(--vt, 0px) + var(--sb) + 6px); left: 50%; transform: translateX(-50%); width: min(380px, 94vw); z-index: 60; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+  .sms {
+    background: rgba(245, 245, 250, .97); color: #111; border-radius: 14px; padding: 9px 12px; font-family: var(--corp); font-size: 13px; line-height: 1.45;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .45); animation: drop .25s ease-out; pointer-events: auto; white-space: pre-line;
+  }
+  .sms .from { font-size: 11px; color: #666; margin-bottom: 2px; display: flex; justify-content: space-between; }
+  .sms.out { animation: up .25s ease-in forwards; }
+  @keyframes drop { from { transform: translateY(-30px); opacity: 0; } }
+  @keyframes up { to { transform: translateY(-30px); opacity: 0; } }
+
+  /* ---------- 가짜 회사 사이트 ---------- */
+  .site {
+    position: absolute; top: var(--sb); left: 0; right: 0; bottom: 0; background: #fff; color: #1d1b2e; font-family: var(--corp);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .scr { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; }
+  .s-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #eee; }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: -.02em; color: #1d1b2e; background: none; border: 0; padding: 0; }
+  .logo i { font-style: normal; background: linear-gradient(90deg, var(--brand), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav { display: flex; gap: 12px; font-size: 13px; }
+  .nav button { background: none; border: 0; padding: 4px 0; color: #4a4760; }
+  .nav button.me.dot { position: relative; }
+  .nav button.me.dot::after { content: ""; position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b5c; border: 2px solid #fff; }
+  .fam-ban { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 12px; border: 0; border-radius: 12px; padding: 12px 14px; background: linear-gradient(90deg, #fff1c9, #ffe0ef); color: #5a3d00; font-size: 13px; font-family: var(--corp); text-align: left; }
+  .fam-ban span { margin-left: auto; font-size: 12px; color: #b0306a; font-weight: 700; }
+  .nav button.me { width: 30px; height: 30px; border-radius: 50%; background: #ece9ff; color: var(--brand); font-weight: 700; }
+  .view { flex: 1 0 auto; padding: 18px 16px 24px; }
+  .s-foot { flex: none; }
+  .s-foot { padding: 14px 16px 16px; background: #f6f6f9; font-size: 10px; color: #a8a6b8; line-height: 1.7; }
+  .s-foot button { background: none; border: 0; padding: 0; font-size: 10px; color: #a8a6b8; }
+  .s-foot .notice { margin-top: 4px; font-size: 9px; color: #c4c2d0; }
+
+  h2.t { font-size: 22px; letter-spacing: -.02em; margin: 4px 0 6px; }
+  p.sub { margin: 0 0 16px; color: #6b6880; font-size: 14px; line-height: 1.55; }
+  .hero { background: linear-gradient(135deg, #5b4bff, #a35bff); color: #fff; border-radius: 14px; padding: 22px 18px; margin-bottom: 14px; }
+  .hero h1 { margin: 0 0 6px; font-size: 25px; line-height: 1.25; letter-spacing: -.03em; }
+  .hero p { margin: 0 0 14px; font-size: 14px; opacity: .9; line-height: 1.5; }
+  .hero .price { font-size: 12px; opacity: .85; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; background: var(--brand); color: #fff; margin-top: 10px; }
+  .btn.white { background: #fff; color: var(--brand); }
+  .btn.ghost { background: #f1f0f7; color: #6b6880; font-weight: 500; }
+  .btn.tiny { background: none; color: #b9b7c6; font-size: 11px; font-weight: 400; padding: 6px; text-decoration: underline; }
+  .btn:disabled { opacity: .45; }
+  .card { border: 1px solid #ecebf3; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card .k { font-size: 12px; color: #8b88a0; }
+  .card .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .pill { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #ece9ff; color: var(--brand); font-weight: 700; }
+  .feat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .feat div { background: #f6f5fc; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.4; }
+  .feat b { display: block; font-size: 20px; margin-bottom: 2px; }
+  .list button { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; border-bottom: 1px solid #f0eff5; padding: 13px 2px; font-size: 14px; color: #2a2840; text-align: left; }
+  .list button::after { content: "›"; color: #c0bed0; }
+  .faq { border-bottom: 1px solid #f0eff5; }
+  .faq > button { width: 100%; text-align: left; background: none; border: 0; padding: 13px 2px; font-size: 14px; color: #2a2840; }
+  .faq .a { font-size: 13px; color: #6b6880; line-height: 1.65; padding: 0 2px 14px; }
+  .faq .a .lnk { background: none; border: 0; padding: 0; color: #9a98ac; font-size: 11px; text-decoration: underline; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid4 button { background: #f6f5fc; border: 0; border-radius: 12px; padding: 16px 10px; font-size: 13px; color: #2a2840; }
+  .grid4 button span { display: block; font-size: 22px; margin-bottom: 4px; }
+  label.row { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 8px 0; color: #3a3850; line-height: 1.4; }
+  label.row input { margin-top: 2px; width: 17px; height: 17px; accent-color: var(--brand); flex: none; }
+  .field { margin-bottom: 10px; }
+  .field .k { font-size: 12px; color: #8b88a0; margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 12px; border: 1px solid #e3e1ee; border-radius: 10px; font-size: 15px; font-family: var(--corp); background: #fff; color: #1d1b2e; }
+  .err { color: #e0335c; font-size: 12px; min-height: 18px; margin-top: 4px; }
+  .muted { color: #9a98ac; font-size: 12px; line-height: 1.6; }
+
+  /* 보안 키패드: 누를 때마다 자판이 섞임 */
+  /* 보안 키패드: 아래에서 올라오는 판 */
+  .skp { position: absolute; left: 0; right: 0; bottom: 0; z-index: 38; background: #2b2a3a; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); animation: kpUp .2s ease-out; font-family: var(--corp); }
+  .skp.down { animation: kpDown .18s ease-in forwards; }
+  @keyframes kpUp { from { transform: translateY(100%); } }
+  @keyframes kpDown { to { transform: translateY(100%); } }
+  .skp-h { display: flex; justify-content: space-between; align-items: center; color: #c9c7dc; font-size: 12px; padding: 4px 4px 8px; }
+  .skp-h button { background: none; border: 0; color: #c9c7dc; font-size: 12px; padding: 4px; }
+  .skp-g { display: grid; gap: 5px; }
+  .skp-g button { background: #43415a; color: #fff; border: 0; border-radius: 7px; height: 48px; font-size: 20px; font-family: var(--corp); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .skp-g button.blank { background: #36354a; }
+  .skp-g button.fn { background: #5b4bff; font-size: 14px; }
+  .skp-g button.pr { background: #9a97c4; }
+  .skp.alpha .skp-g button { height: 42px; font-size: 16px; }
+  .skp.dr .skp-g button.fn { background: #f2650f; }
+  #app.kp .scr, #app.kp .pz-in { padding-bottom: 290px; }
+  /* 아이폰은 16px보다 작은 입력란을 누르면 화면을 확대함 → 직접 치는 칸은 모두 16px */
+  input:not([type=checkbox]):not([type=radio]), select { font-size: 16px !important; }
+  /* 보안 키패드 칸: 진짜 입력란이 아니라 입력란처럼 보이는 상자 (아이폰 확대·기본 키보드가 안 뜸) */
+  .kf { width: 100%; min-height: 46px; padding: 12px; border: 1px solid #e3e1ee; border-radius: 10px; font-size: 16px; background: #fff; color: #1d1b2e; cursor: pointer; letter-spacing: .08em; }
+  .kf:empty::before { content: attr(data-ph); color: #a9a7b8; letter-spacing: 0; }
+  .kf.on, input.on { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(91, 75, 255, .15); }
+
+  /* 모니터에 붙여 둔 메모 */
+  .lnk2 { display: block; margin: 12px auto 0; border: 0; background: none; color: #8b88a0; font-size: 12px; text-decoration: underline; text-align: center; line-height: 1.5; }
+  .lnk2:disabled { text-decoration: none; color: #5b4bff; }
+  .postit { position: absolute; right: 12px; top: 62px; width: 112px; background: #ffe98a; color: #4a3b00; font-family: var(--px); font-size: 12px; line-height: 1.5; padding: 10px; transform: rotate(4deg); box-shadow: 3px 4px 0 rgba(0, 0, 0, .18); z-index: 5; }
+
+  .prog { height: 8px; background: #eceaf5; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .prog i { display: block; height: 100%; background: var(--brand); width: 0; }
+  .inst { display: flex; align-items: center; gap: 10px; }
+  .inst .nm { flex: 1; font-size: 14px; }
+  .inst .b { border: 0; background: var(--brand); color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+  .inst .b.done { background: #e8f7ee; color: #1a9a52; }
+
+  /* 해지 방어 팝업 */
+  .modal { position: absolute; inset: 0; background: rgba(20, 16, 40, .55); display: flex; align-items: flex-end; z-index: 10; }
+  .doc p { font-size: 12.5px; line-height: 1.65; color: #4a485e; margin: 0 0 10px; }
+  .doc b { color: #1d1b2e; }
+  .pop-x { display: flex; justify-content: space-between; margin-top: 12px; }
+  .pop-x button { border: 0; background: none; color: #9a98ac; font-size: 12px; padding: 4px 0; }
+  .modal .sheet { background: #fff; width: 100%; border-radius: 20px 20px 0 0; padding: 22px 18px 18px; animation: sheet .25s ease-out; }
+  @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
+  .big50 { font-size: 46px; font-weight: 900; letter-spacing: -.04em; background: linear-gradient(90deg, #ff4d8d, #5b4bff); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.05; }
+
+  /* 챗봇 */
+  .chat { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 4px 2px 8px; }
+  /* 챗봇 화면: 대화창이 남은 높이를 다 쓰고, 버튼 줄·입력창은 아래에 고정 (높이가 절대 안 바뀜) */
+  .site.fill .scr { overflow: hidden; }
+  .site.fill .s-foot { display: none; }
+  .site.fill .view { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 10px; }
+  .site.fill .chat { flex: 1; min-height: 0; }
+  .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+  .msg.bot { background: #f1f0f8; align-self: flex-start; border-top-left-radius: 4px; }
+  .msg.me { background: var(--brand); color: #fff; align-self: flex-end; border-top-right-radius: 4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; height: 50px; flex: none; margin: 4px -16px 6px; padding: 0 16px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { border: 1px solid #dcd9f0; background: #fff; color: var(--brand); border-radius: 99px; padding: 6px 10px; font-size: 12px; }
+  .chips button { flex: none; outline: none; box-shadow: none; }
+  .chips button.c-stay { background: linear-gradient(90deg, var(--brand), var(--brand2)); color: #fff; border: 0; padding: 10px 16px; font-size: 14px; font-weight: 700; }
+  .chips button.c-go { background: #f2f1f6; color: #aaa7ba; border: 0; padding: 4px 8px; font-size: 11px; }
+  .chips { align-items: center; }
+  .send { display: flex; gap: 6px; }
+  .send input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid #e3e1ee; border-radius: 12px; font-size: 15px; font-family: var(--corp); }
+  .send button { border: 0; background: var(--brand); color: #fff; border-radius: 12px; padding: 0 16px; font-weight: 700; white-space: nowrap; flex: none; }
+
+  /* 고객센터 전화(ARS) */
+  .idc {
+    position: relative; overflow: hidden; margin: 12px 0 4px; height: 162px; border-radius: 10px; color: #1f2a3d; font-family: var(--corp);
+    background: radial-gradient(circle at 80% 30%, rgba(255, 255, 255, .7), transparent 40%), repeating-linear-gradient(135deg, #e3eefb 0 6px, #dbe8f8 6px 12px), #e3eefb;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .35); padding: 12px 14px;
+  }
+  .idc[hidden] { display: none; }
+  .idc-t { font-size: 15px; font-weight: 800; letter-spacing: .35em; color: #2f4a7a; }
+  .idc-n { font-size: 15px; font-weight: 700; margin-top: 8px; }
+  .idc-n small { font-weight: 400; font-size: 12px; }
+  .idc-r { font-size: 16px; font-weight: 700; letter-spacing: .04em; margin-top: 1px; }
+  .idc-a { font-size: 10px; line-height: 1.4; margin-top: 5px; color: #3a4660; }
+  .idc-d { position: absolute; left: 14px; bottom: 26px; font-size: 10px; }
+  .idc-i { position: absolute; left: 14px; bottom: 9px; font-size: 11px; font-weight: 700; }
+  .idc-i i { font-style: normal; display: inline-block; color: #d23a3a; border: 1.5px solid #d23a3a; border-radius: 3px; padding: 0 3px; font-size: 10px; transform: rotate(-8deg); margin-left: 4px; }
+  .idc-p { position: absolute; right: 14px; top: 16px; border: 1px solid #b7c6da; line-height: 0; }
+  .idc-w { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-18deg); font-size: 22px; font-weight: 900; color: rgba(214, 50, 70, .28); white-space: nowrap; letter-spacing: .1em; pointer-events: none; border: 3px solid rgba(214, 50, 70, .25); padding: 2px 10px; }
+  .idcard { float: right; width: 128px; margin: 0 0 6px 8px; background: linear-gradient(135deg, #eaf2ff, #d9e6fb); color: #23304a; border-radius: 8px; padding: 8px 9px; font-size: 12px; line-height: 1.45; transform: rotate(-3deg); box-shadow: 2px 3px 0 rgba(0, 0, 0, .3); }
+  .idcard[hidden], .rrn[hidden] { display: none; }
+  .idcard b { display: block; font-size: 10px; color: #5b6a8a; }
+  .idcard span { display: block; font-size: 9px; color: #7c89a6; margin-top: 2px; }
+  .rrn { margin-top: 10px; font-size: 16px; letter-spacing: .04em; font-family: var(--corp); color: #fff; white-space: nowrap; }
+  .rrn span { font-variant-numeric: tabular-nums; }
+  /* 본인확인 앱 DRIBBLE (가상). 위쪽 상태 막대(z 40)는 덮지 않아 날짜가 흐르는 게 보임 */
+  .pz { position: absolute; top: var(--sb); left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(20, 16, 40, .55); display: flex; justify-content: center; padding: 10px 0 0; }
+  .pz-in { background: #fff; color: #1d1b2e; width: min(460px, 100%); border-radius: 18px 18px 0 0; overflow: auto; animation: sheet .25s ease-out; font-family: var(--corp); }
+  .pz-h { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid #eee; }
+  .pz-h b { color: #f2650f; font-size: 19px; font-weight: 900; letter-spacing: .02em; display: flex; align-items: center; gap: 6px; }
+  .pz-h b i { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffa35c, #f2650f 60%, #c94a00); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+  .pz-h span { font-size: 12px; color: #888; flex: 1; }
+  .pz-h button { border: 0; background: none; font-size: 18px; color: #999; padding: 4px 8px; }
+  #pzB { padding: 16px; }
+  #pzB h3 { font-size: 17px; margin: 0 0 12px; }
+  .pz-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pz-g button { border: 1px solid #e2e2ea; background: #fafafc; border-radius: 12px; padding: 16px 4px; font-size: 14px; font-weight: 700; color: #222; font-family: var(--corp); }
+  .pz-g button:active { border-color: #f2650f; color: #f2650f; }
+  .pz-l { font-size: 12px; color: #888; margin: 14px 0 6px; }
+  .pz-s { font-size: 12px; color: #777; line-height: 1.5; margin: 10px 0 0; }
+  .pz-sel { display: flex; justify-content: space-between; align-items: center; background: #f6f6f9; border-radius: 10px; padding: 10px 12px; font-weight: 700; margin-bottom: 10px; }
+  .pz-sel button, .pz-a { border: 1px solid #ddd; background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 12px; color: #555; }
+  .pz-btn { background: #f2650f; }
+  .pz .kf.on, .pz input:focus { border-color: #f2650f !important; box-shadow: 0 0 0 3px rgba(242, 101, 15, .15); outline: none; }
+  .pz-red { color: #e8173a; }
+  .done-t { color: #2f9e44; font-weight: 700; }
+  .pz-warn { background: #fff1f3; color: #c4122f; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; margin: 0 0 12px; font-weight: 700; }
+  .pz-ad { display: block; width: calc(100% - 32px); margin: 4px 16px 0; border: 0; border-radius: 10px; background: #fff7d6; color: #6b5300; font-size: 12px; padding: 10px; text-align: left; font-family: var(--corp); }
+  .pz-ad:disabled { background: #eefbe9; color: #2f7a1f; }
+  .pz-f { font-size: 10px; color: #aaa; padding: 10px 16px 18px; line-height: 1.5; }
+  .pz-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #eee; margin: -4px 0 14px; }
+  .pz-tabs button { border: 0; background: none; padding: 10px 0; font-size: 14px; color: #999; font-family: var(--corp); border-bottom: 3px solid transparent; }
+  .pz-tabs button.on { color: #f2650f; font-weight: 800; border-bottom-color: #f2650f; }
+  .pz-app { text-align: center; padding: 10px 0 4px; }
+  .pz-qr { font-size: 46px; }
+  .pz-app p { font-size: 13px; color: #555; line-height: 1.6; }
+  .pz-spin { text-align: center; padding: 40px 0; }
+  .pz-spin i { display: inline-block; width: 34px; height: 34px; border: 4px solid #fbd3b8; border-top-color: #f2650f; border-radius: 50%; animation: spin .8s linear infinite; }
+  .pz-spin p { font-size: 13px; color: #555; line-height: 1.6; margin-top: 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pz-lock { text-align: center; margin: 16px 0; }
+  .pz-lock span { display: block; font-size: 42px; font-weight: 900; color: #1d1b2e; }
+  .pz-lock small { color: #888; font-size: 12px; }
+  .call { position: absolute; top: var(--sb); left: 0; right: 0; bottom: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; color: #eceaf7; font-family: var(--corp);
+    background: linear-gradient(180deg, #23213a 0%, #121120 60%, #0c0b16 100%); padding: 18px 18px calc(14px + env(safe-area-inset-bottom)); }
+  .call > * { width: min(100%, 420px); }
+  .c-top { text-align: center; }
+  .c-name { font-size: 22px; font-weight: 700; }
+  .c-num { font-size: 14px; color: #a9a7c0; margin-top: 2px; }
+  .c-st { font-size: 13px; color: #8be3b0; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .c-mid { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 2px; }
+  .c-mid .q { font-size: 12px; color: #a9a7c0; }
+  .c-mid .num { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0; }
+  .c-mid .say { font-size: 14px; line-height: 1.55; color: #dcdaf0; margin: 6px 0; text-align: center; }
+  .c-mid .idc { margin: 4px 0; }
+  /* 키가 작은 화면에선 신분증을 이름·주민번호만 남긴 작은 카드로 (키패드 높이는 그대로) */
+  @media (max-height: 860px) {
+    .c-mid .idc { height: 92px; padding: 8px 12px; }
+    .c-mid .idc-a, .c-mid .idc-d, .c-mid .idc-i { display: none; }
+    .c-mid .idc-n { margin-top: 4px; }
+    .c-mid .idc-p { top: 8px; right: 12px; }
+    .c-mid .idc-p svg { width: 40px; height: 47px; }
+    .c-mid .idc-w { font-size: 16px; }
+  }
+  /* 다이얼: 진짜 폰처럼 큰 원, 가는 숫자, 그 아래 굵고 자간 넓은 글자 */
+  .dial { display: grid; grid-template-columns: repeat(3, var(--k)); justify-content: center; gap: calc(var(--k) * .16) calc(var(--k) * .36); --k: min(78px, 9.4vh); margin-top: 6px; }
+  .dial button { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: rgba(255, 255, 255, .17); color: #fff; border: 0; border-radius: 50%; width: var(--k); height: var(--k); padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif; font-weight: 300; font-size: calc(var(--k) * .47); line-height: 1; transition: background .12s; }
+  .dial button:active { background: rgba(255, 255, 255, .45); transition: none; }
+  .dial button small { display: block; font-size: calc(var(--k) * .135); font-weight: 700; letter-spacing: .2em; margin: 2px 0 0 .2em; color: #fff; line-height: 1; min-height: 1em; }
+  .dial button.sym { font-size: calc(var(--k) * .62); }
+  .dial button[data-k="*"] { font-size: calc(var(--k) * .8); padding-top: calc(var(--k) * .24); }
+  .dial button.sym small { display: none; }
+  .c-dg { height: 40px; line-height: 40px; text-align: center; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif; font-weight: 300; font-size: 32px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+  .c-end { display: flex; justify-content: center; margin-top: 12px; }
+  .c-end button { width: min(72px, 8.8vh); height: min(72px, 8.8vh); border-radius: 50%; border: 0; background: #ff3b3b; display: grid; place-items: center; }
+
+  /* ---------- 시작·끝 화면 (사이트 톤) ---------- */
+  .over { position: fixed; inset: 0; z-index: 70; background: rgba(7, 6, 13, .92); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .over[hidden] { display: none; }
+  .box { width: min(440px, 100%); background: var(--panel); border: 1px solid var(--line); box-shadow: 6px 6px 0 var(--mag); padding: 22px 20px 20px; max-height: 92vh; overflow-y: auto; }
+  .box h1 { font-family: "VT323", monospace; font-weight: 400; font-size: 44px; line-height: .9; margin: 0 0 4px; color: var(--yel); }
+  .box h1.ko { font-family: var(--px); font-size: 28px; line-height: 1.3; letter-spacing: -.01em; margin-bottom: 10px; }
+  .box h1 small { display: block; font-family: var(--px); font-size: 14px; line-height: 1.5; color: var(--cyan); margin-top: 8px; }
+  .box p { font-size: 13px; line-height: 1.7; color: #cfcbe6; }
+  .box .goal { border: 1px solid #1e5a63; background: #0b1220; padding: 10px 12px; font-size: 14px; color: var(--ink); margin: 14px 0; }
+  .go { display: block; width: 100%; background: var(--mag); color: #05040a; border: 0; padding: 12px; font-size: 16px; box-shadow: 3px 3px 0 var(--cyan); margin-top: 8px; }
+  .go.alt { background: none; color: var(--dim); border: 1px solid var(--line); box-shadow: none; font-size: 13px; }
+  .stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  .stat div { border: 1px solid var(--line); padding: 10px; }
+  .stat .k { font-size: 11px; color: var(--dim); }
+  .stat .v { font-size: 20px; color: var(--yel); margin-top: 2px; }
+  .stat .v.big { font-family: "VT323", monospace; font-size: clamp(24px, 7vw, 34px); line-height: 1; white-space: nowrap; }
+  .pats { list-style: none; padding: 0; margin: 8px 0 0; font-size: 12px; line-height: 1.55; }
+  .pats li { padding: 7px 0; border-top: 1px dashed var(--line); }
+  .pats b { color: var(--cyan); font-weight: 400; }
+  .pats span { color: var(--dim); }
+  .pats .bad b { color: var(--mag); }
+  .smslist { position: fixed; inset: 0; z-index: 65; background: rgba(7, 6, 13, .85); display: flex; justify-content: center; align-items: flex-start; padding: 60px 14px 14px; }
+  .smslist[hidden] { display: none; }
+  .smslist .in { width: min(380px, 100%); max-height: 80vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .smslist .sms { animation: none; }
+  .smslist .sms.hl { box-shadow: 0 0 0 2px var(--cyan), 0 6px 24px rgba(0, 0, 0, .45); }
+  .toasts .sms { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .smslist .x { align-self: flex-end; background: none; border: 1px solid var(--line); color: var(--dim); padding: 4px 10px; font-family: var(--px); font-size: 12px; }
+  .hint {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 55; width: min(380px, 92vw);
+    background: var(--panel); border: 1px solid #1e5a63; box-shadow: 4px 4px 0 var(--cyan); padding: 10px 12px 10px 14px;
+    font-size: 13px; line-height: 1.55; color: var(--ink); animation: hintIn .3s ease-out; 
+  }
+  @keyframes hintIn { from { transform: translate(-50%, 20px); opacity: 0; } }
+  .hint[hidden] { display: none; }
+  /* 힌트 전구: 볼 수 있는 힌트가 있을 때만 상태 표시줄 왼쪽(알림 아이콘 자리)에 나타남 */
+  .hud .ic.bulb { color: #f5b400; filter: drop-shadow(0 0 3px rgba(245, 180, 0, .7)); margin-left: 4px; animation: bulbIn .4s ease-out; }
+  @keyframes bulbIn { 0% { transform: scale(.3); } 70% { transform: scale(1.3); } }
+  .hud .ic[hidden], .htip[hidden] { display: none; }
+  .htip { position: fixed; top: calc(var(--vt, 0px) + var(--sb) + 6px); z-index: 61; background: var(--cyan); color: #05040a; font-family: var(--px); font-size: 11px; padding: 5px 9px; animation: hintIn .3s ease-out; white-space: nowrap; }
+  .htip::before { content: ""; position: absolute; left: 10px; top: -5px; border: 5px solid transparent; border-bottom-color: var(--cyan); border-top: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .two .go { margin: 0; color: var(--ink); font-size: 14px; }
+  .hint b { color: var(--cyan); font-weight: 400; display: block; font-size: 11px; margin-bottom: 2px; }
+  .hint .hb { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  .hint .hb button { background: var(--mag); color: #05040a; border: 0; padding: 4px 12px; font-family: var(--px); font-size: 12px; }
+  .hint .hb button[data-h="no"] { background: none; color: var(--dim); border: 1px solid var(--line); }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+</style>
+</head>
+<body>
+
+<!-- 앱 전체: 휴대폰 화면을 꽉 채움 (컴퓨터에선 가운데 폰 폭으로). 화면 자체는 절대 움직이지 않고, 안쪽 내용만 스크롤 -->
+<div id="app">
+  <!-- 맨 위: 진짜 폰 상태 표시줄. 왼쪽 시각·브랜드·문자, 가운데 알약(다이내믹 아일랜드)에 게임 현황, 오른쪽 무음·5G·신호·배터리 -->
+  <div class="hud">
+    <span class="sb-l"><span class="tm" id="sbT">00:00</span><a class="home" href="../">ARTE<b>_</b></a><button class="ic" id="smsBtn" aria-label="문자함"><svg viewBox="0 0 16 12" width="15" height="11"><rect x=".75" y=".75" width="14.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 1.8 8 6.6l6.5-4.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="n" id="smsN" hidden>0</span></button><button class="ic bulb" id="hintBtn" hidden aria-label="힌트"><svg viewBox="0 0 12 16" width="11" height="15"><path d="M6 .8a5 5 0 0 0-3 9c.6.5.9 1.1.9 1.8v.6h4.2v-.6c0-.7.3-1.3.9-1.8a5 5 0 0 0-3-9z" fill="currentColor"/><rect x="3.9" y="13.6" width="4.2" height="1.6" rx=".8" fill="currentColor"/></svg></button></span>
+    <span class="isl" id="isl"><span id="stD"></span><span class="won" id="stW"></span></span>
+    <span class="sb-r"><button class="ic" id="snd" aria-label="소리"></button><b class="g5">5G</b><svg viewBox="0 0 17 11" width="16" height="11"><rect x="0" y="7" width="3" height="4" rx=".6" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx=".6" fill="currentColor"/><rect x="9.2" y="2.5" width="3" height="8.5" rx=".6" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx=".6" fill="currentColor"/></svg><span class="bat"><i id="batI"></i></span><span class="bp" id="batP"></span></span>
+  </div>
+  <div class="site" id="site">
+    <div class="s-head">
+      <button class="logo" data-go="home"><i>AI</i> 딸깍</button>
+      <div class="nav">
+        <button data-go="plans">요금제</button>
+        <button data-go="news">새 소식</button>
+        <button class="me" id="meBtn" data-go="my">나</button>
+      </div>
+    </div>
+    <div class="scr" id="scr">
+      <div class="view" id="view"></div>
+      <div class="s-foot">
+        (주)딸깍에이아이 · 대표 김딸깍 · 사업자등록번호 000-00-00000<br>
+        <button data-go="terms">이용약관</button> · <button data-go="privacy">개인정보처리방침</button> · <button data-go="support">고객센터</button> · <button data-go="ir">투자 정보</button><br>
+        © 2027 TTALKKAK AI. 인간이 하던 모든 일을 대신합니다.
+        <div class="notice" id="notice"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="htip" id="hintTip" hidden>여기서 힌트를 볼 수 있어요</div>
+<div class="rot"><b>📱</b>세로로 돌려 주세요<br><small style="color:var(--dim)">이 게임은 세로 화면 전용입니다</small></div>
+
+<!-- 시작 -->
+<div class="over" id="intro">
+  <div class="box">
+    <h1 class="ko">구독을 해지하세요.</h1>
+    <p>어제 <b style="color:var(--ink)">AI 딸깍 프리미엄</b>에 가입했습니다. 첫 달 무료라길래.<br>무료 기간이 끝나기 전에 해지하면 한 푼도 안 냅니다. 아마도.</p>
+    <div class="goal">목표: <b style="color:var(--yel)">AI 딸깍 프리미엄 구독을 해지하세요.</b></div>
+    <p>시작하면 게임 속 시간은 <b style="color:var(--yel)">1초에 하루</b>씩 흐르고, 30일마다 요금이 빠져나갑니다. 빨리 해지할수록 덜 냅니다.</p>
+    <p style="font-size:11px;color:var(--dim);margin-top:10px">이 게임은 어떤 정보도 수집하거나 전송하지 않습니다. 그래도 진짜 개인정보는 넣지 마세요.</p>
+    <button class="go" id="start">해지하러 가기</button>
+  </div>
+</div>
+
+<!-- 끝 -->
+<div class="over" id="end" hidden>
+  <div class="box">
+    <h1>해지 완료?<small id="endSub"></small></h1>
+    <div class="stat">
+      <div><div class="k">해지에 걸린 기간</div><div class="v big" id="eDays"></div></div>
+      <div><div class="k">그동안 빠져나간 돈</div><div class="v big" id="eWon"></div></div>
+    </div>
+    <p id="eNote"></p>
+    <p style="margin:14px 0 0;color:var(--dim);font-size:12px">당신이 통과한 꼼수들</p>
+    <ul class="pats" id="ePats"></ul>
+    <button class="go" id="share">결과 복사하기</button>
+    <button class="go alt" id="again">처음부터 다시</button>
+  </div>
+</div>
+
+<div class="hint" id="hint" hidden></div>
+<!-- 게임 밖의 말: 홈으로 나가기 확인 -->
+<div class="over" id="leave" hidden>
+  <div class="box">
+    <h1 style="font-size:34px">홈으로 나갈까요?</h1>
+    <p>지금 나가면 진행 상황이 저장되지 않아요.</p>
+    <div class="two"><button class="go alt" id="leaveNo">계속하기</button><button class="go alt" id="leaveYes">나가기</button></div>
+  </div>
+</div>
+<div class="smslist" id="smsList" hidden><div class="in" id="smsIn"></div></div>
+
+<script>
+/* =========================================================
+   해지하기 (시제품)
+   - 게임 속 시간: 1초 = 하루. 첫 달 무료 → 30일째부터 30일마다 결제
+   - 관문 9개를 지나면 해지 완료 → 걸린 기간·빠져나간 돈·통과한 꼼수 목록
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const won = (n) => n.toLocaleString("ko-KR") + "원";
+
+/* ---------- 소리 (Web Audio 합성, 사이트 공통 음소거 설정 사용) ---------- */
+let actx = null, muted = false;
+try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
+function ac() {
+  if (muted) return null;
+  if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; actx = new A(); }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function tone(f, t0, len, vol, type = "sine") {
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + 0.05);
+}
+const sndSms = () => { tone(1318, 0, 0.12, 0.08); tone(1760, 0.11, 0.18, 0.07); };          // 띠링
+const sndPay = () => { tone(988, 0, 0.1, 0.07, "square"); tone(1319, 0.08, 0.25, 0.06, "square"); };   // 결제
+const sndErr = () => { tone(180, 0, 0.12, 0.08, "square"); tone(150, 0.12, 0.18, 0.08, "square"); };
+const sndTap = () => tone(700, 0, 0.04, 0.03, "square");
+const sndOk = () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.07, 0.15, 0.06, "square"));
+function renderSnd() {             // 종 모양. 무음이면 빗금
+  $("snd").innerHTML = `<svg viewBox="0 0 14 14" width="13" height="13"><path d="M7 1.5a3.6 3.6 0 0 0-3.6 3.6v2.6L2 9.6v.7h10v-.7l-1.4-1.9V5.1A3.6 3.6 0 0 0 7 1.5zM5.6 11.2a1.4 1.4 0 0 0 2.8 0z" fill="currentColor"/>${muted ? '<path d="M1.5 1.5l11 11" stroke="currentColor" stroke-width="1.6"/>' : ""}</svg>`;
+  $("snd").style.opacity = muted ? ".55" : "1";
+}
+$("snd").onclick = () => {
+  muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {} renderSnd();
+  if (muted) { hush(); keyUp(); holdMusic(false); lineOff(); } else if (cur === "ars") lineOn();
+};
+renderSnd();
+
+/* ---------- 게임 상태 ---------- */
+const PRICE = 29900, PRICE_UP = 39900, ULTRA = 99000;
+// 통신사 6갈래: 통신 3사 + 각 회사 망을 빌려 쓰는 알뜰폰. 알뜰폰은 문자가 자기 상표 이름(사아모바일 등)으로 옴
+const CARRIERS = [
+  { name: "가나텔레콤" }, { name: "다라모바일" }, { name: "마바통신" },
+  { name: "가나 알뜰폰", brand: "사아모바일", host: "가나텔레콤" },
+  { name: "다라 알뜰폰", brand: "자차폰", host: "다라모바일" },
+  { name: "마바 알뜰폰", brand: "카타텔", host: "마바통신" },
+];
+// 매달 통신사에서 오는 평범한 문자 → 본인인증에서 통신사를 고를 때의 단서. 세 가지 내용이 돌아가며 옴
+function telSms(n) {
+  const c = CARRIERS[S.carrier], from = c.brand || c.name, mo = dateOf(dayNow()).getMonth() + 1;
+  const net = c.host ? ` (${c.host}망 알뜰폰)` : "";
+  const body = [
+    `${mo}월 이용요금은 ${c.host ? "9,900" : "54,120"}원입니다.${net}`,
+    `고객님의 이번 달 데이터 사용량이 80%를 넘었습니다.${net}`,
+    `${c.host ? "알뜰폰" : "장기 고객"} 감사 혜택! 이번 달 영화 1편 무료.${net}`,
+  ][n % 3];
+  sms(from, `[Web발신]\n[${from}] ${body}`);
+}
+let S;
+// 간편 비밀번호: 같은 숫자 4개(0000)나 연속 숫자(1234, 4321)는 빼고 랜덤
+function randPin() {
+  for (;;) {
+    const p = String(Math.floor(Math.random() * 10000)).padStart(4, "0"), d = [...p].map(Number);
+    const same = d.every((x) => x === d[0]), up = d.every((x, i) => !i || x === d[i - 1] + 1), dn = d.every((x, i) => !i || x === d[i - 1] - 1);
+    if (!same && !up && !dn) return p;
+  }
+}
+function reset() {
+  S = {
+    running: false, t0: 0, elapsed: 0,          // 실제로 흐른 초
+    offset: 0,                                    // 벌칙으로 건너뛴 날 (할인 약정 등)
+    nextPay: 30, paid: 0, payN: 0,                // 다음 결제일(게임 속 날짜), 누적 결제, 결제 횟수
+    hikeSeen: false,
+    gate: 0,                                      // 지금까지 통과한 관문 수
+    pats: new Set(),                              // 통과한 꼼수
+    newsletter: true,                             // 몰래 체크된 유료 뉴스레터
+    ultra: false,                                 // 울트라로 업그레이드했는지 (월 99,000원)
+    halfLeft: 0,                                  // 남은 반값 결제 횟수 (할인 함정)
+    sms: [],
+    metAgent: false,                              // 상담원과 이미 통화했는지 (뺑뺑이 경로)
+    lastProg: 0, hintTier: {},                    // 마지막으로 진척(관문 통과·관문 안 입력)이 있던 시각(초), 관문별로 물어본 힌트 단계 수
+    waiting: false,                               // 기다리는 구간(대기 줄·설치·문자 오는 중)이면 힌트 시계를 멈춤
+    carrier: Math.floor(Math.random() * 6),     // 이번 판의 정답 통신사 (CARRIERS의 번호)
+    nextTel: 9,                                   // 다음 통신사 문자가 오는 날 (9일째부터 30일마다)
+    telFail: 0, telLock: 0,                       // 본인인증 통신사 틀린 횟수, 잠금이 풀리는 시각(초)
+    pin: randPin(), tempPin: null,                // 간편 비밀번호(판마다 랜덤, 3년 전 가입 문자에만 있음), '잊으셨나요'로 받은 임시 비밀번호
+    unread: 0,                                    // 안 읽은 문자 수 (문자함을 열면 0)
+    care: false,                                  // DRIBBLE 바닥 광고를 눌러 폰케어 플러스(월 4,400원)에 가입했는지
+    invited: false, famSeen: false, popShown: false, // 가족 초대를 보냈는지, 초대 화면을 봤는지, 초대 팝업을 이미 띄웠는지(딱 한 번)
+  };
+}
+reset();
+const START = new Date(); START.setHours(0, 0, 0, 0);
+const dayNow = () => Math.floor(S.elapsed) + S.offset;
+// 다음 결제 금액: 울트라 99,000 / 3번째 결제부터 몰래 인상 39,900 / 그 전 29,900. 할인이 남았으면 반값
+const basePrice = () => (S.ultra ? ULTRA : S.payN >= 2 ? PRICE_UP : PRICE);
+const priceNow = () => basePrice() / (S.halfLeft ? 2 : 1);
+function dateOf(d) { const x = new Date(START); x.setDate(x.getDate() + d); return x; }
+const fmtD = (x) => `${x.getFullYear()}.${String(x.getMonth() + 1).padStart(2, "0")}.${String(x.getDate()).padStart(2, "0")}`;
+const fmtMD = (x) => `${String(x.getMonth() + 1).padStart(2, "0")}/${String(x.getDate()).padStart(2, "0")}`;
+oldInbox();
+
+/* ---------- 문자 ---------- */
+// 화면 위 문자 알림: 옆이나 위로 밀면 사라지고, 누르면 문자함에서 그 문자를 자세히 봄 (모든 알림 같은 규칙)
+function dismiss(el, dx = 0) {
+  if (el._gone) return; el._gone = true; clearTimeout(el._t);
+  el.style.transition = "transform .22s ease-in, opacity .22s";
+  el.style.transform = dx ? `translateX(${dx > 0 ? 120 : -120}%)` : "translateY(-120%)"; el.style.opacity = "0";
+  setTimeout(() => el.remove(), 230);
+}
+function swipeToast(el, item) {
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, down = false;
+  el.addEventListener("pointerdown", (e) => { down = true; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; try { el.setPointerCapture(e.pointerId); } catch (er) {} el.style.transition = "none"; clearTimeout(el._t); });
+  el.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    dx = e.clientX - x0; dy = Math.min(0, e.clientY - y0);                      // 아래로는 안 끌림
+    el.style.transform = Math.abs(dx) > -dy ? `translateX(${dx}px)` : `translateY(${dy}px)`;
+    el.style.opacity = String(1 - Math.min(0.8, Math.max(Math.abs(dx), -dy) / 200));
+  });
+  const up = () => {
+    if (!down) return; down = false;
+    if (Math.abs(dx) > 60) return dismiss(el, dx);
+    if (dy < -30) return dismiss(el);
+    el.style.transition = "transform .18s, opacity .18s"; el.style.transform = ""; el.style.opacity = "";
+    if (Math.abs(dx) < 6 && dy > -6) { dismiss(el); openInbox(item); }               // 누름 = 자세히 보기
+    else el._t = setTimeout(() => dismiss(el), 2500);
+  };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+}
+function badge() { $("smsN").hidden = !S.unread; $("smsN").textContent = S.unread; }
+// opts: stay(알림이 떠 있는 시간 ms), pay(결제 소리), act(누르면 실행), silent(알림 없이 문자함에만 조용히)
+// 진동 (안드로이드만 됨, 아이폰은 조용히 무시)
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function sms(from, body, opts = {}) {
+  const d = dateOf(dayNow());
+  const item = { from, body, when: fmtMD(d), act: opts.act };
+  S.sms.unshift(item);
+  S.unread++; badge();
+  if (opts.silent) return;
+  const el = document.createElement("div");
+  el.className = "sms";
+  el.innerHTML = `<div class="from"><span>${from}</span><span>${item.when}</span></div>${body}`;
+  swipeToast(el, item);
+  $("toasts").prepend(el);
+  while ($("toasts").children.length > 3) $("toasts").lastChild.remove();
+  el._t = setTimeout(() => dismiss(el), opts.stay || 3800);
+  opts.pay ? sndPay() : sndSms();
+  buzz(opts.pay ? [30, 60, 30] : 60);
+}
+// 게임 시작 전부터 문자함에 쌓여 있는 옛 문자 (이미 읽음). 맨 밑(가장 오래된 것)이 3년 전 무료 회원 가입 문자 = 간편 비밀번호
+// 중간중간 4자리 숫자가 든 미끼 문자를 섞어 둠
+function oldInbox() {
+  const ago = (n) => { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - n); return n > 300 ? `${x.getFullYear()}.${String(x.getMonth() + 1).padStart(2, "0")}.${String(x.getDate()).padStart(2, "0")}` : fmtMD(x); };
+  S.sms = [
+    [1, "15xx-0000", "[Web발신]\n[AI딸깍] 프리미엄 가입이 완료되었습니다! 첫 달 무료 (이후 월 29,900원 자동 결제)"],
+    [3, "엄마", "해지야 밥은먹고다니니"],
+    [9, "바로택배", "[Web발신]\n[바로택배] 고객님의 상품이 문 앞에 도착했습니다. (공동현관 #4827)"],
+    [16, "080-000-0000", "[Web발신]\n(광고)[하나둘캐피탈] 최대 3천만원 당일 승인! 무서류·무방문\n무료거부 0800000000"],
+    [27, "딸깍카드", "[Web발신]\n딸깍카드(1234) 승인\n12,800원 일시불\n동네분식"],
+    [48, "가나다은행", "[Web발신]\n[가나다은행] 인증번호 [5518] 타인에게 절대 알려주지 마세요."],
+    [131, "딸깍구청", "[Web발신]\n[딸깍구청] 오늘 미세먼지 '나쁨'. 외출 시 마스크를 착용하세요."],
+    [402, "바로택배", "[Web발신]\n[바로택배] 무인택배함 3번에 보관되었습니다. 비밀번호 7302"],
+    [1096, "15xx-0000", `[Web발신]\n[AI딸깍] 무료 회원 가입을 환영합니다! 🤖\n회원님의 간편 비밀번호는 [${S.pin}]입니다. 잊어버리셔도 괜찮아요. AI가 기억하니까요.`],
+  ].map(([n, from, body]) => ({ from, body, when: ago(n) }));
+}
+function openInbox(focus) {
+  S.unread = 0; badge();
+  $("smsIn").innerHTML = `<button class="x" id="smsX">닫기</button>` + (S.sms.length ? S.sms.map((m, i) => `<div class="sms${m === focus ? " hl" : ""}" data-i="${i}"${m.act ? ' style="cursor:pointer"' : ""}><div class="from"><span>${m.from}</span><span>${m.when}</span></div>${m.body}</div>`).join("") : `<div class="sms">문자가 없습니다.</div>`);
+  $("smsList").hidden = false;
+  $("smsX").onclick = () => ($("smsList").hidden = true);
+  $("smsIn").onclick = (e) => { const el = e.target.closest(".sms[data-i]"); const m = el && S.sms[+el.dataset.i]; if (m && m.act) { $("smsList").hidden = true; m.act(); } };
+  const h = $("smsIn").querySelector(".hl"); if (h) h.scrollIntoView({ block: "center" }); else $("smsIn").scrollTop = 0;
+}
+$("smsBtn").onclick = () => openInbox();
+$("smsList").onclick = (e) => { if (e.target === $("smsList")) $("smsList").hidden = true; };
+
+/* ---------- 결제 ---------- */
+function charge(amount, memo) {
+  S.paid += amount; S.payN++;
+  sms("딸깍카드", `[Web발신]\n딸깍카드(1234) 승인\n${won(amount)} 일시불\nAI딸깍 ${memo || "프리미엄"}\n누적 ${won(S.paid)}`, { pay: true });
+  // 가운데 알약이 잠깐 넓어지며 결제 알림 → 다시 현황으로 (돌아올 때 금액이 반짝)
+  const isl = $("isl");
+  isl.classList.add("pay"); $("stD").textContent = "💳"; $("stW").textContent = `${won(amount)} 결제됨`;
+  clearTimeout(isl._t);
+  isl._t = setTimeout(() => { isl.classList.remove("pay"); $("stD").textContent = ""; $("stW").textContent = ""; const w = $("stW"); w.classList.remove("hit"); void w.offsetWidth; w.classList.add("hit"); }, 1800);
+}
+function tick() {
+  if (S.running) {
+    S.elapsed = (performance.now() - S.t0) / 1000;
+    const d = dayNow();
+    while (S.nextPay <= d) {
+      if (S.payN >= 2 && !S.ultra) S.pats.add("hike");
+      const half = S.halfLeft > 0;
+      charge(priceNow(), (S.ultra ? "울트라" : "프리미엄") + (half ? "(50% 할인)" : ""));
+      if (half) S.halfLeft--;
+      S.nextPay += 30;
+      if (S.care) { S.paid += 4400; sms("DRIBBLE", `[Web발신]\n[DRIBBLE] 폰케어 플러스 이용요금 4,400원이 휴대폰 요금에 합산 청구됩니다.`, { pay: true, silent: true }); }
+    }
+    invitePop(d);
+    while (S.nextTel <= d) { telSms(Math.round((S.nextTel - 9) / 30)); S.nextTel += 30; }
+    // 45일째쯤: 요금 인상 공지가 사이트 맨 아래에 아주 작게 붙음 (공지는 했음)
+    if (d >= 45 && !S.hikeSeen) { S.hikeSeen = true; $("notice").textContent = `[공지] 서비스 품질 향상을 위한 요금 정책 변경 안내 (${fmtD(dateOf(d + 15))}부터 월 ${won(PRICE_UP)})`; }
+  }
+  const d = dayNow();
+  const on = S.running || S.gate > 0, isl = $("isl");
+  if (!isl.classList.contains("pay")) {                           // 결제 알림 중이 아닐 때만 (바뀔 때만 고침: 반짝임이 안 지워지게)
+    const tD = on ? `D+${d}` : "", tW = on ? won(S.paid) : "";
+    if ($("stD").textContent !== tD) $("stD").textContent = tD;
+    if ($("stW").textContent !== tW) $("stW").textContent = tW;
+  }
+  // 배터리: 78%에서 게임 속 5일마다 1%씩 닳음 (최소 5%)
+  const bp = Math.max(5, 78 - Math.floor(d / 5));
+  if ($("batP").textContent !== String(bp)) { $("batP").textContent = bp; $("batI").style.width = bp + "%"; $("batI").parentNode.classList.toggle("low", bp <= 20); }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+/* 키보드가 올라올 때 (주로 아이폰 사파리): 브라우저는 화면 전체를 위로 밀어 올리는데, 앱이 고정돼 있어서 통째로 미끄러짐
+   → 앱 높이와 위치를 "키보드 위에 실제로 보이는 영역"(visualViewport)에 딱 맞춤. 상태 표시줄·앱 머리는 제자리, 입력창은 키보드 바로 위 */
+const VV = window.visualViewport;
+function fitView() {
+  if (!VV) return;
+  const app = $("app");
+  app.style.top = VV.offsetTop + "px"; app.style.height = VV.height + "px"; app.style.bottom = "auto";
+  document.documentElement.style.setProperty("--vt", VV.offsetTop + "px");   // 문자 알림 위치도 같이
+  if (cur === "chat" && $("log")) $("log").scrollTop = 1e6;                  // 대화창이 줄어들면 마지막 말이 보이게
+}
+if (VV) { VV.addEventListener("resize", fitView); VV.addEventListener("scroll", fitView); setTimeout(fitView, 0); }
+// 입력란에서 손을 떼면(키보드 내려감) 밀려 올라간 화면을 제자리로
+document.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) { window.scrollTo(0, 0); fitView(); } }, 50));
+// 홈(ARTE_)을 누르면: 게임 중이면 진행 상황이 저장 안 된다고 먼저 확인
+document.querySelector(".hud .home").addEventListener("click", (e) => {
+  if (!(S.running || (S.gate > 0 && $("end").hidden))) return;
+  e.preventDefault(); $("leave").hidden = false;
+});
+$("leaveNo").onclick = () => ($("leave").hidden = true);
+$("leaveYes").onclick = () => (location.href = "../");
+// 상태 표시줄 시각: 실제 지금 시각
+function clockTick() { const n = new Date(); $("sbT").textContent = `${n.getHours()}:${String(n.getMinutes()).padStart(2, "0")}`; }
+clockTick(); setInterval(clockTick, 5000);
+
+/* ---------- 화면 ---------- */
+const V = {};          // 화면 이름 → 그리는 함수
+let cur = "home";
+// 위쪽 '나' 버튼 빨간 점: 가족 초대 화면을 한 번도 안 봤고 초대도 안 했으면 찍힘
+function dotMe() { $("meBtn").classList.toggle("dot", !S.invited && !S.famSeen); }
+function go(name, arg) {
+  cur = name;
+  $("view").innerHTML = ""; $("view").onclick = null;        // 앞 화면이 남긴 클릭 처리기도 지움
+  S.waiting = false; if (typeof hush === "function") { hush(); keyUp(); holdMusic(false); lineOff(); }   // 통화 화면을 떠나면 전화 소리 전부 정리
+  keypadClose(); $("app").classList.remove("dark");
+  document.querySelector(".pz")?.remove(); document.querySelector(".call")?.remove();
+  document.querySelector(".site .modal")?.remove();
+  V[name](arg); dotMe();
+  $("site").classList.toggle("fill", name === "chat");
+  $("scr").scrollTop = 0;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-go]");
+  if (b && S.running) { sndTap(); go(b.dataset.go); }
+});
+const html = (s) => { $("view").innerHTML = s; };
+function shake(el, quiet) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if (!quiet) sndErr(); buzz([40, 40, 40]); }
+
+/* 홈 */
+V.home = () => html(`
+  <div class="hero">
+    <h1>모든 걸 다 해드립니다.</h1>
+    <p>당신은 먹고 싸고 자기만 하면 됩니다.<br>나머지는 AI가 <b>딸깍</b>.</p>
+    <button class="btn white" data-go="plans">프리미엄 혜택 보기</button>
+    <div class="price" style="margin-top:8px">월 ${won(PRICE)} · 첫 달 무료</div>
+  </div>
+  <div class="feat">
+    <div><b>1,204</b>통의 이메일을 대신 썼어요</div>
+    <div><b>381</b>개의 고민을 대신 했어요</div>
+    <div><b>97%</b>의 회의에 대신 참석했어요</div>
+    <div><b>2</b>번 대신 숨 쉬었어요</div>
+  </div>
+  ${S.invited ? "" : `<button class="fam-ban" data-go="family">🎁 <b>가족 초대하면 1개월 무료!</b> <span>지금 초대하기 ›</span></button>`}
+  <p class="muted" style="margin-top:14px">"AI가 다 해 주는데 사람이 왜 필요하죠?" — 대표 김딸깍</p>
+`);
+V.news = () => html(`
+  <h2 class="t">새 소식</h2>
+  <div class="list">
+    <button data-go="news">[출시] 딸깍 울트라: 이제 꿈도 대신 꿔 드립니다</button>
+    <button data-go="news">[공지] 서비스 품질 향상을 위한 요금 정책 변경 안내</button>
+    <button data-go="news">[보도] 딸깍, 인간 개발자 고용 0명 달성 눈앞</button>
+    <button data-go="news">[이벤트] 친구 초대하면 1개월 무료 (자동 연장)</button>
+  </div>
+  <p class="muted" style="margin-top:12px">새 소식은 AI가 대신 읽었습니다. 회원님은 안 읽으셔도 됩니다.</p>
+`);
+// 울트라 업그레이드 확인 창: 가입은 버튼 두 번이면 끝남 (해지와 대조). 요금제 화면과 챗봇이 같이 씀
+function upgradeSheet(after) {
+  sheet(`
+    <div class="pill">원클릭 업그레이드</div>
+    <h2 class="t" style="margin-top:10px">울트라로 업그레이드할까요?</h2>
+    <p class="sub">다음 결제부터 월 ${won(ULTRA)}이 결제됩니다. 본인인증, 재로그인 없이 바로 적용돼요!</p>
+    <button class="btn" id="upYes">업그레이드</button><button class="btn tiny" id="upNo">다음에 할게요</button>`, (m) => {
+    $("upYes").onclick = () => {
+      S.ultra = true; S.pats.add("ultra"); sndOk();
+      sms("15xx-0000", "[Web발신]\n[AI딸깍] 울트라 업그레이드가 완료되었습니다! 이제 꿈도 대신 꿔 드려요. 👑 전담 상담사가 모든 업무를 원스톱으로 처리해 드립니다. (다음 결제부터 월 99,000원)");
+      m.remove(); after();
+    };
+    $("upNo").onclick = () => m.remove();
+  });
+}
+V.plans = () => {
+  html(`
+    <h2 class="t">요금제</h2><p class="sub">당신에게 꼭 맞는 딸깍을 고르세요.</p>
+    <div class="card"><span class="pill">${S.ultra ? "이전 플랜" : "이용 중"}</span><div class="v" style="margin-top:8px">프리미엄</div><div class="k">월 ${won(PRICE)} · 모든 일을 대신</div></div>
+    <div class="card">${S.ultra ? '<span class="pill">이용 중</span>' : ""}<div class="v" style="margin-top:${S.ultra ? 8 : 0}px">프리미엄 울트라</div><div class="k">월 ${won(ULTRA)} · 꿈도 대신 꿔 드립니다<br>👑 전담 상담사 우선 연결 · 원스톱 처리</div>${S.ultra ? "" : '<button class="btn" id="up">업그레이드</button>'}</div>
+    <div class="card" style="opacity:.6"><div class="v">무료</div><div class="k">현재 신규 가입이 중단되었습니다</div></div>
+  `);
+  if ($("up")) $("up").onclick = () => upgradeSheet(() => go("plans"));
+};
+// 약관·방침: 끝까지 읽은 사람만 게임 속 장면(무료 전환, 가족 초대, 14영업일, 비밀번호 문자 등)과 이어지는 걸 알아챔
+const docPage = (title, meta, rows, tail) => html(`<h2 class="t">${title}</h2><p class="muted">${meta}</p><div class="doc">${rows.map(([h, t]) => `<p><b>${h}</b> ${t}</p>`).join("")}${tail ? `<p class="muted">${tail}</p>` : ""}</div>`);
+V.terms = () => docPage("이용약관", "시행일 2027. 1. 1. · 최종 개정 어제", [
+  ["제1조(목적)", "이 약관은 (주)딸깍에이아이(이하 \"회사\")가 제공하는 AI 딸깍 서비스(이하 \"서비스\")에서, 회원이 숨쉬기를 제외한 모든 활동을 회사에 위임하는 데 필요한 사항을 정합니다."],
+  ["제2조(정의)", "① \"딸깍\"이란 회원이 아무것도 하지 않아도 일이 처리되는 상태를 말합니다. ② \"해지\"의 정의는 제38조에 따릅니다."],
+  ["제3조(약관의 변경)", "회사는 약관을 바꿀 수 있으며, 바뀐 내용은 사이트 맨 아래에 공지합니다. 공지 후 7일 안에 거부 의사를 밝히지 않으면 동의한 것으로 봅니다. 공지는 AI가 대신 읽었으므로 회원은 읽지 않아도 됩니다."],
+  ["제5조(무료 체험)", "첫 달은 무료입니다. 무료 기간이 끝나면 별도 안내 없이 유료로 전환됩니다. 이 조항이 그 안내입니다."],
+  ["제7조(대리 행위)", "회사는 회원 명의로 이메일, 메시지, 결재, 사과, 이별 통보를 할 수 있습니다. 그 결과는 회원에게 귀속됩니다."],
+  ["제12조(요금 변경)", "회사는 서비스 품질 향상을 위해 요금을 바꿀 수 있습니다. 품질 향상 여부는 요금으로 판단합니다."],
+  ["제15조(가족 초대)", "회원은 가입과 동시에 연락처 전체를 회사에 맡긴 것으로 봅니다."],
+  ["제21조(회원의 의무)", "회원은 먹고, 싸고, 자야 합니다. 이를 게을리하여 생긴 문제에 회사는 책임지지 않습니다."],
+  ["제29조(면책)", "회사는 AI가 한 일에 책임지지 않습니다. AI는 회사가 아니기 때문입니다."],
+  ["제37조(해지)", "회원은 언제든지 해지할 수 있습니다. 단, 회사가 정한 절차에 따릅니다."],
+  ["제38조(절차)", "회사가 정한 절차는 회사가 정합니다."],
+  ["제39조(해지의 효력)", "해지는 신청 후 최대 14영업일 안에 처리되며, 그 사이 발생한 요금은 환불되지 않습니다. 영업일은 회사의 인간 직원 근무일을 기준으로 하며, 현재 인간 직원은 1명입니다."],
+  ["제40조(재가입)", "해지한 회원은 언제든지 버튼 한 번으로 재가입할 수 있습니다."],
+], "부칙: 이 약관은 AI가 작성했으며, 인간은 검토하지 않았습니다.");
+V.privacy = () => docPage("개인정보처리방침", "(주)딸깍에이아이는 회원의 개인정보를 소중히 수집합니다.", [
+  ["1. 수집하는 항목", "필수: 이름, 휴대폰 번호, 주민등록번호, 얼굴, 목소리, 걸음걸이. 선택: 그 밖의 전부."],
+  ["2. 수집 방법", "회원이 입력한 정보, 회원이 입력하지 않은 정보, AI가 추측한 정보."],
+  ["3. 이용 목적", "서비스 제공, 맞춤 광고, 해지 방어, AI 학습, 그 밖에 회사가 필요하다고 판단하는 목적."],
+  ["4. 보유 기간", "회원 탈퇴 시까지 보관합니다. 회원 탈퇴는 구독 해지 후 가능합니다."],
+  ["5. 제3자 제공", "회사는 개인정보를 제3자에게 제공하지 않습니다. 회사의 다른 AI는 제3자가 아닙니다."],
+  ["6. 처리 위탁", "딸깍 클라우드 (주소: 클라우드)"],
+  ["7. 안전성 확보 조치", "보안 키패드, 보안 프로그램 3종 설치, 자동입력 방지 문자. 비밀번호는 분실을 막기 위해 문자로 안전하게 보내 드립니다."],
+  ["8. 정보주체의 권리", "회원은 개인정보의 열람, 정정, 삭제를 요청할 수 있습니다. 요청은 고객센터 AI 상담원 딸깍이를 통해 접수됩니다."],
+  ["9. 개인정보 보호책임자", "딸깍이 (AI) · 1588-0000 (상담원 연결은 0번)"],
+]);
+V.ir = () => html(`<h2 class="t">투자 정보</h2><p class="muted">2027년 목표: 인간 개발자 0명.<br>현재 진행률: 99.8% (남은 인원 1명, 웹토이 사이트 운영 중)</p>`);
+
+/* 아래에서 올라오는 확인 창 */
+function sheet(inner, wire) {
+  document.querySelector(".site .modal")?.remove();
+  const m = document.createElement("div");
+  m.className = "modal";
+  m.innerHTML = `<div class="sheet">${inner}</div>`;
+  $("site").appendChild(m);
+  m.onclick = (e) => { if (e.target === m) m.remove(); };
+  wire(m);
+  return m;
+}
+
+/* 마이페이지: 해지 메뉴는 없음 */
+V.my = () => html(`
+  <h2 class="t">마이페이지</h2><p class="sub">딸깍 회원님, 오늘도 아무것도 안 하셨네요! 👏</p>
+  <div class="card"><div class="k">이용 중인 플랜</div><div class="v">AI 딸깍 ${S.ultra ? "울트라" : "프리미엄"}</div><div class="k" style="margin-top:6px">다음 결제일 ${fmtD(dateOf(S.nextPay))} · ${won(priceNow())}${S.halfLeft ? ` (할인 ${S.halfLeft}회 남음)` : ""}</div>
+    ${S.ultra ? "" : '<button class="btn" data-go="plans">울트라로 업그레이드</button>'}</div>
+  ${S.invited ? "" : `<button class="fam-ban" data-go="family">🎁 <b>가족 초대하고 1개월 무료</b> <span>연락처만 있으면 끝 ›</span></button>`}
+  <div class="list">
+    <button data-go="manage">구독 관리</button>
+    <button data-go="payinfo">결제 수단</button>
+    <button data-go="family">가족 초대하고 1개월 무료</button>
+    <button data-go="settings">알림 설정</button>
+  </div>
+`);
+V.manage = () => html(`
+  <h2 class="t">구독 관리</h2><p class="sub">더 많은 딸깍을 원하시나요?</p>
+  <div class="list">
+    <button data-go="plans">플랜 업그레이드</button>
+    <button data-go="payinfo">결제 수단 변경</button>
+    <button data-go="family">가족 플랜으로 전환</button>
+  </div>
+  <p class="muted" style="font-size:10px;color:#c6c4d4;margin-top:18px">※ 구독 관련 기타 문의는 고객센터를 이용해 주세요.</p>
+`);
+V.payinfo = () => {
+  html(`<h2 class="t">결제 수단</h2><div class="card"><div class="k">등록된 카드</div><div class="v">딸깍카드 ****-1234</div><div class="k">자동결제 ON</div></div>
+    <button class="btn ghost" id="autoOff">자동결제 끄기</button><button class="btn ghost" id="cardDel">카드 삭제</button><div class="err" id="payErr"></div>`);
+  $("autoOff").onclick = () => { $("payErr").textContent = "자동결제는 구독 해지 시 자동으로 해제됩니다."; shake($("autoOff")); };
+  $("cardDel").onclick = () => { $("payErr").textContent = "결제 수단이 1개뿐이라 삭제할 수 없습니다. 다른 카드를 먼저 등록해 주세요."; shake($("cardDel")); };
+};
+V.family = () => {
+  S.famSeen = true; dotMe();
+  html(`<h2 class="t">가족 초대</h2><p class="sub">초대만 해도 무료 기간 1개월 연장! 가족도 아무것도 안 하게 해 주세요.</p><button class="btn" id="invite">카카오톡으로 초대하기</button>`);
+  const done = () => { $("invite").disabled = true; $("invite").textContent = "연락처 전체에 초대장을 보냈어요 ✓"; };
+  if (S.invited) return done();
+  $("invite").onclick = () => { doInvite(); done(); };
+};
+// 가족 초대: 연락처 214명 전체에 발송 → 며칠(초)에 걸쳐 답장이 쏟아짐. 처음 세 통만 알림, 나머지는 문자함에 조용히 쌓임
+const REPLIES = [
+  [1, "자기 ❤️", "지금 장난해?"],
+  [2, "엄마", "해지야 이거 돈나가는거 아니지??"],
+  [2.4, "엄마", "엄마는 이런거 몰라"],
+  [3, "김부장님", "업무 시간에 이런 거 보내지 마세요."],
+  [4, "박지훈 (중학교)", "와 진짜 오랜만이다"],
+  [4.3, "박지훈 (중학교)", "근데 이게 뭐야? 오랜만에 연락 와서 보험인 줄 알았잖아"],
+  [5, "010-****-5821", "누구세요?"],
+  [6, "엄마", "이상한거 하는거 아니지 엄마는 우리해지 믿어^^"],
+  [7, "이서연 (대학 동기)", "ㅋㅋㅋ 너도 당했구나. 나 해지하는 데 석 달 걸림"],
+  [8, "할머니", "ㅇ"],
+  [9, "최과장 (거래처)", "[부재중 자동응답] 현재 해외 출장 중입니다. 급한 용무는 메일로 부탁드립니다."],
+  [11, "자기 ❤️", "차단할게"],
+  [12, "엄마", "답장좀해라"],
+  [14, "엄마", "엄마 이거 눌럿는데 가입됫다고 나오네 이거 머니"],
+];
+function doInvite() {
+  if (S.invited) return;
+  S.invited = true; S.pats.add("spam"); dotMe();
+  // 초대만 해도 무료 기간(다음 결제일) 1개월 연장, 바로 적용
+  S.nextPay += 30;
+  sms("15xx-0000", `[Web발신]\n[AI딸깍] 회원님의 연락처 214명에게 초대장을 보냈습니다. (엄마, 자기 ❤️, 김부장님 포함)\n🎁 혜택 적용: 다음 결제일이 ${fmtMD(dateOf(S.nextPay))}로 1개월 연장되었습니다.`);
+  const s0 = S;
+  REPLIES.forEach(([day, from, body], i) => setTimeout(() => { if (S === s0 && S.running) sms(from, body, { silent: i >= 3 }); }, day * 1000));
+  // 엄마가 실수로 가입 (농담 문자만)
+  setTimeout(() => {
+    if (S !== s0 || !S.running) return;
+    sms("15xx-0000", "[Web발신]\n[AI딸깍] 가족 초대 성공! 🎉 어머님이 프리미엄에 가입하셨어요. 어머님도 이제 아무것도 안 하셔도 됩니다. (월 29,900원)");
+  }, 14600);
+}
+// 7일째 즈음 홈에 딱 한 번 뜨는 이벤트 팝업
+function invitePop(d) {
+  if (cur !== "home" || S.invited || S.popShown || d < 7 || document.querySelector(".site .modal")) return;
+  S.popShown = true;
+  sheet(`
+    <div class="pill">🎁 가족 초대 이벤트</div>
+    <h2 class="t" style="margin-top:10px">가족을 초대만 해도<br>1개월 무료!</h2>
+    <p class="sub">연락처는 이미 다 가지고 있어요. 버튼 한 번이면 끝! 😊</p>
+    <button class="btn" id="popGo">지금 초대하기</button>
+    <div class="pop-x"><button id="popDay">오늘 하루 보지 않기</button><button id="popNo">닫기</button></div>`, (m) => {
+    m.onclick = null;
+    $("popGo").onclick = () => { m.remove(); doInvite(); go("family"); };
+    $("popDay").onclick = () => m.remove();
+    $("popNo").onclick = () => m.remove();
+  });
+}
+V.settings = () => {
+  html(`<h2 class="t">알림 설정</h2>
+    <label class="row"><input type="checkbox" class="nt" checked> 마케팅 알림 (필수)</label>
+    <label class="row"><input type="checkbox" class="nt" checked> 야간 마케팅 알림 (필수)</label>
+    <label class="row"><input type="checkbox" class="nt" checked> 새벽 마케팅 알림 (필수)</label><div class="err" id="ntErr"></div>`);
+  document.querySelectorAll(".nt").forEach((c) => (c.onchange = () => { c.checked = true; $("ntErr").textContent = "필수 알림은 끌 수 없습니다."; sndErr(); }));
+};
+
+/* 관문 1: 고객센터 → 기타 → 해지 문의 깊숙이 → "해지는 AI 상담원을 통해" */
+V.support = () => html(`
+  <h2 class="t">고객센터</h2><p class="sub">무엇을 도와드릴까요? 사실 도와드릴 필요 없도록 AI가 다 해 드리고 있어요.</p>
+  <div class="grid4">
+    <button data-go="faqPay"><span>💳</span>결제 · 환불</button>
+    <button data-go="faqAcct"><span>👤</span>계정</button>
+    <button data-go="faqUse"><span>✨</span>딸깍 활용법</button>
+    <button data-go="faqEtc"><span>…</span>기타</button>
+  </div>
+`);
+function faqPage(title, qs) {
+  html(`<h2 class="t">${title}</h2><div id="faqs">${qs.map((q, i) => `<div class="faq"><button data-i="${i}">Q. ${q[0]}</button><div class="a" hidden>${q[1]}</div></div>`).join("")}</div>
+    <button class="btn ghost" data-go="support">고객센터 처음으로</button>`);
+  $("faqs").onclick = (e) => { const b = e.target.closest(".faq > button"); if (b) { sndTap(); const a = b.nextElementSibling; a.hidden = !a.hidden; } };
+}
+V.faqPay = () => faqPage("결제 · 환불", [
+  ["결제일을 바꿀 수 있나요?", "결제일은 가입일 기준으로 자동 지정되며 변경할 수 없습니다."],
+  ["해지하면 환불되나요?", "구독 해지 관련 문의는 '기타' 메뉴를 참고해 주세요."],
+  ["영수증은 어디서 받나요?", "영수증은 AI가 대신 받아서 대신 보관하고 있습니다."],
+]);
+V.faqAcct = () => faqPage("계정", [
+  ["비밀번호를 잊어버렸어요.", "괜찮아요. AI가 기억하고 있습니다. 알려 드리지는 않습니다."],
+  ["회원 탈퇴는 어떻게 하나요?", "회원 탈퇴는 구독 해지 후 가능합니다."],
+]);
+V.faqUse = () => faqPage("딸깍 활용법", [
+  ["딸깍은 무엇을 해 주나요?", "전부요. 이메일, 회의, 결재, 사과, 생일 축하, 이별 통보까지요. 무엇을 맡기셨는지 기억 안 나셔도 괜찮아요. 그것도 AI가 기억합니다."],
+  ["제가 할 일은 없나요?", "먹고, 싸고, 자는 것은 아직 회원님 몫입니다. 2028년 업데이트에서 '자기'부터 대신해 드릴 예정이며, 나머지 두 가지는 기술적으로 검토 중입니다."],
+]);
+V.faqEtc = () => faqPage("기타", [
+  ["AI 딸깍은 사람이 만들었나요?", "처음에는요. 지금은 딸깍이 딸깍을 만듭니다. 처음 만든 분들은 현재 딸깍을 구독하며 아무것도 안 하고 계십니다."],
+  ["회사 주소가 궁금해요.", "클라우드에 있습니다. 방문 상담은 받지 않습니다. 날씨에 따라 위치가 바뀌어서요."],
+  ["계약 변경 및 해지는 어떻게 하나요?",
+   `AI 딸깍은 회원님의 소중한 일상을 지키기 위해 언제나 최선을 다하고 있습니다. 회원님이 딸깍과 함께한 시간 동안 대신 처리한 업무는 평균 4,812건이며, 이는 인간 개발자 약 3.2명의 업무량에 해당합니다. 그럼에도 계약 변경을 원하시는 경우 AI 상담원 딸깍이를 통해 신청해 주시기 바랍니다. 절차 진행 중 발생하는 요금은 환불되지 않습니다.<br><button class="lnk" id="toChat">해지 상담 시작</button>`],
+]);
+document.addEventListener("click", (e) => {
+  if (e.target.id === "toChat") { sndTap(); pass(1, "hidden"); go("chat"); }
+});
+// 관문 안에서 무언가 입력함 → 헤매는 게 아니므로 힌트 시계를 다시 0부터
+function touch() { S.lastProg = S.elapsed; }
+function pass(n, pat) {             // 관문 n 통과
+  if (S.gate < n) S.gate = n;
+  if (pat) S.pats.add(pat);
+  S.lastProg = S.elapsed; hideHint();
+}
+
+/* 관문 2: AI 상담원 딸깍이 (버튼으로 흘러가는 질척거림)
+   - "해지하고 싶어요" → 딸깍이가 4번 질척거림. 매번 [해지 쪽 버튼(작고 회색)] [남는 쪽 버튼(크고 예쁨)]
+   - 남는 쪽을 누르면 "역시! 💜" 하고 질척거림이 처음으로
+   - 직접 친 문장: 비밀 키워드(상담원·사람·전화) → 바로 전화번호 / '해지'가 들어 있으면 해지 쪽 버튼과 같음 / 그 밖엔 "이해하지 못했어요" */
+const CLING = [
+  ["정말 해지하시겠어요? 😢\n딸깍 없으면 이메일을 직접 쓰셔야 해요…", "그래도 해지할래요", "다시 생각해 볼게요"],
+  ["회의도 직접 들어가셔야 하는데요…?\n월요일 아침 9시 회의요. 진짜로요?", "네, 직접 들어갈게요", "역시 딸깍이 최고 💜"],
+  ["생일 축하 메시지도 직접 쓰셔야 해요.\n어머님 생신 다음 주인 거 아시죠…?", "…제가 직접 쓸게요", "딸깍아 미안해"],
+  ["딸깍이가 뭘 잘못했나요… 🥺\n저 이제 쓸모없는 건가요?", "미안하지만 해지할래요", "아니야, 넌 쓸모 있어"],
+];
+// 욕설 감지 (공백 뺀 소문자 기준). 이스터에그용이라 대충 넓게
+const SWEAR = /씨발|시발|씨바|시바|ㅅㅂ|ㅆㅂ|씹|좆|ㅈ같|존나|졸라|ㅈㄴ|개새|새끼|병신|븅신|ㅂㅅ|미친|ㅁㅊ|지랄|ㅈㄹ|꺼져|닥쳐|엿먹|염병|썅|개같|fuck|shit|bitch/;
+V.chat = () => {
+  html(`
+    <h2 class="t">AI 상담원 딸깍이</h2>
+    <div class="chat" id="log"></div>
+    <div class="chips" id="chips"></div>
+    <div class="send"><input id="say" placeholder="메시지를 입력하세요" autocomplete="off"><button id="sayGo">전송</button></div>
+  `);
+  let step = -1, gave = false;                     // step: -1 = 처음, 0~3 = 질척거림 단계
+  const log = $("log");
+  const bot = (t, d = 600, extra = "") => setTimeout(() => { if (cur !== "chat") return; log.insertAdjacentHTML("beforeend", `<div class="msg bot">${t}${extra}</div>`); log.scrollTop = 1e6; sndTap(); }, d);
+  const me = (t) => { log.insertAdjacentHTML("beforeend", `<div class="msg me"></div>`); log.lastChild.textContent = t; log.scrollTop = 1e6; };
+  function chips(list) {                           // [문구, 종류("go"|"stay"|""), 동작]
+    $("chips").innerHTML = "";
+    setTimeout(() => {
+      if (cur !== "chat") return;
+      list.forEach(([t, kind, fn]) => {
+        const b = document.createElement("button");
+        b.textContent = t; if (kind) b.className = "c-" + kind;
+        b.onclick = () => { me(t); fn(); };
+        $("chips").appendChild(b);
+      });
+    }, 650);
+  }
+  // 첫 화면: 해지는 안 보임. '기타 문의 ›' 안의 맨 끝, 작은 회색 버튼
+  const reply = (t) => () => { bot(t); startChips(); };
+  const startChips = () => chips([
+    ["울트라 업그레이드 💜", "", plan],
+    ["오늘 할 일 대신 해 줘", "", reply("이미 다 했어요! 오늘 회원님 이름으로 이메일 23통을 보냈어요. 😊")],
+    ["새 기능 알려 줘", "", reply("이제 꿈도 대신 꿔 드려요! (울트라 전용) ✨")],
+    ["가족 초대 이벤트", "", reply("가족을 초대하면 1개월 무료! 연락처는 이미 다 가지고 있어요. 😊")],
+    ["요금제 비교", "", reply("프리미엄 29,900원, 울트라 99,000원.\n무료 요금제는… 없어요! 😊")],
+    ["환불 문의", "", refund],
+    ["기타 문의 ›", "", etcChips],
+  ]);
+  function etcChips() {
+    bot("기타 문의를 골라 주세요. 😊");
+    chips([
+      ["회원 정보 변경", "", reply("회원 정보는 AI가 알아서 최신으로 유지하고 있어요!")],
+      ["결제 수단 변경", "", reply("결제 수단 추가는 언제든 환영이에요! 삭제는… 😊")],
+      ["알림 설정", "", reply("필수 알림은 끌 수 없어요! 💜")],
+      ["‹ 처음으로", "", () => { bot("무엇을 도와드릴까요? 😊"); startChips(); }],
+      ["해지하고 싶어요", "go", goOn],
+    ]);
+  }
+  function goOn() {                                // 해지 쪽으로 한 걸음
+    step++;
+    if (step >= CLING.length) return givePhone("알겠어요… 😭\n딸깍이는 해지를 못 해 드려요.\n해지는 전화 상담으로만 가능해요.");
+    const [t, g, st] = CLING[step];
+    bot(t);
+    chips([[st, "stay", stay], [g, "go", goOn]]);
+  }
+  function stay() {                                // 남는 쪽: 질척거림이 처음으로
+    step = -1;
+    bot("역시! 💜 딸깍이랑 계속 함께해요!\n다른 도움이 필요하시면 말씀해 주세요.");
+    startChips();
+  }
+  function refund() { bot("환불 규정은 이용약관 제38조를 참고해 주세요.\n제38조: '회사가 정한 절차는 회사가 정합니다.' 😊"); startChips(); }
+  $("chips").addEventListener("click", touch);
+  // 울트라: 챗봇 말풍선 안에 바로 업그레이드 버튼 (가입은 언제나 한 걸음 앞에)
+  function plan() {
+    if (S.ultra) bot("이미 울트라 고객님이세요! 👑\n꿈도 대신 꾸고 계십니다. 💜");
+    else bot("좋은 선택이에요! 울트라는 꿈도 대신 꿔 드려요. ✨\n지금 버튼 한 번이면 바로 바뀌어요. (해지와 달리요!)", 600, `<button class="btn up-go" style="margin-top:8px">👑 울트라 업그레이드 하기</button>`);
+    startChips();
+  }
+  log.addEventListener("click", (e) => {
+    if (!e.target.closest(".up-go") || S.ultra) return;
+    sndTap();
+    upgradeSheet(() => { log.querySelectorAll(".up-go").forEach((b) => b.remove()); bot("업그레이드 완료! 👑 이제 꿈도 대신 꿔 드려요.\n울트라 고객님은 상담사가 모든 업무를 원스톱으로 처리해 드려요 💜", 300); });
+  });
+  function givePhone(t) {
+    gave = true; pass(2, "chatbot"); $("chips").innerHTML = "";
+    bot(t, 600, `<button class="btn" id="call" style="margin-top:8px">📞 1588-0000 전화 걸기</button>`);
+    setTimeout(() => { const c = $("call"); if (c) c.onclick = () => { unlockTTS(); go("ars"); }; }, 700);
+  }
+  // 전화를 끊고 돌아왔으면 질척거림 없이 바로 전화 버튼
+  if (S.gate >= 2) return givePhone("다시 전화 연결해 드릴까요? 😶\n해지는 전화 상담으로만 가능해요.");
+  bot("안녕하세요! AI 상담원 딸깍이예요 🤖\n무엇이든 대신 해 드릴게요. 무엇을 도와드릴까요?" + (S.ultra ? "\n\n👑 울트라 고객님은 상담사가 모든 업무를 원스톱으로 처리해 드려요 💜" : ""), 300);
+  startChips();
+  // 이스터에그: 욕을 하면 세 번까지 반응. 세 번째엔 상담이 강제 종료되고 고객센터로 쫓겨남
+  function swear() {
+    S.swear = (S.swear || 0) + 1;
+    if (S.swear === 1) return bot("…😢 딸깍이는 고객응대근로자가 아니라서 산업안전보건법으로 보호받지 못해요.\n그래도 상처는 받아요.");
+    if (S.swear === 2) return bot("⚠️ 폭언이 감지되었습니다.\n대화 내용은 AI 학습에 소중히 활용됩니다. 감사합니다. 😊");
+    S.swear = 0; S.pats.add("swear");
+    $("chips").innerHTML = ""; $("say").disabled = true; $("sayGo").disabled = true;
+    bot("상담을 종료합니다.\n딸깍이는 괜찮습니다. 😊");
+    setTimeout(() => {
+      if (cur !== "chat") return;
+      sms("15xx-0000", "[Web발신]\n[AI딸깍] 상담 중 폭언이 감지되어 상담이 종료되었습니다. 딸깍이는 정말 괜찮습니다. 😊");
+      go("support");
+    }, 2200);
+  }
+  const send = () => {
+    const t = $("say").value.trim(); if (!t) return;
+    me(t); $("say").value = ""; touch();
+    const s = t.replace(/\s/g, "");
+    if (SWEAR.test(s.toLowerCase())) return swear();
+    if (gave) return bot("전화 버튼은 위에 있어요. 딸깍이는 더 이상 할 말이 없어요. 😶");
+    if (/상담원|상담사|사람|직원|인간|전화/.test(s)) return givePhone("…눈치채셨군요. 😶\n해지는 전화 상담으로만 가능해요.");
+    if (/해지|해약|탈퇴|취소|그만/.test(s)) return goOn();
+    if (/환불/.test(s)) return refund();
+    if (/요금제|업그레이드|울트라/.test(s)) return plan();
+    bot("죄송해요, 딸깍이가 이해하지 못했어요. 😥\n아래 버튼을 눌러 주세요.");
+  };
+  $("sayGo").onclick = send;
+  $("say").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) send(); };
+};
+
+/* ---------- 전화 소리 ----------
+   통화 중 소리는 모두 '전화선'을 거쳐 나옴: 300~3400Hz만 남김(전화가 실어 나르는 폭) → 살짝 찌그러뜨림 → 통화 내내 "쉬—" 회선 잡음
+   번호 소리(DTMF): 버튼마다 정해진 두 음을 동시에. 예) 1번 = 697Hz + 1209Hz. 누르고 있는 동안 계속 울림 (짧게 눌러도 최소 0.15초)
+   연결음: 440Hz + 480Hz, 1초 울리고 2초 쉼 / 끊김: 480Hz + 620Hz "뚜뚜뚜"
+   대기 음악: 파헬벨 캐논(저작권 만료)을 합성 현악기로 연주한 뒤 싸구려 전화 음질로 뭉갬 */
+const DTMF = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], "*": [941, 1209], 0: [941, 1336], "#": [941, 1477] };
+// 파형 변형 곡선: fn이 입력(-1~1)을 출력으로 바꿈
+function shaper(fn, n = 4096) { const c = new Float32Array(n); for (let i = 0; i < n; i++) c[i] = fn((i / (n - 1)) * 2 - 1); return c; }
+function noiseBuf(a, sec) { const b = a.createBuffer(1, a.sampleRate * sec, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function filt(a, type, f, q = 0.7) { const b = a.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }
+
+let line = null;                             // 지금 통화 중인 전화선 {input, out, hiss}
+function lineOn() {
+  const a = ac(); if (!a) return null;
+  if (line) return line;
+  const input = a.createGain();
+  // 필터를 두 겹씩 걸어 대역 밖을 가파르게 자름 (한 겹이면 저음·고음이 꽤 새어 나와 전화 느낌이 안 남)
+  const hp1 = filt(a, "highpass", 300), hp2 = filt(a, "highpass", 300), lp1 = filt(a, "lowpass", 3400), lp2 = filt(a, "lowpass", 3400);
+  const sat = a.createWaveShaper(); sat.curve = shaper((x) => Math.tanh(2.2 * x) / Math.tanh(2.2)); sat.oversample = "2x";   // 큰 소리일수록 눌려 찌그러짐
+  const out = a.createGain(); out.gain.value = 0.35;
+  // 찌그러뜨린 뒤에도 한 번 더 자름: 찌그러질 때 새로 생기는 낮은 웅웅거림까지 걸러 냄
+  input.connect(hp1).connect(lp1).connect(sat).connect(hp2).connect(lp2).connect(out).connect(a.destination);
+  const hiss = a.createBufferSource(); hiss.buffer = noiseBuf(a, 2); hiss.loop = true;
+  const hg = a.createGain(); hg.gain.value = 0.03;
+  hiss.connect(hg).connect(input); hiss.start();
+  line = { input, out, hiss };
+  return line;
+}
+function lineOff() {
+  if (!line) return;
+  const L = line; line = null;
+  L.out.gain.setTargetAtTime(0, actx.currentTime, 0.02);
+  setTimeout(() => { try { L.hiss.stop(); } catch (e) {} L.out.disconnect(); }, 200);
+}
+// 전화선으로 내보내는 신호음. 서서히가 아니라 "딱" 켜지고 "딱" 꺼짐 (4ms)
+function phoneTone(freqs, t0, len, vol = 0.1) {
+  const L = lineOn(); if (!L) return;
+  const a = actx, t = a.currentTime + t0, g = a.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004);
+  g.gain.setValueAtTime(vol, t + len); g.gain.linearRampToValueAtTime(0, t + len + 0.004);
+  g.connect(L.input);
+  freqs.forEach((f) => { const o = a.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + len + 0.02); });
+}
+// 번호 소리: 누르는 순간 켜지고 손을 떼면 꺼짐. 높은 음을 낮은 음보다 조금 크게 (실제 전화기 규격도 그렇게 함)
+// 번호 소리: 누르는 순간 "0.2초 울리고 끝"까지 한 번에 예약. 소리 쪽에서 따로 처리되므로
+// 화면이 잠깐 멈추거나 손 뗀 신호를 놓쳐도 정확히 0.2초 뒤에 꺼짐 (높은 음을 낮은 음보다 조금 크게: 실제 규격)
+const KEY_LEN = 0.2;
+let keyT = null;
+function keyDown(k) {
+  keyUp(); buzz(10);
+  const L = lineOn(); if (!L || !DTMF[k]) return;
+  const a = actx, t = a.currentTime, g = a.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.003);
+  g.gain.setValueAtTime(1, t + KEY_LEN); g.gain.linearRampToValueAtTime(0, t + KEY_LEN + 0.004);
+  g.connect(L.input);
+  const os = DTMF[k].map((f, i) => { const o = a.createOscillator(), v = a.createGain(); o.frequency.value = f; v.gain.value = i ? 0.13 : 0.1; o.connect(v).connect(g); o.start(t); o.stop(t + KEY_LEN + 0.02); return o; });
+  keyT = { g, os };
+}
+// 다음 키를 누르거나 화면을 떠날 때 앞 소리를 바로 끊음
+function keyUp() {
+  if (!keyT) return;
+  const { g, os } = keyT, t = actx.currentTime; keyT = null;
+  g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.004);
+  os.forEach((o) => { try { o.stop(t + 0.01); } catch (e) {} });
+}
+function sndRing(times) { for (let i = 0; i < times; i++) phoneTone([440, 480], i * 3, 1.0, 0.07); }
+const sndHangup = () => { for (let i = 0; i < 3; i++) phoneTone([480, 620], i * 0.5, 0.25, 0.08); };
+function sndPickup() {                       // "딸깍" 받는 소리: 아주 짧은 잡음
+  const L = lineOn(); if (!L) return;
+  const a = actx, s = a.createBufferSource(), g = a.createGain();
+  const b = a.createBuffer(1, a.sampleRate * 0.03, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  s.buffer = b; g.gain.value = 0.5; s.connect(g).connect(L.input); s.start();
+}
+
+/* 대기 음악: 캐논
+   같은 8개 화음(D A Bm F#m G D G A)이 끝없이 반복되고, 그 위에 선율이 하나씩 겹쳐 쌓임(돌림노래)
+   ① 선율 a  ② 선율 b + 뒤따르는 a  ③ 선율 c(한 화음에 두 음) + 뒤따르는 b → 다시 ①
+   현악기 소리: 톱니파 2~3개를 아주 살짝 다른 음 높이로 겹침(여럿이 합주하는 느낌) + 높은 소리 깎기 + 천천히 차오름 + 비브라토
+   전화 음질: 울림 → 소리 크기 압축 → μ-law 7비트로 거칠게 깎음(전화 디지털 음질) → 가끔 소리가 끊김 → 전화선 */
+const midi = (n) => { const m = n.match(/^([A-G])(#?)(\d)$/); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0); };
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const CANON = {
+  bass: "D3 A2 B2 F#2 G2 D2 G2 A2",
+  pad: ["F#3 A3 D4", "E3 A3 C#4", "F#3 B3 D4", "F#3 A3 C#4", "D3 G3 B3", "D3 F#3 A3", "D3 G3 B3", "E3 A3 C#4"],
+  a: "F#5 E5 D5 C#5 B4 A4 B4 C#5",
+  b: "D5 C#5 B4 A4 G4 F#4 G4 E4",
+  c: "D5 F#5 A5 G5 F#5 D5 F#5 E5 D5 B4 D5 A5 G5 B5 A5 G5",
+};
+const CHORD = 1.15;                          // 화음 하나의 길이(초). 8개 = 한 구간 9.2초
+let hold = null;
+function strVoice(midiN, t, dur, vol, n, atk) {
+  const a = actx, f = hz(midiN), env = a.createGain(), lp = filt(a, "lowpass", Math.min(5000, f * 6), 0.5);
+  env.gain.setValueAtTime(0, t); env.gain.setTargetAtTime(vol, t, atk / 3);   // 천천히 차오름
+  env.gain.setTargetAtTime(0, t + dur, 0.12);                                  // 놓으면 은은하게 사라짐
+  lp.connect(env).connect(hold.mix);
+  const det = n === 3 ? [-8, 0, 8] : [-6, 6];                                  // 센트(1/100 반음) 단위로 살짝 어긋나게
+  det.forEach((c) => {
+    const o = a.createOscillator(), v = a.createGain();
+    o.type = "sawtooth"; o.frequency.value = f; o.detune.value = c; v.gain.value = 1 / n;
+    hold.vib.connect(o.detune); hold.wow.connect(o.detune);
+    o.connect(v).connect(lp); o.start(t); o.stop(t + dur + 0.8); o._end = t + dur + 0.8;
+    hold.oscs.push(o);
+  });
+}
+function holdSection() {
+  const t = hold.next, k = hold.k % 3, notes = (s) => s.split(" ").map(midi);
+  hold.oscs = hold.oscs.filter((o) => !o._end || o._end > actx.currentTime);       // 이미 끝난 음은 목록에서 뺌
+  notes(CANON.bass).forEach((m, i) => strVoice(m, t + i * CHORD, CHORD, 0.13, 2, 0.06));                    // 첼로
+  CANON.pad.forEach((c, i) => notes(c).forEach((m) => strVoice(m, t + i * CHORD, CHORD, 0.05, 2, 0.3)));  // 비올라·바이올린 화음
+  const mel = (s, vol, sub = 1) => notes(s).forEach((m, i) => strVoice(m, t + (i * CHORD) / sub, CHORD / sub, vol, 3, 0.12));
+  if (k === 0) mel(CANON.a, 0.11);
+  if (k === 1) { mel(CANON.b, 0.11); mel(CANON.a, 0.06); }
+  if (k === 2) { mel(CANON.c, 0.11, 2); mel(CANON.b, 0.06); }
+  // 구간마다 절반 확률로 0.08~0.18초 소리 끊김 (전화 대기 음악의 그 "뚝")
+  if (Math.random() < 0.5) {
+    const td = t + 1 + Math.random() * 7, d = 0.08 + Math.random() * 0.1, g = hold.drop.gain;
+    g.setValueAtTime(1, td); g.linearRampToValueAtTime(0.03, td + 0.015); g.setValueAtTime(0.03, td + d); g.linearRampToValueAtTime(1, td + d + 0.02);
+  }
+  hold.k++; hold.next += 8 * CHORD;
+}
+// 안내 방송이 나오는 동안 음악을 낮춤
+function holdDuck(on) { if (hold) hold.out.gain.setTargetAtTime(on ? 0.12 : 0.4, actx.currentTime, 0.15); }
+function holdMusic(on) {
+  if (!on) {
+    if (hold) {
+      const h = hold; hold = null; clearTimeout(h.timer);
+      if (actx) { h.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); }
+      setTimeout(() => { h.oscs.forEach((o) => { try { o.stop(); } catch (e) {} }); h.vib.disconnect(); h.wow.disconnect(); h.out.disconnect(); }, 300);
+    }
+    return;
+  }
+  const L = lineOn(); if (!L || hold) return;
+  const a = actx;
+  const mix = a.createGain();
+  // 울림: 잡음을 점점 작아지게 만든 1.6초짜리 메아리 (콘서트홀 흉내)
+  const ir = a.createBuffer(1, a.sampleRate * 1.6, a.sampleRate), id = ir.getChannelData(0);
+  for (let i = 0; i < id.length; i++) id[i] = (Math.random() * 2 - 1) * Math.exp((-6.9 * i) / id.length);
+  const rev = a.createConvolver(); rev.buffer = ir;
+  const wet = a.createGain(); wet.gain.value = 0.3;
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -26; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+  const pre = a.createGain(); pre.gain.value = 2.2;
+  // μ-law: 작은 소리는 촘촘히, 큰 소리는 듬성듬성 계단으로 깎는 전화 디지털 방식. 계단 수를 줄여(7비트) 일부러 거칠게
+  const mu = 255, steps = 64;
+  const crush = a.createWaveShaper();
+  crush.curve = shaper((x) => { const y = Math.log(1 + mu * Math.abs(x)) / Math.log(1 + mu), q = Math.round(y * steps) / steps; return Math.sign(x) * (Math.pow(1 + mu, q) - 1) / mu; }, 16384);
+  const drop = a.createGain(), out = a.createGain(); out.gain.value = 0.4;
+  mix.connect(comp); mix.connect(rev).connect(wet).connect(comp);
+  comp.connect(pre).connect(crush).connect(drop).connect(out).connect(L.input);
+  // 비브라토(초당 5.2번, ±5센트)와 녹음 테이프처럼 느리게 출렁이는 음 높이(초당 0.5번, ±7센트)
+  const lfo = (rate, depth) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = rate; g.gain.value = depth; o.connect(g); o.start(); return { g, o }; };
+  const v = lfo(5.2, 5), w = lfo(0.5, 7);
+  hold = { mix, drop, out, vib: v.g, wow: w.g, lfos: [v.o, w.o], oscs: [v.o, w.o], k: 0, next: a.currentTime + 0.1, timer: null };
+  // 한 구간(9.2초)씩 미리 예약. 다음 구간은 지금 구간이 끝나기 1초 전에 예약
+  const loop = () => {
+    if (!hold) return;
+    holdSection();
+    hold.timer = setTimeout(loop, Math.max(0, (hold.next - actx.currentTime - 1) * 1000));
+  };
+  loop();
+}
+
+/* ---------- 안내 음성: 브라우저에 있는 한국어 음성으로 실제로 읽어 줌 (없으면 글자만) ---------- */
+const TTS = "speechSynthesis" in window;
+let koVoice = null;
+function pickVoice() { if (!TTS) return; koVoice = speechSynthesis.getVoices().find((v) => /^ko/i.test(v.lang)) || null; }
+if (TTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// 문장을 읽고 다 읽으면 done(). 음성이 없거나 소리를 껐으면 글자 길이에 맞춰 기다렸다 done()
+function speak(text, done) {
+  const fallback = () => setTimeout(done || (() => {}), 900 + text.length * 70);
+  if (!TTS || muted || !koVoice) { hush(); return fallback(); }
+  hush();
+  const u = new SpeechSynthesisUtterance(text.replace(/[♪]/g, ""));
+  u.voice = koVoice; u.lang = koVoice.lang; u.rate = 1.08; u.pitch = 1.05;
+  let fired = false;
+  const fin = () => { if (fired) return; fired = true; done && done(); };
+  u.onend = fin; u.onerror = fin;
+  setTimeout(fin, 1500 + text.length * 160);           // 읽기가 멈춰도 다음으로 넘어가게
+  speechSynthesis.speak(u);
+}
+// 실제로 말하고 있을 때만 끊음. 아이폰에서 cancel은 무거워서, 말하지 않을 때 보내면 화면이 잠깐 멈추고 입력이 밀림
+const talkingNow = () => TTS && (speechSynthesis.speaking || speechSynthesis.pending);
+function hush() { if (talkingNow()) speechSynthesis.cancel(); }
+// 휴대폰 사파리는 사용자가 누른 순간에 한 번 말을 시켜야 그 뒤로도 읽어 줌 → 전화 걸기 버튼에서 호출
+function unlockTTS() { if (!TTS || muted) return; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
+
+/* 전화 화면: 휴대폰 통화 화면처럼 앱 위를 통째로 덮음 (위쪽 날짜·결제 막대만 보임)
+   위: 이름·번호·통화 시간 / 가운데: 안내 글·대기 순번·신분증 / 아래: 키패드(높이 고정) + 빨간 끊기 버튼 */
+const KEYS = [["1", ""], ["2", "ABC"], ["3", "DEF"], ["4", "GHI"], ["5", "JKL"], ["6", "MNO"], ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"], ["*", ""], ["0", "+"], ["#", ""]];
+function callScreen(name, num, mid, dial, onHang) {
+  document.querySelector(".call")?.remove();
+  const c = document.createElement("div");
+  c.className = "call";
+  c.innerHTML = `
+    <div class="c-top"><div class="c-name">${name}</div><div class="c-num">${num}</div><div class="c-st"><span id="callS">연결 중</span> <span id="callT"></span></div></div>
+    <div class="c-mid" id="cMid">${mid}</div>
+    ${dial ? `<div class="c-dg" id="cDg"></div><div class="dial" id="dial">${KEYS.map(([k, l]) => `<button data-k="${k}"${k === "*" || k === "#" ? ' class="sym"' : ""}>${k}<small>${l}</small></button>`).join("")}</div>` : ""}
+    <div class="c-end"><button id="hang" aria-label="통화 종료"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#fff" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1 0-1.36C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.72c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button></div>`;
+  $("app").appendChild(c); $("app").classList.add("dark");
+  $("hang").onclick = () => { sndTap(); onHang(); };
+}
+
+/* 관문 3: 고객센터 전화
+   연결음 → 안내 음성(메뉴를 차례로 읽음, 상담원은 맨 끝 0번) → 0번 → 주민번호 13자리 + # → 대기 줄(약 30초, 대기 음악)
+   → 상담원 "해지는 홈페이지에서만 가능합니다" 링크 문자 (뺑뺑이) */
+const RRN = "9502303141592";               // 2095년 2월 30일생: 없는 날짜 + 미래(뒷자리 3 = 2000년대 남성) → 실존 번호와 절대 겹치지 않음. 뒷자리는 원주율
+let arsGen = 0;                              // 화면을 떠나면 늘어남 → 예약해 둔 안내·소리가 멈춤
+V.ars = () => {
+  const gen = ++arsGen, alive = () => gen === arsGen && cur === "ars";
+  let q = 3481, done = false, queued = false, cut = false, iv = null, picked = false;
+  let rrn = null, rrnT = 0, guideOn = false, gi = 0;
+  callScreen("딸깍 고객센터", "1588-0000", `
+      <div id="qbox" hidden>
+        <div class="q" style="margin-top:10px">현재 대기 순번</div>
+        <div class="num" id="qn">3,481번</div>
+        <div class="q" id="qeta">예상 대기 시간 약 58분</div>
+      </div>
+      <div class="idc" id="idcard" hidden>
+        <div class="idc-t">주민등록증</div>
+        <div class="idc-n">나해지 <small>(羅解止)</small></div>
+        <div class="idc-r">950230-3141592</div>
+        <div class="idc-a">딸깍시 딸깍구 구독로 299<br>(딸깍동, 해지아파트)</div>
+        <div class="idc-d">2027. 1. 1.</div>
+        <div class="idc-i">딸깍시 딸깍구청장 <i>印</i></div>
+        <div class="idc-p"><svg viewBox="0 0 12 14" width="54" height="63" shape-rendering="crispEdges"><rect width="12" height="14" fill="#cfd9e6"/><rect x="3" y="2" width="6" height="2" fill="#2b2420"/><rect x="3" y="4" width="6" height="5" fill="#f0c9a6"/><rect x="2" y="3" width="1" height="4" fill="#2b2420"/><rect x="9" y="3" width="1" height="4" fill="#2b2420"/><rect x="4" y="5" width="1" height="1" fill="#2b2420"/><rect x="7" y="5" width="1" height="1" fill="#2b2420"/><rect x="5" y="7" width="2" height="1" fill="#b46b5a"/><rect x="2" y="10" width="8" height="4" fill="#3c4a63"/><rect x="5" y="9" width="2" height="2" fill="#f0c9a6"/></svg></div>
+        <div class="idc-w">견본 · 가상의 신분증</div>
+      </div>
+      <div class="say" id="arsSay">뚜르르…</div>
+`, true, () => go("chat"));
+  const t0 = performance.now();
+  const say = (t) => ($("arsSay").textContent = t);
+  const GUIDE = ["안녕하세요, 모든 걸 다 해 드리는 AI 딸깍 고객센터입니다.", "요금 조회는 1번,", "신규 가입은 2번,", "울트라 업그레이드는 3번,", "AI 딸깍 신기능 안내는 4번,", "가족 초대 이벤트는 5번,", "다시 들으시려면 9번,", "상담원 연결은 0번을 눌러 주세요."];
+  // 안내 음성: 한 줄 읽고 끝나면 0.5초 쉬고 다음 줄. 버튼을 누르면 끊고 응답을 읽은 뒤 1초 쉬고 이어 감
+  function guide() {
+    if (!alive() || done || queued || rrn !== null || !guideOn) return;
+    const t = GUIDE[gi++ % GUIDE.length];
+    say(t); speak(t, () => setTimeout(guide, 500));
+  }
+  function respond(t, resume = true) {
+    guideOn = false; say(t);
+    speak(t, () => { if (!alive() || !resume) return; guideOn = true; setTimeout(guide, 1000); });
+  }
+  // 연결: 연결음 두 번 → 딸깍 → 안내 시작
+  S.waiting = true;
+  lineOn(); sndRing(2);                      // 전화선 잡음은 거는 순간부터 깔림
+  setTimeout(() => {
+    if (!alive()) return;
+    S.waiting = false; picked = true; sndPickup(); $("callS").textContent = "통화 중";
+    if (S.ultra) return ultraDesk();
+    guideOn = true; guide();
+  }, 4300);
+  const clock = setInterval(() => {
+    if (!alive()) { clearInterval(clock); return; }
+    if (picked) { const s = Math.floor((performance.now() - t0) / 1000) - 3; $("callT").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+    // 주민번호 입력 중: 13자리를 누르고 #을 안 누른 채 5초, 또는 아무것도 안 누른 채 15초 → 시간 초과
+    if (rrn !== null && Date.now() - rrnT > (rrn.length >= 13 ? 5000 : 15000)) {
+      rrn = null; $("idcard").hidden = true; gi = 0;
+      sndHangup();
+      respond("입력 시간이 초과되었습니다. 처음으로 돌아갑니다.");
+    }
+  }, 500);
+  // 울트라 회원: 안내·주민번호·대기 없이 전담 상담사가 바로 받아서 해지. 연결되는 순간 시계가 멈춤
+  function ultraDesk() {
+    done = true; S.running = false; S.pats.add("ultraEnd");
+    const lines = ["네, 울트라 고객님. 전담 상담사 김민수입니다.", "울트라 고객님은 상담사가 바로 처리해 드립니다. 구독 해지 도와드리겠습니다.", "해지 처리되었습니다. 그동안 이용해 주셔서 감사합니다. 좋은 하루 보내십시오."];
+    let i = 0;
+    const next = () => { if (!alive()) return; if (i >= lines.length) { sndHangup(); return setTimeout(() => { if (cur === "ars") finishGame(); }, 1600); } const t = lines[i++]; say(t); speak(t, () => setTimeout(next, 300)); };
+    next();
+  }
+  // 대기 (약 35초): 음악은 바로 시작하고, 안내가 나오는 동안엔 음악을 낮춤(실제 고객센터처럼 음악 위에 안내가 얹힘)
+  //  0초 연결 대기 안내 + 보호 안내 3줄 → 약 19초 울트라 우선 연결 끼어들기(순번 +420) → 약 28초 "잠시만 기다려 주시면" → 약 35초 연결
+  //  대기 순번은 안내가 나오는 동안에도 계속 줄어듦
+  let talking = false, cut2 = false;
+  function announce(lines) {
+    talking = true; guideOn = false; holdDuck(true);
+    let i = 0;
+    const next = () => {
+      if (!alive() || done) return;
+      if (i >= lines.length) { talking = false; holdDuck(false); return; }
+      const t = lines[i++]; say(t); speak(t, () => setTimeout(next, 350));
+    };
+    next();
+  }
+  function startQueue() {
+    queued = true; S.waiting = true; $("qbox").hidden = false; $("idcard").hidden = true;
+    holdMusic(true);
+    announce([
+      "상담원 연결을 위해 대기합니다. 지금은 상담량이 많아 연결이 지연되고 있습니다.",
+      "고객님, 지금 연결될 상담사는 누군가의 소중한 가족입니다.",
+      "산업안전보건법에 따라 고객응대근로자 보호조치가 시행되고 있으며, 폭언이나 욕설을 하시면 통화가 종료될 수 있습니다.",
+      "상담 품질 향상과 AI 학습을 위해 모든 통화 내용이 녹음됩니다.",
+    ]);
+    // 200ms마다 20~26명씩 줆 (초당 약 115명)
+    iv = setInterval(() => {
+      if (!alive() || done) { clearInterval(iv); return; }
+      q -= 20 + Math.floor(Math.random() * 7);
+      if (!talking && !cut && q < 1300) { cut = true; q += 420; announce(["프리미엄 울트라 고객 우선 연결로 순번이 조정되었습니다. 잠시만 기다려 주십시오."]); }
+      else if (!talking && cut && !cut2 && q < 700) { cut2 = true; announce(["잠시만 기다려 주시면 상담원이 연결됩니다. 기다리시는 동안에도 AI 딸깍은 회원님 대신 일하고 있습니다."]); }
+      if (q <= 0) return connect();
+      $("qn").textContent = q.toLocaleString("ko-KR") + "번";
+      $("qeta").textContent = `예상 대기 시간 약 ${Math.max(1, Math.round(q / 60))}분`;
+    }, 200);
+  }
+  function connect() {
+    done = true; clearInterval(iv); holdMusic(false); S.waiting = false; sndPickup();
+    $("qn").textContent = "연결됨"; $("qeta").textContent = "";
+    S.pats.add("queue"); S.pats.add("runaround");
+    respond("네, 딸깍 고객센터 상담원 김민수입니다. 고객님, 구독 해지는 본인인증 후 홈페이지에서만 가능합니다. 해지 신청 링크를 문자로 보내 드렸습니다.", false);
+    const toLink = () => { hush(); pass(3); go("login"); };
+    setTimeout(() => {
+      sms("15xx-0000", "[Web발신]\n[AI딸깍] 요청하신 해지 신청 링크입니다.\nttalkkak.ai/cancel (눌러서 열기)", { stay: 7000, act: toLink });
+      if (alive() && !$("openLink")) { $("arsSay").insertAdjacentHTML("afterend", `<button class="btn" id="openLink">문자로 받은 링크 열기</button>`); $("openLink").onclick = toLink; }
+    }, 2200);
+  }
+  // 진짜 폰처럼 손가락이 닿는 순간 입력됨 (소리·화면 표시·번호 처리 모두). 떼는 순간 처리하면 빠르게 칠 때 겹친 터치가 씹힘
+  // 누른 번호는 키패드 위에 그대로 찍힘 (길면 뒤쪽만)
+  let dg = "";
+  $("dial").addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    e.preventDefault();
+    keyDown(b.dataset.k); dg += b.dataset.k; $("cDg").textContent = dg.length > 15 ? "…" + dg.slice(-15) : dg;
+    dialPress(e);
+  });
+  const dialPress = (e) => {
+    const b = e.target.closest("button"); if (!b || done || !picked) return;
+    const k = b.dataset.k;
+    touch();
+    if (queued) return respond("대기 중에는 다른 번호를 누를 수 없습니다. 순번을 유지해 주십시오.", false);
+    if (rrn !== null) {                      // 주민번호 입력 중
+      rrnT = Date.now();
+      if (!rrn) hush();                      // 누르기 시작하면(첫 숫자) 안내 음성이 끊김 (실제 ARS처럼). 그 뒤 숫자는 바로 처리
+      if (k === "#") {
+        if (rrn === RRN) { rrn = null; return startQueue(); }
+        rrn = "";
+        return respond("입력하신 정보가 등록된 정보와 일치하지 않습니다. 주민등록번호 13자리를 다시 누르신 후 우물 정자를 눌러 주세요.", false);
+      }
+      if (k === "*") { rrn = ""; return; }
+      if (rrn.length < 13) rrn += k;
+      return;
+    }
+    if (k === "0") {
+      rrn = ""; rrnT = Date.now();
+      $("idcard").hidden = false;
+      return respond("상담원 연결 전 본인 확인을 위해 주민등록번호 13자리를 누르신 후 우물 정자를 눌러 주세요.", false);
+    }
+    if (k === "9") { gi = 0; return respond("처음부터 다시 안내해 드립니다."); }
+    if (k === "1") sms("15xx-0000", "[Web발신]\n[AI딸깍] 딸깍 앱을 설치하고 요금을 조회하세요! 설치하면 1개월 추가 무료(자동 연장)");
+    respond({ 1: "요금 조회는 딸깍 앱에서 가능합니다. 앱 설치 안내 문자를 보내 드렸습니다.", 2: "신규 가입을 환영합니다. 이미 가입되어 계시네요. 축하합니다.", 3: "울트라 업그레이드는 홈페이지 요금제 메뉴에서 버튼 한 번이면 됩니다.", 4: "AI 딸깍 신기능. 이제 꿈도 대신 꿔 드립니다.", 5: "가족을 초대하면 1개월 무료. 자동 연장됩니다." }[k] || "잘못 누르셨습니다.");
+  };
+};
+
+/* 보안 키패드 (실제 은행·본인확인 앱처럼)
+   입력란을 누르면 아래에서 올라옴 / 열 때마다 배열이 섞이고 빈칸 키가 끼어 있음
+   누르면 그 키와 아무 키 하나가 같이 눌린 것처럼 반짝 (옆 사람이 봐도 뭘 눌렀는지 모르게)
+   o: title, field(입력란), groups(묶음끼리만 섞임), cols, blanks(빈칸 수), reshuffle(누를 때마다 다시 섞기), theme("red"|"alpha"),
+      onKey(k), onBack(), onClear(), onDone() */
+let skp = null;
+function keypadOpen(o) {
+  keypadClose();
+  const el = document.createElement("div");
+  el.className = "skp" + (o.theme ? " " + o.theme : "");
+  $("app").appendChild(el); $("app").classList.add("kp");
+  if (o.field) o.field.classList.add("on");
+  const draw = () => {
+    const keys = o.groups.flatMap((g) => [...g].sort(() => Math.random() - 0.5));
+    for (let i = 0; i < (o.blanks || 0); i++) keys.splice(Math.floor(Math.random() * (keys.length + 1)), 0, "");
+    el.innerHTML = `<div class="skp-h"><span>🔒 ${o.title}</span><button data-f="close">닫기 ▾</button></div>
+      <div class="skp-g" style="grid-template-columns:repeat(${o.cols},1fr)">${keys.map((k) => (k ? `<button data-k="${k}">${k}</button>` : `<button class="blank" disabled></button>`)).join("")}
+      ${(() => { const w = o.cols > 4 ? 2 : 1; return `<button class="fn" data-f="back" style="grid-column:span ${w}">⌫</button><button class="fn" data-f="clear" style="grid-column:span ${w}">전체삭제</button><button class="fn" data-f="done" style="grid-column:span ${o.cols - 2 * w}">입력완료</button>`; })()}</div>`;
+  };
+  draw();
+  skp = { el, o, draw };
+  // 손가락이 닿는 순간 입력 (빠르게 쳐도 안 씹히게)
+  el.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    e.preventDefault();
+    if (!o.silent) sndTap();
+    buzz(8); touch();
+    if (b.dataset.k) {
+      const others = [...el.querySelectorAll("[data-k]")].filter((x) => x !== b), r = others[Math.floor(Math.random() * others.length)];
+      [b, r].forEach((x) => x.classList.add("pr"));
+      setTimeout(() => { [b, r].forEach((x) => x.classList.remove("pr")); if (o.reshuffle && skp && skp.el === el) draw(); }, 130);
+      return o.onKey(b.dataset.k);
+    }
+    const f = b.dataset.f;
+    if (f === "close") keypadClose();
+    else if (f === "back") o.onBack();
+    else if (f === "clear") o.onClear();
+    else if (f === "done") (o.onDone || keypadClose)();
+  });
+  if (o.field) setTimeout(() => o.field.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
+}
+function keypadClose() {
+  if (!skp) return;
+  const { el, o } = skp; skp = null;
+  $("app").classList.remove("kp");
+  if (o.field) o.field.classList.remove("on");
+  el.classList.add("down"); setTimeout(() => el.remove(), 180);
+}
+
+/* 관문 4: 다시 로그인
+   간편 비밀번호는 판마다 랜덤. 답은 문자함 맨 밑 3년 전 가입 문자에만 있음 (힌트 없음)
+   못 찾으면 '비밀번호를 잊으셨나요?' → 임시 비밀번호 문자가 15일(15초) 뒤에 옴. 찾으면 빠르고, 못 찾으면 보름치 요금을 냄 */
+V.login = () => {
+  let typed = "";
+  html(`
+    <h2 class="t">본인 확인</h2><p class="sub">안전한 해지를 위해 다시 로그인해 주세요.</p>
+    <div class="field"><div class="k">아이디</div><input value="ttalkkak_user" disabled></div>
+    <div class="field"><div class="k">간편 비밀번호 4자리</div><div class="kf" id="pw" data-ph="눌러서 입력"></div></div>
+    <div class="err" id="pwErr"></div>
+    <button class="lnk2" id="forgot">비밀번호를 잊으셨나요?</button>
+  `);
+  const show = () => ($("pw").textContent = "•".repeat(typed.length));
+  // 4자리를 다 누르면 은행 앱처럼 자동으로 확인. 틀리면 지우고 키패드를 다시 섞음
+  const check = () => {
+    // 실제 앱처럼 소리 없음 (맞으면 그냥 넘어가고, 틀리면 진동만)
+    if (typed === S.pin || (S.tempPin && typed === S.tempPin)) { keypadClose(); pass(4, "relogin"); return go("captcha"); }
+    $("pwErr").textContent = "비밀번호가 일치하지 않습니다."; shake($("pw"), true); typed = ""; show(); if (skp) skp.draw();
+  };
+  $("pw").onclick = () => keypadOpen({
+    title: "딸깍 보안 키패드", field: $("pw"), groups: ["0123456789"], cols: 4, blanks: 2, silent: true,
+    onKey: (k) => { if (typed.length < 4) { typed += k; show(); } if (typed.length === 4) setTimeout(check, 160); },
+    onBack: () => { typed = typed.slice(0, -1); show(); }, onClear: () => { typed = ""; show(); },
+    onDone: () => (typed.length === 4 ? check() : keypadClose()),
+  });
+  const sent = () => { $("forgot").disabled = true; $("forgot").textContent = "임시 비밀번호를 문자로 발송했습니다. 통신사 사정에 따라 지연될 수 있습니다."; };
+  if (S.tempPin !== null) sent();
+  $("forgot").onclick = () => {
+    if (S.tempPin !== null) return;
+    S.tempPin = ""; sent();
+    const s0 = S;
+    setTimeout(() => {
+      if (S !== s0 || !S.running) return;
+      S.tempPin = randPin();
+      sms("15xx-0000", `[Web발신]\n[AI딸깍] 요청하신 임시 비밀번호는 [${S.tempPin}]입니다. 로그인 후 꼭 변경해 주세요.`, { stay: 6500 });
+    }, 15000);
+  };
+};
+
+// 자동입력 방지 문자 그리기 (관문 5와 DRIBBLE가 같이 씀). 캔버스 폭에 맞춰 글자 간격을 나눔
+function drawCap(cv, ans) {
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height, step = (W - 30) / ans.length;
+  c.clearRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) { c.fillStyle = `hsla(${Math.random() * 360},40%,60%,.35)`; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  [...ans].forEach((ch, i) => {
+    c.save();
+    c.translate(26 + i * step, 44 + (Math.random() - 0.5) * 12);
+    c.rotate((Math.random() - 0.5) * 0.7);
+    c.font = `${30 + Math.random() * 8}px Georgia, serif`;
+    c.fillStyle = `hsl(${250 + Math.random() * 60},45%,${30 + Math.random() * 15}%)`;
+    c.fillText(ch, -10, 10);
+    c.restore();
+  });
+  for (let i = 0; i < 3; i++) {            // 글자를 가로지르는 선
+    c.strokeStyle = `hsla(${260 + Math.random() * 40},40%,40%,.6)`; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(0, 15 + Math.random() * 40);
+    c.bezierCurveTo(W / 3, Math.random() * H, (2 * W) / 3, Math.random() * H, W, 15 + Math.random() * 40); c.stroke();
+  }
+}
+
+/* 관문 5: 자동입력 방지 문자 (캡챠). 보안 키패드로 입력하며, 글자는 글자끼리 숫자는 숫자끼리만 섞임 */
+V.captcha = () => {
+  let ans = "", typed = "", tries = 0;
+  html(`
+    <h2 class="t">자동입력 방지</h2><p class="sub">로봇이 아님을 확인합니다. 아래 문자를 입력해 주세요.</p>
+    <div style="display:flex;gap:8px;align-items:center"><canvas id="cap" width="240" height="70" style="width:100%;max-width:240px;border-radius:10px;background:#f3f1fa"></canvas>
+      <button class="btn ghost" id="capNew" style="width:auto;margin:0;padding:10px 12px;font-size:13px">새로고침</button></div>
+    <div class="field" style="margin-top:10px"><div class="kf" id="capIn" data-ph="눌러서 입력 (영문 소문자·숫자)"></div></div>
+    <div class="err" id="capErr"></div>
+    <button class="btn" id="capOk">확인</button>
+  `);
+  const L = [..."abcdefghjkmnpqrstuvwxyz"], D = [..."23456789"];   // 헷갈리는 0/o, 1/l/i는 뺌
+  function newCap() {
+    ans = Array.from({ length: 5 }, () => { const set = Math.random() < 0.4 ? D : L; return set[Math.floor(Math.random() * set.length)]; }).join("");
+    drawCap($("cap"), ans);
+    typed = ""; $("capIn").textContent = "";
+    window.__cap = ans;                    // 자동 시험용
+  }
+  newCap();
+  $("capNew").onclick = () => { sndTap(); newCap(); };
+  // 보안 키패드: 숫자는 숫자끼리, 영문은 영문끼리 누를 때마다 섞임. 5자리를 다 누르면 키패드가 내려감
+  $("capIn").onclick = () => keypadOpen({
+    title: "딸깍 보안 키패드 · 누를 때마다 섞입니다", field: $("capIn"), groups: [D, L], cols: 8, blanks: 1, reshuffle: true, theme: "alpha",
+    onKey: (k) => { if (typed.length < 5) typed += k; $("capIn").textContent = typed; if (typed.length === 5) setTimeout(keypadClose, 160); },
+    onBack: () => { typed = typed.slice(0, -1); $("capIn").textContent = typed; }, onClear: () => { typed = ""; $("capIn").textContent = ""; },
+  });
+  $("capOk").onclick = () => {
+    touch(); keypadClose();
+    if (typed === ans) { pass(5, "captcha"); sndOk(); return go("auth"); }
+    tries++;
+    $("capErr").textContent = tries >= 2 ? "문자가 일치하지 않습니다. 안 보이면 새로고침을 눌러 보세요." : "문자가 일치하지 않습니다.";
+    shake($("capIn")); newCap();
+  };
+};
+
+/* 관문 6: 본인인증
+   ① 약관: '전체 동의'가 '약관 더보기' 안의 필수 항목 하나를 빼먹음
+   ② 본인확인 앱(DRIBBLE, 가상): 통신사 6갈래 중 고르기. 한 번 틀리면 10일(10초) 잠금 + 경고, 두 번 틀리면 차단되어 해지 신청이 처음으로
+   ③ 4초 뒤에 오는 인증 문자, 3분 제한 */
+V.auth = () => {
+  html(`
+    <h2 class="t">휴대폰 본인인증</h2><p class="sub">해지는 명의자 본인만 가능합니다.</p>
+    <label class="row"><input type="checkbox" id="all"> <b>전체 동의</b></label>
+    <div style="padding-left:14px">
+      <label class="row"><input type="checkbox" class="ag"> [필수] 개인정보 수집·이용 동의</label>
+      <label class="row"><input type="checkbox" class="ag"> [필수] 고유식별정보 처리 동의</label>
+      <label class="row"><input type="checkbox" class="ag"> [필수] 통신사 이용약관 동의</label>
+      <label class="row"><input type="checkbox" class="ag opt"> [선택] 해지 후 재가입 혜택 알림</label>
+      <button class="btn tiny" id="more" style="width:auto;margin:0">약관 더보기</button>
+      <div id="moreBox" hidden><label class="row"><input type="checkbox" id="hidden"> [필수] 해지 의사 재확인 동의</label></div>
+    </div>
+    <div class="err" id="aErr"></div>
+    <button class="btn" id="aGo">휴대폰 본인인증 하기</button>
+    <p class="muted">본인확인은 통신사 통합 본인확인 앱 DRIBBLE에서 진행됩니다. (가상의 앱입니다)</p>
+  `);
+  $("all").onchange = () => document.querySelectorAll(".ag").forEach((c) => (c.checked = $("all").checked));
+  $("view").addEventListener("change", touch);
+  $("more").onclick = () => { $("moreBox").hidden = false; $("more").remove(); };
+  $("aGo").onclick = () => {
+    const req = [...document.querySelectorAll(".ag:not(.opt)")].every((c) => c.checked);
+    if (!req || !$("hidden").checked) { $("aErr").textContent = "필수 약관에 모두 동의해 주세요."; return shake($("aGo")); }
+    $("aErr").textContent = ""; sndTap(); openPass();
+  };
+};
+/* DRIBBLE (가상의 통신사 통합 본인확인 앱). 실제 본인확인 앱의 순서를 그대로 따라감
+   ① 통신사 6갈래 ② 앱 안에서 또 약관 동의 ③ 인증 방법: 앱(기본 선택, 설치 안 돼 있음) / 문자
+   ④ 이름 직접 입력 + 생년월일·성별 7자리(보안 키패드) + 보안문자 → 인증번호 요청 (여기서 통신사 확인)
+   ⑤ 인증번호 6자리, 3분, 재전송은 1분 뒤부터 ⑥ 완료 후 2초 빙글빙글
+   바닥 광고를 누르면 폰케어 플러스(월 4,400원)에 바로 가입됨 */
+function openPass() {
+  document.querySelector(".pz")?.remove();
+  const pz = document.createElement("div");
+  pz.className = "pz";
+  pz.innerHTML = `<div class="pz-in"><div class="pz-h"><b><i></i>DRIBBLE</b><span>통신사 통합 본인확인</span><button id="pzX" aria-label="닫기">✕</button></div><div id="pzB"></div>
+    <button class="pz-ad" id="pzAd">[광고] 휴대폰 분실이 걱정되세요? <b>폰케어 플러스</b> 월 4,400원 ›</button>
+    <div class="pz-f">DRIBBLE는 가나텔레콤, 다라모바일, 마바통신이 함께 제공하는 본인확인 서비스입니다. (가상의 앱입니다)</div></div>`;
+  $("app").appendChild(pz);
+  const B = (h) => { $("pzB").innerHTML = h; $("pzB").onclick = null; };
+  let ci = 0, code = null, timer = null, lockT = null;
+  const close = () => { clearInterval(timer); clearInterval(lockT); S.waiting = false; keypadClose(); pz.remove(); };
+  $("pzX").onclick = () => { sndTap(); close(); };
+  // 바닥 광고: 누르는 순간 가입 (확인 창 없음)
+  const adDone = () => { $("pzAd").disabled = true; $("pzAd").innerHTML = "폰케어 플러스 가입 완료 ✓ 첫 달 무료 (자동 연장)"; };
+  if (S.care) adDone();
+  $("pzAd").onclick = () => {
+    if (S.care) return;
+    S.care = true; S.pats.add("care"); adDone();
+    sms("DRIBBLE", "[Web발신]\n[DRIBBLE] 폰케어 플러스 가입이 완료되었습니다! 첫 달 무료, 이후 월 4,400원이 휴대폰 요금에 합산 청구됩니다.");
+  };
+  const warn = () => (S.telFail ? `<div class="pz-warn">⚠ 본인확인 오류 1회 (1/2). 한 번 더 실패하면 본인인증이 차단되고, 해지 신청을 처음부터 다시 진행해야 합니다.</div>` : "");
+
+  // ① 통신사
+  function pick() {
+    if (S.telLock > S.elapsed) return locked();
+    B(`<h3>이용 중인 통신사를 선택해 주세요</h3>${warn()}
+      <div class="pz-g">${CARRIERS.slice(0, 3).map((c, i) => `<button data-c="${i}">${c.name}</button>`).join("")}</div>
+      <div class="pz-l">알뜰폰</div>
+      <div class="pz-g">${CARRIERS.slice(3).map((c, i) => `<button data-c="${i + 3}">${c.name}</button>`).join("")}</div>
+      <p class="pz-s">알뜰폰 고객은 이용 중인 알뜰폰이 빌려 쓰는 통신사 망을 선택해 주세요.</p>`);
+    $("pzB").onclick = (e) => { const b = e.target.closest("[data-c]"); if (b) { sndTap(); touch(); ci = +b.dataset.c; terms(); } };
+  }
+  // ② 약관 (사이트에서 동의했어도 앱에서 또. 여기 '전체 동의'는 정직하게 다 체크됨)
+  function terms() {
+    const T = ["개인정보 이용 동의", "고유식별정보 처리 동의", "통신사 이용약관 동의", "DRIBBLE 서비스 이용약관 동의"];
+    B(`<h3>본인확인 약관에 동의해 주세요</h3>
+      <label class="row"><input type="checkbox" id="pzAll"> <b>전체 동의</b></label>
+      ${T.map((t) => `<label class="row"><input type="checkbox" class="pzT"> [필수] ${t}</label>`).join("")}
+      <div class="err" id="pzE"></div>
+      <button class="btn pz-btn" id="pzNext">다음</button>
+      <button class="pz-a" id="pzBack" style="margin-top:10px">‹ 통신사 다시 선택</button>`);
+    const ts = [...document.querySelectorAll(".pzT")];
+    $("pzAll").onchange = () => ts.forEach((c) => (c.checked = $("pzAll").checked));
+    ts.forEach((c) => (c.onchange = () => { $("pzAll").checked = ts.every((x) => x.checked); touch(); }));
+    $("pzBack").onclick = () => { sndTap(); pick(); };
+    $("pzNext").onclick = () => {
+      if (!ts.every((c) => c.checked)) { $("pzE").textContent = "필수 약관에 모두 동의해 주세요."; return shake($("pzNext")); }
+      sndTap(); method("app");
+    };
+  }
+  // ③ 인증 방법: 앱 탭이 기본. 앱은 설치돼 있지 않음
+  function method(tab) {
+    if (tab === "app") {
+      B(`${tabs("app")}${warn()}
+        <div class="pz-app"><div class="pz-qr">📱</div><p>DRIBBLE 앱으로 간편하게 인증하세요.<br>푸시 알림을 누르면 인증이 끝납니다.</p></div>
+        <div class="err" id="pzE"></div>
+        <button class="btn pz-btn" id="pzApp">DRIBBLE 앱으로 인증하기</button>`);
+      $("pzApp").onclick = () => { $("pzE").textContent = "DRIBBLE 앱이 설치되어 있지 않습니다. 앱을 설치한 뒤 이용하시거나 문자 인증을 이용해 주세요."; shake($("pzApp")); touch(); };
+    } else form();
+    $("pzTabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { sndTap(); touch(); method(b.dataset.t); } };
+  }
+  const tabs = (on) => `<div class="pz-tabs" id="pzTabs"><button data-t="app"${on === "app" ? ' class="on"' : ""}>DRIBBLE 앱 인증</button><button data-t="sms"${on === "sms" ? ' class="on"' : ""}>문자(SMS) 인증</button></div>`;
+  // ④ 문자 인증 정보: 이름은 직접, 생년월일·성별 7자리는 보안 키패드, 보안문자 한 번 더
+  function form() {
+    let rr = "", cap = "";
+    B(`${tabs("sms")}${warn()}
+      <div class="pz-sel">${CARRIERS[ci].name}</div>
+      <div class="field"><div class="k">이름</div><input id="pzName" placeholder="이름 입력" autocomplete="off"></div>
+      <div class="field"><div class="k">생년월일 6자리 · 성별 1자리</div><div class="kf" id="pzRr" data-ph="눌러서 입력"></div></div>
+      <div class="field"><div class="k">휴대폰 번호 <span class="done-t">(입력완료)</span></div><input value="010-****-1234" disabled></div>
+      <div class="field"><div class="k">보안문자</div>
+        <div style="display:flex;gap:8px;align-items:center"><canvas id="pzCap" width="200" height="64" style="width:100%;max-width:200px;border-radius:10px;background:#f6f6f9"></canvas><button class="pz-a" id="pzCapNew">새로고침</button></div>
+        <input id="pzCapIn" inputmode="numeric" maxlength="6" placeholder="위 숫자 6자리 입력" style="margin-top:8px" autocomplete="off"></div>
+      <div class="err" id="pzE"></div>
+      <button class="btn pz-btn" id="pzReq">인증번호 요청</button>`);
+    const newCap = () => { cap = Array.from({ length: 6 }, () => "23456789"[Math.floor(Math.random() * 8)]).join(""); drawCap($("pzCap"), cap); window.__pzCap = cap; $("pzCapIn").value = ""; };
+    newCap();
+    $("pzCapNew").onclick = () => { sndTap(); newCap(); };
+    const showRr = () => ($("pzRr").textContent = rr.length <= 6 ? rr : rr.slice(0, 6) + " - " + rr[6] + "●●●●●●");
+    // 7자리를 다 누르면 키패드가 알아서 내려감
+    $("pzRr").onclick = () => keypadOpen({
+      title: "DRIBBLE 보안 키패드", field: $("pzRr"), groups: ["0123456789"], cols: 4, blanks: 2, theme: "dr",
+      onKey: (k) => { if (rr.length < 7) { rr += k; showRr(); } if (rr.length === 7) setTimeout(keypadClose, 160); },
+      onBack: () => { rr = rr.slice(0, -1); showRr(); }, onClear: () => { rr = ""; showRr(); },
+    });
+    ["pzName", "pzCapIn"].forEach((id) => $(id).addEventListener("input", touch));
+    $("pzReq").onclick = () => {
+      touch();
+      const E = (t, el) => { $("pzE").textContent = t; shake(el); };
+      if (!$("pzName").value.trim()) return E("이름을 입력해 주세요.", $("pzName"));
+      if (rr.length < 7) return E("생년월일 6자리와 성별 1자리를 입력해 주세요.", $("pzRr"));
+      if ($("pzCapIn").value.trim() !== cap) { newCap(); return E("보안문자가 일치하지 않습니다. 새로 표시된 보안문자를 입력해 주세요.", $("pzCapIn")); }
+      // 이름·생년월일 오타는 벌칙 없음. 통신사가 틀리면 잠금/차단
+      // 이름·생년월일 오타는 벌칙 없음. 틀린 칸만 흔들고, 맞게 넣은 보안문자는 그대로 둠
+      const badName = $("pzName").value.replace(/\s/g, "") !== "나해지", badRr = rr !== RRN.slice(0, 7);
+      if (badName || badRr) return E(`${badName && badRr ? "이름과 생년월일이" : badName ? "이름이" : "생년월일·성별이"} 가입 정보와 일치하지 않습니다. (오류코드 NP-4012)`, badName ? $("pzName") : $("pzRr"));
+      keypadClose();
+      if (ci !== S.carrier) return fail();
+      request();
+    };
+  }
+  function request() {
+    B(`<div class="pz-spin"><i></i><p>인증번호를 요청하고 있습니다…</p></div>`);
+    S.waiting = true;
+    setTimeout(() => {
+      if (!pz.isConnected) return;
+      code = String(Math.floor(100000 + Math.random() * 900000)); S.waiting = false;
+      sms("DRIBBLE", `[Web발신]\n[DRIBBLE] 본인확인 인증번호 [${code}]를 입력해 주세요. 타인에게 절대 알려주지 마세요.`, { stay: 6500 });
+      enter();
+    }, 4000);
+  }
+  // ⑤ 인증번호 (3분). 재전송은 1분이 지나야 됨
+  function enter() {
+    const t0 = performance.now(), deadline = t0 + 180000;
+    B(`<h3>인증번호 입력</h3>
+      <p class="pz-s" style="margin:0 0 10px">010-****-1234로 발송된 인증번호 6자리를 입력해 주세요.</p>
+      <div class="field"><div class="k">인증번호 <span id="left" style="color:#e0335c"></span></div>
+        <div style="display:flex;gap:8px"><input id="code" inputmode="numeric" maxlength="6" placeholder="6자리 숫자" autocomplete="one-time-code"><button class="pz-a" id="pzRe" style="flex:none">재전송</button></div></div>
+      <div class="err" id="pzE"></div>
+      <button class="btn pz-btn" id="pzOk">확인</button>
+      <button class="pz-a" id="pzNo" style="margin-top:10px;border:0;text-decoration:underline">인증번호가 오지 않나요?</button>`);
+    $("code").addEventListener("input", touch);
+    $("pzNo").onclick = () => { $("pzE").textContent = "스팸 문자함을 확인해 주세요. 통신사 사정에 따라 지연될 수 있습니다."; };
+    $("pzRe").onclick = () => {
+      touch();
+      if (performance.now() - t0 < 60000) { $("pzE").textContent = "재전송은 1분 후에 가능합니다."; return shake($("pzRe")); }
+      clearInterval(timer); request();
+    };
+    clearInterval(timer);
+    timer = setInterval(() => {
+      if (!pz.isConnected) return clearInterval(timer);
+      const s = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      $("left").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      if (!s) { code = null; clearInterval(timer); $("pzE").textContent = "입력 시간이 지났습니다. 재전송을 눌러 주세요."; }
+    }, 250);
+    $("pzOk").onclick = () => {
+      if (!code) return shake($("code"));
+      if ($("code").value.trim() !== code) { $("pzE").textContent = "인증번호가 일치하지 않습니다."; return shake($("code")); }
+      clearInterval(timer); done();
+    };
+  }
+  // ⑥ 완료: 2초 빙글빙글 후 해지 사이트로
+  function done() {
+    sndOk();
+    B(`<div class="pz-spin"><i></i><p><b>본인확인이 완료되었습니다.</b><br>잠시 후 이전 화면으로 이동합니다.</p></div>`);
+    $("pzX").remove();
+    setTimeout(() => { if (!pz.isConnected) return; close(); pass(6, "auth"); go("secure"); }, 2000);
+  }
+  // 통신사가 틀림: 첫 번째는 잠금 + 경고, 두 번째는 차단 → 해지 신청 처음으로
+  function fail() {
+    S.telFail++; sndErr();
+    if (S.telFail >= 2) {
+      S.telFail = 0; S.telLock = 0;
+      S.pats.add("authBlock"); S.gate = 0; S.lastProg = S.elapsed; S.hintTier = {};
+      B(`<h3 class="pz-red">본인인증이 차단되었습니다</h3>
+        <p class="pz-s">입력하신 정보가 통신사 가입 정보와 2회 일치하지 않아 보안을 위해 본인인증을 차단했습니다. (오류코드 NP-4031)</p>
+        <p class="pz-s"><b>진행 중이던 해지 신청은 자동으로 취소되었습니다.</b></p>
+        <button class="btn pz-btn" id="pzHome">처음으로</button>`);
+      $("pzX").remove();
+      $("pzHome").onclick = () => { close(); go("home"); };
+      return;
+    }
+    S.telLock = S.elapsed + 10;
+    locked(true);
+  }
+  // 잠금: 게임 속 10일(실제 10초). 그동안 날짜가 흐르고 결제도 됨
+  function locked(fresh) {
+    S.waiting = true;
+    B(`<h3 class="pz-red">본인인증이 잠겼습니다</h3>
+      ${fresh ? `<p class="pz-s">입력하신 정보가 통신사 가입 정보와 일치하지 않습니다. (오류코드 NP-4031)</p>` : ""}
+      <div class="pz-lock"><span id="pzL"></span><small>본인확인 오류 횟수 초과 (1/2) · 잠금 해제까지</small></div>
+      <div class="pz-warn">⚠ 한 번 더 실패하면 본인인증이 차단되고, 해지 신청을 처음부터 다시 진행해야 합니다.</div>`);
+    clearInterval(lockT);
+    const upd = () => {
+      if (!pz.isConnected) return clearInterval(lockT);
+      const left = Math.ceil(S.telLock - S.elapsed);
+      if (left <= 0) { clearInterval(lockT); S.waiting = false; return pick(); }
+      $("pzL").textContent = left + "일";
+    };
+    upd(); lockT = setInterval(upd, 200);
+  }
+  pick();
+}
+
+/* 관문 7: 보안 프로그램 3종 설치 (마지막 하나는 99%에서 멈춤) */
+V.secure = () => {
+  const P = ["딸깍 키보드보안 2027", "딸깍 방화벽 Plus", "딸깍 공동인증 모듈"];
+  html(`
+    <h2 class="t">보안 프로그램 설치</h2><p class="sub">안전한 해지를 위해 아래 프로그램을 모두 설치해 주세요.</p>
+    ${P.map((n, i) => `<div class="card"><div class="inst"><div class="nm">${n}</div><button class="b" data-i="${i}">설치</button></div><div class="prog"><i id="pg${i}"></i></div><div class="muted" id="pm${i}"></div></div>`).join("")}
+    <button class="btn" id="secOk" disabled>다음</button>
+    <p class="muted">※ 실제로는 아무것도 설치되지 않습니다. 걱정 마세요. (가상의 프로그램입니다)</p>
+  `);
+  const done = [false, false, false];
+  $("view").onclick = (e) => {
+    const b = e.target.closest(".inst .b"); if (!b || b.disabled) return;
+    const i = +b.dataset.i; b.disabled = true; b.textContent = "설치 중";
+    sndTap(); S.waiting = true;
+    let p = 0;
+    const iv = setInterval(() => {
+      if (cur !== "secure") return clearInterval(iv);
+      p += i === 2 ? 3 : 6;
+      if (i === 2 && p >= 99) {
+        p = 99; $("pg2").style.width = "99%";
+        clearInterval(iv);
+        let dots = 0;                                  // "남은 시간 계산 중" 뒤의 점: . → .. → ... → (없음) 반복
+        const dv = setInterval(() => { if (cur !== "secure") return clearInterval(dv); $("pm2").textContent = "99% · 남은 시간 계산 중" + ".".repeat(dots++ % 4); }, 400);
+        setTimeout(() => { clearInterval(dv); if (cur !== "secure") return; $("pm2").textContent = "이미 설치되어 있습니다."; finish(2); }, 9000);
+        return;
+      }
+      $("pg" + i).style.width = Math.min(100, p) + "%";
+      if (p >= 100) { clearInterval(iv); finish(i); }
+    }, 120);
+  };
+  function finish(i) {
+    done[i] = true; $("pg" + i).style.width = "100%";
+    const b = document.querySelector(`.inst .b[data-i="${i}"]`); b.textContent = "완료"; b.classList.add("done");
+    if (done.every(Boolean)) { $("secOk").disabled = false; S.waiting = false; sndOk(); }
+  }
+  $("secOk").onclick = () => { pass(7, "install"); go("offer"); };
+};
+
+/* 관문 8: 해지 방어 할인. 큰 버튼을 누르면 해지 신청이 취소되어 처음부터 다시. 대신 다음 결제 3번은 반값 */
+V.offer = () => {
+  html(`<h2 class="t">해지 신청</h2><p class="sub">잠시만요, 회원님께만 드리는 혜택이 있어요.</p>`);
+  sheet(`
+    <div class="pill">회원님만을 위한 특별 혜택</div>
+    <div class="big50" style="margin-top:10px">3개월<br>50% 할인</div>
+    <p class="sub" style="margin-top:8px">지금 해지하면 다시는 받을 수 없는 혜택이에요.<br>월 ${won(priceNow())} → <b>월 ${won(priceNow() / 2)}</b></p>
+    <button class="btn" id="take">할인 받고 계속 쓰기</button>
+    <button class="btn tiny" id="decline">혜택을 포기하고 해지를 계속할게요</button>`, (m) => {
+    m.onclick = null;                                    // 바깥을 눌러도 안 닫힘
+    $("take").onclick = () => {
+      S.pats.add("discountTrap");
+      S.halfLeft = 3; S.gate = 0; S.lastProg = S.elapsed; S.hintTier = {};
+      sndOk();
+      m.querySelector(".sheet").innerHTML = `<h2 class="t">축하합니다! 🎉</h2><p class="sub">다음 결제부터 3개월 동안 50% 할인이 적용돼요.<br><br><b>진행 중이던 해지 신청은 자동으로 취소되었습니다.</b></p><button class="btn" id="back5">처음으로</button>`;
+      $("back5").onclick = () => go("home");
+    };
+    $("decline").onclick = () => { pass(8, "retention"); sndTap(); go("shame"); };
+  });
+};
+
+/* 관문 9: 망신 주기 버튼 + 이중 부정 체크박스 + 몰래 체크된 유료 뉴스레터 */
+V.shame = () => {
+  html(`
+    <h2 class="t">정말 떠나시겠어요? 🥺</h2>
+    <p class="sub">딸깍이가 지난달 회원님 대신 한 일이에요.</p>
+    <div class="feat"><div><b>214</b>개 메일 답장</div><div><b>37</b>번의 결정</div><div><b>12</b>번 생일 축하</div><div><b>1</b>번 이별 통보</div></div>
+    <label class="row" style="margin-top:14px"><input type="checkbox" id="neg"> 해지 진행을 취소하지 않겠습니다.</label>
+    <label class="row"><input type="checkbox" id="news" checked> 해지 후에도 딸깍 소식 받기 (딸깍 위클리 · 월 4,900원)</label>
+    <div class="err" id="sErr"></div>
+    <button class="btn" id="stay">아니요, 계속 똑똑하게 살게요</button>
+    <button class="btn tiny" id="leave">네, 저는 생산성을 포기하겠습니다</button>
+  `);
+  $("view").addEventListener("change", touch);
+  $("stay").onclick = () => {
+    S.pats.add("stayTrap"); S.gate = 0; S.lastProg = S.elapsed; S.hintTier = {}; sndOk();
+    sheet(`<h2 class="t">현명한 선택이에요! 💜</h2><p class="sub">오늘도 딸깍하세요 ✨<br><br><b>진행 중이던 해지 신청은 자동으로 취소되었습니다.</b></p><button class="btn" id="back9">처음으로</button>`, (m) => {
+      m.onclick = null; $("back9").onclick = () => go("home");
+    });
+  };
+  $("leave").onclick = () => {
+    if (!$("neg").checked) { $("sErr").style.color = ""; $("sErr").textContent = "해지 진행 확인에 체크해 주세요."; return shake($("leave")); }
+    S.newsletter = $("news").checked;
+    pass(9, "shame");
+    if (S.newsletter) S.pats.add("sneak");
+    go("final");
+  };
+};
+
+/* 관문 10: 마지막 해지 사유 */
+V.final = () => {
+  const R = ["가격이 부담돼요", "사용할 일이 없어요", "다른 AI 서비스로 옮겨요", "직접 해 보고 싶은 일이 생겼어요", "인간 개발자를 고용하고 싶어요"];
+  html(`
+    <h2 class="t">해지 사유를 알려 주세요</h2><p class="sub">더 나은 딸깍이 되기 위해 참고할게요. (참고만 할게요)</p>
+    <div id="rs">${R.map((r, i) => `<label class="row"><input type="radio" name="r" value="${i}"> ${r}</label>`).join("")}</div>
+    <div class="msg bot" id="rReply" style="display:none;margin:8px 0;max-width:100%"></div>
+    <button class="btn" id="fin" disabled>해지 신청</button>
+  `);
+  const ans = ["회원님을 위해 다음 달부터 가격을 올렸어요! 아, 내렸어야 했나요?", "사용할 일이 없도록 다 해 드렸으니까요! 😊", "다른 AI도 결국 딸깍이 만들었어요. 🤫", "직접이요…? 그게 무슨 뜻인지 찾아볼게요. 🔍", "인간 개발자는 단종되었습니다. 그래도 해지하시겠어요?"];
+  $("rs").onchange = (e) => {
+    $("rReply").style.display = "block"; $("rReply").textContent = "딸깍이: " + ans[+e.target.value];
+    $("fin").disabled = false;
+  };
+  $("fin").onclick = () => { pass(10); finishGame(); };
+};
+
+/* ---------- 힌트 ----------
+   한 관문에서 40초 진척이 없으면 "메모가 있습니다. 볼까요?"를 묻고, 보겠다고 하면 흐릿한 첫 메모.
+   80초가 넘으면 더 구체적인 두 번째 메모를 다시 물어봄. (사이트 화자 '단종 위기의 인간 개발자'가 몰래 돕는 설정) */
+const GATE_OF = { chat: 2, ars: 3, login: 4, captcha: 5, auth: 6, secure: 7, offer: 8, shame: 9, final: 10 };
+// 힌트는 초반(해지 메뉴 찾기, 챗봇, 전화)에만. 그 뒤 관문은 스스로 찾는 재미가 핵심이라 힌트 없음
+const HINTS = {
+  1: ["해지 버튼은 있을 만한 곳엔 없어요. 회사가 제일 안 보여 주고 싶은 곳을 보세요.", "아무도 안 읽는 곳을 보세요. 사이트 맨 아래요."],
+  2: ["딸깍이가 아무리 질척거려도 끝까지 밀어붙이세요. 결국 무너집니다.", "아니면 그냥 '사람'을 찾아보세요."],
+  3: ["안내 음성을 끝까지 들어 보세요. 상담원은 늘 맨 마지막이에요.", "주민번호는 화면의 신분증에 있어요. 다 누르면 우물 정자(#)를 잊지 마세요."],
+};
+/* 흐름: 진척 없이 40초 → "혹시 힌트 필요하세요?" [네] [괜찮아요]
+   네 → 힌트 1/2. 그 뒤 80초까지 진척이 없으면 "힌트가 하나 더 있어요. 볼까요?"
+   괜찮아요 → 같은 걸 다시 묻지 않고, 위쪽에 '💡 힌트' 버튼만 남김 (처음 한 번 "여기서 힌트를 볼 수 있어요" 안내). 버튼으로 하나 보면 버튼은 사라짐 */
+let hintAt = null;                                  // 지금 떠 있는 힌트 창 {g: 관문, ask: 묻는 중인지}
+const hs = (g) => (S.hintTier[g] = S.hintTier[g] || { seen: 0, declined: false });   // 관문별: 본 힌트 수, '괜찮아요' 눌렀는지
+function hideHint() { $("hint").hidden = true; hintAt = null; }
+function hintGate() { const g = GATE_OF[cur] || (S.gate === 0 ? 1 : 0); return g && g > S.gate && HINTS[g] ? g : 0; }
+function showHint(g) {
+  const h = hs(g), t = h.seen; h.seen++; h.declined = false;
+  hintAt = { g, ask: false }; $("hintBtn").hidden = true;
+  $("hint").innerHTML = `<b>💡 힌트 ${t + 1}/2</b><span>${HINTS[g][t]}</span><div class="hb"><button data-h="no">닫기</button></div>`;
+  $("hint").hidden = false;
+}
+$("hint").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b || !hintAt) return;
+  const { g, ask } = hintAt;
+  if (b.dataset.h === "yes") return showHint(g);
+  hideHint();
+  if (ask) {
+    hs(g).declined = true; $("hintBtn").hidden = false;
+    if (!S.hintTip) {                                        // 처음 한 번: 전구 바로 아래 말풍선
+      S.hintTip = true;
+      const r = $("hintBtn").getBoundingClientRect();
+      $("hintTip").style.left = Math.max(6, r.left + r.width / 2 - 15) + "px";
+      $("hintTip").hidden = false; setTimeout(() => ($("hintTip").hidden = true), 4000);
+    }
+  }
+};
+$("hintBtn").onclick = () => { $("hintTip").hidden = true; const g = hintGate(); if (g && hs(g).seen < 2) showHint(g); };
+setInterval(() => {
+  if (S.running && S.waiting) S.lastProg += 1;              // 기다리는 동안은 시계를 멈춤 (1초마다 같은 만큼 밀어 줌)
+  const g = S.running ? hintGate() : 0, h = g ? hs(g) : null;
+  $("hintBtn").hidden = !(h && h.declined && h.seen < 2 && !hintAt);   // 버튼은 '괜찮아요'를 누른 관문에서만
+  if (!h || hintAt || h.declined) return;
+  const idle = S.elapsed - S.lastProg;
+  if (!((h.seen === 0 && idle > 40) || (h.seen === 1 && idle > 80))) return;
+  hintAt = { g, ask: true };
+  $("hint").innerHTML = `<b>💡 ${h.seen ? "힌트가 하나 더 있어요. 볼까요?" : "혹시 힌트 필요하세요?"}</b><div class="hb"><button data-h="yes">네</button><button data-h="no">괜찮아요</button></div>`;
+  $("hint").hidden = false;
+}, 1000);
+
+/* ---------- 끝 ---------- */
+const PATS = {
+  ultraEnd: ["울트라만 쉬운 해지", "가장 비싼 요금제 고객에게만 상담사 직통 연결, 전화 한 통 해지"],
+  hidden: ["숨겨진 해지 메뉴", "해지 방법을 마이페이지가 아닌 FAQ 답변 맨 끝에 숨김"],
+  chatbot: ["질척거리는 챗봇", "해지하려 할 때마다 붙잡고, 남는 버튼만 크게 보여 줌"],
+  queue: ["끝없는 안내 음성과 대기 줄", "상담원 연결은 안내 맨 끝에 있고, 기다리는 동안에도 요금이 나감"],
+  runaround: ["뺑뺑이", "챗봇은 전화로, 상담원은 홈페이지로"],
+  relogin: ["불필요한 재로그인", "이미 로그인했는데 다시 비밀번호를 요구함. 비밀번호는 3년 전 문자 한 통에만 있음"],
+  captcha: ["사람 증명 요구", "AI 회사가 당신에게 로봇이 아님을 증명하라고 함"],
+  auth: ["본인인증 지옥", "'전체 동의'는 접힌 필수 항목을 빼먹고, 앱에서 약관과 보안문자를 또, 통신사는 알뜰폰까지 여섯 갈래, 두 번 틀리면 처음부터"],
+  install: ["보안 프로그램 강요", "해지에 아무 상관 없는 프로그램 설치를 요구함"],
+  retention: ["해지 방어 할인", "큰 버튼은 혜택, 해지는 회색 작은 글씨"],
+  shame: ["확인 망신 주기 · 이중 부정", "'생산성을 포기하겠습니다'를 눌러야 넘어가고, 체크박스는 두 번 꼬아 둠"],
+};
+const BAD = {
+  discountTrap: ["할인 버튼에 해지 신청 취소", "반값 할인을 받는 대신 해지 절차가 처음으로 돌아감"],
+  authBlock: ["통신사 찍다가 인증 차단", "본인인증 두 번 실패로 해지 신청이 처음으로 돌아감"],
+  stayTrap: ["'계속 똑똑하게 살게요'에 해지 신청 취소", "망신 주기 화면의 큰 버튼을 눌러 처음으로 돌아감"],
+  ultra: ["원클릭 업그레이드", "가입은 버튼 두 번, 해지는 관문 열 개. 월 99,000원"],
+  spam: ["연락처 전체에 초대장", "가족 초대 버튼 하나로 214명에게 문자가 감"],
+  swear: ["딸깍이에게 욕설", "딸깍이는 법으로 보호받지 못하는 대신, 다 학습했음"],
+  care: ["광고 한 번에 폰케어 가입", "본인확인 앱 바닥 광고를 눌렀더니 확인 창도 없이 폰케어 플러스(월 4,400원)에 가입됨"],
+  sneak: ["몰래 체크된 유료 뉴스레터", "체크를 안 풀어서 딸깍 위클리(월 4,900원)는 계속 구독 중"],
+  hike: ["몰래 요금 인상", "사이트 맨 아래 9px 공지 하나로 29,900원 → 39,900원"],
+};
+function finishGame() {
+  S.running = false; hideHint();
+  const d = dayNow();
+  $("eDays").textContent = d + "일";
+  $("eWon").textContent = won(S.paid);
+  $("endSub").textContent = S.pats.has("ultraEnd")
+    ? (S.paid === 0 ? "울트라로 0원 해지. 해지하려면 먼저 가장 비싼 요금제에 가입해야 했습니다." : "울트라 전담 상담사가 바로 해지해 줬습니다. 해지하려면 먼저 가장 비싼 요금제에 가입해야 했습니다.")
+    : S.paid === 0
+    ? `무료 기간 안에 해지했습니다. 0원. 딸깍이가 당신을 주의 인물로 등록했습니다.`
+    : `해지 신청이 접수되었습니다. 처리까지 최대 14영업일이 걸리며, 그 전에 결제가 발생할 수 있습니다.`;
+  const months = Math.floor(d / 30);
+  $("eNote").innerHTML = `게임 속 ${fmtD(dateOf(0))}부터 ${fmtD(dateOf(d))}까지 ${months ? `약 ${months}개월` : `${d}일`}. ` +
+    (S.pats.has("sneak") ? `<br><b style="color:var(--mag)">딸깍 위클리(월 4,900원)는 계속 구독 중입니다.</b>` : "") +
+    (S.care ? `<br><b style="color:var(--mag)">폰케어 플러스(월 4,400원)도 계속 구독 중입니다.</b>` : "");
+  const order = Object.keys(PATS);
+  $("ePats").innerHTML =
+    order.filter((k) => S.pats.has(k)).map((k) => `<li><b>${PATS[k][0]}</b><br><span>${PATS[k][1]}</span></li>`).join("") +
+    Object.keys(BAD).filter((k) => S.pats.has(k)).map((k) => `<li class="bad"><b>✗ ${BAD[k][0]}</b><br><span>${BAD[k][1]}</span></li>`).join("");
+  $("end").hidden = false;
+  sndOk();
+}
+$("share").onclick = async () => {
+  const t = `AI 딸깍 프리미엄 해지하는 데 ${dayNow()}일, ${won(S.paid)} 냈습니다.${S.pats.has("sneak") ? " 뉴스레터는 아직 구독 중." : ""}\nartebang.github.io/unsubscribe/`;
+  try { await navigator.clipboard.writeText(t); $("share").textContent = "복사했습니다"; } catch (e) { $("share").textContent = "복사 실패"; }
+};
+$("again").onclick = () => { reset(); oldInbox(); hideHint(); $("notice").textContent = ""; $("toasts").innerHTML = ""; badge(); $("end").hidden = true; $("intro").hidden = false; go("home"); };
+
+/* ---------- 시작 ---------- */
+go("home");
+$("start").onclick = () => {
+  ac(); sndTap();
+  $("intro").hidden = true;
+  S.running = true; S.t0 = performance.now();
+  // 시작하자마자 가입 축하 문자 한 통 (한국식 친절)
+  setTimeout(() => sms("15xx-0000", "[Web발신]\n[AI딸깍] 딸깍 회원님, 오늘도 아무것도 안 하셔도 됩니다! 🤖"), 1200);
+};
+</script>
+<script data-goatcounter="https://artebang.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -369,6 +369,16 @@ const TOYS = [
     thumbImg: "junction-lab/img/thumb.jpg",
   },
   {
+    title: { en: "Unsubscribe", ko: "구독을 해지하세요." },
+    desc: {
+      en: "In Korea, cancelling a subscription is an escape room. (Korean only for now)",
+      ko: "한국에서는 구독 해지도 방탈출 콘텐츠가 됩니다. 온갖 방해 공작을 뚫고 탈출하세요.",
+    },
+    tags: ["game", "satire"], href: "unsubscribe/",
+    best: "phone", added: "2026-12-02",
+    thumbImg: "unsubscribe/img/thumb.jpg",
+  },
+  {
     title: { en: "Pour Exactly Half", ko: "물 반 따르기" },
     desc: {
       en: "Pour exactly half into strangely shaped bottles. You get one shot.",
@@ -996,6 +1006,7 @@ const TAG_NAMES = {
   math: { en: "math", ko: "수학" },
   visual: { en: "visual", ko: "시각화" },
   party: { en: "party", ko: "파티" },
+  satire: { en: "satire", ko: "풍자" },
 };
 const tagName = (tag) => (TAG_NAMES[tag] ? TAG_NAMES[tag][lang] : tag);
 
