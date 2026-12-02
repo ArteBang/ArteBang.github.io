@@ -351,18 +351,7 @@ const TOYS = [
       ko: "3×3, 4×4, 5×5 판에서 타일을 순서대로 맞추세요. 최고 기록에 도전!",
     },
     tags: ["puzzle", "game"], href: "sliding-puzzle/",
-    thumb: (() => {
-      const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 11, 13, 14, 15, 12];
-      let s = `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#ffb84d"/>
-        <rect x="70" y="10" width="180" height="180" rx="10" fill="#7a4a12"/>`;
-      order.forEach((n, i) => {
-        if (!n) return;
-        const x = 78 + (i % 4) * 42, y = 18 + Math.floor(i / 4) * 42;
-        s += `<rect x="${x}" y="${y}" width="38" height="38" rx="5" fill="#fff4e0"/>
-              <text x="${x + 19}" y="${y + 27}" text-anchor="middle" font-family="VT323, monospace" font-size="26" fill="#7a4a12">${n}</text>`;
-      });
-      return s + "</svg>";
-    })(),
+    thumbImg: "sliding-puzzle/img/thumb.jpg",
   },
   {
     title: { en: "Prime Spiral", ko: "소수 나선" },
