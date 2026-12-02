@@ -389,6 +389,16 @@ const TOYS = [
     thumbImg: "half-pour/img/thumb.jpg",
   },
   {
+    title: { en: "Pitch Sniper", ko: "피치 스나이퍼" },
+    desc: {
+      en: "Hear a note once, then match it down to the cent.",
+      ko: "딱 한 번 들은 음을 센트 단위까지 맞혀 보세요.",
+    },
+    tags: ["game", "music"], href: "pitch-sniper/",
+    best: "both", added: "2026-12-03",
+    thumbImg: "pitch-sniper/img/thumb.jpg",
+  },
+  {
     title: { en: "Sliding Puzzle", ko: "슬라이딩 퍼즐" },
     desc: {
       en: "Slide the tiles back in order on a 3×3, 4×4 or 5×5 board. Beat your best time.",
@@ -1007,6 +1017,7 @@ const TAG_NAMES = {
   visual: { en: "visual", ko: "시각화" },
   party: { en: "party", ko: "파티" },
   satire: { en: "satire", ko: "풍자" },
+  music: { en: "music", ko: "음악" },
 };
 const tagName = (tag) => (TAG_NAMES[tag] ? TAG_NAMES[tag][lang] : tag);
 

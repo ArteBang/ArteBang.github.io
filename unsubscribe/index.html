@@ -456,9 +456,22 @@ const won = (n) => n.toLocaleString("ko-KR") + "원";
 /* ---------- 소리 (Web Audio 합성, 사이트 공통 음소거 설정 사용) ---------- */
 let actx = null, muted = false;
 try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}
+/* 아이폰 무음 모드: 아이폰은 옆면 무음 스위치가 켜져 있으면 웹페이지가 만든 소리(Web Audio)를 아예 안 냄
+   ① 최신 사파리: navigator.audioSession.type = "playback" → "음악 재생"으로 취급되어 무음 모드에서도 소리가 남
+   ② 그 기능이 없는 옛 아이폰: 소리 없는 아주 짧은 오디오를 반복 재생해 두면 같은 효과 (화면을 떠나면 멈춤)
+   대신 둘 다 다른 앱에서 듣던 음악은 멈춤 (게임 소리를 끄면 이 처리도 안 함) */
+const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+function unmuteIOS() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = "playback"; return; } } catch (e) {}
+  if (unmuteIOS.el || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  const el = document.createElement("audio");
+  el.src = SILENT; el.loop = true; el.setAttribute("playsinline", "");
+  el.play().catch(() => {}); unmuteIOS.el = el;
+  document.addEventListener("visibilitychange", () => (document.hidden ? el.pause() : el.play().catch(() => {})));
+}
 function ac() {
   if (muted) return null;
-  if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; actx = new A(); }
+  if (!actx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; unmuteIOS(); actx = new A(); }
   if (actx.state === "suspended") actx.resume();
   return actx;
 }

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch Sniper · ARTE_BANG</title>
+<meta name="description" content="Hear a note once, then match it down to the cent.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARTE_BANG">
+<meta property="og:title" content="Pitch Sniper">
+<meta property="og:description" content="Hear a note once, then match it down to the cent.">
+<meta property="og:url" content="https://artebang.github.io/pitch-sniper/">
+<meta property="og:image" content="https://artebang.github.io/pitch-sniper/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pitch Sniper: a target note and your note side by side on a cent ruler, with a rank">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+/* VOICE: 오락실 게임, 위로 갈수록 띄우고 아래로 갈수록 놀리는 판정
+   IDEA: 들은 음을 기억해 같은 높이로 맞추기. 결과는 같은 눈금 위에 두 음을 나란히
+   PICTURE: 확대 눈금 위 표적음(노랑)과 내 음(시안), 그 사이 거리 = 오차
+   COLOUR and TYPE: 사이트와 같은 밤 배경 + 시안·자홍·노랑 / VT323 숫자·영문 + 갈무리 한글
+   LAYOUT: 위 결과판(등급·센트·확대 눈금), 아래 듣기 버튼·조율 패드·결정 버튼. 폰 한 화면에 다 들어가게 */
+:root{color-scheme:dark;--body:"Galmuri11","Nanum Gothic Coding",monospace;--bg:#07060d;--panel:#12101f;--line:#2a2440;--ink:#ecebf5;--dim:#8f8aa8;--cyan:#22f2ff;--mag:#ff2bd6;--yel:#ffe14a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-x:clip}
+body{min-height:100dvh;display:flex;justify-content:center;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+/* 앱 전체를 보이는 화면 높이에 딱 맞춤: 남는 높이는 조율 패드가 가져감 → 스크롤 없이 결과판과 패드가 한 화면에 */
+.app{width:min(460px,100%);height:100dvh;padding:8px 16px 14px;display:flex;flex-direction:column;gap:8px}
+/* 맨 위: 사이트로 돌아가는 ARTE_BANG, 소리·언어 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home{font:400 22px/1 VT323,monospace;text-decoration:none}.home .a{color:var(--cyan)}.home .b{color:var(--mag)}
+.tr{display:flex;gap:8px;align-items:center}
+.tr button{min-height:26px;padding:0 8px;font-size:11px;box-shadow:none;color:var(--dim)}
+.tr button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#05040a}
+header{display:flex;align-items:baseline;justify-content:space-between}
+html[lang=ko] body{word-break:keep-all}
+h1{margin:0;font:700 24px/1 var(--body);color:var(--yel);text-shadow:3px 3px 0 var(--mag);letter-spacing:.04em}
+.rd{font:400 22px/1 VT323,monospace;color:var(--cyan)}
+/* 결과판: 정하기 전엔 빈 자리(높이 고정), 정하면 등급·센트와 확대 눈금 위에 표적음·내 음 */
+.res{height:178px;background:#0c0a17;border:1px solid var(--line);padding:10px 12px 6px;display:flex;flex-direction:column;overflow:hidden}
+.res .wait{margin:auto;color:#5d5780;font-size:13px;text-align:center}
+.res .top{display:flex;align-items:center;gap:12px}
+.res .rk{font:400 52px/1 VT323,monospace;width:64px;text-align:center}
+.res .rk small{display:block;font:700 11px/1 var(--body);color:var(--dim);margin-bottom:2px;text-shadow:none}
+.res .ct{font:400 30px/1 VT323,monospace;color:var(--ink)}
+.res .cm{font-size:13px;color:var(--yel)}
+/* 눈금 그림은 결과판에 남은 높이 안에서만 커짐 (화면이 넓어도 판 밖으로 넘쳐 패드 밑에 깔리지 않게) */
+.res svg{flex:1 1 0;min-height:0;width:100%;height:100%;margin-top:4px}
+.pad .tgt{position:absolute;z-index:1;top:24px;bottom:12px;width:4px;margin-left:-2px;background:var(--yel);box-shadow:0 0 10px var(--yel)}
+.row2{display:flex;gap:8px;justify-content:center}
+.msg{min-height:58px;font-size:13px!important;text-align:center;font-size:14px;color:var(--dim)}
+.msg b{display:block;color:var(--yel);font-size:16px}
+.msg .n{font:400 22px/1.1 VT323,monospace;color:var(--cyan)}
+button{font:700 15px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);min-height:46px;padding:0 14px;cursor:pointer;box-shadow:3px 3px 0 #000;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#listen,#again2 button{border-color:var(--cyan);color:var(--cyan);min-height:36px;font-size:13px;padding:0 14px}
+#again2[hidden]{display:none}
+#again2 [data-p=t]{border-color:var(--yel);color:var(--yel)}
+#fire{background:var(--mag);border-color:var(--mag);color:#0b0010}
+.pad{position:relative;flex:1 1 0;min-height:96px;max-height:230px;background:var(--panel);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize;overflow:hidden}
+.pad.on{border-color:var(--cyan)}
+/* 계이름 선: 흰건반 음은 밝은 선 + 글자, 검은건반 음은 짧고 흐린 선, 도는 노랑 */
+.pad .tk{position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:rgba(255,255,255,.14);pointer-events:none}
+.pad .tk.s{top:26px;bottom:34px;background:rgba(255,255,255,.06)}
+.pad .tk.c{background:rgba(255,225,74,.45)}
+.pad .tk i{position:absolute;top:5px;left:50%;transform:translateX(-50%);font:400 15px/1 VT323,monospace;font-style:normal;color:#8f8aa8;white-space:nowrap}
+.pad .tk.c i{color:var(--yel)}
+.pad .tk sub{font-size:10px;vertical-align:baseline;margin-left:1px}
+.pad .knob{position:absolute;z-index:2;top:24px;bottom:12px;width:6px;margin-left:-3px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.pad .hint{position:absolute;inset:auto 0 6px;text-align:center;font-size:12px;color:var(--dim);pointer-events:none}
+.fine{display:flex;gap:8px}.fine button{flex:1;font-size:13px;min-height:44px}
+.over{position:fixed;inset:0;z-index:50;background:rgba(7,6,13,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+.over[hidden]{display:none}
+.box{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);box-shadow:6px 6px 0 var(--mag);padding:22px 20px;text-align:center}
+.box h2{margin:0 0 6px;font:700 30px/1.1 var(--body);color:var(--yel)}
+.big{font:400 56px/1 VT323,monospace;color:var(--cyan);margin:10px 0 2px}
+.box p{margin:8px 0;color:var(--dim)}
+.box ol{text-align:left;font-size:13px;color:var(--dim);padding-left:22px;margin:10px 0 14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="home" href="../"><span class="a">ARTE</span>_<span class="b">BANG</span></a>
+    <div class="tr">
+      <button type="button" id="snd"></button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ko">한국어</button>
+    </div>
+  </div>
+  <header><h1 data-t="title"></h1><span class="rd" id="rd">1 / 5</span></header>
+  <div class="msg" id="msg"></div>
+  <div class="res" id="res"></div>
+  <div class="row2"><button id="listen"></button><span id="again2" class="row2" hidden><button data-p="t" data-t="pT"></button><button data-p="m" data-t="pM"></button><button data-p="b" data-t="pB"></button></span></div>
+  <div class="pad" id="pad" aria-label="pitch pad"><div class="knob" id="knob"></div><div class="hint" data-t="hint"></div></div>
+  <div class="fine"><button data-d="-5" data-t="lower"></button><button data-d="5" data-t="higher"></button></div>
+  <button id="fire" disabled></button>
+</div>
+
+<div class="over" id="end" hidden>
+  <div class="box">
+    <h2 data-t="results"></h2>
+    <p data-t="avgErr"></p>
+    <div class="big" id="avg"></div>
+    <p id="endc"></p>
+    <ol id="list"></ol>
+    <button id="again" data-t="again"></button>
+  </div>
+</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 글 (한국어 / English) ---------- */
+const TEXT = {
+  ko: {
+    title: "피치 스나이퍼", start: `표적음은 <span style="color:var(--yel)">딱 한 번</span> 들을 수 있습니다.`, mute: "소리를 켜야 할 수 있어요. 오른쪽 위 소리 버튼을 눌러 주세요.",
+    listen: "▶ 표적음 듣기", playing: "표적음 재생 중…", once: "표적음은 한 번뿐입니다", tune: "기억나는 높이로 패드를 끌어 맞추세요.",
+    hint: "좌우로 끌어서 음 높이 맞추기 · 천천히 끌면 미세하게", lower: "◀ 살짝 낮게", higher: "살짝 높게 ▶",
+    decide: "이 음으로 결정", next: "다음 음", see: "결과 보기",
+    wait: "음을 정하면 여기에<br>표적음과 내 음이 나란히 표시됩니다.", pT: "▶ 표적음", pM: "▶ 내 음", pB: "▶ 겹쳐 듣기",
+    rank: "랭크", cents: "센트", sharp: "높음", flat: "낮음", tgt: "표적", mine: "내 음",
+    tiers: ["모차르트의 재림???!!", "이 사람은 AI를 대체합니다", "절대음감이세요?", "음악 좀 해 보셨네요?", "박수는 쳐 드릴게요. 반 박자 늦게", "거의 다 왔는데 옆집이에요", "이 음은 어디서 오셨어요?"],
+    b0: "음이 거의 같아서, 같이 울려도 거의 출렁이지 않아요.", b1: "약간 차이가 있어서, 같이 울리면 1초에 {n}번 '우왕우왕' 출렁여요.", b2: "차이가 너무 커서, 같이 울리면 두 음이 따로 들려요.",
+    bx: "두 음은 차이가 작을수록 천천히 출렁이고, 같아지면 멈춰요.",
+    results: "결과", avgErr: "평균 오차", none: "높낮이 버릇은 없습니다.", hi: "대체로 실제보다 높게 듣는 편입니다.", lo: "대체로 실제보다 낮게 듣는 편입니다.",
+    nth: "{i}번째", again: "다시 하기", soundOn: "소리 켜짐", soundOff: "소리 꺼짐",
+  },
+  en: {
+    title: "Pitch Sniper", start: `You get to hear the target note <span style="color:var(--yel)">only once</span>.`, mute: "Sound is off. Turn it on with the sound button at the top right.",
+    listen: "▶ Play target", playing: "Playing target…", once: "The target plays only once", tune: "Drag the pad to the pitch you remember.",
+    hint: "Drag to tune · drag slowly to fine-tune", lower: "◀ A bit lower", higher: "A bit higher ▶",
+    decide: "Lock it in", next: "Next note", see: "See results",
+    wait: "Lock in a note to see<br>the target and yours side by side.", pT: "▶ Target", pM: "▶ Yours", pB: "▶ Both",
+    rank: "RANK", cents: " cents", sharp: "sharp", flat: "flat", tgt: "Target", mine: "Yours",
+    tiers: ["Mozart reborn???!!", "This person replaces AI", "Do you have perfect pitch?", "You've done some music, huh?", "I'll clap for you. Half a beat late.", "So close, but that's the house next door", "Where did this note come from?"],
+    b0: "Almost the same, so together they barely wobble.", b1: "A small gap: together they wobble {n} times a second.", b2: "Too far apart: together you hear two separate notes.",
+    bx: "The closer two notes are, the slower they wobble. When they match, it stops.",
+    results: "Results", avgErr: "Average error", none: "No habit of going high or low.", hi: "You tend to hear notes higher than they are.", lo: "You tend to hear notes lower than they are.",
+    nth: "Note {i}", again: "Play again", soundOn: "SOUND ON", soundOff: "SOUND OFF",
+  },
+};
+let lang = (() => {
+  try { const s = localStorage.getItem("lang"); if (s === "en" || s === "ko") return s; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en";
+})();
+const T = (k) => TEXT[lang][k];
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+const LO = 55, HI = 86;                                   // 조율 범위: G3~D6 (MIDI 번호). 음이름 글자가 겹치지 않을 만큼만
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);       // MIDI 번호(소수 허용) → 주파수
+// 랭크: 오차(센트 = 반음의 1/100) 기준. [최대 오차, 랭크, 색]
+const RANKS = [[3, "S+", "#50ff8c"], [8, "S", "#50ff8c"], [15, "A", "#22f2ff"], [30, "B", "#22f2ff"], [60, "C", "#ffe14a"], [100, "D", "#ff9f43"], [1e9, "F", "#ff4d6d"]];
+const rankIdx = (c) => RANKS.findIndex(([t]) => Math.abs(c) <= t);
+const rankOf = (c) => RANKS[rankIdx(c)];
+const tier = (c) => T("tiers")[rankIdx(c)];
+const cstr = (c) => `${c > 0 ? "+" : ""}${c}${T("cents")}`;
+
+/* ---------- 소리: 배음 섞인 음 (폰 스피커에서도 높이가 또렷하게) ---------- */
+/* 아이폰 무음 모드: 아이폰은 옆면 무음 스위치가 켜져 있으면 웹페이지가 만든 소리(Web Audio)를 아예 안 냄
+   ① 최신 사파리: navigator.audioSession.type = "playback" → "음악 재생"으로 취급되어 무음 모드에서도 소리가 남
+   ② 그 기능이 없는 옛 아이폰: 소리 없는 아주 짧은 오디오를 반복 재생해 두면 같은 효과 (화면을 떠나면 멈춤)
+   대신 둘 다 다른 앱에서 듣던 음악은 멈춤 */
+const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+function unmuteIOS() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = "playback"; return; } } catch (e) {}
+  if (unmuteIOS.el || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  const el = document.createElement("audio");
+  el.src = SILENT; el.loop = true; el.setAttribute("playsinline", "");
+  el.play().catch(() => {}); unmuteIOS.el = el;
+  document.addEventListener("visibilitychange", () => (document.hidden ? el.pause() : el.play().catch(() => {})));
+}
+let ac = null, wave = null, muted = false;
+try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}   // 사이트 전체와 같은 소리 설정
+function audio() {
+  if (muted) return null;
+  if (!ac) {
+    unmuteIOS();
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const amp = [0, 1, .45, .28, .16, .09, .05, .03];
+    wave = ac.createPeriodicWave(new Float32Array(amp.length), new Float32Array(amp));
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+// 울리는 음을 전부 기억해 둠: 손 뗀 신호를 놓쳐도 한꺼번에 끌 수 있게
+const live = new Set(); window.__live = live;
+const NOOP = { set() {}, stop() {} };
+function voice(m) {                                       // 계속 울리는 음 하나 {set(m), stop()}
+  const a = audio(); if (!a) return NOOP;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+  o.setPeriodicWave(wave); o.frequency.value = hz(m);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .015);
+  o.connect(g).connect(a.destination); o.start();
+  let done = false;
+  const v = {
+    set: (mm) => o.frequency.setTargetAtTime(hz(mm), a.currentTime, .008),
+    stop: (after = 0) => {
+      if (done) return; done = true; live.delete(v); clearTimeout(v.cap);
+      const s = a.currentTime + after; g.gain.cancelScheduledValues(s); g.gain.setTargetAtTime(0, s, .03);
+      try { o.stop(s + .25); } catch (e) {}
+    },
+  };
+  v.cap = setTimeout(() => v.stop(), 10000);             // 안전장치: 어떤 음도 10초 넘게 울리지 않음
+  live.add(v);
+  return v;
+}
+// 정해진 시각에 울리고 끝나는 음 (확인 단계용). at: 지금부터 몇 초 뒤, len: 길이(초)
+let sched = [];
+function toneAt(m, at, len) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+  o.setPeriodicWave(wave); o.frequency.value = hz(m);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .02);
+  g.gain.setValueAtTime(.16, t + len - .06); g.gain.linearRampToValueAtTime(0, t + len);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + len + .05);
+  sched.push(o); o.onended = () => (sched = sched.filter((x) => x !== o));
+}
+const stopAll = () => { [...live].forEach((v) => v.stop()); sched.forEach((o) => { try { o.stop(); } catch (e) {} }); sched = []; };
+
+/* ---------- 상태 ----------
+   phase: ready(아직 안 들음) → playing(표적음 재생 중) → tune(맞추는 중) → shown(결과 공개) */
+let S;
+function reset() { S = { round: 0, shots: [] }; newRound(); $("end").hidden = true; }
+function newRound() {
+  const target = 60 + Math.random() * 21;                // C4~A5 사이 아무 높이 (음계에 딱 맞지 않게)
+  const off = (3 + Math.random() * 4) * (Math.random() < .5 ? -1 : 1);
+  S.target = target; S.mine = Math.min(HI, Math.max(LO, target + off));   // 내 음은 3~7반음 떨어진 곳에서 시작
+  S.phase = "ready";
+  stopAll(); clearTimeout(wobT); cancelAnimationFrame(wobRAF);
+  knob(); render();
+}
+
+/* ---------- 조율 패드 ---------- */
+const pos = (m) => 4 + ((m - LO) / (HI - LO)) * 92;     // 양 끝 4%는 비워 둠 (끝 음이름이 잘리지 않게)
+const knob = () => ($("knob").style.left = pos(S.mine) + "%");
+// 반음마다 선, 흰건반 음에는 음이름 (C는 옥타브 번호까지: C4 = 가운데 도)
+const SOLFA = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" };
+$("pad").insertAdjacentHTML("afterbegin", Array.from({ length: HI - LO + 1 }, (_, i) => {
+  const m = LO + i, n = m % 12, name = SOLFA[n];
+  return `<div class="tk${name ? "" : " s"}${n === 0 ? " c" : ""}" style="left:${pos(m)}%">${name ? `<i>${n === 0 ? `${name}<sub>${m / 12 - 1}</sub>` : name}</i>` : ""}</div>`;
+}).join(""));
+
+/* ---------- 결과판 ---------- */
+const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+// MIDI 소수 → "A4 −23" (가장 가까운 음 이름 + 그 음에서 몇 센트 벗어났는지)
+function noteOf(m) { const n = Math.round(m), c = Math.round((m - n) * 100); return `${NAMES[n % 12]}${Math.floor(n / 12) - 1}${c ? (c > 0 ? " +" : " −") + Math.abs(c) : ""}`; }
+function drawResult() {
+  const c = S.c, [, rk, col] = rankOf(c);
+  // 확대 눈금: 두 음 사이를 넉넉히 담는 범위. 눈금 간격은 범위에 맞춰 5·10·25·50·100센트 중에서
+  const lo0 = Math.min(S.target, S.mine), hi0 = Math.max(S.target, S.mine), half = Math.max((hi0 - lo0) * .75, .3), mid = (lo0 + hi0) / 2;
+  const lo = mid - half, hi = mid + half, X = (m) => 14 + ((m - lo) / (hi - lo)) * 272;
+  const span = (hi - lo) * 100, step = [5, 10, 25, 50, 100].find((v) => span / v <= 24) || 200;
+  let g = `<line x1="14" y1="46" x2="286" y2="46" stroke="#2a2440"/>`;
+  for (let ct = Math.ceil((lo * 100) / step) * step; ct <= hi * 100; ct += step) {
+    const x = X(ct / 100), semi = ct % 100 === 0;
+    g += `<line x1="${x}" y1="${semi ? 34 : 41}" x2="${x}" y2="${semi ? 58 : 51}" stroke="${semi ? "#8f8aa8" : "#3a3360"}"/>`;
+    if (semi) g += `<text x="${x}" y="70" fill="#8f8aa8" font-size="12" font-family="VT323" text-anchor="middle">${NAMES[(ct / 100) % 12]}${Math.floor(ct / 1200) - 1}</text>`;
+  }
+  const xt = X(S.target), xm = X(S.mine), y0 = 46;
+  const anc = (x) => (x < 110 ? "start" : x > 190 ? "end" : "middle");   // 글자가 판 밖으로 안 나가게 (표적은 위, 내 음은 아래 줄)
+  g += `<line id="gap" x1="${Math.min(xt, xm)}" y1="${y0}" x2="${Math.max(xt, xm)}" y2="${y0}" stroke="${col}" stroke-width="3" opacity=".6"/>`;
+  g += `<line id="mkT" x1="${xt}" y1="16" x2="${xt}" y2="58" stroke="#ffe14a" stroke-width="3"/><text x="${xt}" y="12" fill="#ffe14a" font-size="11" font-family="Galmuri11, monospace" text-anchor="${anc(xt)}">${T("tgt")} ${noteOf(S.target)} · ${Math.round(hz(S.target))}Hz</text>`;
+  g += `<line id="mkM" x1="${xm}" y1="34" x2="${xm}" y2="76" stroke="#22f2ff" stroke-width="3"/><text x="${xm}" y="88" fill="#22f2ff" font-size="11" font-family="Galmuri11, monospace" text-anchor="${anc(xm)}">${T("mine")} ${noteOf(S.mine)} · ${Math.round(hz(S.mine))}Hz</text>`;
+  $("res").innerHTML = `<div class="top"><div class="rk" style="color:${col};text-shadow:3px 3px 0 #000"><small>${T("rank")}</small>${rk}</div><div><div class="ct">${c > 0 ? "+" : ""}${c}<span style="font-size:.6em">${T("cents")}</span> <small style="font-size:16px;color:var(--dim)">${c > 0 ? T("sharp") : c < 0 ? T("flat") : ""}</small></div><div class="cm">${tier(c)}</div></div></div>
+    <svg viewBox="0 0 300 92" aria-label="target vs yours">${g}</svg>`;
+}
+// 맥놀이 설명: 두 음을 같이 울리면 높이 차이(Hz)만큼 1초에 출렁임. 차이가 너무 크면(20Hz 넘게) 출렁임 대신 두 음으로 들림
+const beatText = (d) => (d < .7 ? T("b0") : d < 20 ? fmt(T("b1"), { n: d.toFixed(1) }) : T("b2")) + `<br><small>${T("bx")}</small>`;
+
+/* ---------- 화면 그리기 (언어를 바꿔도 지금 상태 그대로 다시 그림) ---------- */
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => (el.innerHTML = T(el.dataset.t)));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("snd").textContent = muted ? T("soundOff") : T("soundOn");
+  $("rd").textContent = `${S.round + 1} / 5`;
+  const p = S.phase, shown = p === "shown";
+  $("listen").hidden = shown; $("again2").hidden = !shown;
+  $("listen").disabled = p !== "ready";
+  $("listen").textContent = p === "ready" ? T("listen") : p === "playing" ? T("playing") : T("once");
+  $("fire").disabled = p === "ready" || p === "playing";
+  $("fire").textContent = shown ? (S.round === 4 ? T("see") : T("next")) : T("decide");
+  $("msg").innerHTML = muted ? T("mute") : p === "ready" ? T("start") : p === "playing" ? "" : p === "tune" ? T("tune") : beatText(Math.abs(hz(S.mine) - hz(S.target)));
+  if (shown) drawResult();
+  else { $("res").innerHTML = `<div class="wait">${T("wait")}</div>`; document.querySelector(".pad .tgt")?.remove(); }
+  if (!$("end").hidden) drawEnd();
+}
+
+/* ---------- 표적음 듣기: 한 번만 ---------- */
+$("listen").onclick = () => {
+  if (S.phase !== "ready" || muted) return;
+  S.phase = "playing"; render();
+  voice(S.target).stop(1.2);
+  setTimeout(() => { if (S.phase === "playing") { S.phase = "tune"; render(); } }, 1300);
+};
+
+/* ---------- 조율 패드: 끄는 동안 내 음이 울림. 빠르게 끌면 크게, 천천히 끌면 미세하게 ---------- */
+let drag = null;
+$("pad").addEventListener("pointerdown", (e) => {
+  if (S.phase === "shown") return;
+  if (drag) up();                                        // 이전 손가락이 안 떨어진 채로 다시 누르면 앞 음부터 끔
+  $("pad").setPointerCapture(e.pointerId); $("pad").classList.add("on");
+  drag = { x: e.clientX, t: performance.now(), v: voice(S.mine) };
+});
+$("pad").addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const now = performance.now(), dx = e.clientX - drag.x, sp = Math.abs(dx) / Math.max(1, now - drag.t);   // 속도 px/ms
+  const cpp = sp < .15 ? .4 : sp < .6 ? 1.6 : 4.5;       // 1px당 센트: 느림 0.4 / 보통 1.6 / 빠름 4.5
+  S.mine = Math.min(HI, Math.max(LO, S.mine + (dx * cpp) / 100));
+  drag.x = e.clientX; drag.t = now; drag.v.set(S.mine); knob();
+});
+function up() { if (!drag) return; drag.v.stop(); drag = null; $("pad").classList.remove("on"); }
+// 손 뗀 신호는 패드 밖·창 어디서 와도 받음. 터치가 스크롤 등으로 빼앗겨도(lostpointercapture) 끔
+["pointerup", "pointercancel"].forEach((ev) => window.addEventListener(ev, up));
+$("pad").addEventListener("lostpointercapture", up);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { up(); stopAll(); } });
+window.addEventListener("blur", () => { up(); stopAll(); });
+// 미세 조정 버튼: 한 번에 5센트, 짧게 소리
+document.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
+  if (S.phase === "shown") return;
+  S.mine = Math.min(HI, Math.max(LO, S.mine + +b.dataset.d / 100)); knob(); voice(S.mine).stop(.35);
+}));
+
+/* ---------- 맥놀이: 겹친 소리가 나는 동안 두 선이 출렁임 박자로 흔들림 ----------
+   예: 440Hz와 443Hz면 1초에 3번. 1초에 14번을 넘으면 눈으로 못 따라가니 잘게 떨리기만 함 */
+let wobRAF = 0, wobT = 0;
+function wobble(sec) {
+  cancelAnimationFrame(wobRAF);
+  const f = Math.abs(hz(S.mine) - hz(S.target)), t0 = performance.now();
+  const step = (now) => {
+    const t = (now - t0) / 1000, els = ["mkT", "mkM", "gap"].map((id) => document.getElementById(id));
+    if (els.some((e) => !e)) return;
+    if (t > sec) { els.forEach((e) => e.removeAttribute("transform")); els[2].setAttribute("opacity", ".6"); return; }
+    const w = f < 14 ? Math.sin(2 * Math.PI * f * t) : (Math.random() - .5) * 2, amp = f < .7 ? .6 : 3;
+    els[0].setAttribute("transform", `translate(${(-w * amp).toFixed(2)} 0)`);
+    els[1].setAttribute("transform", `translate(${(w * amp).toFixed(2)} 0)`);
+    els[2].setAttribute("opacity", (.35 + .55 * Math.abs(w)).toFixed(2));
+    wobRAF = requestAnimationFrame(step);
+  };
+  wobRAF = requestAnimationFrame(step);
+}
+// 확인 소리: 표적음 0.8초 → 내 음 0.8초 → 둘을 겹쳐 2초
+function reveal() {
+  stopAll(); clearTimeout(wobT);
+  toneAt(S.target, 0, .8); toneAt(S.mine, .95, .8);
+  toneAt(S.target, 1.9, 2); toneAt(S.mine, 1.9, 2);
+  wobT = setTimeout(() => wobble(2), 1900);
+}
+// 다시 듣기: 표적음만 / 내 음만 / 둘을 겹쳐서 (겹칠 때만 흔들림)
+$("again2").onclick = (e) => {
+  const b = e.target.closest("[data-p]"); if (!b) return;
+  stopAll(); clearTimeout(wobT);
+  if (b.dataset.p === "t") toneAt(S.target, 0, 1);
+  else if (b.dataset.p === "m") toneAt(S.mine, 0, 1);
+  else { toneAt(S.target, 0, 2); toneAt(S.mine, 0, 2); wobble(2); }
+};
+
+/* ---------- 결정 → 결과 ---------- */
+$("fire").onclick = () => {
+  if (S.phase === "tune") {
+    S.phase = "shown"; S.c = Math.round((S.mine - S.target) * 100);
+    S.shots.push({ c: S.c });
+    render(); reveal();
+    document.querySelector(".pad .tgt")?.remove();        // 조율 패드에도 표적 자리를 노란 선으로
+    $("pad").insertAdjacentHTML("beforeend", `<div class="tgt" style="left:${pos(S.target)}%"></div>`);
+    return;
+  }
+  if (S.phase !== "shown") return;
+  S.round++;
+  if (S.round < 5) return newRound();
+  S.round = 4; $("end").hidden = false; drawEnd(); stopAll();
+};
+function drawEnd() {
+  const avg = S.shots.reduce((a, h) => a + Math.abs(h.c), 0) / 5, bias = S.shots.reduce((a, h) => a + h.c, 0) / 5, [, rk, col] = rankOf(avg);
+  $("avg").innerHTML = `<span style="color:${col}">${rk}</span> · ${Math.round(avg)}<small style="font-size:.45em">${T("cents")}</small>`;
+  $("endc").textContent = `${tier(avg)} · ${Math.abs(bias) < 8 ? T("none") : bias > 0 ? T("hi") : T("lo")}`;
+  $("list").innerHTML = S.shots.map((h, i) => `<li>${fmt(T("nth"), { i: i + 1 })}: ${rankOf(h.c)[1]} · ${cstr(h.c)}</li>`).join("");
+}
+$("again").onclick = reset;
+
+/* ---------- 소리·언어 (사이트 전체와 같은 저장값 "mute", "lang") ---------- */
+$("snd").onclick = () => {
+  muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {}
+  if (muted) { up(); stopAll(); }
+  render();
+};
+document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch (e) {} render(); }));
+
+reset();
+}
+</script>
+<script data-goatcounter="https://artebang.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
