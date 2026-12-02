@@ -204,6 +204,7 @@
   .chips button.c-stay { background: linear-gradient(90deg, var(--brand), var(--brand2)); color: #fff; border: 0; padding: 10px 16px; font-size: 14px; font-weight: 700; }
   .chips button.c-go { background: #f2f1f6; color: #aaa7ba; border: 0; padding: 4px 8px; font-size: 11px; }
   .chips { align-items: center; }
+  @media (hover: hover) and (pointer: fine) { .chips { cursor: grab; user-select: none; -webkit-user-select: none; } .chips.drag, .chips.drag button { cursor: grabbing; } }
   .send { display: flex; gap: 6px; }
   .send input { flex: 1; min-width: 0; padding: 11px 12px; border: 1px solid #e3e1ee; border-radius: 12px; font-size: 15px; font-family: var(--corp); }
   .send button { border: 0; background: var(--brand); color: #fff; border-radius: 12px; padding: 0 16px; font-weight: 700; white-space: nowrap; flex: none; }
@@ -1029,6 +1030,32 @@ V.chat = () => {
   }
   function refund() { bot("환불 규정은 이용약관 제38조를 참고해 주세요.\n제38조: '회사가 정한 절차는 회사가 정합니다.' 😊"); startChips(); }
   $("chips").addEventListener("click", touch);
+  // 데스크탑: 버튼 줄은 손가락으로 밀어야 넘어가는데, 마우스로 끄는 건 브라우저가 스크롤로 안 쳐 줌
+  //  ① 마우스로 누른 채 끌면 옆으로 넘어감 (터치는 pointerType이 "touch"라 건드리지 않음 → 폰은 지금 그대로)
+  //  ② 세로 휠을 굴리면 옆으로 넘어감 (폰은 휠 이벤트가 없음. 트랙패드 가로 쓸기는 브라우저에 맡김)
+  {
+    const row = $("chips");
+    let dn = null, moved = false;
+    row.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      dn = { x: e.clientX, left: row.scrollLeft, id: e.pointerId }; moved = false;
+    });
+    row.addEventListener("pointermove", (e) => {
+      if (!dn || e.pointerId !== dn.id) return;
+      const dx = e.clientX - dn.x;
+      if (!moved && Math.abs(dx) > 5) { moved = true; row.setPointerCapture(dn.id); row.classList.add("drag"); }   // 5px 넘게 움직여야 끌기로 봄 (그 전엔 그냥 클릭)
+      if (moved) row.scrollLeft = dn.left - dx;
+    });
+    const end = () => { dn = null; row.classList.remove("drag"); };
+    row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end); row.addEventListener("lostpointercapture", end);
+    // 끌다가 버튼 위에서 손을 떼도 그 버튼이 눌리지 않게: 끈 직후 클릭 한 번은 버튼까지 안 보냄
+    row.addEventListener("click", (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    row.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;                    // 가로 쓸기(트랙패드)는 원래대로
+      const before = row.scrollLeft; row.scrollLeft += e.deltaY;
+      if (row.scrollLeft !== before) e.preventDefault();                       // 실제로 넘어갔을 때만 세로 스크롤을 막음
+    }, { passive: false });
+  }
   // 울트라: 챗봇 말풍선 안에 바로 업그레이드 버튼 (가입은 언제나 한 걸음 앞에)
   function plan() {
     if (S.ultra) bot("이미 울트라 고객님이세요! 👑\n꿈도 대신 꾸고 계십니다. 💜");
