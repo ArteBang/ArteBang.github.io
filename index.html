@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arte Bang</title>
 <meta name="description" content="Small web toys, simulations and experiments by Arte Bang.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
@@ -324,6 +326,15 @@
    href: 완성되면 "폴더이름/" 을 넣고, 그 전에는 null
    thumb: 썸네일 그림 (나중에 실제 화면 캡처로 바꾸려면 thumbImg: "폴더/thumb.png") */
 const TOYS = [
+  {
+    title: { en: "Pour Exactly Half", ko: "물 반 따르기" },
+    desc: {
+      en: "Fill each weird bottle to exactly half. You get one pour.",
+      ko: "이상하게 생긴 병에 정확히 반만 따르세요. 기회는 한 번.",
+    },
+    tags: ["game", "math", "party"], href: "half-pour/",
+    thumbImg: "half-pour/img/thumb.jpg",
+  },
   {
     title: { en: "Junction Lab", ko: "교차로 실험실" },
     desc: {
@@ -955,6 +966,7 @@ const TAG_NAMES = {
   game: { en: "game", ko: "게임" },
   math: { en: "math", ko: "수학" },
   visual: { en: "visual", ko: "시각화" },
+  party: { en: "party", ko: "파티" },
 };
 const tagName = (tag) => (TAG_NAMES[tag] ? TAG_NAMES[tag][lang] : tag);
 
