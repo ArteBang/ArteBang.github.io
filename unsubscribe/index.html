@@ -96,6 +96,8 @@
   .nav button { background: none; border: 0; padding: 4px 0; color: #4a4760; }
   .nav button.me.dot { position: relative; }
   .nav button.me.dot::after { content: ""; position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b5c; border: 2px solid #fff; }
+  .resume { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0 0 12px; border: 1px solid #ffd7a8; border-radius: 12px; padding: 11px 14px; background: #fff6ea; color: #7a4a00; font-size: 13px; font-family: var(--corp); text-align: left; }
+  .resume b { margin-left: auto; color: #e06a00; }
   .fam-ban { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 12px; border: 0; border-radius: 12px; padding: 12px 14px; background: linear-gradient(90deg, #fff1c9, #ffe0ef); color: #5a3d00; font-size: 13px; font-family: var(--corp); text-align: left; }
   .fam-ban span { margin-left: auto; font-size: 12px; color: #b0306a; font-weight: 700; }
   .nav button.me { width: 30px; height: 30px; border-radius: 50%; background: #ece9ff; color: var(--brand); font-weight: 700; }
@@ -318,9 +320,9 @@
   .c-end button { width: min(72px, calc(var(--ah, 100dvh) * .085)); height: min(72px, calc(var(--ah, 100dvh) * .085)); border-radius: 50%; border: 0; background: #ff3b3b; display: grid; place-items: center; }
 
   /* ---------- 시작·끝 화면 (사이트 톤) ---------- */
-  .over { position: fixed; inset: 0; z-index: 70; background: rgba(7, 6, 13, .92); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .over { position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--ah, 100dvh); z-index: 70; background: rgba(7, 6, 13, .92); display: flex; align-items: center; justify-content: center; padding: 20px; }
   .over[hidden] { display: none; }
-  .box { width: min(440px, 100%); background: var(--panel); border: 1px solid var(--line); box-shadow: 6px 6px 0 var(--mag); padding: 22px 20px 20px; max-height: 92vh; overflow-y: auto; }
+  .box { width: min(440px, 100%); background: var(--panel); border: 1px solid var(--line); box-shadow: 6px 6px 0 var(--mag); padding: 22px 20px 20px; max-height: 100%; overflow-y: auto; }
   .box h1 { font-family: "VT323", monospace; font-weight: 400; font-size: 44px; line-height: .9; margin: 0 0 4px; color: var(--yel); }
   .box h1.ko { font-family: var(--px); font-size: 28px; line-height: 1.3; letter-spacing: -.01em; margin-bottom: 10px; }
   .box h1 small { display: block; font-family: var(--px); font-size: 14px; line-height: 1.5; color: var(--cyan); margin-top: 8px; }
@@ -338,9 +340,10 @@
   .pats b { color: var(--cyan); font-weight: 400; }
   .pats span { color: var(--dim); }
   .pats .bad b { color: var(--mag); }
-  .smslist { position: fixed; inset: 0; z-index: 65; background: rgba(7, 6, 13, .85); display: flex; justify-content: center; align-items: flex-start; padding: 60px 14px 14px; }
+  /* 실제로 보이는 영역(--vt, --ah)에 맞춤: 아이폰 사파리에서 아래 도구막대에 문자가 가리지 않게 */
+  .smslist { position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--ah, 100dvh); z-index: 65; background: rgba(7, 6, 13, .85); display: flex; justify-content: center; align-items: flex-start; padding: calc(var(--sb) + 10px) 14px 14px; }
   .smslist[hidden] { display: none; }
-  .smslist .in { width: min(380px, 100%); max-height: 80vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .smslist .in { width: min(380px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
   .smslist .sms { animation: none; }
   .smslist .sms.hl { box-shadow: 0 0 0 2px var(--cyan), 0 6px 24px rgba(0, 0, 0, .45); }
   .toasts .sms { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
@@ -708,7 +711,14 @@ const html = (s) => { $("view").innerHTML = s; };
 function shake(el, quiet) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if (!quiet) sndErr(); buzz([40, 40, 40]); }
 
 /* 홈 */
+/* 진행 중인 해지 신청 "이어서 하기": 로그인 이후 단계에서 메뉴를 잘못 눌러 빠져나와도 돌아갈 수 있게
+   마지막으로 통과한 관문의 다음 화면으로 감. 함정으로 신청이 취소되면(S.gate = 0) 띠도 사라짐 */
+const NEXT_OF = { 3: "login", 4: "captcha", 5: "auth", 6: "secure", 7: "offer", 8: "shame", 9: "final" };
+function resumeCancel() { if (S.gate < 3) { pass(3); } go(NEXT_OF[S.gate] || "login"); }
+const resumeBar = () => (S.running && NEXT_OF[S.gate] ? `<button class="resume" id="resume">⏳ 진행 중인 해지 신청이 있습니다 <b>이어서 하기 ›</b></button>` : "");
+document.addEventListener("click", (e) => { if (e.target.closest("#resume")) { sndTap(); resumeCancel(); } });
 V.home = () => html(`
+  ${resumeBar()}
   <div class="hero">
     <h1>모든 걸 다 해드립니다.</h1>
     <p>당신은 먹고 싸고 자기만 하면 됩니다.<br>나머지는 AI가 <b>딸깍</b>.</p>
@@ -802,6 +812,7 @@ function sheet(inner, wire) {
 
 /* 마이페이지: 해지 메뉴는 없음 */
 V.my = () => html(`
+  ${resumeBar()}
   <h2 class="t">마이페이지</h2><p class="sub">딸깍 회원님, 오늘도 아무것도 안 하셨네요! 👏</p>
   <div class="card"><div class="k">이용 중인 플랜</div><div class="v">AI 딸깍 ${S.ultra ? "울트라" : "프리미엄"}</div><div class="k" style="margin-top:6px">다음 결제일 ${fmtD(dateOf(S.nextPay))} · ${won(priceNow())}${S.halfLeft ? ` (할인 ${S.halfLeft}회 남음)` : ""}</div>
     ${S.ultra ? "" : '<button class="btn" data-go="plans">울트라로 업그레이드</button>'}</div>
@@ -1369,7 +1380,7 @@ V.ars = () => {
     $("qn").textContent = "연결됨"; $("qeta").textContent = "";
     S.pats.add("queue"); S.pats.add("runaround");
     respond("네, 딸깍 고객센터 상담원 김민수입니다. 고객님, 구독 해지는 본인인증 후 홈페이지에서만 가능합니다. 해지 신청 링크를 문자로 보내 드렸습니다.", false);
-    const toLink = () => { hush(); pass(3); go("login"); };
+    const toLink = () => { hush(); resumeCancel(); };   // 링크 = 해지 신청 페이지: 로그인 전이면 로그인, 그 뒤면 진행 중이던 단계
     setTimeout(() => {
       sms("15xx-0000", "[Web발신]\n[AI딸깍] 요청하신 해지 신청 링크입니다.\nttalkkak.ai/cancel (눌러서 열기)", { stay: 7000, act: toLink });
       if (alive() && !$("openLink")) { $("arsSay").insertAdjacentHTML("afterend", `<button class="btn" id="openLink">문자로 받은 링크 열기</button>`); $("openLink").onclick = toLink; }
