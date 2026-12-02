@@ -77,11 +77,21 @@
     cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
   .stage.locked { cursor: default; }
-  #cv { display: block; width: min(360px, 100%, calc((100svh - 260px) * 0.526)); min-width: 220px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #cv { display: block; width: min(360px, 100%); min-width: 0; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
 
   /* 안내 상자: 어두운 속 + 네온 테두리 + 검은 그림자 (슬라이딩 퍼즐의 CLEAR! 배너와 같은 계열) */
   /* 첫 안내: 노란 말풍선 + 검은 도트 글씨, 위아래로 둥실둥실. 꼬리는 픽셀 계단 모양 */
-  .callout { position: absolute; left: 50%; top: 120px; transform: translate(-50%, -100%); width: max-content; max-width: 94%; pointer-events: none; transition: opacity .2s; z-index: 3; }
+  /* 게임 화면: 큰 제목·부제·꼬리말을 숨겨서 병이 화면 안에 다 들어오게 */
+  body.playing main > h1, body.playing main > .sub, body.playing footer { display: none; }
+  body.playing header.wrap { padding-top: 10px; padding-bottom: 6px; }
+  @media (max-width: 520px) {
+    body.playing .wrap { padding: 0 12px; }
+    html[lang="ko"] .rules { font-size: 13px; line-height: 1.6; }
+    body .rules { min-height: calc(4 * 1.6em + 12px); }   /* 병마다 줄 수가 달라도 무대 크기가 들썩이지 않게 4줄 자리를 잡아 둠 */
+    .hud { margin-bottom: 6px; }
+    .hud b { font-size: 26px; }
+  }
+  .callout { position: absolute; left: 50%; top: 120px; --k: 1; transform: translate(-50%, -100%) scale(var(--k)); transform-origin: 50% 100%; width: max-content; max-width: 94%; pointer-events: none; transition: opacity .2s; z-index: 3; }
   .callout.off { opacity: 0; }
   .bubble {
     position: relative; background: var(--yel); color: #0a0814; text-align: center; padding: 7px 16px 6px;
@@ -100,6 +110,12 @@
   html[lang="ko"] .bubble .main { font-family: var(--body); font-weight: 700; font-size: 15px; line-height: 1.6; }
   html[lang="ko"] .bubble .once { font-family: var(--body); font-weight: 700; font-size: 19px; line-height: 1.5; }
   .bubble .once:empty { display: none; }
+  @media (max-width: 520px) {   /* 폰: 도구 위 공간이 좁으므로 말풍선을 처음부터 작게 */
+    .bubble { padding: 5px 10px 4px; }
+    html[lang="ko"] .bubble .main { font-size: 12px; line-height: 1.45; }
+    html[lang="ko"] .bubble .once { font-size: 15px; line-height: 1.35; }
+    .bubble .main { font-size: 20px; } .bubble .once { font-size: 24px; }
+  }
   .shake { animation: shake .34s steps(1, end) 1; }
   @keyframes shake {
     0% { transform: translate(-7px, 4px); } 15% { transform: translate(6px, -5px); } 30% { transform: translate(-5px, -2px); }
@@ -411,7 +427,7 @@ const TEXT = {
     hintPour: "손을 떼면 멈춥니다!",
     hintOnce: "기회는 단 한 번!",
     keys: "스페이스바로도 부을 수 있습니다",
-    practice: "연습 · 점수에 안 들어감",
+    practice: "연습 · 점수에 안 들어감", practiceS: "연습",
     skip: "연습 건너뛰기 >", homeBtn: "처음으로",
     askT: "처음으로 돌아가시겠습니까?", askSub: "지금 판의 기록은 사라집니다.", askYes: "처음으로", askNo: "계속하기",
     trueStars: "진짜 난이도", appStars2: "겉보기",
@@ -421,16 +437,25 @@ const TEXT = {
     sound: "소리", resultTitle: "결과", rankTitle: "순위",
     footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
     next: "다음 병 >", finish: "결과 보기 >", nextP: "다음 사람 >",
-    cOverflow: "목표는 50%였습니다. 바닥 청소는 100%입니다.",
+    cOverflow: "목표는 50%였습니다. 바닥 청소를 100%로 하셨네요.",
     cEmpty: "붓기는 하셨습니다. 아마도.",
-    cPerfect: "50.0%. 소수점까지 반입니다. 혹시 적분하셨어요?",
+    cPerfect: "오차가 0.1%p 이하입니다. 혹시 적분하셨어요?",
     cTrap: "높이로 재셨군요. 높이는 반인데 {liqEun} {f}%입니다.",
     cReverse: "이번 병은 그냥 높이 절반이 정답이었습니다. 의심이 많으시네요.",
-    cHorn: "끝이 안 보이는 병의 절반은 입구 바로 아래에 있었습니다.",
-    c1: "거의 반입니다. 바텐더 하셔도 되겠습니다.",
-    c5: "계량컵 회사가 긴장하기 시작했습니다.",
-    c15: "\"반쯤\"이라는 말은 이럴 때 쓰라고 있습니다.",
-    cBad: "{liqEul} 따른 것만은 확실합니다.",
+    cHorn: "절반 같지 않은 절반입니다.",
+    // 오차 구간별 멘트. u = 덜 부음, o = 더 부음
+    c1: "축하합니다. 이 정도면 인간 세계에서는 완벽한 반으로 쳐줍니다.",
+    c3: "계량컵 회사가 긴장하기 시작했습니다.",
+    c5: "컵 두 개에 나눠 담으면 아무도 눈치 못 챕니다.",
+    c8u: "한 모금만 더 부었어야 했습니다.",
+    c8o: "한 모금만 덜 부었어야 했습니다.",
+    c12: "\"반쯤\"이라는 말은 이럴 때 쓰라고 있습니다.",
+    c18u: "절반을 향해 가다가 마음이 바뀌셨군요.",
+    c18o: "절반을 지나고도 한참 가셨습니다.",
+    c30u: "3분의 1이랑 헷갈리신 것 같습니다.",
+    c30o: "3분의 2랑 헷갈리신 것 같습니다.",
+    cBadU: "{liqEul} 따른 것만은 확실합니다.",
+    cBadO: "반 잔이 아니라 한 잔을 따르셨습니다.",
     ranks: [[95, "인간 계량컵"], [85, "숙련된 바텐더"], [70, "눈대중 상위권"], [50, "대충 반"], [30, "높이 신봉자"], [0.0001, "물 붓는 사람"], [-1, "바닥 청소 담당"]],
     ai: "참고로 AI는 이 게임에서 매번 100점입니다. 적분을 하거든요. 대신 컵을 들 손이 없습니다.",
     share: "공유하기", again: "다시 하기", again2: "한 판 더", home: "처음으로", copied: "복사했습니다.",
@@ -468,7 +493,7 @@ const TEXT = {
     hintPour: "LET GO TO STOP!",
     hintOnce: "ONE SHOT ONLY!",
     keys: "space bar works too",
-    practice: "practice · not scored",
+    practice: "practice · not scored", practiceS: "practice",
     skip: "SKIP PRACTICE >", homeBtn: "MENU",
     askT: "Back to the start?", askSub: "This game's progress will be lost.", askYes: "GO BACK", askNo: "KEEP PLAYING",
     trueStars: "REAL DIFFICULTY", appStars2: "looked",
@@ -478,16 +503,24 @@ const TEXT = {
     sound: "Sound", resultTitle: "result", rankTitle: "ranking",
     footer: "ideas and design: arte bang · code built with ai assistance",
     next: "NEXT BOTTLE >", finish: "RESULTS >", nextP: "NEXT PLAYER >",
-    cOverflow: "The target was 50%. The floor got 100%.",
+    cOverflow: "The target was 50%. You cleaned the floor 100%.",
     cEmpty: "You did pour. Technically.",
-    cPerfect: "50.0%. Half, to the decimal. Did you integrate?",
+    cPerfect: "Off by 0.1%p or less. Did you integrate?",
     cTrap: "You went by height. Half the height, but only {f}% of the {liqEn}.",
     cReverse: "This one really was just half the height. Trust issues?",
-    cHorn: "Half of an endless bottle sat right under the rim.",
-    c1: "Practically half. You could tend bar.",
-    c5: "Measuring-cup companies are getting nervous.",
-    c15: "This is what people mean by \"about half\".",
-    cBad: "{LiqEn} was definitely poured.",
+    cHorn: "A half that doesn't look like half.",
+    c1: "Congratulations. In the human world, that counts as a perfect half.",
+    c3: "Measuring-cup companies are getting nervous.",
+    c5: "Split it into two cups and nobody would notice.",
+    c8u: "One more sip and you'd have had it.",
+    c8o: "One sip less and you'd have had it.",
+    c12: "This is what people mean by \"about half\".",
+    c18u: "You were heading for half, then changed your mind.",
+    c18o: "You passed half and kept going.",
+    c30u: "Mixed it up with a third, I think.",
+    c30o: "Mixed it up with two thirds, I think.",
+    cBadU: "{LiqEn} was definitely poured.",
+    cBadO: "That's not half a glass. That's a glass.",
     ranks: [[95, "Human Measuring Cup"], [85, "Seasoned Bartender"], [70, "Good Eye"], [50, "Roughly Half"], [30, "Height Believer"], [0.0001, "Person Who Pours Water"], [-1, "Floor Cleaner"]],
     ai: "For the record, an AI scores 100 every time. It integrates. It just has no hands to hold the jug.",
     share: "SHARE", again: "AGAIN", again2: "ONE MORE ROUND", home: "MENU", copied: "Copied.",
@@ -1702,7 +1735,31 @@ function placeCallout() {
   if (state !== "ready" || toolTop >= H) return;
   const st = stage.getBoundingClientRect(), c = cv.getBoundingClientRect();
   const top = Math.round(c.top - st.top + (toolTop - 4) * (c.height / H) - 12);
-  if (top !== calloutTop) { calloutTop = top; $("callout").style.top = top + "px"; }
+  if (top !== calloutTop) {
+    calloutTop = top;
+    const co = $("callout"); co.style.top = top + "px";
+    // 말풍선 몸통은 top 위쪽으로 그려짐. 무대 맨 위까지 남은 공간(위아래로 둥실대는 7px 포함)에 안 들어가면 그만큼 줄임
+    //   예) 남은 공간 48px, 말풍선 높이 60px → 0.8배
+    const room = top - 9, h = co.offsetHeight;
+    co.style.setProperty("--k", Math.max(0.55, Math.min(1, room / h)).toFixed(3));
+  }
+}
+
+/* ---------- 무대 크기 맞추기: 게임 화면 전체(머리줄~무대 아래)가 스크롤 없이 한 화면에 들어오게 ----------
+   지금 캔버스 높이 + (화면 높이 − 게임 화면 맨 아래 위치) = 맞는 캔버스 높이.
+   예) 화면 664px, 게임 맨 아래가 757px, 캔버스 418px → 418 + (664 − 8 − 757) = 317px
+   너비 = 높이 × 180/342, 단 무대 너비와 360px(데스크톱 최대)를 넘지 않게 */
+let fitW = 0;
+function fitStage() {
+  const game = $("game");
+  if (game.hidden) return;
+  const vh = (window.visualViewport ? visualViewport.height : innerHeight);
+  const cvH = cv.getBoundingClientRect().height;
+  const bottom = game.getBoundingClientRect().bottom + scrollY;
+  const h = cvH + (vh - 8 - bottom);
+  const inner = stage.clientWidth - 4;
+  const w = Math.round(Math.max(170, Math.min(360, inner, (h * W) / H)));
+  if (Math.abs(w - fitW) >= 1) { fitW = w; cv.style.width = w + "px"; calloutTop = -1; if (bottle) placeMarks(); }
 }
 
 /* ---------- 얼음 빼는 손: 손목이 위에서 내려오고, 손가락 네 개가 아래를 향함 ---------- */
@@ -1884,7 +1941,11 @@ function judge() {
   else if (Math.abs(bottle.T - 50) > 15 && Math.abs(lv - 0.5) < 0.03) c = "cTrap";
   else if (bottle.id !== "CYL" && Math.abs(bottle.half - 0.5) < 0.01 && e > 10) c = "cReverse";
   else if (sandTab && f < 45) c = "cSand";
-  else c = e <= 1 ? "c1" : e <= 5 ? "c5" : e <= 15 ? "c15" : "cBad";
+  else {
+    // 오차 구간: 1 / 3 / 5 / 8 / 12 / 18 / 30 %p. 8%p 넘게 틀리면 덜 부었는지(u) 더 부었는지(o)에 따라 멘트가 다름
+    const d = f < 50 ? "u" : "o";
+    c = e <= 1 ? "c1" : e <= 3 ? "c3" : e <= 5 ? "c5" : e <= 8 ? "c8" + d : e <= 12 ? "c12" : e <= 18 ? "c18" + d : e <= 30 ? "c30" + d : d === "u" ? "cBadU" : "cBadO";
+  }
   if (spilled > 0 && LQ().foam === "cola" && vol < 1 - iceDisp - 1e-6) c = "cColaSpill";
   else if (coolT >= 0 && c !== "cPerfect" && c !== "cEmpty") c = "cCooled";
   res = { f, e, s, c, level: spilled > 0 ? 1 : lv, trueLevel: trueHalf(), perfect: e <= 0.1 && !spilled, overflow: spilled > 0, bottle,
@@ -2101,7 +2162,13 @@ function countUp() {
    ========================================================= */
 const $ = (id) => document.getElementById(id);
 const nextBtn = $("next");
-function show(id, on) { $(id).hidden = !on; }
+function show(id, on) {
+  $(id).hidden = !on;
+  if (id === "game") {
+    document.body.classList.toggle("playing", on);
+    if (on) { scrollTo(0, 0); fitW = 0; requestAnimationFrame(fitStage); }
+  }
+}
 function goMenu() {
   clearLater(); mode = "menu"; state = "menu"; bottle = null;
   ["final", "pfinal", "setup", "game"].forEach((id) => show(id, false)); show("menu", true);
@@ -2166,7 +2233,9 @@ $("tReady").addEventListener("click", () => {
 const LIQ_IDS = ["water", "wine", "beer", "cola", "cocktail", "coffee", "honey", "metal", "sand"];
 const liqName = (id) => (lang === "ko" ? LIQ[id].ko : LIQ[id].en.toUpperCase());
 const liqCSS = (id) => `rgb(${mix(LIQ[id].st, [255, 255, 255], 0.25).join(",")})`;
+let pendingB = null;   // 룰렛이 멈출 병 (정보 상자 높이를 미리 잡는 데 씀)
 function roulette(finalB) {
+  pendingB = finalB;
   state = "roulette"; renderUI();
   const slot = $("slot"), sv = $("slotV"), sl = $("slotL");
   slot.hidden = false; slot.classList.remove("land");
@@ -2290,9 +2359,12 @@ function placeMarks() {
       lb.style.top = Math.round(top) + "px";
     });
 }
-addEventListener("resize", () => { if (bottle) placeMarks(); });
+addEventListener("resize", () => { fitStage(); if (bottle) placeMarks(); });
+if (window.visualViewport) visualViewport.addEventListener("resize", fitStage);
+if (document.fonts) document.fonts.ready.then(fitStage);
 
 function renderUI() {
+  requestAnimationFrame(fitStage);                   // 머리줄·병 정보 줄 수가 바뀌면 무대 크기도 다시 맞춤
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach((n) => (n.textContent = T(n.dataset.t)));
   document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
@@ -2302,7 +2374,8 @@ function renderUI() {
   // HUD
   if (mode === "solo") {
     $("round").textContent = `BOTTLE ${round + 1}/${ROUNDS}`;
-    $("roundNote").textContent = round === 0 ? "· " + T("practice") : "";
+    // 폰에서는 "· 연습"만 (머리줄이 한 줄에 들어가게)
+    $("roundNote").textContent = round === 0 ? "· " + T(matchMedia("(max-width: 520px)").matches ? "practiceS" : "practice") : "";
     $("skipP").hidden = !(round === 0 && state === "ready");
   } else {
     $("round").textContent = pname(players[turn]);
@@ -2310,13 +2383,15 @@ function renderUI() {
     $("roundNote").textContent = `· ${turn + 1}/${players.length}`;
   }
   const showB = bottle && state !== "turn" && state !== "roulette";   // 룰렛이 다 돈 뒤에야 병 정보가 나옴
+  // 룰렛이 도는 동안에도 결과 병의 정보를 숨긴 채 미리 채워 둠 → 상자 높이가 미리 정해져서, 정보가 나타날 때 무대 크기가 들썩이지 않음
+  const ib = showB ? bottle : state === "roulette" && pendingB ? pendingB : null;
   // 병 정보 세 줄: 병 이름: 특징 / 액체 이름: 특징 / 겉보기 난이도
-  if (showB) {
-    const lq = LIQ[bottle.liq], lc = `rgb(${mix(lq.st, [255, 255, 255], 0.25).join(",")})`;
+  if (ib) {
+    const lq = LIQ[ib.liq], lc = `rgb(${mix(lq.st, [255, 255, 255], 0.25).join(",")})`;
     const html =
-      `<div><span class="nm">${bottle.name()}</span>: <span class="ft">${vfeat(bottle)}</span></div>` +
-      `<div><span class="lq" style="color:${lc}">${lang === "ko" ? lq.ko : lq.en.toUpperCase()}</span>: <span class="ft">${T("liq_" + bottle.liq)}</span></div>` +
-      `<div><span class="k">${T("appStars")}</span> ${starHTML(bottle.appStars)}</div>`;
+      `<div><span class="nm">${ib.name()}</span>: <span class="ft">${vfeat(ib)}</span></div>` +
+      `<div><span class="lq" style="color:${lc}">${lang === "ko" ? lq.ko : lq.en.toUpperCase()}</span>: <span class="ft">${T("liq_" + ib.liq)}</span></div>` +
+      `<div><span class="k">${T("appStars")}</span> ${starHTML(ib.appStars)}</div>`;
     // 내용이 바뀔 때만 다시 씀 (매번 새로 쓰면 줄들이 새로 생겨서 등장 효과가 계속 다시 재생됨)
     if ($("rules").dataset.html !== html) { $("rules").dataset.html = html; $("rules").innerHTML = html; }
   }
