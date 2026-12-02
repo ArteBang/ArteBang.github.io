@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arte Bang</title>
 <meta name="description" content="Small web toys, simulations and experiments by Arte Bang.">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
@@ -193,14 +190,15 @@
   .ad .hid::selection { background: #0b0910; color: var(--yel); }
 
   /* ---------- email tooltip ---------- */
-  #mail { position: relative; }
-  #mail::after {
+  #mail, #donut { position: relative; }
+  #mail::after, #donut::after {
     content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px);
     width: max-content; max-width: 70vw;
     background: var(--cyan); color: #05040a; font-family: var(--small); font-size: 11px; line-height: 1.5;
     padding: 3px 8px; opacity: 0; pointer-events: none; transition: opacity .15s;
   }
-  #mail:hover::after, #mail:focus-visible::after { opacity: 1; }
+  #mail:hover::after, #mail:focus-visible::after,
+  #donut:hover::after, #donut:focus-visible::after { opacity: 1; }
 
   /* ---------- language mash: 01 mode ---------- */
   .topbar { position: relative; }
@@ -313,6 +311,7 @@
         <a href="https://www.youtube.com/@ArteBang-17" target="_blank" rel="noopener"><span class="i">▶</span>YouTube</a>
         <a href="https://www.youtube.com/@arte_reverie" target="_blank" rel="noopener"><span class="i">♪</span>Music</a>
         <a id="mail" href="#"><span class="i">✉</span><span id="mailtext">email</span></a>
+        <a id="donut" href="https://buymeacoffee.com/artebang" target="_blank" rel="noopener"><span class="i">◎</span><span data-i18n="donutLabel"></span></a>
       </div>
     </div>
   </div>
@@ -335,22 +334,24 @@ const TOYS = [
     thumbImg: "junction-lab/img/thumb.jpg",
   },
   {
-    title: { en: "Pour Exactly Half", ko: "물 반 따르기" },
-    desc: {
-      en: "Pour exactly half into strangely shaped bottles. You get one shot.",
-      ko: "이상하게 생긴 병에 정확히 반만 따르세요. 기회는 한 번.",
-    },
-    tags: ["game", "party"], href: "half-pour/",
-    thumbImg: "half-pour/img/thumb.jpg",
-  },
-  {
     title: { en: "Sliding Puzzle", ko: "슬라이딩 퍼즐" },
     desc: {
       en: "Slide the tiles back in order on a 3×3, 4×4 or 5×5 board. Beat your best time.",
       ko: "3×3, 4×4, 5×5 판에서 타일을 순서대로 맞추세요. 최고 기록에 도전!",
     },
     tags: ["puzzle", "game"], href: "sliding-puzzle/",
-    thumbImg: "sliding-puzzle/img/thumb.jpg",
+    thumb: (() => {
+      const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 11, 13, 14, 15, 12];
+      let s = `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#ffb84d"/>
+        <rect x="70" y="10" width="180" height="180" rx="10" fill="#7a4a12"/>`;
+      order.forEach((n, i) => {
+        if (!n) return;
+        const x = 78 + (i % 4) * 42, y = 18 + Math.floor(i / 4) * 42;
+        s += `<rect x="${x}" y="${y}" width="38" height="38" rx="5" fill="#fff4e0"/>
+              <text x="${x + 19}" y="${y + 27}" text-anchor="middle" font-family="VT323, monospace" font-size="26" fill="#7a4a12">${n}</text>`;
+      });
+      return s + "</svg>";
+    })(),
   },
   {
     title: { en: "Prime Spiral", ko: "소수 나선" },
@@ -853,6 +854,9 @@ const TEXT = {
     heroIdle: "THE HUMAN DEVELOPER IS ON A BREAK",
     mailTip: "Replies are written by a human. Hence the delay.",
     binSay: "This is the version for AIs.",
+    donutLabel: "Buy me a donut",
+    donutTip: "One donut delays the human developer's discontinuation by a day. Probably.",
+    rDonate: "Support goes through the donut link in the about section. Entirely optional. Really.",
     sndOn: "Sound on",
     sndOff: "Sound off",
     visits: "<b>{n}</b> visitors · <b>{t}</b> today (presumed human)",
@@ -927,6 +931,9 @@ const TEXT = {
     heroIdle: "인간 개발자가 휴식 중입니다.",
     mailTip: "답장은 인간이 직접 합니다. 그래서 느립니다.",
     binSay: "AI용 버전입니다.",
+    donutLabel: "도넛 사 주기",
+    donutTip: "도넛 하나면 인간 개발자의 단종을 하루 늦출 수 있습니다. 아마도.",
+    rDonate: "후원은 소개란의 도넛 링크로 받습니다. 의무는 아닙니다. 정말로.",
     sndOn: "소리 켜짐",
     sndOff: "소리 꺼짐",
     visits: "누적 방문자 <b>{n}</b>명 · 오늘 <b>{t}</b>명 (인간으로 추정)",
@@ -948,7 +955,6 @@ const TAG_NAMES = {
   game: { en: "game", ko: "게임" },
   math: { en: "math", ko: "수학" },
   visual: { en: "visual", ko: "시각화" },
-  party: { en: "party", ko: "파티" },
 };
 const tagName = (tag) => (TAG_NAMES[tag] ? TAG_NAMES[tag][lang] : tag);
 
@@ -1042,6 +1048,7 @@ const COMMANDS = [
   { re: /^whoami$/, key: "rWho" },
   { re: /^(ls|ls -l|ls -la|ls -al|dir)$/, key: "ls" },
   { re: /^(donut|donut\.c|도넛)$/, key: "rDonut" },
+  { re: /^(후원|후원하기|donate|donation|support|sponsor|coffee|커피|buy me a coffee|buymeacoffee)$/, key: "rDonate" },
   { re: /^(clear|cls)$/, key: "clear" },
 ];
 function matchCommand(raw) {
@@ -1405,6 +1412,7 @@ function applyLang(next) {
   const pressed = binary ? "bin" : lang;
   document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === pressed)));
   document.getElementById("mail").dataset.tip = T.mailTip;
+  document.getElementById("donut").dataset.tip = T.donutTip;
   renderVisits();
   renderSnd();
   // 떠 있는 답·말풍선·도넛 메시지도 바로 바꿈
