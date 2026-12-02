@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://artebang.github.io/unsubscribe/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="구독을 해지하세요: 질척거리는 챗봇, 3,481번 대기 줄, 잠긴 본인인증 화면">
+<meta property="og:image:alt" content="구독을 해지하세요: AI 딸깍 프리미엄의 요금제, 홈, 마이페이지 화면">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -276,20 +276,36 @@
   .c-st { font-size: 13px; color: #8be3b0; margin-top: 6px; font-variant-numeric: tabular-nums; }
   .c-mid { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 2px; }
   .c-mid .q { font-size: 12px; color: #a9a7c0; }
-  .c-mid .num { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0; }
+  .c-mid .num { font-size: min(34px, calc(var(--ah, 100dvh) * .045)); font-weight: 800; letter-spacing: -.02em; margin: 2px 0; }
   .c-mid .say { font-size: 14px; line-height: 1.55; color: #dcdaf0; margin: 6px 0; text-align: center; }
-  .c-mid .idc { margin: 4px 0; }
-  /* 키가 작은 화면에선 신분증을 이름·주민번호만 남긴 작은 카드로 (키패드 높이는 그대로) */
-  @media (max-height: 860px) {
-    .c-mid .idc { height: 92px; padding: 8px 12px; }
-    .c-mid .idc-a, .c-mid .idc-d, .c-mid .idc-i { display: none; }
-    .c-mid .idc-n { margin-top: 4px; }
-    .c-mid .idc-p { top: 8px; right: 12px; }
-    .c-mid .idc-p svg { width: 40px; height: 47px; }
-    .c-mid .idc-w { font-size: 16px; }
-  }
+  /* 신분증: 통화 화면 오른쪽 위에 작게 비스듬히 올려놓음 (다른 걸 밀어내지 않아 어떤 화면에서도 안 잘림). 누르면 가운데에 크게 */
+  .call > .idc { position: absolute; top: 14px; right: 12px; width: 148px; height: 92px; margin: 0; padding: 8px 10px; z-index: 3; transform: rotate(4deg); cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); animation: idcIn .3s ease-out; }
+  @keyframes idcIn { from { transform: rotate(4deg) translateY(-20px); opacity: 0; } }
+  .call > .idc .idc-t { font-size: 10px; letter-spacing: .25em; }
+  .call > .idc .idc-n { font-size: 11px; margin-top: 5px; }
+  .call > .idc .idc-n small { font-size: 9px; }
+  .call > .idc .idc-r { font-size: 12.5px; letter-spacing: .02em; }
+  .call > .idc .idc-a, .call > .idc .idc-d, .call > .idc .idc-i { display: none; }
+  .call > .idc .idc-p { top: 8px; right: 8px; }
+  .call > .idc .idc-p svg { width: 26px; height: 30px; }
+  .call > .idc .idc-w { font-size: 11px; border-width: 2px; padding: 1px 5px; }
+  .call > .idc .idc-z { position: absolute; left: 10px; bottom: 6px; font-size: 9px; color: #5b6a8a; }
+  /* 크게 보기 */
+  .call > .idc.big { top: 18%; left: 50%; right: auto; width: min(340px, 88%); height: 180px; padding: 14px 16px; transform: translateX(-50%); z-index: 6; box-shadow: 0 0 0 100vmax rgba(5, 4, 12, .6), 0 12px 40px rgba(0, 0, 0, .6); animation: idcBig .2s ease-out; }
+  @keyframes idcBig { from { transform: translateX(-50%) scale(.6); opacity: .3; } }
+  .call > .idc.big .idc-t { font-size: 15px; letter-spacing: .35em; }
+  .call > .idc.big .idc-n { font-size: 15px; margin-top: 8px; }
+  .call > .idc.big .idc-n small { font-size: 12px; }
+  .call > .idc.big .idc-r { font-size: 17px; letter-spacing: .04em; }
+  .call > .idc.big .idc-a, .call > .idc.big .idc-d, .call > .idc.big .idc-i { display: block; }
+  .call > .idc.big .idc-p { top: 16px; right: 16px; }
+  .call > .idc.big .idc-p svg { width: 54px; height: 63px; }
+  .call > .idc.big .idc-w { font-size: 22px; border-width: 3px; padding: 2px 10px; }
+  .call > .idc.big .idc-z { display: none; }
+  /* 신분증이 있는 동안엔 이름·번호를 왼쪽으로 붙여 카드와 안 겹치게 */
+  .call.card .c-top { text-align: left; padding-right: 160px; }
   /* 다이얼: 진짜 폰처럼 큰 원, 가는 숫자, 그 아래 굵고 자간 넓은 글자 */
-  .dial { display: grid; grid-template-columns: repeat(3, var(--k)); justify-content: center; gap: calc(var(--k) * .16) calc(var(--k) * .36); --k: min(78px, 9.4vh); margin-top: 6px; }
+  .dial { display: grid; grid-template-columns: repeat(3, var(--k)); justify-content: center; gap: calc(var(--k) * .16) calc(var(--k) * .36); --k: min(78px, calc(var(--ah, 100dvh) * .094)); margin-top: 6px; }
   .dial button { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: rgba(255, 255, 255, .17); color: #fff; border: 0; border-radius: 50%; width: var(--k); height: var(--k); padding: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif; font-weight: 300; font-size: calc(var(--k) * .47); line-height: 1; transition: background .12s; }
   .dial button:active { background: rgba(255, 255, 255, .45); transition: none; }
@@ -297,9 +313,9 @@
   .dial button.sym { font-size: calc(var(--k) * .62); }
   .dial button[data-k="*"] { font-size: calc(var(--k) * .8); padding-top: calc(var(--k) * .24); }
   .dial button.sym small { display: none; }
-  .c-dg { height: 40px; line-height: 40px; text-align: center; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif; font-weight: 300; font-size: 32px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+  .c-dg { height: min(40px, calc(var(--ah, 100dvh) * .055)); line-height: min(40px, calc(var(--ah, 100dvh) * .055)); text-align: center; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif; font-weight: 300; font-size: 32px; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
   .c-end { display: flex; justify-content: center; margin-top: 12px; }
-  .c-end button { width: min(72px, 8.8vh); height: min(72px, 8.8vh); border-radius: 50%; border: 0; background: #ff3b3b; display: grid; place-items: center; }
+  .c-end button { width: min(72px, calc(var(--ah, 100dvh) * .085)); height: min(72px, calc(var(--ah, 100dvh) * .085)); border-radius: 50%; border: 0; background: #ff3b3b; display: grid; place-items: center; }
 
   /* ---------- 시작·끝 화면 (사이트 톤) ---------- */
   .over { position: fixed; inset: 0; z-index: 70; background: rgba(7, 6, 13, .92); display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -651,6 +667,7 @@ function fitView() {
   const app = $("app");
   app.style.top = VV.offsetTop + "px"; app.style.height = VV.height + "px"; app.style.bottom = "auto";
   document.documentElement.style.setProperty("--vt", VV.offsetTop + "px");   // 문자 알림 위치도 같이
+  document.documentElement.style.setProperty("--ah", VV.height + "px");      // 실제로 보이는 높이 (아이폰 사파리는 vh에 주소창·도구막대를 빼지 않음) → 다이얼 크기 기준
   if (cur === "chat" && $("log")) $("log").scrollTop = 1e6;                  // 대화창이 줄어들면 마지막 말이 보이게
 }
 if (VV) { VV.addEventListener("resize", fitView); VV.addEventListener("scroll", fitView); setTimeout(fitView, 0); }
@@ -1264,9 +1281,15 @@ V.ars = () => {
         <div class="idc-i">딸깍시 딸깍구청장 <i>印</i></div>
         <div class="idc-p"><svg viewBox="0 0 12 14" width="54" height="63" shape-rendering="crispEdges"><rect width="12" height="14" fill="#cfd9e6"/><rect x="3" y="2" width="6" height="2" fill="#2b2420"/><rect x="3" y="4" width="6" height="5" fill="#f0c9a6"/><rect x="2" y="3" width="1" height="4" fill="#2b2420"/><rect x="9" y="3" width="1" height="4" fill="#2b2420"/><rect x="4" y="5" width="1" height="1" fill="#2b2420"/><rect x="7" y="5" width="1" height="1" fill="#2b2420"/><rect x="5" y="7" width="2" height="1" fill="#b46b5a"/><rect x="2" y="10" width="8" height="4" fill="#3c4a63"/><rect x="5" y="9" width="2" height="2" fill="#f0c9a6"/></svg></div>
         <div class="idc-w">견본 · 가상의 신분증</div>
+        <div class="idc-z">눌러서 크게 보기</div>
       </div>
       <div class="say" id="arsSay">뚜르르…</div>
 `, true, () => go("chat"));
+  // 신분증은 통화 화면 구석으로 옮겨 붙임. 누르면 크게, 다시 누르면 구석으로
+  const callEl = document.querySelector(".call"), card = $("idcard");
+  callEl.appendChild(card);
+  card.onclick = () => card.classList.toggle("big");
+  const showCard = (on) => { card.hidden = !on; card.classList.remove("big"); callEl.classList.toggle("card", on); };
   const t0 = performance.now();
   const say = (t) => ($("arsSay").textContent = t);
   const GUIDE = ["안녕하세요, 모든 걸 다 해 드리는 AI 딸깍 고객센터입니다.", "요금 조회는 1번,", "신규 가입은 2번,", "울트라 업그레이드는 3번,", "AI 딸깍 신기능 안내는 4번,", "가족 초대 이벤트는 5번,", "다시 들으시려면 9번,", "상담원 연결은 0번을 눌러 주세요."];
@@ -1294,7 +1317,7 @@ V.ars = () => {
     if (picked) { const s = Math.floor((performance.now() - t0) / 1000) - 3; $("callT").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
     // 주민번호 입력 중: 13자리를 누르고 #을 안 누른 채 5초, 또는 아무것도 안 누른 채 15초 → 시간 초과
     if (rrn !== null && Date.now() - rrnT > (rrn.length >= 13 ? 5000 : 15000)) {
-      rrn = null; $("idcard").hidden = true; gi = 0;
+      rrn = null; showCard(false); gi = 0;
       sndHangup();
       respond("입력 시간이 초과되었습니다. 처음으로 돌아갑니다.");
     }
@@ -1322,7 +1345,7 @@ V.ars = () => {
     next();
   }
   function startQueue() {
-    queued = true; S.waiting = true; $("qbox").hidden = false; $("idcard").hidden = true;
+    queued = true; S.waiting = true; $("qbox").hidden = false; showCard(false);
     holdMusic(true);
     announce([
       "상담원 연결을 위해 대기합니다. 지금은 상담량이 많아 연결이 지연되고 있습니다.",
@@ -1380,7 +1403,7 @@ V.ars = () => {
     }
     if (k === "0") {
       rrn = ""; rrnT = Date.now();
-      $("idcard").hidden = false;
+      showCard(true);
       return respond("상담원 연결 전 본인 확인을 위해 주민등록번호 13자리를 누르신 후 우물 정자를 눌러 주세요.", false);
     }
     if (k === "9") { gi = 0; return respond("처음부터 다시 안내해 드립니다."); }
