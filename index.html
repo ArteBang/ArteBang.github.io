@@ -115,6 +115,25 @@
   .soon { font-family: var(--small); font-size: 11px; color: var(--mag); border: 1px solid var(--mag); padding: 1px 6px; border-radius: 2px; white-space: nowrap; }
   .empty { grid-column: 1 / -1; color: var(--dim); text-align: center; padding: 40px 0; }
 
+  /* 기기·같이 하기 아이콘 (픽셀 SVG) */
+  .dev { position: relative; display: flex; align-items: center; gap: 6px; flex: none; cursor: help; }
+  .dev svg { display: block; shape-rendering: crispEdges; }
+  .dev .on { color: var(--yel); }
+  .dev .off { color: #4d4424; }
+  .dev .party { color: var(--mag); }
+  .dev::after {
+    content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 3;
+    width: max-content; max-width: 60vw; background: var(--yel); color: #05040a;
+    font-family: var(--small); font-size: 11px; line-height: 1.5; padding: 3px 8px;
+    opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .dev:hover::after, .dev.tip::after { opacity: 1; }
+  .thumb { position: relative; }
+  .new {
+    position: absolute; top: 8px; left: 8px; z-index: 1;
+    background: var(--mag); color: #05040a; box-shadow: 3px 3px 0 var(--cyan);
+    font-family: var(--display); font-size: 20px; line-height: 1; padding: 2px 7px 1px;
+  }
   footer.wrap { color: var(--dim); font-family: var(--small); font-size: 11px; padding-bottom: 40px; }
 
   /* ---------- about ---------- */
@@ -335,6 +354,9 @@
 /* ---------- toy list: 새 웹토이는 여기에 하나씩 추가 ----------
    href: 완성되면 "폴더이름/" 을 넣고, 그 전에는 null
    thumb: 썸네일 그림 (나중에 실제 화면 캡처로 바꾸려면 thumbImg: "폴더/thumb.png") */
+/* best: 권장 기기 "pc" | "phone" | "both"  (권장하는 쪽 아이콘은 노랑, 아닌 쪽은 어둡게)
+   party: true면 같이 하기 아이콘(자홍 두 사람)
+   added: 올린 날짜 "YYYY-MM-DD" → 14일 동안 썸네일에 NEW 딱지 */
 const TOYS = [
   {
     title: { en: "Junction Lab", ko: "교차로 실험실" },
@@ -343,15 +365,17 @@ const TOYS = [
       ko: "회전교차로와 신호등, 어느 쪽이 차를 더 빨리 빼낼까?",
     },
     tags: ["traffic", "simulation"], href: "junction-lab/",
+    best: "pc",
     thumbImg: "junction-lab/img/thumb.jpg",
   },
   {
     title: { en: "Pour Exactly Half", ko: "물 반 따르기" },
     desc: {
-      en: "Fill each weird bottle to exactly half. You get one pour.",
+      en: "Pour exactly half into strangely shaped bottles. You get one shot.",
       ko: "이상하게 생긴 병에 정확히 반만 따르세요. 기회는 한 번.",
     },
-    tags: ["game", "math", "party"], href: "half-pour/",
+    tags: ["game", "party"], href: "half-pour/",
+    best: "phone", party: true, added: "2026-12-02",
     thumbImg: "half-pour/img/thumb.jpg",
   },
   {
@@ -361,6 +385,7 @@ const TOYS = [
       ko: "3×3, 4×4, 5×5 판에서 타일을 순서대로 맞추세요. 최고 기록에 도전!",
     },
     tags: ["puzzle", "game"], href: "sliding-puzzle/",
+    best: "both",
     thumbImg: "sliding-puzzle/img/thumb.jpg",
   },
   {
@@ -370,6 +395,7 @@ const TOYS = [
       ko: "수를 나선으로 적으면 소수들이 이상한 대각선을 따라 늘어선다.",
     },
     tags: ["math", "visual"], href: "prime-spiral/",
+    best: "both",
     thumb: (() => {
       const isPrime = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
       let s = `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#6a4cff"/>`;
@@ -806,6 +832,8 @@ const TEXT = {
     search: "search toys or tags...",
     empty: "no toys match. try another tag.",
     soon: "SOON",
+    devPc: "Best on a big screen", devPhone: "Best on a phone", devBoth: "Works on both computer and phone",
+    devParty: "Fun with friends: pass the phone around", isNew: "NEW",
     footer: "© 2026 Arte Bang. The person depicted on this site is real. So is the industry's assessment.",
     aboutHead: "about",
     adTag: "ADVERTISEMENT",
@@ -886,6 +914,8 @@ const TEXT = {
     search: "토이나 태그로 검색...",
     empty: "맞는 토이가 없어요. 다른 태그를 골라 보세요.",
     soon: "준비 중",
+    devPc: "큰 화면 권장", devPhone: "폰 권장", devBoth: "컴퓨터·폰 모두 OK",
+    devParty: "같이 하기: 폰을 돌려 가며 여럿이", isNew: "NEW",
     footer: "© 2026 Arte Bang. 본 사이트에 등장하는 인물은 실존 인물이며, 업계의 평가 역시 실제와 크게 다르지 않습니다.",
     aboutHead: "소개",
     adTag: "광고",
@@ -985,23 +1015,49 @@ const tagBox = document.getElementById("tags");
 const active = new Set();
 const items = [];
 
+/* 픽셀 아이콘: 문자열 한 줄 = 한 줄의 픽셀, "#" = 칠함. 2배로 그림 (모니터 24×20px, 폰 14×22px, 두 사람 26×20px) */
+const PX_ICON = {
+  pc: ["############", "#..........#", "#..........#", "#..........#", "#..........#", "#..........#", "############", ".....##.....", "....####....", "..########.."],
+  phone: [".#####.", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#..#..#", ".#####."],
+  party: ["..##....##...", ".####..####..", ".####..####..", "..##....##...", ".............", ".####..####..", "######.######", "######.######", "######.######", "######.######"],
+};
+function pxIcon(name, cls) {
+  const g = PX_ICON[name], w = g[0].length, h = g.length;
+  let r = "";
+  g.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg class="${cls}" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}" fill="currentColor" aria-hidden="true">${r}</svg>`;
+}
+const isNewToy = (toy) => toy.added && Date.now() - Date.parse(toy.added) < 14 * 864e5;   // 올린 지 14일 이내
 TOYS.forEach((toy) => {
   const el = document.createElement(toy.href ? "a" : "div");
   el.className = "card";
   if (toy.href) el.href = toy.href;
   const thumb = toy.thumbImg ? `<img src="${toy.thumbImg}" alt="" style="width:100%;height:100%;object-fit:cover">` : toy.thumb;
+  const b = toy.best || "both";
+  const dev = `<span class="dev" role="img">${pxIcon("pc", b === "phone" ? "off" : "on")}${pxIcon("phone", b === "pc" ? "off" : "on")}${toy.party ? pxIcon("party", "party") : ""}</span>`;
   el.innerHTML = `
-    <div class="thumb">${thumb}</div>
+    <div class="thumb">${thumb}${isNewToy(toy) ? '<span class="new"></span>' : ""}</div>
     <div class="body">
       <p class="title"></p>
       <p class="desc"></p>
       <div class="meta">
         <div class="ctags"></div>
         ${toy.href ? "" : '<span class="soon"></span>'}
+        ${dev}
       </div>
     </div>`;
   grid.appendChild(el);
   items.push({ toy, el });
+  // 폰: 아이콘을 누르면 카드로 넘어가지 않고 설명만 2.5초 보여 줌 (마우스는 올리기만 하면 보임)
+  const d = el.querySelector(".dev");
+  let touch = false;
+  d.addEventListener("pointerdown", (e) => { touch = e.pointerType !== "mouse"; });
+  d.addEventListener("click", (e) => {
+    if (!touch) return;
+    e.preventDefault(); e.stopPropagation();
+    document.querySelectorAll(".dev.tip").forEach((x) => x !== d && x.classList.remove("tip"));
+    d.classList.add("tip"); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove("tip"), 2500);
+  });
 });
 
 const empty = document.createElement("p");
@@ -1418,6 +1474,11 @@ function applyLang(next) {
     el.querySelector(".ctags").innerHTML = toy.tags.map((t) => `<span>${out("#" + tagName(t))}</span>`).join("");
     const soon = el.querySelector(".soon");
     if (soon) soon.textContent = out(T.soon);
+    const b = toy.best || "both", d = el.querySelector(".dev");
+    const tip = T[b === "pc" ? "devPc" : b === "phone" ? "devPhone" : "devBoth"] + (toy.party ? " · " + T.devParty : "");
+    d.dataset.tip = out(tip); d.setAttribute("aria-label", tip);
+    const nw = el.querySelector(".new");
+    if (nw) nw.textContent = out(T.isNew);
   });
   tagButtons.forEach(({ tag, b }) => { b.textContent = out("#" + tagName(tag)); });
   const pressed = binary ? "bin" : lang;
