@@ -281,6 +281,11 @@
   .c-mid .q { font-size: 12px; color: #a9a7c0; }
   .c-mid .num { font-size: min(34px, calc(var(--ah, 100dvh) * .045)); font-weight: 800; letter-spacing: -.02em; margin: 2px 0; }
   .c-mid .say { font-size: 14px; line-height: 1.55; color: #dcdaf0; margin: 6px 0; text-align: center; }
+  .sms .lnk { color: #2f6bff; text-decoration: underline; word-break: break-all; }
+  .smslist .sms .lnk { cursor: pointer; }
+  .c-mid .say.lk { color: #fff; font-weight: 700; margin-top: 18px; animation: drop .25s ease-out; }
+  .c-mid .say.lk small { display: block; font-weight: 400; font-size: 12px; color: #a9a6c6; margin-top: 2px; }
+  .call.nodial .dial, .call.nodial .c-dg { display: none; }
   /* 신분증: 통화 화면 오른쪽 위에 작게 비스듬히 올려놓음 (다른 걸 밀어내지 않아 어떤 화면에서도 안 잘림). 누르면 가운데에 크게 */
   .call > .idc { position: absolute; top: 14px; right: 12px; width: 148px; height: 92px; margin: 0; padding: 8px 10px; z-index: 3; transform: rotate(4deg); cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); animation: idcIn .3s ease-out; }
   @keyframes idcIn { from { transform: rotate(4deg) translateY(-20px); opacity: 0; } }
@@ -367,6 +372,13 @@
   .hint b { color: var(--cyan); font-weight: 400; display: block; font-size: 11px; margin-bottom: 2px; }
   .hint .hb { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
   .hint .hb button { background: var(--mag); color: #05040a; border: 0; padding: 4px 12px; font-family: var(--px); font-size: 12px; }
+  .photo { position: fixed; top: var(--vt, 0px); height: var(--ah, 100dvh); left: 50%; transform: translateX(-50%); width: min(480px, 100vw); z-index: 58; background: rgba(5, 4, 12, .82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: pointer; }
+  .photo[hidden] { display: none; }
+  .photo .ph-t { color: #fff; font-family: var(--corp); font-size: 15px; font-weight: 700; }
+  .photo .ph-x { color: #a9a6c6; font-family: var(--corp); font-size: 12px; }
+  .photo .idc { width: min(340px, 100%); margin: 0; transform: rotate(-2deg); box-shadow: 0 12px 40px rgba(0, 0, 0, .6); animation: idcPh .2s ease-out; }
+  .photo .idc-z { display: none; }
+  @keyframes idcPh { from { transform: rotate(-2deg) scale(.7); opacity: .3; } }
   .hint .hb button[data-h="no"] { background: none; color: var(--dim); border: 1px solid var(--line); }
   .shake { animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
@@ -435,6 +447,7 @@
 </div>
 
 <div class="hint" id="hint" hidden></div>
+<div class="photo" id="photo" hidden><div class="ph-t">사진첩에 신분증 사진이 있네요. 📷</div><div class="idc"><!--ID--></div><div class="ph-x">눌러서 닫기</div></div>
 <!-- 게임 밖의 말: 홈으로 나가기 확인 -->
 <div class="over" id="leave" hidden>
   <div class="box">
@@ -627,10 +640,11 @@ function oldInbox() {
 }
 function openInbox(focus) {
   S.unread = 0; badge();
-  $("smsIn").innerHTML = `<button class="x" id="smsX">닫기</button>` + (S.sms.length ? S.sms.map((m, i) => `<div class="sms${m === focus ? " hl" : ""}" data-i="${i}"${m.act ? ' style="cursor:pointer"' : ""}><div class="from"><span>${m.from}</span><span>${m.when}</span></div>${m.body}</div>`).join("") : `<div class="sms">문자가 없습니다.</div>`);
+  $("smsIn").innerHTML = `<button class="x" id="smsX">닫기</button>` + (S.sms.length ? S.sms.map((m, i) => `<div class="sms${m === focus ? " hl" : ""}" data-i="${i}"><div class="from"><span>${m.from}</span><span>${m.when}</span></div>${m.body}</div>`).join("") : `<div class="sms">문자가 없습니다.</div>`);
   $("smsList").hidden = false;
   $("smsX").onclick = () => ($("smsList").hidden = true);
-  $("smsIn").onclick = (e) => { const el = e.target.closest(".sms[data-i]"); const m = el && S.sms[+el.dataset.i]; if (m && m.act) { $("smsList").hidden = true; m.act(); } };
+  // 문자 속 파란 링크를 눌러야 열림 (말풍선 아무 데나 눌러서는 안 열림). 알림을 누르면 문자함이 열리는 건 그대로
+  $("smsIn").onclick = (e) => { const el = e.target.closest(".lnk") && e.target.closest(".sms[data-i]"); const m = el && S.sms[+el.dataset.i]; if (m && m.act) { $("smsList").hidden = true; m.act(); } };
   const h = $("smsIn").querySelector(".hl"); if (h) h.scrollIntoView({ block: "center" }); else $("smsIn").scrollTop = 0;
 }
 $("smsBtn").onclick = () => openInbox();
@@ -1313,6 +1327,18 @@ function callScreen(name, num, mid, dial, onHang) {
    → 상담원 "해지는 홈페이지에서만 가능합니다" 링크 문자 (뺑뺑이) */
 const RRN = "9502303141592";               // 2095년 2월 30일생: 없는 날짜 + 미래(뒷자리 3 = 2000년대 남성) → 실존 번호와 절대 겹치지 않음. 뒷자리는 원주율
 let arsGen = 0;                              // 화면을 떠나면 늘어남 → 예약해 둔 안내·소리가 멈춤
+// 가상의 신분증 (통화 화면 구석 + 사진첩 힌트에서 같이 씀)
+const ID_INNER = `
+        <div class="idc-t">주민등록증</div>
+        <div class="idc-n">나해지 <small>(羅解止)</small></div>
+        <div class="idc-r">950230-3141592</div>
+        <div class="idc-a">딸깍시 딸깍구 구독로 299<br>(딸깍동, 해지아파트)</div>
+        <div class="idc-d">2027. 1. 1.</div>
+        <div class="idc-i">딸깍시 딸깍구청장 <i>印</i></div>
+        <div class="idc-p"><svg viewBox="0 0 12 14" width="54" height="63" shape-rendering="crispEdges"><rect width="12" height="14" fill="#cfd9e6"/><rect x="3" y="2" width="6" height="2" fill="#2b2420"/><rect x="3" y="4" width="6" height="5" fill="#f0c9a6"/><rect x="2" y="3" width="1" height="4" fill="#2b2420"/><rect x="9" y="3" width="1" height="4" fill="#2b2420"/><rect x="4" y="5" width="1" height="1" fill="#2b2420"/><rect x="7" y="5" width="1" height="1" fill="#2b2420"/><rect x="5" y="7" width="2" height="1" fill="#b46b5a"/><rect x="2" y="10" width="8" height="4" fill="#3c4a63"/><rect x="5" y="9" width="2" height="2" fill="#f0c9a6"/></svg></div>
+        <div class="idc-w">견본 · 가상의 신분증</div>
+        <div class="idc-z">눌러서 크게 보기</div>
+`;
 V.ars = () => {
   const gen = ++arsGen, alive = () => gen === arsGen && cur === "ars";
   let q = 3481, done = false, queued = false, cut = false, iv = null, picked = false;
@@ -1323,17 +1349,7 @@ V.ars = () => {
         <div class="num" id="qn">3,481번</div>
         <div class="q" id="qeta">예상 대기 시간 약 58분</div>
       </div>
-      <div class="idc" id="idcard" hidden>
-        <div class="idc-t">주민등록증</div>
-        <div class="idc-n">나해지 <small>(羅解止)</small></div>
-        <div class="idc-r">950230-3141592</div>
-        <div class="idc-a">딸깍시 딸깍구 구독로 299<br>(딸깍동, 해지아파트)</div>
-        <div class="idc-d">2027. 1. 1.</div>
-        <div class="idc-i">딸깍시 딸깍구청장 <i>印</i></div>
-        <div class="idc-p"><svg viewBox="0 0 12 14" width="54" height="63" shape-rendering="crispEdges"><rect width="12" height="14" fill="#cfd9e6"/><rect x="3" y="2" width="6" height="2" fill="#2b2420"/><rect x="3" y="4" width="6" height="5" fill="#f0c9a6"/><rect x="2" y="3" width="1" height="4" fill="#2b2420"/><rect x="9" y="3" width="1" height="4" fill="#2b2420"/><rect x="4" y="5" width="1" height="1" fill="#2b2420"/><rect x="7" y="5" width="1" height="1" fill="#2b2420"/><rect x="5" y="7" width="2" height="1" fill="#b46b5a"/><rect x="2" y="10" width="8" height="4" fill="#3c4a63"/><rect x="5" y="9" width="2" height="2" fill="#f0c9a6"/></svg></div>
-        <div class="idc-w">견본 · 가상의 신분증</div>
-        <div class="idc-z">눌러서 크게 보기</div>
-      </div>
+      <div class="idc" id="idcard" hidden>${ID_INNER}</div>
       <div class="say" id="arsSay">뚜르르…</div>
 `, true, () => go("chat"));
   // 신분증은 통화 화면 구석으로 옮겨 붙임. 누르면 크게, 다시 누르면 구석으로
@@ -1422,8 +1438,9 @@ V.ars = () => {
     respond("네, 딸깍 고객센터 상담원 김민수입니다. 고객님, 구독 해지는 본인인증 후 홈페이지에서만 가능합니다. 해지 신청 링크를 문자로 보내 드렸습니다.", false);
     const toLink = () => { hush(); resumeCancel(); };   // 링크 = 해지 신청 페이지: 로그인 전이면 로그인, 그 뒤면 진행 중이던 단계
     setTimeout(() => {
-      sms("15xx-0000", "[Web발신]\n[AI딸깍] 요청하신 해지 신청 링크입니다.\nttalkkak.ai/cancel (눌러서 열기)", { stay: 7000, act: toLink });
-      if (alive() && !$("openLink")) { $("arsSay").insertAdjacentHTML("afterend", `<button class="btn" id="openLink">문자로 받은 링크 열기</button>`); $("openLink").onclick = toLink; }
+      sms("15xx-0000", "[Web발신]\n[AI딸깍] 요청하신 해지 신청 링크입니다.\n<span class=\"lnk\">https://ttalkkak.ai/cancel</span>", { stay: 7000, act: toLink });
+      // 더 누를 번호가 없으니 키패드를 접고(아이폰 '키패드 가리기'처럼), 그 자리에 안내 한 줄. 작은 폰에서도 안 잘리게
+      if (alive() && !$("linkSay")) { document.querySelector(".call")?.classList.add("nodial"); $("arsSay").insertAdjacentHTML("afterend", `<div class="say lk" id="linkSay">📩 문자로 받은 링크를 눌러 주세요.<small>알림이 사라졌으면 위쪽 봉투를 누르세요.</small></div>`); }
     }, 2200);
   }
   // 진짜 폰처럼 손가락이 닿는 순간 입력됨 (소리·화면 표시·번호 처리 모두). 떼는 순간 처리하면 빠르게 칠 때 겹친 터치가 씹힘
@@ -1736,6 +1753,7 @@ function openPass() {
       // 이름·생년월일 오타는 벌칙 없음. 통신사가 틀리면 잠금/차단
       // 이름·생년월일 오타는 벌칙 없음. 틀린 칸만 흔들고, 맞게 넣은 보안문자는 그대로 둠
       const badName = $("pzName").value.replace(/\s/g, "") !== "나해지", badRr = rr !== RRN.slice(0, 7);
+      if (badName || badRr) setTimeout(idHintAsk, 900);   // 한 번 틀리면 바로 신분증 힌트를 물어봄
       if (badName || badRr) return E(`${badName && badRr ? "이름과 생년월일이" : badName ? "이름이" : "생년월일·성별이"} 가입 정보와 일치하지 않습니다. (오류코드 NP-4012)`, badName ? $("pzName") : $("pzRr"));
       keypadClose();
       if (ci !== S.carrier) return fail();
@@ -1952,26 +1970,44 @@ function showHint(g) {
   $("hint").innerHTML = `<b>💡 힌트 ${t + 1}/2</b><span>${HINTS[g][t]}</span><div class="hb"><button data-h="no">닫기</button></div>`;
   $("hint").hidden = false;
 }
+/* 주민번호 힌트: DRIBBLE 문자 인증 칸(이름·생년월일)은 통화 때 본 신분증을 기억해야만 풀림 → 기억력 시험이 되지 않게
+   이름·생년월일이 한 번 틀리거나, 그 화면에서 25초 넘게 못 넘어가면 "혹시 주민번호 까먹으셨나요?"
+   네 → 사진첩 속 신분증 사진. 괜찮아요 → 위쪽 전구. 한 번 본 뒤에도 이 화면에서는 전구로 언제든 다시 볼 수 있음 */
+const idH = () => (S.idH = S.idH || { asked: false, open: false, t0: 0 });
+const onIdForm = () => S.running && !!document.getElementById("pzRr");
+function idHintAsk() {
+  const h = idH(); if (h.asked || hintAt || !onIdForm()) return;
+  h.asked = true; hintAt = { g: "id", ask: true }; $("hintBtn").hidden = true;
+  $("hint").innerHTML = `<b>💡 혹시 주민번호 까먹으셨나요?</b><div class="hb"><button data-h="yes">네</button><button data-h="no">괜찮아요</button></div>`;
+  $("hint").hidden = false;
+}
+function idPhoto() { idH().open = true; $("hintTip").hidden = true; $("photo").hidden = false; sndTap(); }
+$("photo").innerHTML = $("photo").innerHTML.replace("<!--ID-->", ID_INNER);
+$("photo").onclick = () => ($("photo").hidden = true);
+function hintTipOnce() {                                     // 처음 한 번: 전구 바로 아래 말풍선
+  if (S.hintTip) return;
+  S.hintTip = true;
+  const r = $("hintBtn").getBoundingClientRect();
+  $("hintTip").style.left = Math.max(6, r.left + r.width / 2 - 15) + "px";
+  $("hintTip").hidden = false; setTimeout(() => ($("hintTip").hidden = true), 4000);
+}
 $("hint").onclick = (e) => {
   const b = e.target.closest("button"); if (!b || !hintAt) return;
+  if (hintAt.g === "id") { hideHint(); if (b.dataset.h === "yes") idPhoto(); else { idH().open = true; $("hintBtn").hidden = false; hintTipOnce(); } return; }
   const { g, ask } = hintAt;
   if (b.dataset.h === "yes") return showHint(g);
   hideHint();
   if (ask) {
-    hs(g).declined = true; $("hintBtn").hidden = false;
-    if (!S.hintTip) {                                        // 처음 한 번: 전구 바로 아래 말풍선
-      S.hintTip = true;
-      const r = $("hintBtn").getBoundingClientRect();
-      $("hintTip").style.left = Math.max(6, r.left + r.width / 2 - 15) + "px";
-      $("hintTip").hidden = false; setTimeout(() => ($("hintTip").hidden = true), 4000);
-    }
+    hs(g).declined = true; $("hintBtn").hidden = false; hintTipOnce();
   }
 };
-$("hintBtn").onclick = () => { $("hintTip").hidden = true; const g = hintGate(); if (g && hs(g).seen < 2) showHint(g); };
+$("hintBtn").onclick = () => { $("hintTip").hidden = true; if (onIdForm() && idH().open) return idPhoto(); const g = hintGate(); if (g && hs(g).seen < 2) showHint(g); };
 setInterval(() => {
   if (S.running && S.waiting) S.lastProg += 1;              // 기다리는 동안은 시계를 멈춤 (1초마다 같은 만큼 밀어 줌)
   const g = S.running ? hintGate() : 0, h = g ? hs(g) : null;
-  $("hintBtn").hidden = !(h && h.declined && h.seen < 2 && !hintAt);   // 버튼은 '괜찮아요'를 누른 관문에서만
+  const idOn = onIdForm();
+  $("hintBtn").hidden = !((h && h.declined && h.seen < 2 && !hintAt) || (idOn && idH().open && !hintAt));   // 버튼은 '괜찮아요'를 누른 관문에서만 (+ 신분증 사진)
+  if (idOn) { const ih = idH(); if (!ih.t0) ih.t0 = S.elapsed; if (S.elapsed - ih.t0 > 25) idHintAsk(); } else if (S.idH) S.idH.t0 = 0;   // 25초는 이 화면에 머문 시간만
   if (!h || hintAt || h.declined) return;
   const idle = S.elapsed - S.lastProg;
   if (!((h.seen === 0 && idle > 40) || (h.seen === 1 && idle > 80))) return;
