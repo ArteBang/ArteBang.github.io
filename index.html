@@ -230,6 +230,8 @@
   }
   #mail:hover::after, #mail:focus-visible::after,
   #donut:hover::after, #donut:focus-visible::after { opacity: 1; }
+  #donut.ping { animation: ping 0.5s ease-in-out 6 alternate; }
+  @keyframes ping { to { color: var(--yel); text-shadow: 0 0 10px var(--yel); } }
 
   /* ---------- language mash: 01 mode ---------- */
   .topbar { position: relative; }
@@ -658,7 +660,7 @@ function drawHero(S) {
   const { c, cols, rows, cw, cell, w, h, zb, lb, hb, tb, pb } = S;
   const n = cols * rows, t = hero.clock;
   zb.fill(0);
-  const R = mul(hero.U, mul(rotZ(t * 0.35), rotX(t * 0.7)));
+  const R = hero.Rg || mul(hero.U, mul(rotZ(t * 0.35), rotX(t * 0.7)));   // Rg: 주인 인사 중의 자세
   const K1 = h * 0.72 * hero.scale * hero.sv;
   const cx0 = w / 2 + hero.ox, cy0 = h / 2 + hero.oy;
   const bites = hero.bites, nb = bites.length;
@@ -735,7 +737,7 @@ function spawnCrumbs(x, y, count, hue, spread) {
 
 function biteAt(mx, my) {
   const S = heroS;
-  if (!S || hero.mode === "gone" || hero.mode === "away") return;
+  if (!S || hero.mode === "gone" || hero.mode === "away" || hero.mode === "greet") return;
   const xi = Math.floor(mx / S.cw), yi = Math.floor(my / S.cell);
   // 클릭한 칸 주변 5×5칸 중 가장 앞에 있는 도넛 점을 찾음 (살짝 빗나가도 먹히게)
   let best = -1, bestZ = 0;
@@ -771,6 +773,97 @@ function launch(vx, vy) {
   hero.mode = "flying";
   sndLaunch();
   hero.vx = vx * 0.7; hero.vy = vy * 0.7;
+}
+
+/* ---------- 주인 이름을 검색하면: 도넛이 주인을 알아봄 ----------
+   ① 0~0.5초  돌던 걸 멈추고 작아지며 몸(구멍 쪽 면)을 주인 쪽으로 돌림
+   ② 0.5~2초  강아지처럼 세 번 통통 튀며 아래(검색창 쪽)로 내려옴. 계속 주인 쪽을 봄
+   ③ 2~3.6초  신나서 미친 듯이 빙글빙글 + 부스러기가 꽃가루처럼
+   ④ 3.6~4.4초 제자리로. 남은 기세로 조금 더 돌다가 평소처럼
+   주인 위치: 마우스면 마지막 마우스 위치, 터치면 검색창 */
+let lastPtr = null;
+document.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") lastPtr = { x: e.clientX, y: e.clientY }; }, { passive: true });
+const lerp = (a, b, p) => a + (b - a) * p;
+const ease = (p) => p * p * (3 - 2 * p);                       // 0→1을 처음과 끝만 부드럽게
+const transpose = (m) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];   // 회전 행렬의 역행렬 = 전치
+// 주인이 있는 화면 위치 (캔버스 기준 px)
+function ownerAt() {
+  const r = heroCv.getBoundingClientRect();
+  if (lastPtr) return { x: lastPtr.x - r.left, y: lastPtr.y - r.top };
+  const qr = q.getBoundingClientRect();
+  return { x: qr.left + qr.width / 2 - r.left, y: qr.top + qr.height / 2 - r.top };
+}
+// 도넛 중심에서 주인 쪽을 보는 자세: 구멍이 뚫린 축(도넛의 z축)을 '주인 쪽 + 화면 앞쪽'으로 향하게
+// 예: 주인이 오른쪽 250px에 있으면 약 45° 오른쪽으로 고개를 돌림
+function faceOwner() {
+  const S = heroS, o = ownerAt();
+  const dx = o.x - (S.w / 2 + hero.ox), dy = o.y - (S.h / 2 + hero.oy);
+  let n = [dx, -dy, -250]; const ln = Math.hypot(...n); n = n.map((v) => v / ln);   // 화면 y는 아래로, 도넛 y는 위로라 부호 반대
+  let e1 = [n[2], 0, -n[0]]; const l1 = Math.hypot(...e1); e1 = e1.map((v) => v / l1);   // 위쪽(0,1,0)과 n에 수직인 축
+  const e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+  return [e1[0], e2[0], n[0], e1[1], e2[1], n[1], e1[2], e2[2], n[2]];   // 열 = 도넛의 x·y·z축이 화면에서 향하는 방향
+}
+const PET = {
+  start: { ko: "…잠깐. 이 이름은.", en: "…Wait. That name." },
+  end: { ko: "도넛이 주인을 알아봤습니다. 사료(후원)는 아래 링크에서.", en: "The donut recognized its owner. Food (donations) via the link below." },
+};
+function petEnd() {
+  showReply(PET.end);
+  const d = document.getElementById("donut");                  // 소개란의 '도넛 사 주기' 링크를 잠깐 반짝임
+  d.classList.remove("ping"); void d.offsetWidth; d.classList.add("ping");
+}
+function donutGreet() {
+  if (hero.mode === "greet") return;
+  showReply(PET.start); sndFind();
+  // 화면보호기 중이거나, 날아가 있거나, 다 먹혀 사라진 중이면 연출 없이 말만
+  if (reduceMotion || saverOn || !heroS || !(hero.mode === "idle" || hero.mode === "spawning")) { setTimeout(petEnd, 1200); return; }
+  if (drag) { try { heroCv.releasePointerCapture(drag.id); } catch (e) {} drag = null; }
+  const t = hero.clock;
+  hero.g = { R0: mul(hero.U, mul(rotZ(t * 0.35), rotX(t * 0.7))), hop: -1, crumbT: 0, Rs: null, from: null };
+  hero.wx = hero.wy = 0; hero.scale = 1;
+  hero.mode = "greet"; hero.timer = 0;
+}
+function greetStep(dt) {
+  const S = heroS, g = hero.g, T = hero.timer;
+  const small = 0.6, rad = S.h * 0.72 * small * 0.6;           // 작아진 도넛의 대략적인 반지름(px)
+  const o = ownerAt();
+  const tx = Math.max(-S.w / 2 + rad, Math.min(S.w / 2 - rad, o.x - S.w / 2));   // 달려갈 곳: 주인 쪽 (캔버스 안에서)
+  const ty = Math.max(-S.h / 2 + rad, Math.min(S.h / 2 - rad - 4, o.y - S.h / 2));   // 주인 쪽 y (검색창이면 캔버스 바닥)
+  if (T < 0.5) {                                                 // ① 돌아보기
+    const p = ease(T / 0.5), F = faceOwner();
+    hero.Rg = g.R0.map((v, i) => lerp(v, F[i], p)); orthonormalize(hero.Rg);
+    hero.scale = lerp(1, small, p);
+  } else if (T < 2) {                                            // ② 통통 세 번
+    const p = (T - 0.5) / 1.5, k = Math.min(2, Math.floor(p * 3)), ph = p * 3 - k;
+    if (k !== g.hop) { g.hop = k; slide(330, 700, 0.1, 0.03); }  // 뛸 때마다 "뿅"
+    hero.ox = lerp(0, tx, ease(p));
+    hero.oy = lerp(0, ty, ease(p)) - Math.sin(Math.PI * ph) * S.h * 0.16;
+    hero.Rg = faceOwner(); hero.scale = small;
+  } else if (T < 3.6) {                                          // ③ 빙글빙글 + 꽃가루
+    if (!g.Rs) { g.Rs = faceOwner(); blips([523, 659, 784, 1047], 0.06); }
+    const u = T - 2;
+    hero.Rg = mul(rotY(u * 11), mul(rotX(u * 7), g.Rs)); orthonormalize(hero.Rg);
+    hero.ox = tx; hero.oy = ty - Math.abs(Math.sin(u * 14)) * S.h * 0.05;   // 제자리에서 콩콩
+    spinSound(dt * 13, 13);
+    g.crumbT -= dt;
+    if (g.crumbT <= 0) {
+      g.crumbT = 0.1;
+      spawnCrumbs(S.w / 2 + hero.ox, S.h / 2 + hero.oy, 6, Math.random() * 3, 280);
+    }
+  } else if (T < 4.4) {                                          // ④ 제자리로
+    if (!g.from) g.from = { ox: hero.ox, oy: hero.oy, R: hero.Rg };
+    const p = ease((T - 3.6) / 0.8);
+    hero.ox = lerp(g.from.ox, 0, p); hero.oy = lerp(g.from.oy, 0, p) - Math.sin(Math.PI * p) * S.h * 0.12;
+    hero.scale = lerp(small, 1, p);
+  } else {                                                       // 끝: 지금 자세를 이어받아 평소 회전으로
+    const t = hero.clock;
+    hero.U = mul(hero.Rg, transpose(mul(rotZ(t * 0.35), rotX(t * 0.7))));   // Rg = U · (자동 회전) 이 되도록
+    hero.Rg = null; hero.g = null;
+    hero.ox = hero.oy = 0; hero.scale = 1;
+    hero.wx = 2.5; hero.wy = 4;                                  // 남은 기세로 조금 더 돌다가 마찰로 멈춤
+    hero.mode = "idle"; hero.timer = 0;
+    petEnd();
+  }
 }
 
 function updateHero(dt) {
@@ -822,6 +915,9 @@ function updateHero(dt) {
       }
       break;
     }
+    case "greet":
+      greetStep(dt);
+      break;
     case "gone":
       if (hero.timer > 2.4) {
         hero.gen++; hero.bites = []; hero.remain = 1;
@@ -1291,13 +1387,14 @@ async function checkName(raw) {
   let hit = null;
   for (const v of variants) {
     const h = await hashName(v);
-    if (SELF_HASHES.includes(h)) { hit = "rSelf"; break; }
+    if (SELF_HASHES.includes(h)) { hit = "greet"; break; }
     const f = FRIENDS.find((fr) => fr.hashes.includes(h));
     if (f) { hit = f.act || f.line || "rFriend"; break; }
   }
   // 해시 계산 중에 입력이 바뀌었으면 무시
   if (hit && normName(q.value) === base && !busy) {
     if (hit === "pushup") { filter(true); return pushupPage(); }
+    if (hit === "greet") { filter(true); if (reply !== PET.start && reply !== PET.end) donutGreet(); return; }
     if (reply !== hit) sndFind();
     showReply(hit);
     filter(true);
