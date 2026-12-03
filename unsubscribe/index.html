@@ -96,6 +96,9 @@
   .logo i { font-style: normal; background: linear-gradient(90deg, var(--brand), var(--brand2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .nav { display: flex; gap: 12px; font-size: 13px; }
   .nav button { background: none; border: 0; padding: 4px 0; color: #4a4760; }
+  /* 지금 보고 있는 메뉴: 굵게 + 밑줄 (이 줄이 이동 메뉴라는 걸 알 수 있게) */
+  .nav button.on { color: var(--brand); font-weight: 700; box-shadow: inset 0 -2px 0 var(--brand); }
+  .nav button.me.on { background: var(--brand); color: #fff; box-shadow: none; }
   .nav button.me.dot { position: relative; }
   .nav button.me.dot::after { content: ""; position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border-radius: 50%; background: #ff3b5c; border: 2px solid #fff; }
   .resume { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0 0 12px; border: 1px solid #ffd7a8; border-radius: 12px; padding: 11px 14px; background: #fff6ea; color: #7a4a00; font-size: 13px; font-family: var(--corp); text-align: left; }
@@ -404,7 +407,8 @@
   <div class="site" id="site">
     <div class="s-head">
       <button class="logo" data-go="home"><i>AI</i> 딸깍</button>
-      <div class="nav">
+      <div class="nav" id="nav">
+        <button data-go="home">홈</button>
         <button data-go="plans">요금제</button>
         <button data-go="news">새 소식</button>
         <button class="me" id="meBtn" data-go="my">나</button>
@@ -721,7 +725,7 @@ function go(name, arg) {
   keypadClose(); $("app").classList.remove("dark");
   document.querySelector(".pz")?.remove(); document.querySelector(".call")?.remove();
   document.querySelector(".site .modal")?.remove();
-  V[name](arg); dotMe();
+  V[name](arg); dotMe(); navOn(name);
   $("site").classList.toggle("fill", name === "chat");
   $("scr").scrollTop = 0;
 }
@@ -729,6 +733,9 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-go]");
   if (b && S.running) { sndTap(); go(b.dataset.go); }
 });
+// 상단 메뉴에서 지금 화면 표시. '나' 아래 화면(관리·결제 정보·가족·설정)은 '나'로, 고객센터·약관 등은 표시 없음
+const NAV_OF = { home: "home", plans: "plans", news: "news", my: "my", manage: "my", payinfo: "my", family: "my", settings: "my" };
+function navOn(name) { document.querySelectorAll("#nav [data-go]").forEach((b) => b.classList.toggle("on", b.dataset.go === NAV_OF[name])); }
 const html = (s) => { $("view").innerHTML = s; };
 function shake(el, quiet) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if (!quiet) sndErr(); buzz([40, 40, 40]); }
 
