@@ -1272,6 +1272,9 @@ const SELF_HASHES = [
 ];
 const FRIENDS = [
   // { hashes: ["..."], line: { ko: "...", en: "..." } },
+  // 신재범 (허락 받음): 사이트 전체가 팔굽혀펴기 열 개. 신재범·재범·영어 표기
+  { hashes: ["467b0722f074e9afd42cbc14", "860e374c0d6b28c7dedab8aa", "803530e490867f2717660b67", "ef806c533eb8d9c7b22cb24d",
+             "0af2a083bd11e561909fda73", "51c78cc414060a779709dbaa", "a31a00be0a31c7b2c4df9c3c", "ec5f3ee697e32e685b682ba4"], act: "pushup" },
 ];
 const normName = (s) => s.toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
 async function hashName(s) {
@@ -1290,10 +1293,11 @@ async function checkName(raw) {
     const h = await hashName(v);
     if (SELF_HASHES.includes(h)) { hit = "rSelf"; break; }
     const f = FRIENDS.find((fr) => fr.hashes.includes(h));
-    if (f) { hit = f.line || "rFriend"; break; }
+    if (f) { hit = f.act || f.line || "rFriend"; break; }
   }
   // 해시 계산 중에 입력이 바뀌었으면 무시
   if (hit && normName(q.value) === base && !busy) {
+    if (hit === "pushup") { filter(true); return pushupPage(); }
     if (reply !== hit) sndFind();
     showReply(hit);
     filter(true);
@@ -1326,10 +1330,44 @@ q.addEventListener("keydown", (e) => {
   if (RM_RE.test(q.value.trim().toLowerCase())) { e.preventDefault(); crumblePage(); }
 });
 
+/* 신재범: 사이트 전체가 팔굽혀펴기 열 개
+   카드·헤더 등 페이지 조각이 다 같이 내려갔다(팔 굽힘) 올라오기(팔 폄)를 10번. 한 번에 0.7초
+   구령은 검색창 아래 답 줄에 "하나!" "둘!"… 내려갈 때 낮은 소리, 올라오며 구령 소리 */
+const PUSH = {
+  start: { ko: "신재범 님이 검색되었습니다. 사이트 전체, 팔굽혀펴기 열 개 실시.", en: "Shin Jaebeom detected. Entire site: ten push-ups. Begin." },
+  ko: ["하나!", "둘!", "셋!", "넷!", "다섯!", "여섯!", "일곱!", "여덟!", "아홉!", "열!"],
+  en: ["One!", "Two!", "Three!", "Four!", "Five!", "Six!", "Seven!", "Eight!", "Nine!", "Ten!"],
+  end: { ko: "…아홉. 열. 신재범 님 기준으로는 준비운동이라고 합니다.", en: "…nine. Ten. By Shin Jaebeom's standards, that was the warm-up." },
+};
+let pushing = false;
+function pushupPage() {
+  if (pushing || crumbling) return;
+  pushing = true;
+  showReply(PUSH.start); sndFind();
+  if (reduceMotion) { setTimeout(() => { showReply(PUSH.end); pushing = false; }, 1800); return; }
+  const els = [...document.querySelectorAll(".topbar, .hero-box, .brand, .tags, #grid > .card, .about .head, .ad, .bio, footer")]
+    .filter((el) => el.offsetParent !== null);
+  const set = (tf, sec) => els.forEach((el) => { el.style.transition = `transform ${sec}s ease-in-out`; el.style.transform = tf; });
+  let n = 0;
+  const rep = () => {
+    if (n === 10) {                                           // 다 하면 제자리, 마지막 한마디
+      setTimeout(() => { els.forEach((el) => { el.style.transition = ""; el.style.transform = ""; }); showReply(PUSH.end); pushing = false; }, 300);
+      return;
+    }
+    set("translateY(26px) scaleY(.97)", 0.28); slide(190, 130, 0.14, 0.035);           // 팔 굽힘
+    setTimeout(() => {
+      set("", 0.28);                                                                     // 팔 폄 + 구령
+      showReply({ ko: PUSH.ko[n], en: PUSH.en[n] }, true); blips([392 + n * 22], 0.06, 0.05);
+      n++; setTimeout(rep, 360);
+    }, 340);
+  };
+  setTimeout(rep, 1900);                                      // 첫 멘트가 다 타이핑된 뒤 시작
+}
+
 /* rm -rf / : 페이지가 와르르 무너졌다가 복구됨 */
 let crumbling = false;
 function crumblePage() {
-  if (crumbling) return;
+  if (crumbling || pushing) return;
   crumbling = true;
   showReply("rRm");
   sndCrumble();
