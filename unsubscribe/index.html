@@ -48,9 +48,6 @@
   .sb-l { padding: 2px 8px 2px 0; }
   .sb-r { justify-content: flex-end; gap: 5px; }
   .tm { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .hud .home { font-family: "VT323", monospace; font-size: 16px; color: #111; text-decoration: none; line-height: 1; opacity: .8; }
-  .hud .home b { color: var(--mag); font-weight: 400; }
-  #app.dark .hud .home { color: var(--cyan); }
   .hud .ic { background: none; border: 0; color: inherit; padding: 2px; position: relative; line-height: 0; }
   .hud .ic svg { display: block; }
   .hud .ic .n { position: absolute; top: -5px; right: -8px; background: #ff3b30; color: #fff; font-size: 9px; line-height: 13px; min-width: 13px; padding: 0 3px; border-radius: 7px; font-weight: 700; text-align: center; }
@@ -79,6 +76,11 @@
     box-shadow: 0 6px 24px rgba(0, 0, 0, .45); animation: drop .25s ease-out; pointer-events: auto; white-space: pre-line;
   }
   .sms .from { font-size: 11px; color: #666; margin-bottom: 2px; display: flex; justify-content: space-between; }
+  /* 결제 문자만 연한 빨강: 돈이 빠져나가는 게 눈에 띄게 */
+  .sms.pay { background: rgba(255, 233, 238, .97); }
+  .sms.pay .from span:first-child { color: #c0264a; font-weight: 700; }
+  .sms.pay .amt { color: #d0204a; font-size: 16px; font-weight: 800; }
+  .sms.pay .cum { font-weight: 800; }
   .sms.out { animation: up .25s ease-in forwards; }
   @keyframes drop { from { transform: translateY(-30px); opacity: 0; } }
   @keyframes up { to { transform: translateY(-30px); opacity: 0; } }
@@ -248,6 +250,12 @@
   .pz-l { font-size: 12px; color: #888; margin: 14px 0 6px; }
   .pz-s { font-size: 12px; color: #777; line-height: 1.5; margin: 10px 0 0; }
   .pz-sel { display: flex; justify-content: space-between; align-items: center; background: #f6f6f9; border-radius: 10px; padding: 10px 12px; font-weight: 700; margin-bottom: 10px; }
+  .pz-id { position: relative; height: 0; }
+  .pz-id .idc.mini:not(.big) { top: -2px; right: 0; transform: rotate(3deg); }
+  .pz-idcap { position: absolute; right: 0; top: 98px; width: 148px; text-align: center; font-size: 10px; color: #8a8799; }
+  .pz .nx { margin-right: 158px; }
+  .idc.mini.big { position: fixed; top: 20%; left: 50%; width: min(340px, 88vw); height: 180px; padding: 14px 16px; margin: 0; transform: translateX(-50%); z-index: 80; cursor: pointer; box-shadow: 0 0 0 100vmax rgba(5, 4, 12, .6), 0 12px 40px rgba(0, 0, 0, .6); animation: idcBig .2s ease-out; }
+  .idc.mini.big .idc-z { display: none; }
   .pz-sel button, .pz-a { border: 1px solid #ddd; background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 12px; color: #555; }
   .pz-btn { background: #f2650f; }
   .pz .kf.on, .pz input:focus { border-color: #f2650f !important; box-shadow: 0 0 0 3px rgba(242, 101, 15, .15); outline: none; }
@@ -287,17 +295,17 @@
   .c-mid .say.lk small { display: block; font-weight: 400; font-size: 12px; color: #a9a6c6; margin-top: 2px; }
   .call.nodial .dial, .call.nodial .c-dg { display: none; }
   /* 신분증: 통화 화면 오른쪽 위에 작게 비스듬히 올려놓음 (다른 걸 밀어내지 않아 어떤 화면에서도 안 잘림). 누르면 가운데에 크게 */
-  .call > .idc { position: absolute; top: 14px; right: 12px; width: 148px; height: 92px; margin: 0; padding: 8px 10px; z-index: 3; transform: rotate(4deg); cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); animation: idcIn .3s ease-out; }
+  .call > .idc, .idc.mini:not(.big) { position: absolute; top: 14px; right: 12px; width: 148px; height: 92px; margin: 0; padding: 8px 10px; z-index: 3; transform: rotate(4deg); cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); animation: idcIn .3s ease-out; }
   @keyframes idcIn { from { transform: rotate(4deg) translateY(-20px); opacity: 0; } }
-  .call > .idc .idc-t { font-size: 10px; letter-spacing: .25em; }
-  .call > .idc .idc-n { font-size: 11px; margin-top: 5px; }
-  .call > .idc .idc-n small { font-size: 9px; }
-  .call > .idc .idc-r { font-size: 12.5px; letter-spacing: .02em; }
-  .call > .idc .idc-a, .call > .idc .idc-d, .call > .idc .idc-i { display: none; }
-  .call > .idc .idc-p { top: 8px; right: 8px; }
-  .call > .idc .idc-p svg { width: 26px; height: 30px; }
-  .call > .idc .idc-w { font-size: 11px; border-width: 2px; padding: 1px 5px; }
-  .call > .idc .idc-z { position: absolute; left: 10px; bottom: 6px; font-size: 9px; color: #5b6a8a; }
+  .call > .idc .idc-t, .idc.mini:not(.big) .idc-t { font-size: 10px; letter-spacing: .25em; }
+  .call > .idc .idc-n, .idc.mini:not(.big) .idc-n { font-size: 11px; margin-top: 5px; }
+  .call > .idc .idc-n small, .idc.mini:not(.big) .idc-n small { font-size: 9px; }
+  .call > .idc .idc-r, .idc.mini:not(.big) .idc-r { font-size: 12.5px; letter-spacing: .02em; }
+  .call > .idc .idc-a, .call > .idc .idc-d, .call > .idc .idc-i, .idc.mini:not(.big) .idc-a, .idc.mini:not(.big) .idc-d, .idc.mini:not(.big) .idc-i { display: none; }
+  .call > .idc .idc-p, .idc.mini:not(.big) .idc-p { top: 8px; right: 8px; }
+  .call > .idc .idc-p svg, .idc.mini:not(.big) .idc-p svg { width: 26px; height: 30px; }
+  .call > .idc .idc-w, .idc.mini:not(.big) .idc-w { font-size: 11px; border-width: 2px; padding: 1px 5px; }
+  .call > .idc .idc-z, .idc.mini:not(.big) .idc-z { position: absolute; left: 10px; bottom: 6px; font-size: 9px; color: #5b6a8a; }
   /* 크게 보기 */
   .call > .idc.big { top: 18%; left: 50%; right: auto; width: min(340px, 88%); height: 180px; padding: 14px 16px; transform: translateX(-50%); z-index: 6; box-shadow: 0 0 0 100vmax rgba(5, 4, 12, .6), 0 12px 40px rgba(0, 0, 0, .6); animation: idcBig .2s ease-out; }
   @keyframes idcBig { from { transform: translateX(-50%) scale(.6); opacity: .3; } }
@@ -328,6 +336,12 @@
   /* ---------- 시작·끝 화면 (사이트 톤) ---------- */
   .over { position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--ah, 100dvh); z-index: 70; background: rgba(7, 6, 13, .92); display: flex; align-items: center; justify-content: center; padding: 20px; }
   .over[hidden] { display: none; }
+  .backtip { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 90; background: rgba(20, 20, 28, .92); color: #fff; font-family: var(--corp); font-size: 13px; padding: 9px 16px; border-radius: 20px; text-align: center; pointer-events: none; animation: drop .2s ease-out; white-space: nowrap; }
+  .backtip small { display: block; font-size: 11px; color: #b8b6c8; }
+  .backtip[hidden] { display: none; }
+  #intro .go small { font-size: .7em; opacity: .8; margin-left: 4px; }
+  .box .toarte { display: inline-block; font-family: "VT323", monospace; font-size: 18px; color: var(--dim); text-decoration: none; margin-bottom: 6px; }
+  .box .toarte span { color: var(--cyan); } .box .toarte b { color: var(--mag); font-weight: 400; }
   .box { width: min(440px, 100%); background: var(--panel); border: 1px solid var(--line); box-shadow: 6px 6px 0 var(--mag); padding: 22px 20px 20px; max-height: 100%; overflow-y: auto; }
   .box h1 { font-family: "VT323", monospace; font-weight: 400; font-size: 44px; line-height: .9; margin: 0 0 4px; color: var(--yel); }
   .box h1.ko { font-family: var(--px); font-size: 28px; line-height: 1.3; letter-spacing: -.01em; margin-bottom: 10px; }
@@ -372,13 +386,6 @@
   .hint b { color: var(--cyan); font-weight: 400; display: block; font-size: 11px; margin-bottom: 2px; }
   .hint .hb { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
   .hint .hb button { background: var(--mag); color: #05040a; border: 0; padding: 4px 12px; font-family: var(--px); font-size: 12px; }
-  .photo { position: fixed; top: var(--vt, 0px); height: var(--ah, 100dvh); left: 50%; transform: translateX(-50%); width: min(480px, 100vw); z-index: 58; background: rgba(5, 4, 12, .82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; cursor: pointer; }
-  .photo[hidden] { display: none; }
-  .photo .ph-t { color: #fff; font-family: var(--corp); font-size: 15px; font-weight: 700; }
-  .photo .ph-x { color: #a9a6c6; font-family: var(--corp); font-size: 12px; }
-  .photo .idc { width: min(340px, 100%); margin: 0; transform: rotate(-2deg); box-shadow: 0 12px 40px rgba(0, 0, 0, .6); animation: idcPh .2s ease-out; }
-  .photo .idc-z { display: none; }
-  @keyframes idcPh { from { transform: rotate(-2deg) scale(.7); opacity: .3; } }
   .hint .hb button[data-h="no"] { background: none; color: var(--dim); border: 1px solid var(--line); }
   .shake { animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
@@ -390,7 +397,7 @@
 <div id="app">
   <!-- 맨 위: 진짜 폰 상태 표시줄. 왼쪽 시각·브랜드·문자, 가운데 알약(다이내믹 아일랜드)에 게임 현황, 오른쪽 무음·5G·신호·배터리 -->
   <div class="hud">
-    <span class="sb-l"><span class="tm" id="sbT">00:00</span><a class="home" href="../">ARTE<b>_</b></a><button class="ic" id="smsBtn" aria-label="문자함"><svg viewBox="0 0 16 12" width="15" height="11"><rect x=".75" y=".75" width="14.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 1.8 8 6.6l6.5-4.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="n" id="smsN" hidden>0</span></button><button class="ic bulb" id="hintBtn" hidden aria-label="힌트"><svg viewBox="0 0 12 16" width="11" height="15"><path d="M6 .8a5 5 0 0 0-3 9c.6.5.9 1.1.9 1.8v.6h4.2v-.6c0-.7.3-1.3.9-1.8a5 5 0 0 0-3-9z" fill="currentColor"/><rect x="3.9" y="13.6" width="4.2" height="1.6" rx=".8" fill="currentColor"/></svg></button></span>
+    <span class="sb-l"><span class="tm" id="sbT">00:00</span><button class="ic" id="smsBtn" aria-label="문자함"><svg viewBox="0 0 16 12" width="15" height="11"><rect x=".75" y=".75" width="14.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 1.8 8 6.6l6.5-4.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="n" id="smsN" hidden>0</span></button><button class="ic bulb" id="hintBtn" hidden aria-label="힌트"><svg viewBox="0 0 12 16" width="11" height="15"><path d="M6 .8a5 5 0 0 0-3 9c.6.5.9 1.1.9 1.8v.6h4.2v-.6c0-.7.3-1.3.9-1.8a5 5 0 0 0-3-9z" fill="currentColor"/><rect x="3.9" y="13.6" width="4.2" height="1.6" rx=".8" fill="currentColor"/></svg></button></span>
     <span class="isl" id="isl"><span id="stD"></span><span class="won" id="stW"></span></span>
     <span class="sb-r"><button class="ic" id="snd" aria-label="소리"></button><b class="g5">5G</b><svg viewBox="0 0 17 11" width="16" height="11"><rect x="0" y="7" width="3" height="4" rx=".6" fill="currentColor"/><rect x="4.6" y="5" width="3" height="6" rx=".6" fill="currentColor"/><rect x="9.2" y="2.5" width="3" height="8.5" rx=".6" fill="currentColor"/><rect x="13.8" y="0" width="3" height="11" rx=".6" fill="currentColor"/></svg><span class="bat"><i id="batI"></i></span><span class="bp" id="batP"></span></span>
   </div>
@@ -421,6 +428,7 @@
 <!-- 시작 -->
 <div class="over" id="intro">
   <div class="box">
+    <a class="toarte" href="../">‹ <span>ARTE</span>_<b>BANG</b></a>
     <h1 class="ko">구독을 해지하세요.</h1>
     <p>어제 <b style="color:var(--ink)">AI 딸깍 프리미엄</b>에 가입했습니다. 첫 달 무료라길래.<br>무료 기간이 끝나기 전에 해지하면 한 푼도 안 냅니다. 아마도.</p>
     <div class="goal">목표: <b style="color:var(--yel)">AI 딸깍 프리미엄 구독을 해지하세요.</b></div>
@@ -433,6 +441,7 @@
 <!-- 끝 -->
 <div class="over" id="end" hidden>
   <div class="box">
+    <a class="toarte" href="../">‹ <span>ARTE</span>_<b>BANG</b></a>
     <h1>해지 완료?<small id="endSub"></small></h1>
     <div class="stat">
       <div><div class="k">해지에 걸린 기간</div><div class="v big" id="eDays"></div></div>
@@ -447,15 +456,7 @@
 </div>
 
 <div class="hint" id="hint" hidden></div>
-<div class="photo" id="photo" hidden><div class="ph-t">사진첩에 신분증 사진이 있네요. 📷</div><div class="idc"><!--ID--></div><div class="ph-x">눌러서 닫기</div></div>
-<!-- 게임 밖의 말: 홈으로 나가기 확인 -->
-<div class="over" id="leave" hidden>
-  <div class="box">
-    <h1 style="font-size:34px">홈으로 나갈까요?</h1>
-    <p>지금 나가면 진행 상황이 저장되지 않아요.</p>
-    <div class="two"><button class="go alt" id="leaveNo">계속하기</button><button class="go alt" id="leaveYes">나가기</button></div>
-  </div>
-</div>
+<div class="backtip" id="backTip" hidden>뒤로 버튼을 한 번 더 누르면 게임을 나갑니다.<small>진행 상황은 저장돼요.</small></div>
 <div class="smslist" id="smsList" hidden><div class="in" id="smsIn"></div></div>
 
 <script>
@@ -608,12 +609,12 @@ function badge() { $("smsN").hidden = !S.unread; $("smsN").textContent = S.unrea
 function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 function sms(from, body, opts = {}) {
   const d = dateOf(dayNow());
-  const item = { from, body, when: fmtMD(d), act: opts.act };
+  const item = { from, body, when: fmtMD(d), act: opts.act, pay: !!opts.pay };
   S.sms.unshift(item);
   S.unread++; badge();
   if (opts.silent) return;
   const el = document.createElement("div");
-  el.className = "sms";
+  el.className = "sms" + (opts.pay ? " pay" : "");
   el.innerHTML = `<div class="from"><span>${from}</span><span>${item.when}</span></div>${body}`;
   swipeToast(el, item);
   $("toasts").prepend(el);
@@ -640,7 +641,7 @@ function oldInbox() {
 }
 function openInbox(focus) {
   S.unread = 0; badge();
-  $("smsIn").innerHTML = `<button class="x" id="smsX">닫기</button>` + (S.sms.length ? S.sms.map((m, i) => `<div class="sms${m === focus ? " hl" : ""}" data-i="${i}"><div class="from"><span>${m.from}</span><span>${m.when}</span></div>${m.body}</div>`).join("") : `<div class="sms">문자가 없습니다.</div>`);
+  $("smsIn").innerHTML = `<button class="x" id="smsX">닫기</button>` + (S.sms.length ? S.sms.map((m, i) => `<div class="sms${m.pay ? " pay" : ""}${m === focus ? " hl" : ""}" data-i="${i}"><div class="from"><span>${m.from}</span><span>${m.when}</span></div>${m.body}</div>`).join("") : `<div class="sms">문자가 없습니다.</div>`);
   $("smsList").hidden = false;
   $("smsX").onclick = () => ($("smsList").hidden = true);
   // 문자 속 파란 링크를 눌러야 열림 (말풍선 아무 데나 눌러서는 안 열림). 알림을 누르면 문자함이 열리는 건 그대로
@@ -653,7 +654,7 @@ $("smsList").onclick = (e) => { if (e.target === $("smsList")) $("smsList").hidd
 /* ---------- 결제 ---------- */
 function charge(amount, memo) {
   S.paid += amount; S.payN++;
-  sms("딸깍카드", `[Web발신]\n딸깍카드(1234) 승인\n${won(amount)} 일시불\nAI딸깍 ${memo || "프리미엄"}\n누적 ${won(S.paid)}`, { pay: true });
+  sms("딸깍카드", `[Web발신]\n딸깍카드(1234) 승인\n<span class="amt">${won(amount)}</span> 일시불\nAI딸깍 ${memo || "프리미엄"}\n<span class="cum">누적 ${won(S.paid)}</span>`, { pay: true });
   // 가운데 알약이 잠깐 넓어지며 결제 알림 → 다시 현황으로 (돌아올 때 금액이 반짝)
   const isl = $("isl");
   isl.classList.add("pay"); $("stD").textContent = "💳"; $("stW").textContent = `${won(amount)} 결제됨`;
@@ -670,7 +671,7 @@ function tick() {
       charge(priceNow(), (S.ultra ? "울트라" : "프리미엄") + (half ? "(50% 할인)" : ""));
       if (half) S.halfLeft--;
       S.nextPay += 30;
-      if (S.care) { S.paid += 4400; sms("DRIBBLE", `[Web발신]\n[DRIBBLE] 폰케어 플러스 이용요금 4,400원이 휴대폰 요금에 합산 청구됩니다.`, { pay: true, silent: true }); }
+      if (S.care) { S.paid += 4400; sms("DRIBBLE", `[Web발신]\n[DRIBBLE] 폰케어 플러스 이용요금 <span class="amt">4,400원</span>이 휴대폰 요금에 합산 청구됩니다.`, { pay: true, silent: true }); }
     }
     invitePop(d);
     while (S.nextTel <= d) { telSms(Math.round((S.nextTel - 9) / 30)); S.nextTel += 30; }
@@ -704,13 +705,6 @@ function fitView() {
 if (VV) { VV.addEventListener("resize", fitView); VV.addEventListener("scroll", fitView); setTimeout(fitView, 0); }
 // 입력란에서 손을 떼면(키보드 내려감) 밀려 올라간 화면을 제자리로
 document.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) { window.scrollTo(0, 0); fitView(); } }, 50));
-// 홈(ARTE_)을 누르면: 게임 중이면 진행 상황이 저장 안 된다고 먼저 확인
-document.querySelector(".hud .home").addEventListener("click", (e) => {
-  if (!(S.running || (S.gate > 0 && $("end").hidden))) return;
-  e.preventDefault(); $("leave").hidden = false;
-});
-$("leaveNo").onclick = () => ($("leave").hidden = true);
-$("leaveYes").onclick = () => (location.href = "../");
 // 상태 표시줄 시각: 실제 지금 시각
 function clockTick() { const n = new Date(); $("sbT").textContent = `${n.getHours()}:${String(n.getMinutes()).padStart(2, "0")}`; }
 clockTick(); setInterval(clockTick, 5000);
@@ -1724,8 +1718,9 @@ function openPass() {
   function form() {
     let rr = "", cap = "";
     B(`${tabs("sms")}${warn()}
-      <div class="pz-sel">${CARRIERS[ci].name}</div>
-      <div class="field"><div class="k">이름</div><input id="pzName" placeholder="이름 입력" autocomplete="off"></div>
+      <div class="pz-id"><div class="idc mini" id="pzId">${ID_INNER}</div><div class="pz-idcap">📷 사진첩에서 띄워 둔 신분증</div></div>
+      <div class="pz-sel nx">${CARRIERS[ci].name}</div>
+      <div class="field nx"><div class="k">이름</div><input id="pzName" placeholder="이름 입력" autocomplete="off"></div>
       <div class="field"><div class="k">생년월일 6자리 · 성별 1자리</div><div class="kf" id="pzRr" data-ph="눌러서 입력"></div></div>
       <div class="field"><div class="k">휴대폰 번호 <span class="done-t">(입력완료)</span></div><input value="010-****-1234" disabled></div>
       <div class="field"><div class="k">보안문자</div>
@@ -1735,6 +1730,8 @@ function openPass() {
       <button class="btn pz-btn" id="pzReq">인증번호 요청</button>`);
     const newCap = () => { cap = Array.from({ length: 6 }, () => "23456789"[Math.floor(Math.random() * 8)]).join(""); drawCap($("pzCap"), cap); window.__pzCap = cap; $("pzCapIn").value = ""; };
     newCap();
+    // 신분증: 이름·생년월일을 외울 필요 없게 구석에 띄워 둠. 누르면 크게, 다시 누르면 구석으로 (통화 화면과 같은 규칙)
+    $("pzId").onclick = () => { sndTap(); $("pzId").classList.toggle("big"); };
     $("pzCapNew").onclick = () => { sndTap(); newCap(); };
     const showRr = () => ($("pzRr").textContent = rr.length <= 6 ? rr : rr.slice(0, 6) + " - " + rr[6] + "●●●●●●");
     // 7자리를 다 누르면 키패드가 알아서 내려감
@@ -1753,7 +1750,6 @@ function openPass() {
       // 이름·생년월일 오타는 벌칙 없음. 통신사가 틀리면 잠금/차단
       // 이름·생년월일 오타는 벌칙 없음. 틀린 칸만 흔들고, 맞게 넣은 보안문자는 그대로 둠
       const badName = $("pzName").value.replace(/\s/g, "") !== "나해지", badRr = rr !== RRN.slice(0, 7);
-      if (badName || badRr) setTimeout(idHintAsk, 900);   // 한 번 틀리면 바로 신분증 힌트를 물어봄
       if (badName || badRr) return E(`${badName && badRr ? "이름과 생년월일이" : badName ? "이름이" : "생년월일·성별이"} 가입 정보와 일치하지 않습니다. (오류코드 NP-4012)`, badName ? $("pzName") : $("pzRr"));
       keypadClose();
       if (ci !== S.carrier) return fail();
@@ -1970,20 +1966,6 @@ function showHint(g) {
   $("hint").innerHTML = `<b>💡 힌트 ${t + 1}/2</b><span>${HINTS[g][t]}</span><div class="hb"><button data-h="no">닫기</button></div>`;
   $("hint").hidden = false;
 }
-/* 주민번호 힌트: DRIBBLE 문자 인증 칸(이름·생년월일)은 통화 때 본 신분증을 기억해야만 풀림 → 기억력 시험이 되지 않게
-   이름·생년월일이 한 번 틀리거나, 그 화면에서 25초 넘게 못 넘어가면 "혹시 주민번호 까먹으셨나요?"
-   네 → 사진첩 속 신분증 사진. 괜찮아요 → 위쪽 전구. 한 번 본 뒤에도 이 화면에서는 전구로 언제든 다시 볼 수 있음 */
-const idH = () => (S.idH = S.idH || { asked: false, open: false, t0: 0 });
-const onIdForm = () => S.running && !!document.getElementById("pzRr");
-function idHintAsk() {
-  const h = idH(); if (h.asked || hintAt || !onIdForm()) return;
-  h.asked = true; hintAt = { g: "id", ask: true }; $("hintBtn").hidden = true;
-  $("hint").innerHTML = `<b>💡 혹시 주민번호 까먹으셨나요?</b><div class="hb"><button data-h="yes">네</button><button data-h="no">괜찮아요</button></div>`;
-  $("hint").hidden = false;
-}
-function idPhoto() { idH().open = true; $("hintTip").hidden = true; $("photo").hidden = false; sndTap(); }
-$("photo").innerHTML = $("photo").innerHTML.replace("<!--ID-->", ID_INNER);
-$("photo").onclick = () => ($("photo").hidden = true);
 function hintTipOnce() {                                     // 처음 한 번: 전구 바로 아래 말풍선
   if (S.hintTip) return;
   S.hintTip = true;
@@ -1993,7 +1975,6 @@ function hintTipOnce() {                                     // 처음 한 번: 
 }
 $("hint").onclick = (e) => {
   const b = e.target.closest("button"); if (!b || !hintAt) return;
-  if (hintAt.g === "id") { hideHint(); if (b.dataset.h === "yes") idPhoto(); else { idH().open = true; $("hintBtn").hidden = false; hintTipOnce(); } return; }
   const { g, ask } = hintAt;
   if (b.dataset.h === "yes") return showHint(g);
   hideHint();
@@ -2001,13 +1982,11 @@ $("hint").onclick = (e) => {
     hs(g).declined = true; $("hintBtn").hidden = false; hintTipOnce();
   }
 };
-$("hintBtn").onclick = () => { $("hintTip").hidden = true; if (onIdForm() && idH().open) return idPhoto(); const g = hintGate(); if (g && hs(g).seen < 2) showHint(g); };
+$("hintBtn").onclick = () => { $("hintTip").hidden = true; const g = hintGate(); if (g && hs(g).seen < 2) showHint(g); };
 setInterval(() => {
   if (S.running && S.waiting) S.lastProg += 1;              // 기다리는 동안은 시계를 멈춤 (1초마다 같은 만큼 밀어 줌)
   const g = S.running ? hintGate() : 0, h = g ? hs(g) : null;
-  const idOn = onIdForm();
-  $("hintBtn").hidden = !((h && h.declined && h.seen < 2 && !hintAt) || (idOn && idH().open && !hintAt));   // 버튼은 '괜찮아요'를 누른 관문에서만 (+ 신분증 사진)
-  if (idOn) { const ih = idH(); if (!ih.t0) ih.t0 = S.elapsed; if (S.elapsed - ih.t0 > 25) idHintAsk(); } else if (S.idH) S.idH.t0 = 0;   // 25초는 이 화면에 머문 시간만
+  $("hintBtn").hidden = !(h && h.declined && h.seen < 2 && !hintAt);   // 버튼은 '괜찮아요'를 누른 관문에서만
   if (!h || hintAt || h.declined) return;
   const idle = S.elapsed - S.lastProg;
   if (!((h.seen === 0 && idle > 40) || (h.seen === 1 && idle > 80))) return;
@@ -2042,7 +2021,8 @@ const BAD = {
   hike: ["몰래 요금 인상", "사이트 맨 아래 9px 공지 하나로 29,900원 → 39,900원"],
 };
 function finishGame() {
-  S.running = false; hideHint();
+  S.running = false; hideHint(); clearSave();
+  if (backArmed) { backArmed = false; history.back(); }
   const d = dayNow();
   $("eDays").textContent = d + "일";
   $("eWon").textContent = won(S.paid);
@@ -2066,17 +2046,70 @@ $("share").onclick = async () => {
   const t = `AI 딸깍 프리미엄 해지하는 데 ${dayNow()}일, ${won(S.paid)} 냈습니다.${S.pats.has("sneak") ? " 뉴스레터는 아직 구독 중." : ""}\nartebang.github.io/unsubscribe/`;
   try { await navigator.clipboard.writeText(t); $("share").textContent = "복사했습니다"; } catch (e) { $("share").textContent = "복사 실패"; }
 };
-$("again").onclick = () => { reset(); oldInbox(); hideHint(); $("notice").textContent = ""; $("toasts").innerHTML = ""; badge(); $("end").hidden = true; $("intro").hidden = false; go("home"); };
+$("again").onclick = () => { $("cont")?.remove(); $("start").textContent = "해지하러 가기"; $("start").classList.remove("alt"); reset(); oldInbox(); hideHint(); $("notice").textContent = ""; $("toasts").innerHTML = ""; badge(); $("end").hidden = true; $("intro").hidden = false; go("home"); };
+
+/* ---------- 진행 저장: 실수로 나가도 이어서 하기 ----------
+   2초마다, 그리고 화면을 떠날 때 지금 상태를 이 기기(localStorage)에만 저장. 어디로도 전송하지 않음
+   문자 속 '누르면 실행' 기능은 저장이 안 되니, 해지 링크 문자는 불러올 때 다시 붙임 */
+const SAVE_KEY = "unsub-save-v1";
+function save() {
+  if (!S.running) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...S, pats: [...S.pats], sms: S.sms.map(({ from, body, when, pay }) => ({ from, body, when, pay })) }));
+  } catch (e) {}
+}
+const loadSave = () => { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.running && d.sms ? d : null; } catch (e) { return null; } };
+const clearSave = () => { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
+setInterval(save, 2000);
+addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", () => document.hidden && save());
+
+/* ---------- 뒤로가기: 한 번 누르면 "한 번 더 누르면 나갑니다", 바로 또 누르면 나감 ----------
+   게임 중에는 기록을 한 칸 더 쌓아 둬서(pushState) 첫 뒤로가기는 이 칸만 지움 → 페이지는 그대로
+   그 칸은 다음에 화면을 누를 때 다시 쌓음 (사용자 조작 없이 쌓은 칸은 크롬이 건너뛰기도 해서). 그 전에 한 번 더 누르면 진짜로 나감 */
+let backArmed = false;
+function armBack() { if (backArmed || !S.running) return; try { history.pushState({ unsub: 1 }, ""); backArmed = true; } catch (e) {} }
+document.addEventListener("pointerdown", armBack, true);
+addEventListener("popstate", () => {
+  if (!backArmed) return;
+  backArmed = false;
+  if (!S.running) return;
+  if (!$("smsList").hidden) { $("smsList").hidden = true; return; }      // 문자함이 열려 있으면 문자함만 닫음
+  save();
+  const t = $("backTip"); t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => (t.hidden = true), 2500);
+});
 
 /* ---------- 시작 ---------- */
 go("home");
-$("start").onclick = () => {
+function begin() {
   ac(); sndTap();
   $("intro").hidden = true;
   S.running = true; S.t0 = performance.now();
+  armBack();
   // 시작하자마자 가입 축하 문자 한 통 (한국식 친절)
   setTimeout(() => sms("15xx-0000", "[Web발신]\n[AI딸깍] 딸깍 회원님, 오늘도 아무것도 안 하셔도 됩니다! 🤖"), 1200);
-};
+}
+// 저장된 판 불러오기: 흐른 시간·결제·문자함·통과한 관문 그대로. 화면은 진행 중이던 단계로 (초반 관문이면 홈)
+function resumeSaved(d) {
+  ac(); sndTap();
+  reset(); Object.assign(S, d);
+  S.pats = new Set(d.pats);
+  S.sms = d.sms.map((m) => (m.body.includes('class="lnk"') ? { ...m, act: () => { hush(); resumeCancel(); } } : m));
+  S.running = true; S.waiting = false; S.t0 = performance.now() - d.elapsed * 1000; S.lastProg = d.elapsed;
+  $("intro").hidden = true; badge();
+  go(S.gate >= 3 && NEXT_OF[S.gate] ? NEXT_OF[S.gate] : "home");
+  armBack();
+}
+$("start").onclick = () => { clearSave(); begin(); };
+// 저장된 판이 있으면 시작 화면에 "이어서 하기"
+{
+  const d = loadSave();
+  if (d) {
+    $("start").textContent = "처음부터"; $("start").classList.add("alt");
+    $("start").insertAdjacentHTML("beforebegin", `<button class="go" id="cont">이어서 하기 <small>D+${Math.floor(d.elapsed) + d.offset} · 누적 ${won(d.paid)}</small></button>`);
+    $("cont").onclick = () => resumeSaved(d);
+  }
+}
 </script>
 <script data-goatcounter="https://artebang.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
