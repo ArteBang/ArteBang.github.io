@@ -219,6 +219,7 @@
   .ad .hid { color: var(--yel); }
   .ad .quotes .hid { color: rgb(240, 212, 70); }      /* 인용 박스 배경(노랑 + 검정 6%)과 같은 색 */
   .ad .hid::selection { background: #0b0910; color: var(--yel); }
+  .ad .hid.revealed { background: #0b0910; color: var(--yel); }   /* 아이폰 사파리는 ::selection을 무시함 → 선택되면 JS가 이 클래스를 붙여 드러냄 */
 
   /* ---------- email tooltip ---------- */
   #mail, #donut { position: relative; }
@@ -1511,7 +1512,14 @@ function say(key) {
 // 숨은 글자(.hid)가 드래그 범위에 들어오면 그 글자에 딸린 말풍선이 뜸
 const inAd = (node) => !!node && ad.contains(node);
 let lastSel = "", selTimer = null;
+// 선택 범위에 걸친 숨은 글자에만 revealed를 붙이고, 나머지(선택을 풀면 전부)에서는 뗌
+function revealHidden() {
+  const sel = getSelection();
+  const range = sel && !sel.isCollapsed && sel.rangeCount ? sel.getRangeAt(0) : null;
+  ad.querySelectorAll(".hid").forEach((el) => el.classList.toggle("revealed", !!range && range.intersectsNode(el)));
+}
 document.addEventListener("selectionchange", () => {
+  revealHidden();                                        // 드러내기는 바로 (끄는 동안 따라서 보이게)
   clearTimeout(selTimer);
   selTimer = setTimeout(() => {
     const sel = getSelection();
