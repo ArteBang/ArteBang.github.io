@@ -314,6 +314,7 @@
     #scene .bottom{position:static;order:3;margin-top:6px}
     .blabel{top:6px}
     .quick{top:36px}
+    .topline #speeds{display:flex;margin-right:auto;gap:6px} .topline #speeds button{font-size:11px;padding:1px 7px;line-height:1.6}
   }
 </style>
 </head>
@@ -3065,6 +3066,10 @@ $('sfxVol').addEventListener('input',e=>{ SND.fxV=+e.target.value; sndVolumes();
 $('bgVol').addEventListener('input',e=>{ SND.bgV=+e.target.value; sndVolumes(); sndSave(); });
 document.addEventListener('visibilitychange',()=>{ if(SND.ac&&SND.on){ if(document.hidden){ SND.ac.suspend(); if(MUS.el) MUS.el.pause(); } else { SND.ac.resume(); if(MUS.el&&!MUS.el.ended) MUS.el.play().catch(()=>{}); } } });
 sndShow();
+// 휴대폰: 배속 버튼을 그림 위 줄(소리 버튼 줄) 왼쪽으로 옮김. 넓은 화면에서는 원래 자리(오른쪽 위 막대)로
+{ const mq=matchMedia('(max-width:699px)'), sp=$('speeds'), home=sp.parentNode, top=document.querySelector('.topline');
+  const place=()=>{ if(mq.matches){ if(sp.parentNode!==top) top.prepend(sp); } else if(sp.parentNode!==home) home.appendChild(sp); };
+  place(); mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place); }
 window.elevatorLab={SND,TK};
 window.__T=()=>({sceneCtx,camXform,vis,OX,OY,sims,SB,cam,bandCSS,cfgs,curCAL,calLay}); // 점검용
 }
