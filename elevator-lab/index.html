@@ -305,6 +305,16 @@
   .stab{width:100%;border-collapse:collapse;font-size:10.5px} .stab th{color:#6f6c86;font-weight:400;text-align:left;padding:2px 6px}
   .stab td{padding:3px 6px;border-top:1px dashed #2e2a48;color:var(--ink)} .stab tr.pend td{color:#4e4a6e} .stab td.sig{color:var(--yel)}
   @media(max-width:900px){ .dgrid{grid-template-columns:1fr} .dist{grid-row:auto} .gauge{width:140px} }
+  /* 휴대폰: 건물 그림을 가리지 않도록 조작 막대·관리실·1:1 판을 그림 아래로 빼냄 */
+  @media(max-width:699px){
+    #scene{aspect-ratio:auto;display:flex;flex-direction:column;overflow:visible;background:transparent;box-shadow:none}
+    #scv{position:relative;inset:auto;height:auto;aspect-ratio:1300/920;order:0;box-shadow:0 0 0 2px var(--line)}
+    #scene .pill{position:static;order:1;margin-top:6px;flex-wrap:wrap;justify-content:center;border-radius:4px}
+    #scene .pill.tl{order:2}
+    #scene .bottom{position:static;order:3;margin-top:6px}
+    .blabel{top:6px}
+    .quick{top:36px}
+  }
 </style>
 </head>
 <body>
