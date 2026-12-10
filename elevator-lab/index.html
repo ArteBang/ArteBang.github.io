@@ -331,6 +331,13 @@
   .gbub2[hidden]{display:none}
   .gbub2::after{content:"";position:absolute;right:40px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--yel)}
   @keyframes gbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  /* 넓은 화면: 장면을 페이지 폭에 꽉 채우고, 높이는 위 줄·관리실 알림과 함께 한 화면에 들어오게 (비율이 넓어지면 하늘·도시가 양옆으로 더 보임) */
+  @media(min-width:700px){
+    #scene{max-width:none;max-height:calc(100vh - 96px);min-height:480px}
+    .topline,#notice{max-width:none}
+    #sim:fullscreen #scene,#sim.pseudo #scene{width:100vw;max-width:none;aspect-ratio:auto;height:calc(100vh - 66px);max-height:none;min-height:0}
+    #sim:fullscreen #notice,#sim.pseudo #notice{max-width:none;width:calc(100vw - 16px)}
+  }
 </style>
 </head>
 <body>
@@ -2092,7 +2099,12 @@ let SCN={sky:null,skyKey:-1,x0:0};
 const cam={z:1, cx:0, cy:0, free:false};
 // 아래 20%는 그림 위에 겹치는 판(1:1, 통계)의 자리. 휴대폰은 그 판이 그림 밖으로 빠지므로 거의 다 씀
 const PHONE_MQ=matchMedia('(max-width:699px)');
-function camBase(w,h){ const hv=h*(PHONE_MQ.matches?0.97:0.80), worldH=OY+G.GROUND+24; return {base:Math.min(w/SW, hv/worldH), hv, worldH}; }
+// 건물이 들어갈 높이: 넓은 화면에서는 아래 통계판 윗변까지 (통계판 높이는 화면 크기마다 달라서 크기가 바뀔 때마다 잼)
+let VIEW_FR=0.80;
+{ const sc=$('scene'), bt=document.querySelector('#scene .bottom');
+  const upd=()=>{ const a=sc.getBoundingClientRect(), b=bt.getBoundingClientRect(); if(a.height>0&&b.height>0) VIEW_FR=Math.max(0.42,Math.min(0.9,(b.top-a.top)/a.height-0.01)); };
+  if(sc&&bt&&window.ResizeObserver){ const ro=new ResizeObserver(upd); ro.observe(sc); ro.observe(bt); } }
+function camBase(w,h){ const hv=h*(PHONE_MQ.matches?0.97:VIEW_FR), worldH=OY+G.GROUND+24; return {base:Math.min(w/SW, hv/worldH), hv, worldH}; }
 function camReset(){ cam.z=1; cam.free=false; }
 function camXform(w,h){
   const {base,hv,worldH}=camBase(w,h);
