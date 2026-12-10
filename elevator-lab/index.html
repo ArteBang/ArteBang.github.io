@@ -2438,6 +2438,11 @@ const DNAME={kind:'특수 기종',n:'엘리베이터 수',serve:'서는 층',hal
 function diffMessage(){
   const d=diffs(), [a,b]=cfgs, u=t=>`<u>${t}</u>`;
   if(!d.length) return `지금 A동과 B동은 설정이 완전히 같습니다. 한쪽만 하나 바꿔 보세요. 무엇이 달라지는지 바로 보입니다.<br>숫자가 똑같이 나와도 고장이 아닙니다. 두 건물에 같은 설정을 넣으셨기 때문입니다. 관리실은 이 문의를 하루에 세 번 받습니다.`;
+  if(d.length===2&&d.includes('kind')&&d.includes('n')){   // 더블데크 vs 일반, 승강로 수가 다른 비교는 정상적인 비교
+    const D=isDD(a)?a:b, N=isDD(a)?b:a, say=c=>isDD(c)?`더블데크 승강로 ${c.n}개(칸 ${c.n*2}개)`:`일반 엘리베이터 ${c.n}대`;
+    const head=`지금 A동과 B동은 ${u('특수 기종')}과 ${u('승강로 수')}가 다릅니다. A동은 ${say(a)}, B동은 ${say(b)}입니다.<br>`;
+    return head+(D.n<N.n?'승강로를 덜 쓰고도 손님을 그만큼 실어 나를 수 있는지 보는 비교입니다. 아낀 승강로 자리는 오피스텔로 세를 놓았습니다. 입주자는 엘리베이터 소음에 동의했습니다.'
+      :'칸도 두 배, 승강로도 더 많으면 얼마나 빨라지는지, 운영비는 얼마나 느는지 아래 숫자에 나옵니다.'); }
   if(d.length>1){ const last=DNAME[d[d.length-1]], ch=last.charCodeAt(last.length-1)-0xac00, ig=ch>=0&&ch%28?'이':'가';
     return `지금 A동과 B동은 ${d.map(k=>u(DNAME[k])).join(', ')}${ig} 다릅니다.<br>여러 가지를 한꺼번에 바꾸면 무엇 때문에 숫자가 달라졌는지 알 수 없습니다.`; }
   const k=d[0];
@@ -2680,7 +2685,7 @@ function cardsMarkup(s){
   <div class="sc px"><div class="t">도착까지 <i>${s}</i></div><div class="n" id="r${s}">–</div><div class="v sub vwr" id="rl${s}" title="정차: 탄 사람이 자기 층에 가기 전에 중간에 선 횟수 (1인 평균)">탑승 – · 정차 –</div><canvas id="sp${s}"></canvas></div>
   <div class="sc px"><div class="t">혼잡도 <i>${s}</i></div><div class="g"><b id="cg${s}"></b></div><div class="v vwr" id="c${s}">–</div>
     <div class="t" style="margin-top:3px">운영비 <span>1인당</span></div><div class="g cost"><b id="pg${s}"></b></div><div class="v" id="p${s}">–</div>
-    <div class="v sub" id="sq${s}" title="꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준), 직원 1명 자리는 ${SEAT_M2}㎡로 계산했습니다. 늘어난 사무실은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">늘어난 임대 공간 –</div></div>`;
+    <div class="v sub" id="sq${s}" title="승강로 6개짜리 건물과 비교해 늘어난 임대 공간입니다. 안 쓰는 승강로는 2층부터 꼭대기까지 오피스텔로 씁니다. 꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준)로 계산했습니다. 늘어난 공간은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">늘어난 임대 공간 –</div></div>`;
 }
 $('stripA').innerHTML=cardsMarkup('A'); $('stripB').innerHTML=cardsMarkup('B');
 function fitCanvas(cv){ const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); const W2=Math.max(1,Math.round(r.width*dpr)), H2=Math.max(1,Math.round(r.height*dpr)); if(cv.width!==W2||cv.height!==H2){ cv.width=W2; cv.height=H2; } const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return [c,r.width,r.height]; }
@@ -3207,7 +3212,7 @@ function drawTrade(){
   const rows=[
     {k:'기다림',sub:'도착까지 평균 (짧을수록 좋음)',v:st.map(x=>x.avgDest||0),f:fmtT,lo:true},
     {k:'돈',sub:'1인당 운영비 (쌀수록 좋음)',v:st.map(x=>x.done?x.perPerson:0),f:won,lo:true},
-    {k:'공간',sub:'늘어난 임대 공간 (넓을수록 좋음)',v:fs.map(x=>x.m2),f:x=>`${x.toFixed(0)}㎡ · ${Math.floor(x/SEAT_M2)}명 자리`,lo:false},
+    {k:'공간',sub:'늘어난 임대 공간 (넓을수록 좋음)',v:fs.map(x=>x.m2),f:x=>`${x.toFixed(0)}㎡`,lo:false},
     {k:'임대료',sub:'임대료 수입 (많을수록 좋음)',v:fs.map(x=>x.m2*RENT_M2H),f:x=>x?`시간당 ${won(x)}`:'없음',lo:false},
     {k:'실제 부담',sub:'1인당 운영비 − 임대료 (쌀수록 좋음)',v:[0,1].map(i=>{ const x=st[i], h=(sims[i].t-sims[i].since)/3600; return x.done?x.perPerson-fs[i].m2*RENT_M2H*h/x.done:0; }),f:x=>x<0?`1인당 ${won(x)} · 임대료가 더 많습니다`:`1인당 ${won(x)}`,lo:true}];
   const html=`<div class="lh">기다림 · 돈 · 공간 <span>한 설정이 셋 다 이기기는 어렵습니다. 무엇을 내주고 무엇을 얻었는지 보세요</span></div>`+rows.map(r=>{
