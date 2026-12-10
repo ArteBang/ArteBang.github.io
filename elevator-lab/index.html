@@ -2466,7 +2466,7 @@ function diffMessage(){
   if(d.length===2&&d.includes('kind')&&d.includes('n')){   // 더블데크 vs 일반, 승강로 수가 다른 비교는 정상적인 비교
     const D=isDD(a)?a:b, N=isDD(a)?b:a, say=c=>isDD(c)?`더블데크 승강로 ${c.n}개(칸 ${c.n*2}개)`:`일반 엘리베이터 ${c.n}대`;
     const head=`지금 A동과 B동은 ${u('특수 기종')}과 ${u('승강로 수')}가 다릅니다. A동은 ${say(a)}, B동은 ${say(b)}입니다.<br>`;
-    return head+(D.n<N.n?'승강로를 덜 쓰고도 손님을 그만큼 실어 나를 수 있는지 보는 비교입니다. 아낀 승강로 자리는 오피스텔로 세를 놓았습니다. 입주자는 엘리베이터 소음에 동의했습니다.'
+    return head+(D.n<N.n?'승강로를 덜 쓰고도 손님을 그만큼 실어 나를 수 있는지 보는 비교입니다. 아낀 승강로 자리는 오피스텔로 세를 놓았습니다. 엘리베이터 소음 문제는 서명하신 계약서에 적혀 있었습니다. 아주 작게요.'
       :'칸도 두 배, 승강로도 더 많으면 얼마나 빨라지는지, 운영비는 얼마나 느는지 아래 숫자에 나옵니다.'); }
   if(d.length>1){ const last=DNAME[d[d.length-1]], ch=last.charCodeAt(last.length-1)-0xac00, ig=ch>=0&&ch%28?'이':'가';
     return `지금 A동과 B동은 ${d.map(k=>u(DNAME[k])).join(', ')}${ig} 다릅니다.<br>여러 가지를 한꺼번에 바꾸면 무엇 때문에 숫자가 달라졌는지 알 수 없습니다.`; }
