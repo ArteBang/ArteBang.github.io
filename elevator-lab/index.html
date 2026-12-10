@@ -812,6 +812,7 @@ function kpCost(S,c,p,w){
 }
 function score(S,c,f,d,p){
   const w=S.cfg, a=w.wDir/100;
+  if(p && w.hall==='keypad' && !KP_OLD) return kpCost(S,c,p,w);   // 키패드는 예상 경로로 따로 계산 (아래 버튼용 계산은 건너뜀)
   let s = (1-a)*Math.abs(c.pos-f)/c.vmax + a*eta(c,f,d);
   if(c.pos===0 && c.state==='doors' && c.phase!=='closing' && S.up.next[c.group]===c.id && f!==0) s += DOOR_CLOSE;   // 로비 Next-up 차는 되도록 로비에 남김
   if(!(p && S.cfg.hall==='keypad')){ s += (w.wLoad/100)*c.pax.length*3; return s; }
@@ -2417,7 +2418,7 @@ function setN(i,k){ const c=cfgs[i]; const sp=servePreset(c), si=splitInfo(c); c
 function setServe(i,id){ const c=cfgs[i], p=SERVE_PRE.find(x=>x.id===id); if(!p.ok(c.n)) return; const was=servePreset(c); c.serve=p.f(c.n); if(id==='split'&&was!=='split') c.fast=true;   /* 나누기는 고속이 기본 */ paint[i]=false; fixIdle(c); changed(); }
 // 나누기 손잡이: 고층 담당 대수, 나누는 층
 function setSplit(i,hi,b){ const c=cfgs[i]; hi=Math.max(1,Math.min(c.n-1,hi)); b=Math.max(1,Math.min(NF-3,b)); c.serve=splitServe(c.n,hi,b); fixIdle(c); changed(); }
-function setHall(i,h){ const c=cfgs[i]; if(c.hall===h) return; const p=gcPreset(c); c.hall=h; if(h==='button'&&p&&p.kp) Object.assign(c,GC_PRESETS[1].v); if(h==='keypad'&&c.wDir>0) Object.assign(c,GC_PRESETS[2].v); changed(); }   // 키패드로 바꾸면 몰기가 기본 (가까운 차부터는 그대로 둠)
+function setHall(i,h){ const c=cfgs[i]; if(c.hall===h) return; const p=gcPreset(c); c.hall=h; if(h==='button'&&(!p||p.kp)) Object.assign(c,GC_PRESETS[c.wDir>0?1:0].v);   /* 버튼용 묶음과 안 맞으면 가까운 묶음으로 (숨은 값이 남지 않게) */ if(h==='keypad'&&c.wDir>0) Object.assign(c,GC_PRESETS[2].v); changed(); }   // 키패드로 바꾸면 몰기가 기본 (가까운 차부터는 그대로 둠)
 function setGc(i,id){ const c=cfgs[i], p=GC_PRESETS.find(x=>x.id===id); if(p.kp&&c.hall!=='keypad') return; Object.assign(c,p.v); changed(); }
 function bindSide(i,el){
   const c=cfgs[i];
@@ -2510,7 +2511,7 @@ const DUELS=[
   {name:'전층 vs 나누기',h:30,n:[6,6],rate:1200,f:(a,b)=>{ a.fast=true; b.serve=SERVE_PRE.find(x=>x.id==='split').f(b.n); b.fast=true; },
    msg:'B동은 저층과 고층을 나눴습니다. 최대 다수의 최대 행복을 약속합니다. 갈아타시는 분은 그 다수에 포함되지 않습니다.'},
   {name:'전층 vs 짝홀',h:20,n:[4,4],rate:470,f:(a,b)=>{ b.serve=SERVE_PRE.find(x=>x.id==='oddeven').f(b.n); },
-   msg:'B동은 짝수·홀수로 나눴습니다. 4층에서 5층 가시는 분은 계단을 이용해 주십시오. 건강에 좋습니다.'},
+   msg:'B동은 짝수·홀수로 나눴습니다. 4층에서 5층 가시는 분은 계단을 이용해 주십시오. 관리실은 여러분의 하체를 믿습니다.'},
 ];
 function duelTitle(d){ return `${d.h}층 · ${d.n[0]===d.n[1]?d.n[0]+'대':`A ${d.n[0]}대, B ${d.n[1]}대`} · ${(WINS.find(w=>w.id===(d.win||'am'))||WINS[0]).short} · 시간당 ${d.rate.toLocaleString()}명`; }
 function startDuel(d){
