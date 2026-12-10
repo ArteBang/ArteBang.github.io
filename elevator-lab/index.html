@@ -1601,12 +1601,15 @@ function renderShade(i,S,minute){
   const dark=mixHex('#ffffff','#3a2c44',k), dim=mixHex('#ffffff','#141024',k), off=mixHex('#ffffff','#1c1830',k);
   const lampHot='#ffffff', lampMid=mixHex('#ffffff','#a8b8d0',k);
   // 방 하나: 어둡게 깔고, 전등 둘레만 밝게(lighten)
-  function room(x0,x1,y,lit,lamps){
+  function room(x0,x1,y,lit,lamps,warm){
     c.fillStyle=lit?dark:off; c.fillRect(x0,y,x1-x0,G.FH);
     c.save(); c.beginPath(); c.rect(x0,y,x1-x0,G.FH-10); c.clip(); c.globalCompositeOperation='lighten';
     for(const lx of lamps){
       if(lit){ c.save(); c.translate(lx,y+20); c.scale(1.7,1); const r=c.createRadialGradient(0,0,0,0,0,44); r.addColorStop(0,lampHot); r.addColorStop(0.45,lampMid); r.addColorStop(1,dark); c.fillStyle=r; c.fillRect(-44,-44,88,88); c.restore();
-        g.save(); g.globalCompositeOperation='lighter'; pool(g,lx,y+22,62,34,'200,225,255',0.10+0.10*k); pool(g,lx,y+6,16,4,'240,250,255',0.6*k); pool(g,lx,y+G.FH/2,90,48,'170,205,255',0.05*k); g.restore(); }
+        g.save(); g.globalCompositeOperation='lighter';
+        if(warm){ pool(g,lx,y+22,30,30,'255,190,120',0.14+0.12*k); pool(g,lx,y+G.FH/2,40,40,'255,170,90',0.06*k); }
+        else { pool(g,lx,y+22,62,34,'200,225,255',0.10+0.10*k); pool(g,lx,y+6,16,4,'240,250,255',0.6*k); pool(g,lx,y+G.FH/2,90,48,'170,205,255',0.05*k); }
+        g.restore(); }
       else { // 불 꺼진 사무실: 모니터 대기 불빛만
         c.save(); c.translate(lx,y+30); c.scale(1.4,1); const r=c.createRadialGradient(0,0,0,0,0,26); r.addColorStop(0,mixHex('#ffffff','#5a6ab8',k)); r.addColorStop(1,off); c.fillStyle=r; c.fillRect(-26,-26,52,52); c.restore();
         g.save(); g.globalCompositeOperation='lighter'; pool(g,lx,y+30,22,12,'110,140,255',0.08*k); g.restore(); }
@@ -1629,8 +1632,15 @@ function renderShade(i,S,minute){
   }
   // 외벽 테두리·옥상
   c.fillStyle=dim; c.fillRect(G.BX0-4,G.TOP-12,G.L0-G.BX0+4,G.GROUND-G.TOP+12); c.fillRect(G.BX0-4,G.TOP-12,G.SH0-G.BX0+4,12);
-  // 비어 있는 승강로 자리(벽돌 외벽)
-  { const x=G.SH0+S.cfg.n*G.SHW; if(x<G.BX1){ c.fillStyle=dim; c.fillRect(x,G.TOP,G.BX1-x+4,G.GROUND-G.TOP); } }
+  // 승강로 자리 임대 공간: 위가 잘린 승강로의 사무실은 사무실처럼, 바깥쪽 오피스텔은 저녁에 켜고 새벽엔 대부분 끔
+  const work=minute>=7*60 && minute<20*60, eve=minute>=17*60 || minute<60, day=minute>=7*60 && minute<17*60;
+  for(let k=0;k<MAXCARS;k++){ const sx=G.SH0+k*G.SHW;
+    if(k>=S.cfg.n){ c.fillStyle=dim; c.fillRect(sx,G.top(0),G.SHW,G.GROUND-G.top(0));
+      for(let f=1;f<NF;f++){ const h=hash(f*31+k*17+5), lit=eve?h<0.85:day?h<0.35:h<0.12; room(sx,sx+G.SHW,G.top(f),lit,[sx+G.SHW/2],true); } continue; }
+    if(isDD(S.cfg)) continue;
+    const top=topServed(S.cfg.serve[k]); if(top>=NF-2) continue;
+    for(let f=top+2;f<NF;f++) room(sx,sx+G.SHW,G.top(f),work||hash(f*31+k*13+7)<0.3,[sx+G.SHW/2]); }
+  { const x=G.SH0+MAXCARS*G.SHW; c.fillStyle=dim; c.fillRect(x,G.TOP,G.BX1-x+4,G.GROUND-G.TOP); }   // 오른쪽 외벽
   return [cv,gv];
 }
 // 승강로 빛: 가운데가 진하고 옆으로 부드럽게 퍼지는 그림을 미리 만들어 둠
@@ -1874,7 +1884,7 @@ function renderBuilding(i,S,minute){
   c.save(); c.globalCompositeOperation='lighter'; pool(c,G.L0+148,top-22,44,14,i?'127,232,255':'255,170,80',nt?0.45:0.25); c.restore();
   R(c,G.SH0-4,top-30,G.SHW*MAXCARS+8,18,'#4a2e1e'); R(c,G.SH0-4,top-30,G.SHW*MAXCARS+8,2,'#7a4a2a'); c.font='9px Galmuri11, monospace'; c.fillStyle='#c8a070'; c.fillText('기계실',G.SH0+4,top-21);
   S.cars.forEach((car,k)=>{ if(!car.fast) return; c.font='8px Galmuri11, monospace'; c.fillStyle='#ffe14a'; c.textBaseline='middle'; c.fillText('고속',G.SH0+G.SHW*k+G.SHW/2+7,top-20); });
-  for(let k=0;k<MAXCARS;k++){ c.fillStyle='#8a7a6a'; c.beginPath(); c.arc(G.SH0+G.SHW*k+G.SHW/2,top-20,5,0,Math.PI*2); c.fill(); c.fillStyle='#4a3a30'; c.beginPath(); c.arc(G.SH0+G.SHW*k+G.SHW/2,top-20,2,0,Math.PI*2); c.fill(); }
+  for(let k=0;k<S.cars.length;k++){ c.fillStyle='#8a7a6a'; c.beginPath(); c.arc(G.SH0+G.SHW*k+G.SHW/2,top-20,5,0,Math.PI*2); c.fill(); c.fillStyle='#4a3a30'; c.beginPath(); c.arc(G.SH0+G.SHW*k+G.SHW/2,top-20,2,0,Math.PI*2); c.fill(); }
   // 층
   for(let f=0;f<NF;f++){
     const y=G.top(f), fl=G.fl(f), kind=FLOORS[f].kind;
@@ -1921,10 +1931,49 @@ function renderBuilding(i,S,minute){
   col(G.BX0,G.L0-G.BX0); col(G.L1,G.S0-G.L1); col(G.S1,G.H0-G.S1); col(G.H1,G.SH0-G.H1); col(G.SH0+G.SHW*MAXCARS,Math.max(2,G.BX1-G.SH0-G.SHW*MAXCARS));
   for(let f=0;f<NF;f++){ const fl=G.fl(f); R(c,G.L1,fl-26,G.S0-G.L1,26,'#2a1a10'); R(c,G.S1,fl-26,G.H0-G.S1,26,'#2a1a10'); }
   for(let f=0;f<NF;f++){ const y=G.top(f)+18; R(c,2,y,30,14,'#2a1a10'); R(c,3,y+1,28,12,'#4a2e1a'); R(c,3,y+1,28,1,'#8a5a30'); c.font='12px VT323, monospace'; c.textBaseline='middle'; c.fillStyle='#ffc870'; c.fillText('F'+(f+1),8,y+7.5); }
-  // 승강로 (최대 4칸)
+  // 승강로 자리의 임대 공간 (f0층부터 꼭대기까지). 위가 잘린 승강로는 사무실, 바깥쪽 안 쓴 승강로는 오피스텔
+  function shaftOffice(sx,k,f0){
+    for(let f=f0;f<NF;f++){ const y=G.top(f), fl=G.fl(f), v=ofV(f), kind=shaftRoom(f,k,false);
+      vgrad(c,sx,y,G.SHW,fl-y,OF_WALLS[v][0],OF_WALLS[v][1]); R(c,sx,y,G.SHW,3,'#2a3040');
+      R(c,sx+4,y+7,G.SHW-8,15,'#5a6474'); c.fillStyle=sky; c.fillRect(sx+5,y+8,G.SHW-10,13);
+      R(c,sx+G.SHW/2-8,y+3,16,2,'#9aa4b4'); R(c,sx,fl,G.SHW,4,OF_CARPETS[v]); R(c,sx,fl,G.SHW,1,shade(OF_CARPETS[v],1.3));
+      const ch=OF_CHAIRS[v][(f+k)%3], pid=9000+f*11+k, sit=hash(f*7+k*3)<0.6;
+      if(kind==='desk'){ ofDesk(c,sx+8,30,fl); ofMonitor(c,sx+16,fl); ofChair(c,sx+12,fl,ch); if(sit) person(c,sx+12,fl-1,pid,'office',0,false,1,'sit'); }
+      else if(kind==='meet'){ // 작은 회의실: 둥근 탁자와 의자 둘
+        R(c,sx+13,fl-11,20,2,'#d8d0c4'); R(c,sx+14,fl-9,18,1,'#a8a098'); R(c,sx+22,fl-8,2,8,'#7a7e88'); R(c,sx+18,fl-1,10,1,'#7a7e88');
+        R(c,sx+16,fl-13,6,2,'#f4f4f8'); ofChair(c,sx+12,fl,ch); ofChair(c,sx+38,fl,OF_CHAIRS[v][(f+k+1)%3]);
+        person(c,sx+10,fl-1,pid,'office',0,false,1,'sit'); if(sit) person(c,sx+36,fl-1,pid+5,'office',0,false,-1,'sit'); }
+      else if(kind==='lounge'){ sofaP(c,sx+5,fl,26,ch); plantP(c,sx+38,fl,true); if(sit) person(c,sx+16,fl-3,pid,'office',0,false,1,'sit'); }
+      else { // 복사기 자리
+        R(c,sx+6,fl-18,18,18,'#d8dce4'); R(c,sx+6,fl-18,18,2,'#f0f2f6'); R(c,sx+8,fl-22,14,4,'#c4c8d0'); R(c,sx+9,fl-14,12,1,'#8a8e98'); R(c,sx+19,fl-16,2,1,'#5aff8a');
+        R(c,sx+32,fl-24,8,24,'#e8ecf2'); R(c,sx+33,fl-22,6,6,'#9ac8f0'); if(sit) person(c,sx+28,fl-1,pid,'office',0,false,-1,'stand'); }
+      if(f===f0){ R(c,sx+2,y+24,G.SHW-4,10,'#1e2430'); c.font='8px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle='#7dff8a'; c.fillText('+사무실',sx+5,y+29.5); } }
+  }
+  function shaftHome(sx,k,f0){
+    for(let f=f0;f<NF;f++){ const y=G.top(f), fl=G.fl(f), kind=shaftRoom(f,k,true), h=hash(f*29+k*11);
+      const wall=HOMETEL_WALL[Math.floor(h*HOMETEL_WALL.length)], cur=HOMETEL_CUR[Math.floor(hash(f*5+k*3)*HOMETEL_CUR.length)], col=['#d85a6a','#4a7ac8','#e8b040','#5aa86a','#9a7ad8'][Math.floor(hash(f+k*9)*5)];
+      R(c,sx,y,G.SHW,fl-y,wall); R(c,sx,fl-6,G.SHW,6,shade(wall,0.88)); R(c,sx,y,G.SHW,3,'#2a1a10'); R(c,sx,y+3,G.SHW,1,'#6a4428');
+      // 창문과 커튼
+      R(c,sx+7,y+7,G.SHW-14,15,'#4a2a18'); c.fillStyle=sky; c.fillRect(sx+8,y+8,G.SHW-16,13); R(c,sx+G.SHW/2,y+8,1,13,'#4a2a18');
+      R(c,sx+6,y+6,5,18,cur); R(c,sx+G.SHW-11,y+6,5,18,cur); R(c,sx+6,y+6,G.SHW-12,2,shade(cur,0.75));
+      // 나무 바닥
+      R(c,sx,fl,G.SHW,4,'#8a5a34'); R(c,sx,fl,G.SHW,1,'#b07a48'); for(let px=sx+((f*7)%12);px<sx+G.SHW;px+=12) R(c,px,fl+1,1,3,'#6e4628');
+      const pid=9500+f*13+k, home=hash(f*31+k*17)<0.7;
+      if(kind==='bed'){ bedP(c,sx+3,fl,col); lampTable(c,sx+34,fl); if(home) person(c,sx+16,fl-6,pid,'cafe',0,false,1,'sit'); }
+      else if(kind==='tv'){ sofaP(c,sx+3,fl,20,col); R(c,sx+28,fl-8,14,8,'#5a3a22'); R(c,sx+28,fl-8,14,1,'#8a5a34'); R(c,sx+29,fl-19,12,9,'#1a1a20'); R(c,sx+30,fl-18,10,6,nt?'#5ab0e8':'#3a80b8');
+        if(home) person(c,sx+12,fl-3,pid,'cafe',0,false,1,'sit'); }
+      else if(kind==='kitchen'){ kitchenP(c,sx+2,fl); if(home) person(c,sx+39,fl-1,pid,'cafe',0,false,-1,'stand'); }
+      else if(kind==='desk'){ ofDesk(c,sx+4,24,fl); ofMonitor(c,sx+8,fl); ofChair(c,sx+10,fl,col); guitarP(c,sx+34,fl); if(home) person(c,sx+10,fl-1,pid,'cafe',0,false,1,'sit'); }
+      else { guitarP(c,sx+3,fl); bedP(c,sx+13,fl,col); plantP(c,sx+9,fl-0,false); if(home) person(c,sx+24,fl-6,pid,'cafe',0,false,-1,'sit'); }
+      hgrad(c,sx,y,6,fl-y+4,'rgba(30,12,4,0.3)','rgba(30,12,4,0)');
+      if(f===f0){ R(c,sx+2,y+24,G.SHW-4,10,'#1e2430'); c.font='8px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle='#7dff8a'; c.fillText('+오피스텔',sx+3,y+29.5); } }
+  }
+  // 승강로 (최대 6칸)
   for(let k=0;k<MAXCARS;k++){
     const sx=G.SH0+k*G.SHW;
-    if(k>=S.cars.length){ brickWall(c,sx,G.TOP,G.SHW,G.GROUND-G.TOP,'#6a4a32',k*13); c.font='9px Galmuri11, monospace'; c.fillStyle='#e8c890'; c.save(); c.translate(sx+G.SHW/2+3,G.TOP+180); c.rotate(-Math.PI/2); c.fillText('미설치 · 창고',0,0); c.restore(); continue; }
+    if(k>=S.cars.length){   // 안 쓴 승강로: 1층은 로비 벽, 2층부터 사무실 (임대료 계산과 같은 기준)
+      brickWall(c,sx,G.top(0),G.SHW,G.GROUND-G.top(0),'#6a4a32',k*13); shaftHome(sx,k,1);
+      if(k>0) R(c,sx,G.TOP,1,G.GROUND-G.TOP,'#2a3040'); continue; }
     const car=S.cars[k];
     vgrad(c,sx,G.TOP,G.SHW,G.GROUND-G.TOP,'#0a0c1a','#10142a');
     for(let f=0;f<NF;f++){ const yy=G.top(f); R(c,sx,yy,G.SHW,1,'#1e2440'); R(c,sx,yy+G.FH/2,G.SHW,1,'#161a32'); }
@@ -1943,14 +1992,7 @@ function renderBuilding(i,S,minute){
         R(c,sx+30,fl-24,10,20,'#1e2028'); R(c,sx+32,fl-22,2,2,(k%2)?'#5aff8a':'#ffd34a'); R(c,sx+32,fl-17,6,1,'#3a3e4a');
         c.font='8px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle='#9aa0b0'; c.fillText('기계실',sx+5,y+8); }
       // 그 위는 사무실
-      for(let f=top+2;f<NF;f++){ const y=G.top(f), fl=G.fl(f), v=ofV(f);
-        vgrad(c,sx,y,G.SHW,fl-y,OF_WALLS[v][0],OF_WALLS[v][1]); R(c,sx,y,G.SHW,3,'#2a3040');
-        R(c,sx+4,y+7,G.SHW-8,15,'#5a6474'); c.fillStyle=sky; c.fillRect(sx+5,y+8,G.SHW-10,13);
-        R(c,sx+G.SHW/2-8,y+3,16,2,'#9aa4b4'); R(c,sx,fl,G.SHW,4,OF_CARPETS[v]); R(c,sx,fl,G.SHW,1,shade(OF_CARPETS[v],1.3));
-        ofDesk(c,sx+8,30,fl); ofMonitor(c,sx+16,fl); ofChair(c,sx+12,fl,OF_CHAIRS[v][(f+k)%3]);
-        if(hash(f*7+k*3)<0.6) person(c,sx+12,fl-1,9000+f*11+k,'office',0,false,1,'sit');
-        if(f===top+2){ R(c,sx+2,y+24,G.SHW-4,10,'#1e2430'); c.font='8px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle='#7dff8a'; c.fillText('+사무실',sx+5,y+29.5); } }
-      R(c,sx,G.top(NF-1),1,G.fl(top+1)-G.top(NF-1)+4,'#2a3040');
+      shaftOffice(sx,k,top+2); R(c,sx,G.top(NF-1),1,G.fl(top+1)-G.top(NF-1)+4,'#2a3040');
     }
   }
   const g0=G.top(0); R(c,G.BX0,g0+16,G.L0-G.BX0,G.fl(0)-g0-12,'#ffd890'); c.save(); c.globalCompositeOperation='lighter'; pool(c,G.BX0+4,G.fl(0)-10,24,20,'255,200,120',0.4); c.restore();
@@ -2101,7 +2143,7 @@ function drawSpotMarks(c,X,dd){
 function qAt(S,f){ if(!S.dd) return S.queues[f]; return f%2 ? S.queues[f-1].filter(p=>p.deck===1) : S.queues[f].filter(p=>p.deck!==1); }
 function drawBuilding(c,i,dt,minute){
   const S=sims[i], V=vis[i], cfg=S.cfg;
-  const key=Math.floor(minute/30)+'|'+CUR_BTYPE+'|'+JSON.stringify(cfg.serve.slice(0,cfg.n))+cfg.n+'|'+!!cfg.fast;
+  const key=Math.floor(minute/30)+'|'+CUR_BTYPE+'|'+JSON.stringify(cfg.serve.slice(0,cfg.n))+cfg.n+'|'+!!cfg.fast+'|'+(cfg.kind||'');
   if(V.bgKey!==key || !V.bg){ V.bg=renderBuilding(i,S,minute); [V.shade,V.glow]=renderShade(i,S,minute); V.bgKey=key; }
   c.drawImage(V.bg,0,0);
   const now=performance.now(); V.hits=[]; V.carHits=[];
@@ -2359,6 +2401,9 @@ function speedRow(c){
 const SHAFT_M2=4.5, SEAT_M2=10, RENT_M2H=50;   // 늘어난 사무실 임대료: ㎡당 시간당 50원 (서울 프라임 오피스 명목 임대료를 참고한 가상 단가)
 const topServed=sv=>{ for(let f=NF-1;f>=0;f--) if(sv[f]) return f; return 0; };
 function isDD(c){ return !!c && c.kind==='dd'; }
+// 승강로 자리 임대 공간의 방 종류: 사무실(위가 잘린 승강로) / 오피스텔(바깥쪽 안 쓴 승강로)
+const HOMETEL_WALL=['#e6c49a','#d4c0ae','#e2c8a0','#e8b89c','#c8ccb4','#d0c4d8'], HOMETEL_CUR=['#b8584a','#4a6a9a','#c8a040','#6a8a5a','#8a5a8a'];
+function shaftRoom(f,k,home){ const h=hash(f*17+k*5+(home?3:0)); return home?['bed','tv','kitchen','desk','guitar'][Math.floor(h*5)]:h<0.5?'desk':h<0.7?'meet':h<0.85?'lounge':'copy'; }
 function freedSpace(cfg){ let floors=0; const per=[]; for(let k=0;k<cfg.n;k++){ const fr=isDD(cfg)?0:Math.max(0,NF-1-(topServed(cfg.serve[k])+1)); per.push(fr); floors+=fr; }
   floors+=(MAXCARS-cfg.n)*(NF-1);   // 승강로 6개 건물 대비: 안 쓴 승강로는 2층부터 꼭대기까지 사무실
   const m2=floors*SHAFT_M2; return {floors, per, m2, seats:Math.floor(m2/SEAT_M2)}; }
@@ -2401,7 +2446,7 @@ function diffMessage(){
   if(k==='serve'){ const fs=[a,b].map(x=>!!x.fast); if(fs[0]!==fs[1]){ const i=fs[0]?0:1, me=cfgs[i], other=cfgs[1-i], L=i?'B':'A', O=i?'A':'B';
     return `지금 A동과 B동은 ${u('서는 층')}이 다릅니다. ${L}동은 '${SERVE_PRE.find(p=>p.id===servePreset(me))?.name||'직접 칠한 배치'}'에 고속 기종을 달았고, ${O}동은 '${SERVE_PRE.find(p=>p.id===servePreset(other))?.name||'직접 칠한 배치'}'입니다. 급행 구간이 생기면 고속 기종이 자동으로 켜져서 한 묶음으로 봅니다.<br>서는 층 덕인지 고속 덕인지 가리려면 ${O}동에도 고속 기종을 켜 보세요.`; } }
   if(k==='serve'){ const sa=splitInfo(a), sb=splitInfo(b); if(sa&&sb){ const t=x=>`고층 담당 ${x.hi}대 · 저층은 ${FLOORS[x.b].no}까지`;
-    return `지금 A동과 B동은 둘 다 아래·위 나누기인데 ${u('나누는 방식')}만 다릅니다. A동은 ${t(sa)}, B동은 ${t(sb)}입니다.<br>어느 쪽이 손님을 더 고르게 나눠 싣는지, 늘어난 사무실은 어떻게 다른지 아래 숫자에 나옵니다.`; } }
+    return `지금 A동과 B동은 둘 다 아래·위 나누기인데 ${u('나누는 방식')}만 다릅니다. A동은 ${t(sa)}, B동은 ${t(sb)}입니다.<br>어느 쪽이 손님을 더 고르게 나눠 싣는지, 늘어난 임대 공간은 어떻게 다른지 아래 숫자에 나옵니다.`; } }
   if(k==='serve') return `지금 A동과 B동은 ${u('서는 층')}만 다릅니다. 엘리베이터 수는 ${a.n}대로 같습니다.<br>안 서는 층을 만들면 정말 빨라지는지, 걸어 다니는 사람만 늘어나는지 아래 숫자에 나옵니다.`;
   if(k==='speed') return `지금 A동과 B동은 ${u('엘리베이터 기종')}만 다릅니다. ${a.fast?'A':'B'}동만 고속 기종입니다.<br>빠른 차를 달면 도착까지 얼마나 줄고 운영비는 얼마나 느는지 아래 숫자에 나옵니다.`;
   if(k==='hall'&&a.hall===b.hall) return `지금 A동과 B동은 ${u('관제 범위')}만 다릅니다.<br>같은 엘리베이터라도 관제가 어디까지 같이 보느냐에 따라 헛걸음이 얼마나 생기는지 아래 숫자에 나옵니다.`;
@@ -2635,7 +2680,7 @@ function cardsMarkup(s){
   <div class="sc px"><div class="t">도착까지 <i>${s}</i></div><div class="n" id="r${s}">–</div><div class="v sub vwr" id="rl${s}" title="정차: 탄 사람이 자기 층에 가기 전에 중간에 선 횟수 (1인 평균)">탑승 – · 정차 –</div><canvas id="sp${s}"></canvas></div>
   <div class="sc px"><div class="t">혼잡도 <i>${s}</i></div><div class="g"><b id="cg${s}"></b></div><div class="v vwr" id="c${s}">–</div>
     <div class="t" style="margin-top:3px">운영비 <span>1인당</span></div><div class="g cost"><b id="pg${s}"></b></div><div class="v" id="p${s}">–</div>
-    <div class="v sub" id="sq${s}" title="꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준), 직원 1명 자리는 ${SEAT_M2}㎡로 계산했습니다. 늘어난 사무실은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">늘어난 사무실 –</div></div>`;
+    <div class="v sub" id="sq${s}" title="꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준), 직원 1명 자리는 ${SEAT_M2}㎡로 계산했습니다. 늘어난 사무실은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">늘어난 임대 공간 –</div></div>`;
 }
 $('stripA').innerHTML=cardsMarkup('A'); $('stripB').innerHTML=cardsMarkup('B');
 function fitCanvas(cv){ const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); const W2=Math.max(1,Math.round(r.width*dpr)), H2=Math.max(1,Math.round(r.height*dpr)); if(cv.width!==W2||cv.height!==H2){ cv.width=W2; cv.height=H2; } const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return [c,r.width,r.height]; }
@@ -2677,7 +2722,7 @@ function updateDash(){
     $('c'+s).innerHTML=`<span class="nw">대기 ${st.waiting} ·</span> <span class="nw">탑승 ${riding} ·</span> <span class="nw">헛걸음 ${st.phantom}</span>`;
     $('pg'+s).style.width=(st.done?Math.min(100,st.perPerson/maxCost*100):0).toFixed(0)+'%';
     $('p'+s).textContent=`${warm&&st.done?won(st.perPerson):'–'} · 빈 차 ${Math.round(st.emptyRatio*100)}%`;
-    { const fs=freedSpace(cfg), el=$('sq'+s), t=fs.m2?`늘어난 사무실 <b style="color:#7dff8a">+${fs.m2.toFixed(0)}㎡</b> · 임대료 시간당 ${won(fs.m2*RENT_M2H)}`:'늘어난 사무실 없음'; if(el.innerHTML!==t) el.innerHTML=t; }
+    { const fs=freedSpace(cfg), el=$('sq'+s), t=fs.m2?`늘어난 임대 공간 <b style="color:#7dff8a">+${fs.m2.toFixed(0)}㎡</b> · 임대료 시간당 ${won(fs.m2*RENT_M2H)}`:'늘어난 임대 공간 없음'; if(el.innerHTML!==t) el.innerHTML=t; }
   });
   drawMain();
 }
@@ -3162,7 +3207,7 @@ function drawTrade(){
   const rows=[
     {k:'기다림',sub:'도착까지 평균 (짧을수록 좋음)',v:st.map(x=>x.avgDest||0),f:fmtT,lo:true},
     {k:'돈',sub:'1인당 운영비 (쌀수록 좋음)',v:st.map(x=>x.done?x.perPerson:0),f:won,lo:true},
-    {k:'공간',sub:'늘어난 사무실 (넓을수록 좋음)',v:fs.map(x=>x.m2),f:x=>`${x.toFixed(0)}㎡ · ${Math.floor(x/SEAT_M2)}명 자리`,lo:false},
+    {k:'공간',sub:'늘어난 임대 공간 (넓을수록 좋음)',v:fs.map(x=>x.m2),f:x=>`${x.toFixed(0)}㎡ · ${Math.floor(x/SEAT_M2)}명 자리`,lo:false},
     {k:'임대료',sub:'임대료 수입 (많을수록 좋음)',v:fs.map(x=>x.m2*RENT_M2H),f:x=>x?`시간당 ${won(x)}`:'없음',lo:false},
     {k:'실제 부담',sub:'1인당 운영비 − 임대료 (쌀수록 좋음)',v:[0,1].map(i=>{ const x=st[i], h=(sims[i].t-sims[i].since)/3600; return x.done?x.perPerson-fs[i].m2*RENT_M2H*h/x.done:0; }),f:x=>x<0?`1인당 ${won(x)} · 임대료가 더 많습니다`:`1인당 ${won(x)}`,lo:true}];
   const html=`<div class="lh">기다림 · 돈 · 공간 <span>한 설정이 셋 다 이기기는 어렵습니다. 무엇을 내주고 무엇을 얻었는지 보세요</span></div>`+rows.map(r=>{
