@@ -106,7 +106,7 @@
   .pcard .pc-r{color:var(--dim);margin-bottom:4px}
   .pcard .pc-s{display:grid;grid-template-columns:6px 30px 1fr;gap:6px;align-items:baseline} .pcard .pc-s i{display:block;width:6px;height:6px;align-self:center}
   .pcard b.bad{color:#ff5a6a} .pcard .pc-v{margin:5px 0;padding-top:5px;box-shadow:0 -1px 0 #2a2740}
-  .pcard .pc-b{display:flex;gap:6px} .pcard .btn.on{box-shadow:0 0 0 1px #ffe14a;color:#ffe14a}
+  .pcard .pc-b{display:flex;gap:6px} .pcard .pc-chips{display:flex;flex-wrap:wrap;gap:4px} .pcard .fchip{white-space:nowrap;font:inherit;font-size:11px;padding:1px 6px;background:#1a1830;color:var(--ink);border:1px solid #3a3458;cursor:pointer} .pcard .fchip:hover{border-color:#ffe14a} .pcard .lnk{display:block;margin-top:4px;font:inherit;font-size:11px;background:none;border:0;padding:0;color:var(--cyan);cursor:pointer;text-decoration:underline} .pcard .btn.on{box-shadow:0 0 0 1px #ffe14a;color:#ffe14a}
   .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
   .charts canvas{display:block;width:100%;height:180px}
   .ctrl{display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:22px}
@@ -506,8 +506,8 @@
 <h3 id="man-speed">8. 속도</h3>
 <p><b>기본 속도</b>는 건물 높이에 맞춘 속도입니다. 11층 건물은 초속 1.75m, 20층은 2.5m, 30층은 3.5m로 달립니다. 높은 건물일수록 빠른 차를 씁니다. 커피를 들고 타도 쏟지 않는 속도입니다.</p>
 <p><b>고속 기종</b>은 로비에서 꼭대기까지 17.5초 만에 가는 빠른 기종입니다. 30층 건물에서는 초속 5.8m로, 기본 속도보다 1.6배쯤 빠릅니다.</p>
-<p>그런데 빠른 차는 쭉 달릴 때만 덕을 봅니다. 엘리베이터는 출발하자마자 최고 속도가 나는 게 아니라 천천히 속도를 올리고, 설 때도 미리 속도를 줄입니다. 이 시뮬레이션에서 초속 5.8m까지 올리려면 여섯 층쯤 쉬지 않고 달려야 합니다. 층마다 서는 차는 속도를 올리다 말고 다시 서야 하니, 비싼 기종을 달아도 소용이 없습니다.</p>
-<p>그래서 고속 기종은 <b>급행 구간</b>이 있는 차에만 달 수 있습니다. 급행 구간은 서는 층 사이에 안 서는 층이 4층 이상 끼어 있는 구간입니다. 예를 들어 1층과 7층에만 서는 차는 2층부터 6층까지 다섯 층을 서지 않고 달리니 급행 구간이 있습니다. '아래·위 나누기'의 고층 담당 차가 대표적입니다. 그래서 나누기를 고르면 고속 기종이 자동으로 켜지고, 끄면 나누기만의 효과를 따로 볼 수 있습니다. 급행 구간이 없는 설정으로 바꾸면 고속 기종도 꺼집니다.</p>
+<p>그런데 빠른 차는 정차하지 않고 쭉 달릴 때 장점을 잘 드러냅니다. 엘리베이터는 출발하자마자 미친듯한 가속도로 최고 속도를 내지 않습니다. 이용객이 모두 파일럿은 아니기 때문입니다. 따라서 천천히 속도를 올리고, 설 때도 미리 속도를 줄입니다. 이 시뮬레이션에서 초속 5.8m까지 올리려면 여섯 층쯤 쉬지 않고 달려야 합니다. 층마다 서는 차는 속도를 올리다 말고 다시 서야 하니, 비싼 기종을 달아도 그 효용이 작습니다. 모든 층에 서는 건물에 달아 보면 도착이 5~10%쯤 빨라지는 정도입니다.</p>
+<p>이 시뮬레이터에서는 고속 기종을 어느 건물에나 달 수 있고, 켜면 그 건물의 모든 엘리베이터가 고속 기종이 됩니다. 가장 덕을 보는 건 급행 구간이 있는 차입니다. 급행 구간은 서는 층 사이에 안 서는 층이 4층 이상 끼어 있는 구간입니다. 예를 들어 1층과 7층에만 서는 차는 2층부터 6층까지 다섯 층을 서지 않고 달리니 급행 구간이 있습니다. '아래·위 나누기'의 고층 담당 차가 대표적입니다. 그래서 나누기를 고르거나, 직접 칠해서 급행 구간이 새로 생기면 고속 기종이 자동으로 켜집니다. 고속 기종을 끄면 서는 층만 바꾼 효과를 따로 볼 수 있습니다.</p>
 <p>시간당 고정비는 기본 기종의 1.5배로 가정했습니다. 귀가 먹먹해지는 건 서비스입니다.</p>
 <h3 id="man-ctl">9. 관제 범위</h3>
 <p>관제는 '어느 차를 보낼지' 정하는 엘리베이터의 두뇌입니다. 관제 범위는 관제 하나가 몇 대를 같이 보는지를 정합니다. 버튼이 눌리면 차가 몇 대 오느냐가 세 방식의 차이입니다. 키패드는 늘 건물 전체 한 관제입니다.</p>
@@ -623,7 +623,7 @@ function createSim(cfg, seed, startMin, dem, btype){
       pax:[], calls:new Set(), reqs:new Set(), ann:0, out:null, hold:0, holdPending:false,
       park:null, idleSince:0, idleT:cfg.idleT[i], idleF:cfg.idleF[i],
       dist:0, empty:0, starts:0, group:-1, servedHall:false, exited:0, boarded:0, v:0, target:null, passed:null, prevPos:first<0?0:first });
-    const c=cars[i]; c.fast=!!cfg.fast && hasExpress(serve,NF); c.vmax=c.fast?fastFor(NF):SPEED; c.stopCost=6+c.vmax/ACC;
+    const c=cars[i]; c.fast=!!cfg.fast; /* 고속 기종은 건물 전체에 (급행 구간이 없어도 달 수 있음) */ c.vmax=c.fast?fastFor(NF):SPEED; c.stopCost=6+c.vmax/ACC;
   }
   // 버튼 방식: 서는 층이 똑같은 차끼리 한 무리 (관제 하나·버튼 한 쌍).
   // 관제 범위 press: 'shared' 건물 전체 한 관제 / 'all' 무리마다 한 관제(기본) / 'car' 엘리베이터마다 따로(차 한 대가 한 무리)
@@ -1447,7 +1447,7 @@ function restart(){
     markSince(S); S.longest=null; for(const q of S.queues) for(const p of q) p.passes=[]; sims[i]=S;
     const V=vis[i]; V.bubbles.length=0; V.walkers.length=0; V.bgKey=''; V.spots={}; V.walking=new Set(); V.hist={t:[],wait:[],long:[],queue:[],cost:[]};
   }
-  sbReset(); SEL=null; FOL=null; NOTE.ph=[null,null]; NOTE.by=[null,null]; NOTE.st=[null,null]; if($('pcard')) $('pcard').hidden=true;
+  sbReset(); SEL=null; CSEL=null; FOL=null; NOTE.ph=[null,null]; NOTE.by=[null,null]; NOTE.st=[null,null]; if($('pcard')) $('pcard').hidden=true;
   acc=0; planTargets(); for(const id of ['lwA','lwB']) if($(id)) $(id).dataset.key=''; renderWarn(); renderCmpLive();
 }
 // 같은 시각·같은 측정 시작이면 계산 결과를 재사용 (300ms마다 여러 곳에서 부름)
@@ -2066,6 +2066,8 @@ function drawScene(dt){
 }
 // 비추는 손님의 층 번호표 옆 '!' — 화면 기준 크기라 줌아웃해도 작아지지 않음(최소 14px), 깜빡임
 function drawSpotMarks(c,X,dd){
+  for(let i=0;i<2;i++){ const m=vis[i]&&vis[i].spotMark; if(!vis[i]) continue; if(!m){ vis[i].spotHit=null; continue; }
+    const s=Math.round(Math.max(14*dd,11*X.sc)); vis[i].spotHit={x:Math.round(X.ox+m.x*X.sc), y:Math.round(X.oy+m.y*X.sc-s/2), s}; }
   if((performance.now()/400|0)%2) return;
   c.save(); c.setTransform(1,0,0,1,0,0);
   for(let i=0;i<2;i++){ const m=vis[i]&&vis[i].spotMark; if(!m) continue;
@@ -2079,7 +2081,7 @@ function drawBuilding(c,i,dt,minute){
   const key=Math.floor(minute/30)+'|'+CUR_BTYPE+'|'+JSON.stringify(cfg.serve.slice(0,cfg.n))+cfg.n+'|'+!!cfg.fast;
   if(V.bgKey!==key || !V.bg){ V.bg=renderBuilding(i,S,minute); [V.shade,V.glow]=renderShade(i,S,minute); V.bgKey=key; }
   c.drawImage(V.bg,0,0);
-  const now=performance.now(); V.hits=[];
+  const now=performance.now(); V.hits=[]; V.carHits=[];
   ofLobbyLive(c,S,now/1000,night(minute),(S.t/60)%1440);   // 로비 풍경은 하늘이 아니라 시뮬 시계를 따름 drawHeat(c,i);
   if(S.up&&S.up.on){ const y=G.top(0)+4; c.font='8px Galmuri11, monospace'; const t='출근 모드', tw=Math.ceil(c.measureText(t).width)+6; R(c,G.H0-2,y,tw,10,'#3a2a08'); c.fillStyle='#ffd34a'; c.textBaseline='middle'; c.fillText(t,G.H0+1,y+5); }
   // 머무는 손님
@@ -2176,7 +2178,7 @@ function drawBuilding(c,i,dt,minute){
     const tx=Math.round(sx+G.SHW/2-tw/2-3);
     R(c,cx+1,cy+1,cw-2,10,'#0b0c1a'); R(c,cx+1,cy+10,cw-2,1,'#3a3020'); c.fillStyle=col; c.fillText(tag,tx+3,cy+6);
     if(car.out&&(now/300|0)%2){ R(c,cx+cw-6,cy+3,4,4,'#ff3a3a'); }
-    V.pos.set('car'+k,{x:cx+cw/2,y:cy-16});
+    V.pos.set('car'+k,{x:cx+cw/2,y:cy-16}); (V.carHits||(V.carHits=[])).push({k,x0:cx-1,y0:cy-1,x1:cx+cw+1,y1:cy+ch+1});
   });
   drawSel(c,i,now);
   drawSpot(c,i,now);
@@ -2296,7 +2298,6 @@ function guard(t,anchor){ guardMsg=t; guardUntil=performance.now()+3500; $('warn
   clearTimeout(gbubT); gbubT=setTimeout(()=>g.classList.remove('on'),3500); }
 const HAD_EXP=new WeakMap();   // 설정마다 '직전에 급행 구간이 있었나'
 function changed(){ for(const c of cfgs){ const ex=expCars(c).length>0;
-    if(c.fast&&!ex) c.fast=false;   /* 급행 구간이 없으면 고속 설정 자체를 끔 */
     if(ex&&HAD_EXP.get(c)===false) c.fast=true;   /* 칠하기 등으로 급행 구간이 새로 생기면 고속을 자동으로 켬 (끄는 건 자유) */
     HAD_EXP.set(c,ex); }
   renderEditor(); restart(); updateBands(); }
@@ -2305,16 +2306,13 @@ const sameArr=(a,b)=>a.length===b.length&&a.every((x,k)=>x===b[k]);
 // 급행 구간(안 서는 층이 4층 이상 이어짐)이 있는 차만 고속 기종을 달 수 있음
 const expCars=c=>[...Array(c.n).keys()].filter(k=>hasExpress(c.serve[k],NF));
 // 고속을 못 고르는 이유: 1층에 안 서서 건너뛸 구간이 없는 차가 있으면 그 차를 짚어 줌
-function fastWhy(c){ const noLobby=[...Array(c.n).keys()].filter(k=>!c.serve[k][0]&&c.serve[k].some(Boolean)&&hasExpress([true,...c.serve[k].slice(1)],NF));
-  if(noLobby.length) return `${noLobby.map(k=>(k+1)+'호기').join(', ')}는 1층에 서지 않아서 건너뛰는 구간이 없습니다. 1층 칸을 켜면 고속 기종을 고를 수 있습니다.`;
-  return '서는 층 사이에 안 서는 층이 4층 이상 끼어 있는 차가 없어서 고를 수 없습니다(예: 1층과 7층에만 서는 차). 아래·위 나누기를 고르거나 직접 칠해 보세요.'; }
 function speedRow(c){
-  const ex=expCars(c), on=!!c.fast&&ex.length>0, mps=x=>(x*FLOOR_M).toFixed(1);
+  const ex=expCars(c), on=!!c.fast, mps=x=>(x*FLOOR_M).toFixed(1);
   const TIP={0:`건물 높이에 맞춘 기본 속도입니다(초속 ${mps(SPEED)}m, 꼭대기까지 약 ${Math.round((NF-1)/SPEED)}초). 커피를 들고 타도 쏟지 않습니다.`,
-    1:`로비에서 꼭대기까지 ${FAST_T}초에 가는 빠른 기종입니다. 길게 건너뛰는 급행 차에만 달 수 있고, 고정비는 ${FAST_COST}배입니다. 귀가 먹먹해지는 건 서비스입니다.`};
-  const B=(v,t)=>`<button type="button" data-fast="${v}" aria-pressed="${on===!!v}"${ex.length?'':' aria-disabled="true"'}>${t}</button><span class="qm" tabindex="0" data-more="man-speed" data-tip="${TIP[v]}">?</span>`;
-  return `<div class="row2 ctl"${ex.length?'':' style="opacity:.5"'}><span class="k2">급행 구간이 있는 차</span><div class="seg ctlseg">${B(0,'기본 속도')}${B(1,'고속 기종')}</div>
-    <small class="ctlnote">${ex.length?`급행 구간이 있는 차: ${ex.map(k=>(k+1)+'호기').join(', ')}`:fastWhy(c)}</small></div>`;
+    1:`로비에서 꼭대기까지 ${FAST_T}초에 가는 빠른 기종입니다. 켜면 이 건물의 모든 엘리베이터가 고속 기종이 되고, 고정비는 ${FAST_COST}배입니다. 길게 건너뛰는 급행 구간이 있으면 가장 덕을 봅니다. 귀가 먹먹해지는 건 서비스입니다.`};
+  const B=(v,t)=>`<button type="button" data-fast="${v}" aria-pressed="${on===!!v}">${t}</button><span class="qm" tabindex="0" data-more="man-speed" data-tip="${TIP[v]}">?</span>`;
+  return `<div class="row2 ctl"><span class="k2">엘리베이터 기종</span><div class="seg ctlseg">${B(0,'기본 속도')}${B(1,'고속 기종')}</div>
+    <small class="ctlnote">${ex.length?`급행 구간이 있는 차: ${ex.map(k=>(k+1)+'호기').join(', ')}. 고속 기종이 가장 덕을 보는 차입니다.`:'급행 구간이 없어도 달 수 있습니다. 덕은 조금 작고, 고정비는 그대로 '+FAST_COST+'배입니다.'}</small></div>`;
 }
 // ---------- 공간: 꼭대기까지 안 가는 차의 승강로 위쪽은 사무실이 됨 ----------
 // 승강로 1개 ≈ 2.0 m × 2.0~2.45 m (KONE 1,000 kg 기종 기준) → 한 층에 약 4.5㎡. 차가 서는 가장 높은 층 바로 위 한 층은
@@ -2346,11 +2344,10 @@ function diffs(){
   if(!gcDep && (gcName(a)!==gcName(b) || a.wDir!==b.wDir || (a.hall!=='keypad'&&a.wLoad!==b.wLoad) || (a.hall==='keypad'&&b.hall==='keypad'&&a.wGroup!==b.wGroup))) d.push('gc');
   const m=Math.min(a.n,b.n), bothBtn=a.hall==='button'&&b.hall==='button', adv=x=>JSON.stringify([x.idleT.slice(0,m), x.idleF.slice(0,m), x.minCover]);
   if(adv(a)!==adv(b)) d.push('adv');
-  const ea=expCars(a).length>0, eb=expCars(b).length>0, fa=!!a.fast&&ea, fb=!!b.fast&&eb;
-  if(fa!==fb && ea && eb) d.push('speed');   // 한쪽에만 급행 구간이 있으면 고속 여부는 서는 층 차이에 딸린 것
+  if(!!a.fast!==!!b.fast){ const f=a.fast?a:b; if(!(d.includes('serve')&&expCars(f).length)) d.push('speed'); }   // 서는 층을 바꿔 급행 구간이 생기며 고속이 자동으로 켜진 경우는 서는 층 차이에 묶음
   return d;
 }
-const DNAME={n:'엘리베이터 수',serve:'서는 층',hall:'부르는 방식',gc:'배차 방식',adv:'고급 설정',speed:'급행 차 속도'};
+const DNAME={n:'엘리베이터 수',serve:'서는 층',hall:'부르는 방식',gc:'배차 방식',adv:'고급 설정',speed:'엘리베이터 기종'};
 function diffMessage(){
   const d=diffs(), [a,b]=cfgs, u=t=>`<u>${t}</u>`;
   if(!d.length) return `지금 A동과 B동은 설정이 완전히 같습니다. 한쪽만 하나 바꿔 보세요. 무엇이 달라지는지 바로 보입니다.<br>숫자가 똑같이 나와도 고장이 아닙니다. 두 건물에 같은 설정을 넣으셨기 때문입니다. 관리실은 이 문의를 하루에 세 번 받습니다.`;
@@ -2358,12 +2355,12 @@ function diffMessage(){
     return `지금 A동과 B동은 ${d.map(k=>u(DNAME[k])).join(', ')}${ig} 다릅니다.<br>여러 가지를 한꺼번에 바꾸면 무엇 때문에 숫자가 달라졌는지 알 수 없습니다.`; }
   const k=d[0];
   if(k==='n') return `지금 A동과 B동은 ${u('엘리베이터 수')}만 다릅니다. A동은 ${a.n}대, B동은 ${b.n}대입니다.<br>한 대 더 있으면 얼마나 빨라지는지, 관리비는 얼마나 오르는지 아래 숫자에 나옵니다. 관리비 민원은 받습니다. 하지만 읽지는 않습니다.`;
-  if(k==='serve'){ const fs=[a,b].map(x=>!!x.fast&&expCars(x).length>0); if(fs[0]!==fs[1]){ const i=fs[0]?0:1, me=cfgs[i], other=cfgs[1-i], L=i?'B':'A', O=i?'A':'B';
-    return `지금 A동과 B동은 ${u('서는 층')}이 다릅니다. ${L}동은 '${SERVE_PRE.find(p=>p.id===servePreset(me))?.name||'직접 칠한 배치'}'에 급행 차를 고속 기종으로 달았고, ${O}동은 '${SERVE_PRE.find(p=>p.id===servePreset(other))?.name||'직접 칠한 배치'}'입니다. 고속 기종은 급행 구간이 있어야 달 수 있어서 한 묶음으로 봅니다.<br>서는 층 덕인지 고속 덕인지 가리려면 ${O}동도 같은 배치로 두고 속도만 다르게 해 보세요.`; } }
+  if(k==='serve'){ const fs=[a,b].map(x=>!!x.fast); if(fs[0]!==fs[1]){ const i=fs[0]?0:1, me=cfgs[i], other=cfgs[1-i], L=i?'B':'A', O=i?'A':'B';
+    return `지금 A동과 B동은 ${u('서는 층')}이 다릅니다. ${L}동은 '${SERVE_PRE.find(p=>p.id===servePreset(me))?.name||'직접 칠한 배치'}'에 고속 기종을 달았고, ${O}동은 '${SERVE_PRE.find(p=>p.id===servePreset(other))?.name||'직접 칠한 배치'}'입니다. 급행 구간이 생기면 고속 기종이 자동으로 켜져서 한 묶음으로 봅니다.<br>서는 층 덕인지 고속 덕인지 가리려면 ${O}동에도 고속 기종을 켜 보세요.`; } }
   if(k==='serve'){ const sa=splitInfo(a), sb=splitInfo(b); if(sa&&sb){ const t=x=>`고층 담당 ${x.hi}대 · 저층은 ${FLOORS[x.b].no}까지`;
     return `지금 A동과 B동은 둘 다 아래·위 나누기인데 ${u('나누는 방식')}만 다릅니다. A동은 ${t(sa)}, B동은 ${t(sb)}입니다.<br>어느 쪽이 손님을 더 고르게 나눠 싣는지, 늘어난 사무실은 어떻게 다른지 아래 숫자에 나옵니다.`; } }
   if(k==='serve') return `지금 A동과 B동은 ${u('서는 층')}만 다릅니다. 엘리베이터 수는 ${a.n}대로 같습니다.<br>안 서는 층을 만들면 정말 빨라지는지, 걸어 다니는 사람만 늘어나는지 아래 숫자에 나옵니다.`;
-  if(k==='speed') return `지금 A동과 B동은 ${u('급행 차 속도')}만 다릅니다. ${a.fast?'A':'B'}동의 급행 차만 고속 기종입니다.<br>급행 차를 빨리 달리게 하면 도착까지 얼마나 줄고 운영비는 얼마나 느는지 아래 숫자에 나옵니다.`;
+  if(k==='speed') return `지금 A동과 B동은 ${u('엘리베이터 기종')}만 다릅니다. ${a.fast?'A':'B'}동만 고속 기종입니다.<br>빠른 차를 달면 도착까지 얼마나 줄고 운영비는 얼마나 느는지 아래 숫자에 나옵니다.`;
   if(k==='hall'&&a.hall===b.hall) return `지금 A동과 B동은 ${u('관제 범위')}만 다릅니다.<br>같은 엘리베이터라도 관제가 어디까지 같이 보느냐에 따라 헛걸음이 얼마나 생기는지 아래 숫자에 나옵니다.`;
   if(k==='hall'&&a.hall!==b.hall&&[a,b].some(c=>c.hall==='keypad'&&(gcPreset(c)||{}).kp)){ const K=a.hall==='keypad'?'A':'B', O=K==='A'?'B':'A', o=K==='A'?b:a;
     return `지금 A동과 B동은 ${u('부르는 방식')}이 다릅니다. ${K}동은 목적층 키패드에 '같은 층끼리 몰기' 배차를 썼고, ${O}동은 ${HALL_NAME[o.hall]}에 '${gcName(o)}' 배차입니다. 몰기는 키패드가 있어야 쓸 수 있어서 한 묶음으로 봅니다.<br>키패드 덕인지 몰기 덕인지 가리려면 ${O}동도 키패드로 두고 배차만 다르게 해 보세요. 키패드는 한가할 때는 비슷하고, 붐빌수록 크게 앞섭니다.`; }
@@ -2433,7 +2430,7 @@ function bindSide(i,el){
   el.querySelectorAll('[data-hall]').forEach(b=>b.onclick=()=>setHall(i,b.dataset.hall));
   el.querySelectorAll('[data-gcp]').forEach(b=>b.onclick=()=>setGc(i,b.dataset.gcp));
   el.querySelectorAll('[data-press]').forEach(b=>b.onclick=()=>{ c.press=b.dataset.press; changed(); });
-  el.querySelectorAll('[data-fast]').forEach(b=>b.onclick=()=>{ if(!expCars(c).length){ if(b.dataset.fast==='1'){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); guard(fastWhy(c),b); } return; } c.fast=b.dataset.fast==='1'; changed(); });
+  el.querySelectorAll('[data-fast]').forEach(b=>b.onclick=()=>{ c.fast=b.dataset.fast==='1'; changed(); });
   el.querySelectorAll('[data-idlet]').forEach(r=>{ r.oninput=()=>{ r.parentElement.querySelector('.v').textContent=r.value+'초'; }; r.onchange=()=>{ c.idleT[+r.dataset.idlet]=+r.value; changed(); }; });
   el.querySelectorAll('[data-idlef]').forEach(s=>s.onchange=()=>{ c.idleF[+s.dataset.idlef]=s.value===''?null:+s.value; changed(); });
   el.querySelectorAll('[data-w]').forEach(r=>{ r.oninput=()=>{ r.parentElement.querySelector('.val').textContent=r.value; }; r.onchange=()=>{ c[r.dataset.w]=+r.value; changed(); }; });
@@ -2510,7 +2507,7 @@ const DUELS=[
    msg:'B동은 엘리베이터를 한 대 더 샀습니다. 관리비 고지서도 한 장 더 받습니다. 그 값을 하는지 지켜보십시오.'},
   {name:'위아래 버튼 vs 키패드',h:30,n:[5,5],rate:1000,f:(a,b)=>{ b.hall='keypad'; Object.assign(b,GC_PRESETS.find(x=>x.id==='group').v); },
    msg:'B동 로비에는 가는 층을 미리 누르는 키패드가 있습니다. 엘리베이터는 똑똑해졌습니다. 손님은 아직 몇 호기를 타라는 건지 화면을 다시 읽고 있습니다.'},
-  {name:'전층 vs 나누기',h:30,n:[6,6],rate:1200,f:(a,b)=>{ b.serve=SERVE_PRE.find(x=>x.id==='split').f(b.n); b.fast=true; },
+  {name:'전층 vs 나누기',h:30,n:[6,6],rate:1200,f:(a,b)=>{ a.fast=true; b.serve=SERVE_PRE.find(x=>x.id==='split').f(b.n); b.fast=true; },
    msg:'B동은 저층과 고층을 나눴습니다. 최대 다수의 최대 행복을 약속합니다. 갈아타시는 분은 그 다수에 포함되지 않습니다.'},
   {name:'전층 vs 짝홀',h:20,n:[4,4],rate:470,f:(a,b)=>{ b.serve=SERVE_PRE.find(x=>x.id==='oddeven').f(b.n); },
    msg:'B동은 짝수·홀수로 나눴습니다. 4층에서 5층 가시는 분은 계단을 이용해 주십시오. 건강에 좋습니다.'},
@@ -2817,7 +2814,8 @@ function renderScore(){
 
 // ---------- 손님 정보 카드 ----------
 let SEL=null;            // {id, i: 누른 건물}
-let FOL=null;            // {id, i: 따라가는 건물}
+let FOL=null;            // {id, i: 따라가는 건물} 또는 {car, i}: 따라가는 엘리베이터
+let CSEL=null;           // {i, k}: 고른 엘리베이터
 let camMovedLast=0;
 function whoOf(p){ return p.kind==='courier'?'택배 기사님':p.o===0?(KIND_NAME[p.kind]||'방문객'):`${FLOORS[p.o].name} 직원`; }
 const flName=f=>f===0?'1F 로비':`${FLOORS[f].no} ${FLOORS[f].name}`;
@@ -2837,27 +2835,67 @@ function pairLine(a,b){
   if(b.state==='done') return `B동에서는 벌써 도착했습니다. A동에서는 출발 후 ${fmtT(A.t-a.t0)}째입니다.`;
   return '두 건물 모두 아직 가는 중입니다.';
 }
+const flN=f=>(Math.round(f)+1)+'층';
+function carCardHTML(i,k){
+  const S=sims[i], c=S&&S.cars[k]; if(!c) return null;
+  const s=i?'B':'A', mps=(Math.abs(c.v||0)*FLOOR_M).toFixed(1);
+  let st;
+  if(c.out) st='운행 중지 · '+flN(c.pos);
+  else if(c.state==='moving') st=`${c.dir>0?'위로':'아래로'} 가는 중 · ${flN(c.dir>0?Math.floor(c.pos+1e-6):Math.ceil(c.pos-1e-6))} 지남 · 초속 ${mps}m`;
+  else if(c.state==='doors') st=`문 ${c.phase==='closing'?'닫는 중':c.phase==='opening'?'여는 중':'열림'} · ${flN(c.pos)}`;
+  else st='쉬는 중 · '+flN(c.pos);
+  const cnt=new Map(); for(const p of c.pax) cnt.set(p.g,(cnt.get(p.g)||0)+1);
+  const dd0=c.ann||c.dir||1, order=[...cnt.keys()].sort((a,b)=>dd0<0?b-a:a-b);
+  const chips=order.map(g=>`<button type="button" class="fchip" data-rider="${g}">${flN(g)}${cnt.get(g)>1?' ×'+cnt.get(g):''}</button>`).join('');
+  const stops=[...new Set(reqFloorsUI(c))], d=c.ann||c.dir||1, ahead=stops.filter(f=>d>0?f>=c.pos-1e-6:f<=c.pos+1e-6).sort((a,b)=>d>0?a-b:b-a), back=stops.filter(f=>!ahead.includes(f)).sort((a,b)=>d>0?b-a:a-b), seq=[...ahead,...back];
+  const nx=seq.length?seq.slice(0,6).map(flN).join(' → ')+(seq.length>6?' …':''):'없음';
+  const emp=c.dist>0?Math.round(100*c.empty/c.dist):0;
+  return `<div class="pc-h"><b style="color:var(--col${s})">${s}동 ${k+1}호기</b>${c.fast?' <span class="tag">고속</span>':''}<button type="button" class="x" data-x="1" aria-label="닫기">✕</button></div>
+    <div class="pc-r">${st}</div>
+    <div class="pc-r">탄 사람 <b>${c.pax.length} / ${CAP}명</b></div>
+    ${chips?`<div class="pc-chips">${chips}</div>`:''}
+    <div class="pc-r">다음에 설 층: ${nx}</div>
+    <div class="pc-v">오늘 운행: 출발 ${c.starts}번 · ${Math.round(c.dist)}개 층 이동 · 빈 차로 달린 비율 ${emp}%</div>
+    <div class="pc-b"><button type="button" class="btn sm${FOL&&FOL.car===k&&FOL.i===i?' on':''}" data-cfol="1">따라가기</button></div>`;
+}
+const reqFloorsUI=c=>{ const a=[...c.calls]; for(const key of c.reqs) a.push(key>>1); return a; };
+function openCarCard(i,k,cx,cy){ SEL=null; CSEL={i,k}; FOL=null; renderCard(); placeCard(cx,cy); }
+function placeCard(cx,cy){ const el=$('pcard'), sc=$('scene').getBoundingClientRect();
+  if(cx===undefined){ el.style.left='50%'; el.style.top='18%'; el.style.transform='translateX(-50%)'; return; }
+  el.style.transform=''; const w=el.offsetWidth||260, h=el.offsetHeight||150;
+  el.style.left=Math.max(6,Math.min(sc.width-w-6,cx-sc.left+14))+'px'; el.style.top=Math.max(6,Math.min(sc.height-h-6,cy-sc.top-h/2))+'px'; }
 function renderCard(){
-  const el=$('pcard'); if(!el) return; if(!SEL||!sims[0]){ el.hidden=true; return; }
+  const el=$('pcard'); if(!el) return;
+  cardWire(el);
+  if(CSEL&&sims[0]){ const h=carCardHTML(CSEL.i,CSEL.k); if(!h){ CSEL=null; el.hidden=true; return; } el.hidden=false; setCard(el,h); return; }
+  if(!SEL||!sims[0]){ el.hidden=true; return; }
   const a=pById(sims[0],SEL.id), b=pById(sims[1],SEL.id); if(!a||!b){ SEL=null; FOL=null; el.hidden=true; return; }
   el.hidden=false;
   const fb=i=>{ const q=i?b:a, gone=q.state==='done'||q.state==='lost'; return `<button type="button" class="btn sm${FOL&&FOL.i===i?' on':''}" data-fol="${i}"${gone?' disabled title="이미 도착했습니다"':''}>${i?'B':'A'}동 따라가기</button>`; };
   if(FOL){ const q=FOL.i?b:a; if(q.state==='done'||q.state==='lost'){ FOL=null; camReset(); } }
-  el.innerHTML=`<div class="pc-h"><b>${whoOf(a)}</b>${a.bid>=0?' <span class="tag">일행</span>':''}<button type="button" class="x" data-x="1" aria-label="닫기">✕</button></div>
+  setCard(el,`<div class="pc-h"><b>${whoOf(a)}</b>${a.bid>=0?' <span class="tag">일행</span>':''}<button type="button" class="x" data-x="1" aria-label="닫기">✕</button></div>
     <div class="pc-r">${flName(a.o)} → ${flName(a.d)} · ${hhmm(a.t0)} 출발</div>
     <div class="pc-s"><i style="background:var(--colA)"></i><span>A동</span><span>${stateTxt(sims[0],a)}</span></div>
     <div class="pc-s"><i style="background:var(--colB)"></i><span>B동</span><span>${stateTxt(sims[1],b)}</span></div>
     <div class="pc-v">${pairLine(a,b)}</div>
-    <div class="pc-b">${fb(0)}${fb(1)}</div>`;
-  el.querySelector('[data-x]').onclick=()=>{ SEL=null; FOL=null; renderCard(); };
-  el.querySelectorAll('[data-fol]').forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.fol; FOL=FOL&&FOL.i===i?null:{id:SEL.id,i}; if(!FOL) camReset(); renderCard(); });
+    <div class="pc-b">${fb(0)}${fb(1)}</div>${[a,b].map((q,i)=>q.state==='ride'&&q.car>=0?`<button type="button" class="lnk" data-tocar="${i},${q.car}">${i?'B':'A'}동 ${q.car+1}호기 보기</button>`:'').join('')}`);
 }
+// 카드는 0.3초마다 다시 그려지므로: 내용이 같으면 그대로 두고, 누르는 동안은 미룸. 누르기는 카드 한 곳에서 받음
+function setCard(el,h){ if(el._html===h||el._down) return; el.innerHTML=h; el._html=h;
+  if(el.style.transform==='' && el.style.top){ const H=$('scene').clientHeight, ch=el.offsetHeight, t=parseFloat(el.style.top)||0; if(t+ch>H-6) el.style.top=Math.max(6,H-ch-6)+'px'; } }   // 길어져도 장면 밖으로 안 나가게
+function cardWire(el){ if(el._wired) return; el._wired=true;
+  el.addEventListener('pointerdown',()=>{ el._down=true; }); window.addEventListener('pointerup',()=>{ if(el._down){ el._down=false; setTimeout(renderCard,0); } });
+  el.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t||!el.contains(t)) return; const D=t.dataset;
+    if(D.x){ SEL=null; CSEL=null; FOL=null; camReset(); }
+    else if(D.cfol&&CSEL){ FOL=FOL&&FOL.car===CSEL.k&&FOL.i===CSEL.i?null:{car:CSEL.k,i:CSEL.i}; if(!FOL) camReset(); }
+    else if(D.rider!==undefined&&CSEL){ const c=sims[CSEL.i].cars[CSEL.k], p=c&&c.pax.find(x=>x.g===+D.rider); if(p){ SEL={id:p.id,i:CSEL.i}; CSEL=null; FOL=null; } }
+    else if(D.tocar){ const [i,k]=D.tocar.split(',').map(Number); SEL=null; CSEL={i,k}; FOL=null; }
+    else if(D.fol!==undefined&&SEL){ const i=+D.fol; FOL=FOL&&FOL.i===i?null:{id:SEL.id,i}; if(!FOL) camReset(); }
+    else return;
+    el._html=null; renderCard(); if(FOL&&(D.cfol||D.fol!==undefined)) pinCard(); }); }
+function pinCard(){ const el=$('pcard'); el.style.transform=''; el.style.left='6px'; el.style.top='6px'; }   // 따라가기 중에는 카드를 구석으로 (따라가는 대상을 가리지 않게)
 function openCard(id,i,cx,cy){
-  SEL={id,i}; FOL=null; renderCard();
-  const el=$('pcard'), sc=$('scene').getBoundingClientRect();
-  if(cx===undefined){ el.style.left='50%'; el.style.top='18%'; el.style.transform='translateX(-50%)'; return; }
-  el.style.transform=''; const w=el.offsetWidth||260, h=el.offsetHeight||150;
-  el.style.left=Math.max(6,Math.min(sc.width-w-6,cx-sc.left+14))+'px'; el.style.top=Math.max(6,Math.min(sc.height-h-6,cy-sc.top-h/2))+'px';
+  CSEL=null; SEL={id,i}; FOL=null; renderCard(); placeCard(cx,cy);
 }
 // 화면을 누르면: 그 자리에 그려진 사람을 찾아 카드를 엶 (끌기 중에는 무시)
 (function(){
@@ -2869,12 +2907,17 @@ function openCard(id,i,cx,cy){
     if(camMovedLast>3) return;
     const r=cv.getBoundingClientRect(), dd=window.devicePixelRatio||1, X=camXform(r.width*dd,r.height*dd);
     const wx=((e.clientX-r.left)*dd-X.ox)/X.sc, wy=((e.clientY-r.top)*dd-X.oy)/X.sc;
+    const px=(e.clientX-r.left)*dd, py=(e.clientY-r.top)*dd, pad=8*dd;
+    for(let i=0;i<2;i++){ const H=vis[i].spotHit; if(H&&SPOT&&px>=H.x-pad&&px<=H.x+H.s+pad&&py>=H.y-pad&&py<=H.y+H.s+pad){ openCard(SPOT.id,i,e.clientX,e.clientY); FOL={id:SPOT.id,i}; renderCard(); pinCard(); return; } }
+    for(let i=0;i<2;i++){ const lx=wx-OX[i], ly=wy-OY; for(const h of vis[i].carHits||[]) if(lx>=h.x0&&lx<=h.x1&&ly>=h.y0&&ly<=h.y1){ openCarCard(i,h.k,e.clientX,e.clientY); return; } }
     let best=null;
     for(let i=0;i<2;i++){ const lx=wx-OX[i], ly=wy-OY; for(const h of vis[i].hits||[]){ const dx=Math.abs(lx-h.x); if(dx<=7&&ly>=h.b-28&&ly<=h.b+3){ const s=dx+Math.abs(ly-(h.b-12))*0.3; if(!best||s<best.s) best={s,id:h.id,i}; } } }
-    if(best) openCard(best.id,best.i,e.clientX,e.clientY); else if(SEL){ SEL=null; FOL=null; renderCard(); }
+    if(best) openCard(best.id,best.i,e.clientX,e.clientY); else if(SEL||CSEL){ SEL=null; CSEL=null; FOL=null; renderCard(); }
   });
   cv.addEventListener('pointermove',e=>{ if(e.buttons) return; const r=cv.getBoundingClientRect(), dd=window.devicePixelRatio||1, X=camXform(r.width*dd,r.height*dd);
     const wx=((e.clientX-r.left)*dd-X.ox)/X.sc, wy=((e.clientY-r.top)*dd-X.oy)/X.sc; let hit=false;
+    { const px=(e.clientX-r.left)*dd, py=(e.clientY-r.top)*dd, pad=8*dd; for(let i=0;i<2&&!hit;i++){ const H=vis[i].spotHit; if(H&&px>=H.x-pad&&px<=H.x+H.s+pad&&py>=H.y-pad&&py<=H.y+H.s+pad) hit=true; } }
+    for(let i=0;i<2&&!hit;i++){ const lx=wx-OX[i], ly=wy-OY; for(const h of vis[i].carHits||[]) if(lx>=h.x0&&lx<=h.x1&&ly>=h.y0&&ly<=h.y1){ hit=true; break; } }
     for(let i=0;i<2&&!hit;i++){ const lx=wx-OX[i], ly=wy-OY; for(const h of vis[i].hits||[]) if(Math.abs(lx-h.x)<=7&&ly>=h.b-28&&ly<=h.b+3){ hit=true; break; } }
     cv.style.cursor=hit?'pointer':''; });
 })();
@@ -2930,7 +2973,9 @@ function drawSpot(c,i,now){
   R(c,x-2,y+13,5,1,col); R(c,x-1,y+14,3,1,col); R(c,x,y+15,1,1,col);
 }
 function followCam(){
-  if(!FOL) return; const V=vis[FOL.i]; if(!V.selPos) return;
+  if(!FOL) return; const V=vis[FOL.i];
+  if(FOL.car!==undefined){ const cp=V.pos&&V.pos.get('car'+FOL.car); if(!cp) return; cam.free=true; cam.z=Math.max(cam.z,2.2); cam.cx+=(OX[FOL.i]+cp.x-cam.cx)*0.12; cam.cy+=(OY+cp.y+30-cam.cy)*0.12; return; }
+  if(!V.selPos) return;
   cam.free=true; cam.z=Math.max(cam.z,2.2);
   cam.cx+= (V.selPos.x-cam.cx)*0.12; cam.cy+=(V.selPos.y-cam.cy)*0.12;
 }
@@ -3099,7 +3144,7 @@ function drawRecap(){
   const rows=[
     ['엘리베이터 수',c=>c.n+'대','n'],
     ['서는 층',(c,i)=>serveStr(c,i),'serve'],
-    ['급행 차 속도',c=>{ const ex=expCars(c); return ex.length?(c.fast?'고속 기종':'기본 속도')+` (${ex.map(k=>k+1+'호기').join(', ')})`:'급행 구간 없음'; },'speed'],
+    ['엘리베이터 기종',c=>c.fast?'고속 기종':'기본 속도','speed'],
     ['부르는 방식',c=>c.hall==='keypad'?'목적층 키패드 · 건물 전체 한 관제':'위아래 버튼 · '+PRESS_NAME[c.press],'hall'],
     ['배차 방식',c=>c.hall==='button'&&c.press==='car'?'— (차마다 따로)':gcName(c),'gc'],
     ['고급 설정',c=>advStr(c),'adv'],
