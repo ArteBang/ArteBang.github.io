@@ -316,6 +316,10 @@
     .quick{top:36px}
     .topline #speeds{display:flex;margin-right:auto;gap:6px} .topline #speeds button{font-size:11px;padding:1px 7px;line-height:1.6}
   }
+  #gbub{position:fixed;z-index:95;max-width:260px;padding:6px 9px;background:#2a0d16;color:#ffd6dc;font-size:11px;line-height:1.5;border-radius:4px;box-shadow:0 0 0 1px #ff6a7a,0 4px 0 0 #000;pointer-events:none;opacity:0;transition:opacity .2s;word-break:keep-all}
+  #gbub.on{opacity:1}
+  #gbub::after{content:"";position:absolute;left:calc(var(--ax,50%) - 6px);bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#ff6a7a}
+  #gbub.below::after{bottom:auto;top:-6px;border-top:0;border-bottom:6px solid #ff6a7a}
 </style>
 </head>
 <body>
@@ -1299,9 +1303,9 @@ function tkAdd(t,cls,x){ const box=$('noticeMsg'), el=document.createElement('sp
   const it={el,x,w:el.scrollWidth,until:performance.now()+tkRead(t)}; el.style.transform=`translateX(${x}px)`; TK.items.push(it); }
 // 흐린 칸: 띠가 비면 늘 표어와 팁이 번갈아 섭니다 (표어는 바로, 팁은 읽을 시간만큼 다음 문구가 기다림)
 const SLOGAN='두 빌딩을 위한 유일한 관리실 방송';
-const TIPS=['처음 오신 분께: 두 건물에는 같은 손님이 같은 시각에 도착합니다. 차이는 전부 엘리베이터 설정 탓입니다.',
+const TIPS=['처음 오신 분께: 두 건물에는 같은 손님이 같은 시각에 도착합니다. 발생하는 모든 차이는 전부 엘리베이터 설정 탓입니다.',
   '권고 사항: 한 번에 하나만 바꿔 보세요. 그래야 무엇 때문에 달라졌는지 알 수 있습니다.',
-  '권고 사항: 손님 막대를 끝까지 올려 보세요. 어느 건물이 먼저 무너지는지가 오늘의 뉴스입니다.',
+  '권고 사항: 손님 막대를 끝까지 올려 보세요. 어느 건물이 먼저 무너질까요?',
   '권고 사항: 한쪽만 목적층 키패드로 바꿔 보세요. 한가할 때는 비슷하지만, 붐빌수록 차이가 벌어집니다.',
   '권고 사항: 엘리베이터를 한 대씩 줄여 보세요. 어느 순간 대기 시간이 갑자기 늘어납니다.',
   '권고 사항: 위아래 나누기를 골라 보세요. 차는 덜 서지만, 걸어서 오르내리는 사람이 생깁니다.',
@@ -1318,7 +1322,8 @@ function tkIdle(now,empty){
   const box=$('noticeIdle'); if(!box) return;
   if(!empty){ if(TK.idle){ TK.idle=null; box.classList.remove('on'); } return; }
   if(TK.idle) return;
-  const tip=(TK.tipTurn=!TK.tipTurn)?TIPS[TK.tipK++%TIPS.length]:null, t=tip||SLOGAN;
+  let tip=null; if((TK.tipTurn=!TK.tipTurn)){ for(let k=0;k<TIPS.length&&!tip;k++){ const c=TIPS[TK.tipK++%TIPS.length]; if(!(SND.on&&c.includes('스피커를 켜'))) tip=c; } }   // (소리가 켜져 있으면 스피커 팁은 건너뜀)
+  const t=tip||SLOGAN;
   box.textContent=t; box.classList.toggle('tip',!!tip); box.classList.remove('small'); box.classList.add('on');
   if(box.offsetHeight>$('noticeMsg').clientHeight+1) box.classList.add('small');
   TK.idle={at:now,read:tip?tkRead(t):0}; if(TK.nextAt) TK.nextAt=Math.max(TK.nextAt,now+TK.idle.read);
@@ -1606,8 +1611,8 @@ function renderSceneSky(minute,x0,x1){
     }
   }
   // 가장자리 상점가 (네온)
-  const shops=[[0,70,'#ff4a6a','분식'],[90,60,'#3ae0ff','PC방'],[1150,70,'#ffc040','편의점'],[1230,70,'#7aff9a','약국']];
-  for(const [x,w,col,t] of shops){ R(c,x,GY-58,w,58,'#1c1a2a'); R(c,x,GY-58,w,1,'#3a3650'); R(c,x+4,GY-26,w-8,22,nt?'#ffd890':'#6a7088'); R(c,x+4,GY-26,w-8,1,'#ffffff'); R(c,x+6,GY-46,w-12,12,'#0e0c18'); c.font='10px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle=col; c.fillText(t,x+10,GY-40); if(nt||dk){ c.save(); c.globalCompositeOperation='lighter'; pool(c,x+w/2,GY-40,40,14,hexRgb(col),0.4); pool(c,x+w/2,GY-10,40,16,'255,210,140',0.3); c.restore(); } }
+  const shops=[[0,70,'#ff4a6a','김밥지옥'],[86,74,'#3ae0ff','칼퇴 PC방'],[1146,78,'#ffc040','편의점 365'],[1230,70,'#7aff9a','월요병약국']];
+  for(const [x,w,col,t] of shops){ R(c,x,GY-58,w,58,'#1c1a2a'); R(c,x,GY-58,w,1,'#3a3650'); R(c,x+4,GY-26,w-8,22,nt?'#ffd890':'#6a7088'); R(c,x+4,GY-26,w-8,1,'#ffffff'); R(c,x+6,GY-46,w-12,12,'#0e0c18'); c.font='10px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle=col; c.textAlign='center'; c.fillText(t,x+w/2,GY-40); c.textAlign='left'; if(nt||dk){ c.save(); c.globalCompositeOperation='lighter'; pool(c,x+w/2,GY-40,40,14,hexRgb(col),0.4); pool(c,x+w/2,GY-10,40,16,'255,210,140',0.3); c.restore(); } }
   // 인도 · 도로 · 광장
   R(c,x0,GY,XW,10,'#3a3644'); for(let x=x0;x<x1;x+=12) R(c,x,GY,1,10,'#2e2a38'); R(c,x0,GY,XW,1,'#5a5468');
   R(c,x0,GY+10,XW,2,'#6a6478');
@@ -1701,13 +1706,13 @@ function ofDrawStatic(c,f,y,fl,sky){
   }
 }
 function ofWallDeco(c,f,team,x0,x1,y){
-  const T=(t,x,w,bg,fg,fnt)=>{ R(c,x,y+9,w,12,bg); c.font=fnt||'9px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle=fg; c.fillText(t,x+3,y+15); };
-  if(team==='개발팀'||team==='데이터팀'){ R(c,x0+30,y+9,54,12,'#1c1e26'); c.font='9px VT323, monospace'; c.textBaseline='middle'; c.fillStyle='#5aff8a'; c.fillText(team==='개발팀'?'build passing':'p < 0.05 ?',x0+33,y+15); }
+  const T=(t,x,w,bg,fg,fnt)=>{ c.font=fnt||'9px Galmuri11, monospace'; w=Math.max(w,Math.ceil(c.measureText(t).width)+6); x=Math.max(x0+4,Math.min(x,x0+168-w)); R(c,x,y+9,w,12,bg); c.textBaseline='middle'; c.fillStyle=fg; c.fillText(t,x+3,y+15); };
+  if(team==='개발팀'||team==='데이터팀'){ { const t=team==='개발팀'?'build passing (아마)':'p < 0.05 (제발)'; c.font='9px VT323, Galmuri11, monospace'; R(c,x0+30,y+9,Math.max(54,Math.ceil(c.measureText(t).width)+6),12,'#1c1e26'); c.textBaseline='middle'; c.fillStyle='#5aff8a'; c.fillText(t,x0+33,y+15); } }
   else if(team==='디자인팀'||team==='홍보팀'){ for(let k=0;k<7;k++){ const wx=x0+80+k*11, wy=y+9+(k%2)*4; R(c,wx,wy,9,7,['#ff8fb0','#ffd84a','#8ad8ff','#b8f08a','#c8a0ff','#ffb870','#8affd8'][k]); R(c,wx+4,wy-1,1,1,'#e8483a'); } }
-  else if(team==='재무팀') T('결산 D-3',x0+96,40,'#f4ecd8','#8a2a1a');
-  else if(team==='총무팀') T('비품 신청 마감',x0+70,64,'#f4ecd8','#3a4a6a');
-  else if(team==='고객지원팀') T('오늘 응대 214건',x0+70,68,'#1c1e26','#ffd37a');
-  else if(team==='품질팀') T('불량 0 · 47일째',x0+70,68,'#f4ecd8','#2a6a3a');
+  else if(team==='재무팀') T('결산 D-3 · 커피 D-0',x0+96,40,'#f4ecd8','#8a2a1a');
+  else if(team==='총무팀') T('볼펜 1인 1자루',x0+70,64,'#f4ecd8','#3a4a6a');
+  else if(team==='고객지원팀') T('응대 214 · 감사 0',x0+70,68,'#1c1e26','#ffd37a');
+  else if(team==='품질팀') T('불량 0 · 47일째 · 아무도 안 셈',x0+70,68,'#f4ecd8','#2a6a3a');
   else if(team==='법무팀') shelfP(c,x0+120,y+30,26,22,f);
   else if(team==='인사팀'){ R(c,x0+130,y+9,24,14,'#4a2a18'); R(c,x0+131,y+10,22,12,'#c8945a'); R(c,x0+132,y+11,20,10,'#88a8c8'); }
 }
@@ -2207,7 +2212,16 @@ const QTIP={serve:"차마다 서는 층을 정합니다. 덜 서면 빨라지지
   gc:"누가 부르면 어느 차를 보낼지 정하는 규칙입니다. 가까운 차, 오던 길의 차, 모두에게 가장 이득인 차 중에서 고릅니다. 엘리베이터 쪽이 사회보다 규칙을 잘 지킵니다."};
 const paint=[false,false], advOpen=[false,false];
 let guardMsg='', guardUntil=0;
-function guard(t){ guardMsg=t; guardUntil=performance.now()+3500; $('warn').textContent=t; }
+// 막힌 이유는 막힌 칸 바로 옆에 말풍선으로 띄움 (위쪽에 자리가 없으면 아래쪽). 3.5초 뒤 사라짐
+let gbubT=0;
+function guard(t,anchor){ guardMsg=t; guardUntil=performance.now()+3500; $('warn').textContent=t;
+  if(!anchor) return; let g=$('gbub'); if(!g){ g=document.createElement('div'); g.id='gbub'; document.body.appendChild(g); }
+  g.textContent=t; g.classList.remove('below'); g.style.left='0px'; g.style.top='0px'; g.classList.add('on');
+  const r=anchor.getBoundingClientRect(), w=g.offsetWidth, h=g.offsetHeight;
+  let x=Math.min(Math.max(6,r.left+r.width/2-w/2),innerWidth-w-6), y=r.top-h-10;
+  if(y<6){ y=r.bottom+10; g.classList.add('below'); }
+  g.style.left=x+'px'; g.style.top=y+'px'; g.style.setProperty('--ax',(r.left+r.width/2-x)+'px');
+  clearTimeout(gbubT); gbubT=setTimeout(()=>g.classList.remove('on'),3500); }
 function changed(){ for(const c of cfgs) if(c.fast&&!expCars(c).length) c.fast=false;   /* 급행 구간이 없으면 고속 설정 자체를 끔 */
   renderEditor(); restart(); updateBands(); }
 const sameArr=(a,b)=>a.length===b.length&&a.every((x,k)=>x===b[k]);
@@ -2259,11 +2273,11 @@ function diffs(){
 const DNAME={n:'엘리베이터 수',serve:'서는 층',hall:'부르는 방식',gc:'배차 방식',adv:'고급 설정',speed:'급행 차 속도'};
 function diffMessage(){
   const d=diffs(), [a,b]=cfgs, u=t=>`<u>${t}</u>`;
-  if(!d.length) return `지금 A동과 B동은 설정이 완전히 같습니다. 숫자도 똑같이 나옵니다. 고장이 아닙니다.<br>한쪽만 하나 바꿔 보세요. 무엇이 달라지는지 바로 보입니다.`;
+  if(!d.length) return `지금 A동과 B동은 설정이 완전히 같습니다. 한쪽만 하나 바꿔 보세요. 무엇이 달라지는지 바로 보입니다.<br>숫자가 똑같이 나와도 고장이 아닙니다. 두 건물에 같은 설정을 넣으셨기 때문입니다. 관리실은 이 문의를 하루에 세 번 받습니다.`;
   if(d.length>1){ const last=DNAME[d[d.length-1]], ch=last.charCodeAt(last.length-1)-0xac00, ig=ch>=0&&ch%28?'이':'가';
-    return `지금 A동과 B동은 ${d.map(k=>u(DNAME[k])).join(', ')}${ig} 다릅니다.<br>여러 가지를 한꺼번에 바꾸면 무엇 때문에 숫자가 달라졌는지 알 수 없습니다. 범인을 찾으려면 하나씩 바꾸세요.`; }
+    return `지금 A동과 B동은 ${d.map(k=>u(DNAME[k])).join(', ')}${ig} 다릅니다.<br>여러 가지를 한꺼번에 바꾸면 무엇 때문에 숫자가 달라졌는지 알 수 없습니다.`; }
   const k=d[0];
-  if(k==='n') return `지금 A동과 B동은 ${u('엘리베이터 수')}만 다릅니다. A동은 ${a.n}대, B동은 ${b.n}대입니다.<br>한 대 더 있으면 얼마나 빨라지는지, 관리비는 얼마나 오르는지 아래 숫자에 나옵니다. 관리비 민원은 받지 않습니다.`;
+  if(k==='n') return `지금 A동과 B동은 ${u('엘리베이터 수')}만 다릅니다. A동은 ${a.n}대, B동은 ${b.n}대입니다.<br>한 대 더 있으면 얼마나 빨라지는지, 관리비는 얼마나 오르는지 아래 숫자에 나옵니다. 관리비 민원은 받습니다. 하지만 읽지는 않습니다.`;
   if(k==='serve'){ const fs=[a,b].map(x=>!!x.fast&&expCars(x).length>0); if(fs[0]!==fs[1]){ const i=fs[0]?0:1, me=cfgs[i], other=cfgs[1-i], L=i?'B':'A', O=i?'A':'B';
     return `지금 A동과 B동은 ${u('서는 층')}이 다릅니다. ${L}동은 '${SERVE_PRE.find(p=>p.id===servePreset(me))?.name||'직접 칠한 배치'}'에 급행 차를 고속 기종으로 달았고, ${O}동은 '${SERVE_PRE.find(p=>p.id===servePreset(other))?.name||'직접 칠한 배치'}'입니다. 고속 기종은 급행 구간이 있어야 달 수 있어서 한 묶음으로 봅니다.<br>서는 층 덕인지 고속 덕인지 가리려면 ${O}동도 같은 배치로 두고 속도만 다르게 해 보세요.`; } }
   if(k==='serve'){ const sa=splitInfo(a), sb=splitInfo(b); if(sa&&sb){ const t=x=>`고층 담당 ${x.hi}대 · 저층은 ${FLOORS[x.b].no}까지`;
@@ -2273,9 +2287,9 @@ function diffMessage(){
   if(k==='hall'&&a.hall===b.hall) return `지금 A동과 B동은 ${u('관제 범위')}만 다릅니다.<br>같은 엘리베이터라도 관제가 어디까지 같이 보느냐에 따라 헛걸음이 얼마나 생기는지 아래 숫자에 나옵니다.`;
   if(k==='hall'&&a.hall!==b.hall&&[a,b].some(c=>c.hall==='keypad'&&(gcPreset(c)||{}).kp)){ const K=a.hall==='keypad'?'A':'B', O=K==='A'?'B':'A', o=K==='A'?b:a;
     return `지금 A동과 B동은 ${u('부르는 방식')}이 다릅니다. ${K}동은 목적층 키패드에 '같은 층끼리 몰기' 배차를 썼고, ${O}동은 ${HALL_NAME[o.hall]}에 '${gcName(o)}' 배차입니다. 몰기는 키패드가 있어야 쓸 수 있어서 한 묶음으로 봅니다.<br>키패드 덕인지 몰기 덕인지 가리려면 ${O}동도 키패드로 두고 배차만 다르게 해 보세요. 키패드는 한가할 때는 비슷하고, 붐빌수록 크게 앞섭니다.`; }
-  if(k==='hall') return `지금 A동과 B동은 ${u('부르는 방식')}만 다릅니다. A동은 ${HALL_NAME[a.hall]}, B동은 ${HALL_NAME[b.hall]}입니다.<br>키패드 쪽 관리비가 더 비싸 보인다면 기분 탓입니다. 이 시뮬레이션에서는 값이 같습니다.`;
-  if(k==='gc') return `지금 A동과 B동은 ${u('배차 방식')}만 다릅니다. A동은 '${gcName(a)}', B동은 '${gcName(b)}'입니다.<br>엘리베이터는 똑같고 머리만 다릅니다. 머리가 얼마나 중요한지 아래 숫자에 나옵니다.`;
-  return `지금 A동과 B동은 ${u('고급 설정')}만 다릅니다.<br>여기까지 오셨다면 이미 늦었습니다. 아래 숫자가 얼마나 달라지는지 보세요.`;
+  if(k==='hall') return `지금 A동과 B동은 ${u('부르는 방식')}만 다릅니다. A동은 ${HALL_NAME[a.hall]}, B동은 ${HALL_NAME[b.hall]}입니다.<br>키패드 쪽 관리비가 더 비싸 보인다면 기분 탓입니다. 이 시뮬레이션에서는 두 방식의 운영비가 같다고 가정합니다. 현실에서는 설치할 때 한 번에 청구됩니다.`;
+  if(k==='gc') return `지금 A동과 B동은 ${u('배차 방식')}만 다릅니다. A동은 '${gcName(a)}', B동은 '${gcName(b)}'입니다.<br>엘리베이터는 똑같고 머리만 다릅니다. 같은 팀에 팀장만 바뀐 셈입니다. 그게 얼마나 큰 차이인지는 다들 아실 겁니다.`;
+  return `지금 A동과 B동은 ${u('고급 설정')}만 다릅니다.<br>고급 설정까지 바꾸셨다면 이미 늦었습니다. 관리실은 존경 반, 걱정 반으로 지켜보고 있습니다. 아래 숫자가 얼마나 달라지는지 보세요.`;
 }
 function q(side,key,title,hint,body,d){
   const other=side?'A':'B';
@@ -2285,7 +2299,7 @@ function sideHTML(i){
   const c=cfgs[i], d=diffs(), side=i?'B':'A', tmp=createSim(c,1,600);
   const sp=servePreset(c), gp=gcPreset(c);
   let h=`<header><span class="bn">${side}</span><span class="bs">엘리베이터 ${c.n}대 · ${HALL_NAME[c.hall]} · ${gcName(c)}</span><span class="sp"></span><button type="button" class="btn sm" data-copy="1">${side} → ${i?'A':'B'} 복사</button></header>`;
-  h+=q(i,'n','엘리베이터 수','많을수록 빨리 옵니다. 관리비 고지서도 빨리 옵니다.',
+  h+=q(i,'n','엘리베이터 수','많을수록 빨리 옵니다. 고지서는 그보다 더 빨리 옵니다.',
     '<div class="opts o6">'+[1,2,3,4,5,6].map(k=>`<button type="button" class="op${c.n===k?' on':''}" data-n="${k}"><span class="cars">${PXART.CARS.slice(0,k).join('')}</span><b>${k}대</b><small>시간당 ${(k*PRICE.fixPerHour).toLocaleString()}원</small></button>`).join('')+'</div>',d);
   let serve='<div class="opts o4s">'+SERVE_PRE.map(p=>{ const ok=p.ok(c.n), on=!paint[i]&&sp===p.id; return `<button type="button" class="op${on?' on':''}${ok?'':' dis'}" data-sp="${p.id}" ${ok?'':'disabled'}>${picHTML(p.f(c.n),c.n)}<b>${p.name}</b><small>${p.sub}</small></button>`; }).join('')
     +`<button type="button" class="op${paint[i]||!sp?' on':''}" data-paint="1">${paint[i]||!sp?picHTML(c.serve,c.n):'<span class="pen">✎</span>'}<b>직접 칠하기</b><small>한 층씩 정합니다</small></button></div>`;
@@ -2318,8 +2332,8 @@ function sideHTML(i){
     <div class="row" style="${c.hall==='keypad'?'':'opacity:.4'}"><label>같은 층 가는 사람끼리 묶기${c.hall==='keypad'?'':' (목적층 키패드에서만)'}</label><span class="val">${c.wGroup}</span><input type="range" min="0" max="100" step="5" value="${c.wGroup}" data-w="wGroup" ${c.hall==='keypad'?'':'disabled'}></div></div>
     <div class="row2"><label class="chk"><input type="checkbox" data-mincover="1" ${c.minCover?'checked':''}> 모든 층에 최소 한 대는 서야 함 (끄면 자유롭게)</label></div>`;
   if(c.hall==='button') adv+=`<p class="note">위아래 버튼 방식에서는 서는 층이 똑같은 차끼리 한 무리가 되고, 무리마다 버튼이 따로 생깁니다. 지금 무리 ${tmp.groups.length}개.</p>`;
-  adv+=`<p class="note">어느 차도 바로 못 가는 손님은 한 층 걷거나 갈아탑니다. 그래도 안 되면 화를 내고 돌아갑니다.</p>`;
-  h+=`<details class="more"${advOpen[i]?' open':''}${d.includes('adv')?' data-diff="1"':''}><summary>고급 설정 <span>한가할 때 · 점수표 · 최소 조건. 여기까지 여셨다면 이미 늦었습니다.</span>${d.includes('adv')?`<em class="dtag">${i?'A':'B'}와 다름</em>`:''}</summary><div class="moregrid">${adv}</div></details>`;
+  adv+=`<p class="note">어느 차도 못 가는 손님은 한 층 걷거나 갈아탑니다. 그래도 안 되면 집에 갑니다. 연차는 차감됩니다.</p>`;
+  h+=`<details class="more"${advOpen[i]?' open':''}${d.includes('adv')?' data-diff="1"':''}><summary>고급 설정 <span>한가할 때 · 점수표 · 최소 조건. 열지 마세요. 아, 열었네요.</span>${d.includes('adv')?`<em class="dtag">${i?'A':'B'}와 다름</em>`:''}</summary><div class="moregrid">${adv}</div></details>`;
   return h;
 }
 function setN(i,k){ const c=cfgs[i]; const sp=servePreset(c), si=splitInfo(c); c.n=k; if(si&&k>=2&&!paint[i]){ c.serve=splitServe(k,Math.floor(k/2),si.b); fixIdle(c); changed(); return; } const p=SERVE_PRE.find(x=>x.id===sp); if(p&&p.ok(c.n)&&!paint[i]) c.serve=p.f(c.n); else if(c.minCover) for(const f of coverIssues(c)) c.serve[0][f]=true; if(!sp&&!paint[i]&&!p) {} fixIdle(c); changed(); }
@@ -2352,8 +2366,8 @@ function bindSide(i,el){
     const apply=b=>{ const [k,f]=b.dataset.cell.split(',').map(Number); if(c.serve[k][f]===drag.v) return;
       c.serve[k][f]=drag.v; let msg='';
       if(c.minCover && coverIssues(c).length) msg=`${FLOORS[f].no}에 서는 엘리베이터가 하나도 없게 됩니다. 고급 설정에서 최소 조건을 끄면 가능합니다.`;
-      else if(!c.serve[k].some(Boolean)) msg='한 층도 안 서는 엘리베이터는 만들 수 없습니다. 차라리 대수를 줄이시기 바랍니다.';
-      if(msg){ c.serve[k][f]=!drag.v; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); guard(msg); return; }
+      else if(!c.serve[k].some(Boolean)) msg='한 층에도 안 서는 엘리베이터는 엘리베이터가 아니라 아주 비싼 옷장입니다. 대수를 줄이세요.';
+      if(msg){ c.serve[k][f]=!drag.v; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); guard(msg,b); return; }
       b.classList.toggle('on',drag.v); drag.n++; };
     const cellAt=e=>{ const t=document.elementFromPoint(e.clientX,e.clientY); return t&&t.closest&&grid.contains(t)?t.closest('[data-cell]'):null; };
     const end=()=>{ if(!drag) return; const n=drag.n; drag=null; if(n){ fixIdle(c); changed(); } };
@@ -2409,7 +2423,7 @@ function fixIdle(c){ for(let i=0;i<MAXCARS;i++) if(c.idleF[i]!==null && !c.serve
 function renderWarn(){
   const msgs=[];
   if(performance.now()<guardUntil) msgs.push(guardMsg);
-  cfgs.forEach((c,i)=>{ const bad=coverIssues(c); if(bad.length) msgs.push(`${i?'B':'A'} 건물: ${bad.map(f=>FLOORS[f].no+' '+shopName(f)).join(', ')} — 서는 엘리베이터가 없어 손님이 끊겼습니다. 사장님이 화났습니다.`); });
+  cfgs.forEach((c,i)=>{ const bad=coverIssues(c); if(bad.length) msgs.push(`${i?'B':'A'} 건물: ${bad.map(f=>FLOORS[f].no+' '+shopName(f)).join(', ')} — 서는 엘리베이터가 없어 고립됐습니다. 사장님이 소송을 준비 중입니다. 상대는 당신입니다.`); });
   sims.forEach((S,i)=>{ if(!S) return; const pairs=[...S.lostPairs.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3); if(pairs.length) msgs.push(`${i?'B':'A'} 건물: 갈 방법이 없는 손님 — `+pairs.map(([k,n])=>{ const [o,d]=k.split('→').map(Number); return `${FLOORS[o].no}→${FLOORS[d].no} ${n}명`; }).join(', ')); });
   $('warn').textContent=msgs.join(' / ');
 }
@@ -2870,7 +2884,7 @@ function storyOf(S,L){
   const n=L.passes.length, full=L.passes.filter(x=>x.full).length;
   if(n===1) t+=`그동안 엘리베이터가 한 번 앞을 그냥 지나갔습니다. ${full?'꽉 차 있었습니다':other}. `;
   else if(n) t+=`그동안 엘리베이터가 ${n}번 앞을 그냥 지나갔습니다`+(full?`. ${full===n?'모두':full+'번은'} 꽉 차 있었고`:'')+(n-full?`${full?', ':'. '}${full?(n-full)+'번은':'모두'} ${other}. `:'. ');
-  else t+='그동안 같은 방향으로 지나간 엘리베이터는 한 대도 없었습니다. 다들 다른 데서 바빴습니다. ';
+  else t+='그동안 같은 방향으로 지나간 엘리베이터는 한 대도 없었습니다. 다들 더 중요한 사람을 태우러 갔습니다. ';
   t+=`결국 ${L.car+1}호기를 탔습니다.`;
   return t;
 }
