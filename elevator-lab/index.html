@@ -173,7 +173,7 @@
   .sc .g{height:8px;background:#0b0a14;box-shadow:0 0 0 1px var(--line);margin:3px 0 1px;position:relative}
   .sc .g b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3ecf6e,#ffe14a,#ff5a6a);transition:width .4s}
   .sc .g.cost b{background:linear-gradient(90deg,#22f2ff,#ff2bd6)}
-  .sc .v{font-size:10px;color:var(--ink);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sc .v.vwr{white-space:normal;overflow:visible} .sc .v .nw{white-space:nowrap}
+  .sc .v{font-size:10px;color:var(--ink);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .sc .v.vwr{white-space:normal;overflow:visible;min-height:2.8em}   /* 두 줄 자리를 늘 잡아 둬서 숫자 길이가 바뀌어도 판 높이가 안 흔들림 */ .sc .v .nw{white-space:nowrap}
   .sc .n,.sc .v{font-variant-numeric:tabular-nums}
   .sc .t{white-space:nowrap}
   .sc.main .head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:nowrap}
@@ -2697,7 +2697,7 @@ function cardsMarkup(s){
   <div class="sc px"><div class="t">도착까지 <i>${s}</i></div><div class="n" id="r${s}">–</div><div class="v sub vwr" id="rl${s}" title="정차: 탄 사람이 자기 층에 가기 전에 중간에 선 횟수 (1인 평균)">탑승 – · 정차 –</div><canvas id="sp${s}"></canvas></div>
   <div class="sc px"><div class="t">혼잡도 <i>${s}</i></div><div class="g"><b id="cg${s}"></b></div><div class="v vwr" id="c${s}">–</div>
     <div class="t" style="margin-top:3px">운영비 <span>1인당</span></div><div class="g cost"><b id="pg${s}"></b></div><div class="v" id="p${s}">–</div>
-    <div class="v sub" id="sq${s}" title="승강로 6개짜리 건물과 비교해 늘어난 임대 공간입니다. 안 쓰는 승강로는 2층부터 꼭대기까지 오피스텔로 씁니다. 꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준)로 계산했습니다. 늘어난 공간은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">늘어난 임대 공간 –</div></div>`;
+    <div class="v sub vwr" id="sq${s}" title="승강로 6개짜리 건물과 비교해 늘어난 임대 공간입니다. 안 쓰는 승강로는 2층부터 꼭대기까지 오피스텔로 씁니다. 꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준)로 계산했습니다. 늘어난 공간은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">임대 공간 –</div></div>`;
 }
 $('stripA').innerHTML=cardsMarkup('A'); $('stripB').innerHTML=cardsMarkup('B');
 function fitCanvas(cv){ const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); const W2=Math.max(1,Math.round(r.width*dpr)), H2=Math.max(1,Math.round(r.height*dpr)); if(cv.width!==W2||cv.height!==H2){ cv.width=W2; cv.height=H2; } const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return [c,r.width,r.height]; }
@@ -2736,10 +2736,10 @@ function updateDash(){
     drawSpark($('sp'+s),S,col);
     const cap=Math.max(1,cfg.n*CAP);
     $('cg'+s).style.width=(Math.min(1,st.waiting/(cap*1.5))*100).toFixed(0)+'%';
-    $('c'+s).innerHTML=`<span class="nw">대기 ${st.waiting} ·</span> <span class="nw">탑승 ${riding} ·</span> <span class="nw">헛걸음 ${st.phantom}</span>`;
+    $('c'+s).innerHTML=`<span class="nw">대기 ${st.waiting} · 탑승 ${riding} ·</span> <span class="nw">헛걸음 ${st.phantom}</span>`;
     $('pg'+s).style.width=(st.done?Math.min(100,st.perPerson/maxCost*100):0).toFixed(0)+'%';
     $('p'+s).textContent=`${warm&&st.done?won(st.perPerson):'–'} · 빈 차 ${Math.round(st.emptyRatio*100)}%`;
-    { const fs=freedSpace(cfg), el=$('sq'+s), t=fs.m2?`늘어난 임대 공간 <b style="color:#7dff8a">+${fs.m2.toFixed(0)}㎡</b> · 임대료 시간당 ${won(fs.m2*RENT_M2H)}`:'늘어난 임대 공간 없음'; if(el.innerHTML!==t) el.innerHTML=t; }
+    { const fs=freedSpace(cfg), el=$('sq'+s), t=fs.m2?`<span class="nw">임대 공간 <b style="color:#7dff8a">+${fs.m2.toFixed(0)}㎡</b> ·</span> <span class="nw">임대료 시간당 ${won(fs.m2*RENT_M2H)}</span>`:'임대 공간 없음'; if(el.innerHTML!==t) el.innerHTML=t; }
   });
   drawMain();
 }
