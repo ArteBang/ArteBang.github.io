@@ -478,7 +478,7 @@
 <p><b>늘어난 사무실.</b> 꼭대기까지 가지 않는 차는 승강로를 그 높이에서 끊을 수 있습니다.</p>
 <details class="more"><summary>더 자세히: 승강로를 끊으면 생기는 사무실</summary>
 <div class="mfig" data-mfig="shaft"></div>
-<p>바로 위 한 층은 기계실로 쓰고, 그 위 공간은 사무실로 쓸 수 있다고 가정합니다. 저층 담당 차가 15층까지만 간다면, 17층부터 30층까지는 그 차의 승강로 자리가 사무실이 됩니다. 승강로 하나는 한 층에 약 4.5㎡(KONE 1,000kg 기종 기준), 직원 한 명 자리는 10㎡로 계산했습니다. 임대료를 더 많이 받을 수 있다는 뜻입니다. 이는 건물주가 가장 좋아하는 숫자입니다.</p>
+<p>바로 위 한 층은 기계실로 쓰고, 그 위 공간은 사무실로 쓸 수 있다고 가정합니다. 저층 담당 차가 15층까지만 간다면, 17층부터 30층까지는 그 차의 승강로 자리가 사무실이 됩니다. 승강로 하나는 한 층에 약 4.5㎡(KONE 1,000kg 기종 기준), 직원 한 명 자리는 10㎡로 계산했습니다. 그만큼 임대료가 더 들어옵니다. 이 시뮬레이터는 ㎡당 시간당 50원으로 셉니다(10장 돈과 공간 참고). 건물주가 가장 좋아하는 숫자입니다.</p>
 </details>
 <h3 id="man-hall">6. 부르는 방식</h3>
 <p>버튼은 '어느 쪽으로 가는지'만, 키패드는 '몇 층에 가는지'까지 미리 알려 줍니다.</p>
@@ -520,6 +520,7 @@
 <p>그래서 요즘 상가는 차마다 버튼이 따로 있어도, 하나를 누르면 모든 버튼에 불이 들어오는 곳이 많습니다. 다 눌린 척하지만 실제로는 관제 하나가 한 대만 보냅니다. 겉은 '따로', 속은 '건물 전체 한 관제'인 셈입니다. 그래도 버튼을 또 누르는 사람은 있습니다. 이미 불이 들어와 있는데도요.</p>
 <h3 id="man-money">10. 돈과 공간</h3>
 <p><b>운영비</b>는 비교용 가상 단가로 셉니다. 엘리베이터 1대에 시간당 2,500원, 한 층 움직일 때마다 4원, 멈췄다가 출발할 때마다 15원을 매깁니다. 고속 기종은 시간당 고정비가 1.5배입니다. 1인당 운영비는 이 돈을 실어 나른 손님 수로 나눈 값입니다. 그래서 차를 한 대 늘리면 시간당 2,500원이 더 들지만, 손님이 많으면 1인당으로는 오히려 싸질 수도 있습니다. 실제 금액이 아니라 두 설정을 비교하기 위한 값이고, 관리비 고지서와는 무관합니다. 아마도요.</p>
+<p>늘어난 사무실은 임대료 수입으로도 셉니다. 단가는 ㎡당 시간당 50원입니다. 서울 프라임 오피스의 명목 임대료(3.3㎡당 월 13만 원대)를 참고해 둥글게 잡은 가상 단가로, 운영비와 마찬가지로 두 건물을 비교하려는 숫자이지 실제 시세가 아닙니다. 저층 담당 차의 승강로를 15층에서 끊으면 17층부터 30층까지 63㎡가 생기고, 시간당 3,150원이 들어옵니다. 엘리베이터 한 대의 시간당 고정비 2,500원보다 많습니다. 꼭대기까지 안 가는 차를 두는 것만으로 엘리베이터 한 대 값을 버는 셈입니다. 유감스럽게도 손님들은 이 계산에 동의하지 않을 수 있습니다.</p>
 <p><b>기다림 · 돈 · 공간</b> 표는 세 가지를 나란히 보여 줍니다. 차를 늘리면 기다림은 줄지만 돈이 들고, 나누기를 하면 공간은 늘지만 갈아타는 손님이 생깁니다. 한 설정이 셋 다 이기기는 어렵습니다. 무엇을 내주고 무엇을 얻었는지 보세요.</p>
 <h3 id="man-events">11. 사건</h3>
 <p>사건 버튼은 누르는 순간 두 건물에 똑같이 일어납니다. 같은 손님을 쓰는 것처럼, 같은 사건도 두 건물에 똑같이 줍니다.</p>
@@ -2318,7 +2319,7 @@ function speedRow(c){
 // ---------- 공간: 꼭대기까지 안 가는 차의 승강로 위쪽은 사무실이 됨 ----------
 // 승강로 1개 ≈ 2.0 m × 2.0~2.45 m (KONE 1,000 kg 기종 기준) → 한 층에 약 4.5㎡. 차가 서는 가장 높은 층 바로 위 한 층은
 // 기계실·꼭대기 여유 공간으로 남기고, 그 위부터 사무실로 셈. 직원 1명 자리는 10㎡로 가정
-const SHAFT_M2=4.5, SEAT_M2=10;
+const SHAFT_M2=4.5, SEAT_M2=10, RENT_M2H=50;   // 늘어난 사무실 임대료: ㎡당 시간당 50원 (서울 프라임 오피스 명목 임대료를 참고한 가상 단가)
 const topServed=sv=>{ for(let f=NF-1;f>=0;f--) if(sv[f]) return f; return 0; };
 function freedSpace(cfg){ let floors=0; const per=[]; for(let k=0;k<cfg.n;k++){ const fr=Math.max(0,NF-1-(topServed(cfg.serve[k])+1)); per.push(fr); floors+=fr; }
   const m2=floors*SHAFT_M2; return {floors, per, m2, seats:Math.floor(m2/SEAT_M2)}; }
@@ -2588,7 +2589,7 @@ function cardsMarkup(s){
   <div class="sc px"><div class="t">도착까지 <i>${s}</i></div><div class="n" id="r${s}">–</div><div class="v sub vwr" id="rl${s}" title="정차: 탄 사람이 자기 층에 가기 전에 중간에 선 횟수 (1인 평균)">탑승 – · 정차 –</div><canvas id="sp${s}"></canvas></div>
   <div class="sc px"><div class="t">혼잡도 <i>${s}</i></div><div class="g"><b id="cg${s}"></b></div><div class="v vwr" id="c${s}">–</div>
     <div class="t" style="margin-top:3px">운영비 <span>1인당</span></div><div class="g cost"><b id="pg${s}"></b></div><div class="v" id="p${s}">–</div>
-    <div class="v sub" id="sq${s}" title="꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준), 직원 1명 자리는 ${SEAT_M2}㎡로 계산했습니다.">늘어난 사무실 –</div></div>`;
+    <div class="v sub" id="sq${s}" title="꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준), 직원 1명 자리는 ${SEAT_M2}㎡로 계산했습니다. 늘어난 사무실은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">늘어난 사무실 –</div></div>`;
 }
 $('stripA').innerHTML=cardsMarkup('A'); $('stripB').innerHTML=cardsMarkup('B');
 function fitCanvas(cv){ const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); const W2=Math.max(1,Math.round(r.width*dpr)), H2=Math.max(1,Math.round(r.height*dpr)); if(cv.width!==W2||cv.height!==H2){ cv.width=W2; cv.height=H2; } const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return [c,r.width,r.height]; }
@@ -2630,7 +2631,7 @@ function updateDash(){
     $('c'+s).innerHTML=`<span class="nw">대기 ${st.waiting} ·</span> <span class="nw">탑승 ${riding} ·</span> <span class="nw">헛걸음 ${st.phantom}</span>`;
     $('pg'+s).style.width=(st.done?Math.min(100,st.perPerson/maxCost*100):0).toFixed(0)+'%';
     $('p'+s).textContent=`${warm&&st.done?won(st.perPerson):'–'} · 빈 차 ${Math.round(st.emptyRatio*100)}%`;
-    { const fs=freedSpace(cfg), el=$('sq'+s), t=fs.m2?`늘어난 사무실 <b style="color:#7dff8a">+${fs.m2.toFixed(0)}㎡</b> · 약 ${fs.seats}명 자리`:'늘어난 사무실 없음'; if(el.innerHTML!==t) el.innerHTML=t; }
+    { const fs=freedSpace(cfg), el=$('sq'+s), t=fs.m2?`늘어난 사무실 <b style="color:#7dff8a">+${fs.m2.toFixed(0)}㎡</b> · 임대료 시간당 ${won(fs.m2*RENT_M2H)}`:'늘어난 사무실 없음'; if(el.innerHTML!==t) el.innerHTML=t; }
   });
   drawMain();
 }
@@ -3114,11 +3115,13 @@ function drawTrade(){
   const rows=[
     {k:'기다림',sub:'도착까지 평균 (짧을수록 좋음)',v:st.map(x=>x.avgDest||0),f:fmtT,lo:true},
     {k:'돈',sub:'1인당 운영비 (쌀수록 좋음)',v:st.map(x=>x.done?x.perPerson:0),f:won,lo:true},
-    {k:'공간',sub:'늘어난 사무실 (넓을수록 좋음)',v:fs.map(x=>x.m2),f:x=>`${x.toFixed(0)}㎡ · ${Math.floor(x/SEAT_M2)}명 자리`,lo:false}];
+    {k:'공간',sub:'늘어난 사무실 (넓을수록 좋음)',v:fs.map(x=>x.m2),f:x=>`${x.toFixed(0)}㎡ · ${Math.floor(x/SEAT_M2)}명 자리`,lo:false},
+    {k:'임대료',sub:'임대료 수입 (많을수록 좋음)',v:fs.map(x=>x.m2*RENT_M2H),f:x=>x?`시간당 ${won(x)}`:'없음',lo:false},
+    {k:'실제 부담',sub:'1인당 운영비 − 임대료 (쌀수록 좋음)',v:[0,1].map(i=>{ const x=st[i], h=(sims[i].t-sims[i].since)/3600; return x.done?x.perPerson-fs[i].m2*RENT_M2H*h/x.done:0; }),f:x=>x<0?`1인당 ${won(x)} · 임대료가 더 많습니다`:`1인당 ${won(x)}`,lo:true}];
   const html=`<div class="lh">기다림 · 돈 · 공간 <span>한 설정이 셋 다 이기기는 어렵습니다. 무엇을 내주고 무엇을 얻었는지 보세요</span></div>`+rows.map(r=>{
-    const mx=Math.max(...r.v,1e-9), same=Math.abs(r.v[0]-r.v[1])<=Math.max(r.v[0],r.v[1])*0.03, win=same?-1:(r.lo?(r.v[0]<r.v[1]?0:1):(r.v[0]>r.v[1]?0:1));
-    const ok=warm||r.k==='공간';
-    return `<div class="tr"><div class="k">${r.k}<small>${r.sub}</small></div><div class="bars">${[0,1].map(i=>`<div class="bar ${i?'b':'a'}"><i style="width:${ok?(r.v[i]/mx*70).toFixed(1):0}%"></i><span class="${win===i?'w':''}">${i?'B':'A'} ${ok?r.f(r.v[i]):'–'}${win===i?' ✓':''}</span></div>`).join('')}</div></div>`; }).join('');
+    const mx=Math.max(...r.v.map(Math.abs),1e-9), same=Math.abs(r.v[0]-r.v[1])<=Math.max(Math.abs(r.v[0]),Math.abs(r.v[1]))*0.03, win=same?-1:(r.lo?(r.v[0]<r.v[1]?0:1):(r.v[0]>r.v[1]?0:1));
+    const ok=warm||r.k==='공간'||r.k==='임대료';
+    return `<div class="tr"><div class="k">${r.k}<small>${r.sub}</small></div><div class="bars">${[0,1].map(i=>`<div class="bar ${i?'b':'a'}"><i style="width:${ok?(Math.max(0,r.v[i])/mx*70).toFixed(1):0}%"></i><span class="${win===i?'w':''}">${i?'B':'A'} ${ok?r.f(r.v[i]):'–'}${win===i?' ✓':''}</span></div>`).join('')}</div></div>`; }).join('');
   if(el.innerHTML!==html) el.innerHTML=html;
 }
 // 맨 위: 지금 비교 중인 A·B 조건. 다른 줄은 노랗게
