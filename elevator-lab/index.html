@@ -2294,7 +2294,11 @@ function guard(t,anchor){ guardMsg=t; guardUntil=performance.now()+3500; $('warn
   if(y<6){ y=r.bottom+10; g.classList.add('below'); }
   g.style.left=x+'px'; g.style.top=y+'px'; g.style.setProperty('--ax',(r.left+r.width/2-x)+'px');
   clearTimeout(gbubT); gbubT=setTimeout(()=>g.classList.remove('on'),3500); }
-function changed(){ for(const c of cfgs) if(c.fast&&!expCars(c).length) c.fast=false;   /* 급행 구간이 없으면 고속 설정 자체를 끔 */
+const HAD_EXP=new WeakMap();   // 설정마다 '직전에 급행 구간이 있었나'
+function changed(){ for(const c of cfgs){ const ex=expCars(c).length>0;
+    if(c.fast&&!ex) c.fast=false;   /* 급행 구간이 없으면 고속 설정 자체를 끔 */
+    if(ex&&HAD_EXP.get(c)===false) c.fast=true;   /* 칠하기 등으로 급행 구간이 새로 생기면 고속을 자동으로 켬 (끄는 건 자유) */
+    HAD_EXP.set(c,ex); }
   renderEditor(); restart(); updateBands(); }
 const sameArr=(a,b)=>a.length===b.length&&a.every((x,k)=>x===b[k]);
 // 서는 층이 다른 무리끼리 두 층 이상 겹치는가 (그래야 한 사람이 고를 수 있는 무리가 둘 이상 생김)
