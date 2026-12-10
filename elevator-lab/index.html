@@ -91,6 +91,9 @@
   .qm{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;border-radius:50%;background:#2a2740;color:#ffe14a;font-size:10px;cursor:help;position:relative;vertical-align:middle;margin-left:4px}
   .manual{margin:0 0 30px;padding:0 0 18px} .manual h2{margin:0 0 8px;padding:2px 10px;font-size:11px;font-weight:400;background:var(--line);color:var(--ink)} .manual h2::before{content:"■ ";color:var(--mag)}
   .mbody{max-width:900px;padding:4px 18px;font-size:14px;line-height:1.85;color:#e4e0f2} .mbody b{color:#5ee6ff} .mbody h3{font-size:20px;color:#ffe14a;text-shadow:2px 2px 0 #6a4a00;margin:30px 0 10px;scroll-margin-top:16px;padding:2px 6px;border-radius:3px;transition:background .6s} .mbody li::marker{color:#e4e0f2} .mbody h3.flash{background:rgba(255,225,74,.22)} .mbody p{margin:0 0 10px} .mbody ul,.mbody ol{margin:0 0 10px;padding-left:20px} .mbody li{margin:0 0 4px} .mbody a{color:#7fe8ff;word-break:break-all} .mbody .refs{font-size:12px;color:#b8b4cc}
+  .mbody details.more{margin:6px 0 14px;padding:0 14px;background:#0c0b16;border-left:2px solid var(--mag)} .mbody details.more>summary{cursor:pointer;padding:8px 0;color:var(--mag);list-style:none} .mbody details.more>summary::-webkit-details-marker{display:none} .mbody details.more>summary::before{content:"▶ "} .mbody details.more[open]>summary::before{content:"▼ "} .mbody details.more[open]{padding-bottom:6px}
+  .mfig{margin:8px 0 14px;overflow-x:auto} .mfig svg{min-width:540px;display:block;width:100%;max-width:640px;height:auto;background:#08070f;box-shadow:var(--edge);font-family:var(--body);font-size:11px}
+  .mtoy{margin:8px 0 14px;padding:12px 12px 8px;background:#08070f;box-shadow:var(--edge);max-width:640px;font-size:12px;line-height:1.7} .mtoy .trow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px} .mtoy .trow label{flex:0 0 auto;color:#8a84a8} .mtoy .trow input{flex:1 1 auto;min-width:0;accent-color:var(--cyan)} .mtoy .trow b{flex:0 0 auto;min-width:36px;text-align:right;color:var(--ink)} .mtoy .btn{padding:2px 8px;white-space:nowrap} .mtoy .tfig{overflow-x:auto} .mtoy svg{display:block;width:100%;min-width:540px;height:auto;margin:4px 0 6px;font-family:var(--body);font-size:11px} .mtoy .tsay{margin:0;color:var(--ink)} .mtoy .btn.on{color:#05040a;background:var(--cyan)} .mtoy .tnote{margin:6px 0 0;color:#8a84a8;font-size:11px} .mtoy .tcheck{color:#8a84a8;cursor:pointer} .mtoy .tsay span{color:var(--org)}
   #qtip a.more{display:inline-block;margin-top:6px;color:#7fe8ff;cursor:pointer;text-decoration:underline}
   #qtip{position:fixed;z-index:9999;max-width:min(320px,calc(100vw - 16px));white-space:pre-line;background:#0b0a14;color:#e8e6f0;box-shadow:0 0 0 1px #ffe14a;padding:8px 10px;font-size:11px;line-height:1.55;text-align:left;border-radius:4px;display:none}
   .trade{grid-column:1/-1} .trade .tr{display:grid;grid-template-columns:190px 1fr;gap:4px 10px;align-items:center;margin:4px 0}
@@ -420,6 +423,8 @@
 <p>손님 1,000명을 지켜봐서 B동이 이긴 비율이 77%가 나왔다고 해 봅시다. 다른 날 다른 1,000명을 지켜보면 75%가 나올 수도, 80%가 나올 수도 있습니다. 그래서 77%라는 숫자 하나만 믿지 않고, "운을 감안하면 진짜 비율은 이 정도 범위 안일 것"이라고 폭을 두어 말하는 것입니다.</p>
 <p>예를 들어 구간이 69~86%라면, 운을 감안해도 B동이 적어도 69%의 손님에게 빠르다는 뜻입니다. 반대로 구간이 50%를 걸치면(예: 43~62%) 진짜로는 반반일 수도 있으니, 아직 운일 수 있습니다.</p>
 <p>구간 옆의 97.8%나 95%는 그 구간을 얼마나 믿을 수 있는지를 나타냅니다. 이 방식으로 구간을 100번 만들면, 그중 97~98번은 진짜 비율이 구간 안에 들어온다는 뜻입니다.</p>
+<div class="mtoy" data-mtoy="ci"></div>
+<p>진짜 비율을 정해 두고 하루씩 지켜보면, 날마다 구간이 조금씩 다르게 나옵니다. 100일을 지켜보면 그중 97~98개가 진짜 비율을 포함합니다. 손님을 늘리면 구간이 좁아지고, 진짜 비율이 50%에 가까우면 구간이 50%를 걸쳐서 판정이 미뤄집니다. 실제 관리실은 진짜 비율을 모릅니다. 보이는 것은 오늘의 구간 하나뿐입니다. 그 하나가 나머지 2%에 속하지 않기를 바랄 뿐입니다.</p>
 <p>세 번 들여다보면 운으로 잘못 판정할 기회도 그만큼 늘어납니다. 그래서 한 번 볼 때마다 조금 더 엄격하게(97.8%) 보고, 세 번을 다 합쳐도 잘못 판정할 확률이 5%를 넘지 않게(95%) 맞췄습니다. 또 비슷한 시간에 온 손님들은 같은 차를 타니까 함께 운이 좋거나 함께 나쁩니다. 그래서 손님 수만 믿지 않고, 그만큼 구간을 넓혀 두었습니다. 설정이 똑같은 두 건물로 수천 번 시험해 봤더니, 잘못 판정하는 비율은 5% 안쪽이었습니다. 제작자가 대학 통계 시간에 졸지 않아서 다행이라고 생각한 순간입니다. 자랑은 아니지만 A+ 받았습니다.</p>
 <p><b>평균과 판정이 엇갈려 보일 때가 있습니다.</b> 예를 들어 평균 도착은 B동이 12초 빠른데, 손님 한 명씩 따지면 55 대 45로 거의 반반일 수 있습니다. 둘이 재는 것이 다르기 때문입니다. 평균은 '얼마나' 빨랐는지를 더하고, 1:1은 '몇 명'이 빨랐는지를 셉니다.</p>
 <p>손님 100명 중 10명은 B동에서 2분씩 덜 기다렸고, 나머지 90명은 두 건물에서 엇비슷했다고 해 봅시다. 평균으로 보면 B동이 12초 빠릅니다. 하지만 1:1로 보면 10명만 확실히 B동 편이고, 나머지 90명은 반반으로 갈립니다. 몇 사람의 큰 차이가 평균을 끌고 가는 것입니다. 마이클 조던이 졸업한 학과의 평균 연봉이 높게 나오는 것과 같은 함정입니다.</p>
@@ -444,12 +449,35 @@
 <p><b>다른 날.</b> 흐름과 손님 수는 그대로 두고, 손님만 새로 뽑습니다. 같은 8시 34분이라도 이번에는 다른 사람이 다른 층으로 갑니다. 하루치 결과가 운이었는지 확인할 때 쓰면 좋습니다. 마음에 드는 결과가 나올 때까지 누르는 것은 통계 내기가 아니라 기도입니다.</p>
 <h3 id="man-serve">5. 서는 층</h3>
 <p>엘리베이터가 모든 층에 서면, 손님이 많을 때 거의 층마다 멈춥니다. 한 번 설 때마다 문을 열고 닫는 데만 8초 넘게 걸리니, 20층까지 가는 사람은 중간에 대여섯 번 멈추면 1분 가까이를 남의 층 문 앞에서 보냅니다. 서는 층을 줄이는 방식들은 이 시간을 아끼려는 것입니다. 대신 안 서는 층의 손님은 손해를 봅니다.</p>
+<div class="mfig" data-mfig="serve"></div>
 <p><b>아래·위 나누기</b>는 차마다 맡는 구역을 나눕니다. 30층 건물에 5대라면, 저층 담당 3대는 1층부터 15층까지, 고층 담당 2대는 1층과 16층부터 30층까지만 섭니다. 고층 담당 차는 로비에서 16층까지 한 번도 서지 않고 올라가니, 고층 손님은 훨씬 빨리 도착합니다. 대신 5층에서 20층으로 가는 손님은 한 번에 못 가고, 로비에서 갈아타야 합니다. 손잡이로 고층 담당 대수와 나누는 층을 바꿀 수 있습니다. 실제 설계는 두 구역의 손님 수와 이동 거리가 비슷해지게 나눕니다.</p>
+<details class="more"><summary>더 자세히: 누가 이득을 보고 누가 손해를 보나</summary>
+<div class="mfig" data-mfig="route"></div>
+<p>나누면 무엇이 좋아지고 무엇이 나빠질까요. 30층 건물에 6대, 출근 시간으로 돌려 보면 이렇습니다.</p>
+<p>먼저 좋아지는 쪽입니다. 고층 담당 차는 로비에서 16층까지 한 번도 서지 않고 고속으로 올라갑니다. 그래서 로비에서 고층으로 가는 손님은 엘리베이터 안에 있는 시간이 크게 줄고, 도착도 빨라집니다.</p>
+<p>나빠지는 쪽도 있습니다. 첫째, 고층 손님은 버튼 앞에서 더 오래 기다립니다. 전에는 6대 중 아무 차나 타면 됐지만, 이제는 고층 담당 3대만 기다려야 합니다. 게다가 고층 차는 한 바퀴가 길어서 로비에 다시 오기까지 오래 걸립니다. 기다림이 두 배 가까이 늘기도 합니다. 그래도 도착이 빨라지는 것은, 타는 시간이 기다림보다 더 많이 줄기 때문입니다. 둘째, 5층에서 20층처럼 구역을 건너가는 손님은 로비까지 내려가서 갈아타야 합니다. 이런 손님은 열몇 명에 한 명꼴이지만, 도착이 1분 가까이 늦어집니다.</p>
+<p>모두 합치면, 평균 대기도 늘고 1분 넘게 기다린 사람도 늘어납니다. 기다림만 보면 모든 층에 서는 쪽이 낫습니다. 그런데 같은 손님끼리 누가 먼저 도착했는지 1:1로 세면 나누기가 이깁니다. 도착까지 걸린 시간을 모두 더해도 나누기가 조금 짧습니다. 크게 손해 본 사람이 몇 있지만, 그보다 훨씬 많은 사람이 조금씩 이득을 보기 때문입니다. 정확히 얼마나 갈리는지는 직접 돌려서 확인해 보세요.</p>
+<p>그래서 아래·위 나누기는 지극히 공리주의적인 설정입니다. 모두의 시간을 더하면 줄어들고, 이득 본 사람이 더 많습니다. 다만 그 계산서에는 로비에서 갈아탄 사람의 1분도 함께 적혀 있습니다. 그분께 최대 다수의 최대 행복을 설명해 드릴 담당자는 따로 없습니다.</p>
+</details>
 <p><b>짝수·홀수</b>는 한 층씩 건너뛰며 섭니다. 홀수 차는 1·3·5층에, 짝수 차는 1·2·4·6층에 서는 식입니다. 서는 횟수는 절반쯤으로 줄지만, 4층 사람이 5층 회의실에 가려면 같은 차로는 못 가니 계단으로 한 층을 걷거나 로비에서 갈아타야 합니다. 제작자가 이 시뮬레이터를 만든 이유이기도 합니다.</p>
+<details class="more"><summary>더 자세히: 짝수·홀수는 언제 이기나</summary>
+<p>그렇다면 짝수·홀수는 늘 나쁜 선택일까요. 꼭 그렇지는 않습니다. 20층 건물에 4대로 출근 시간을 돌려 보면, 손님 수에 따라 결과가 달라집니다.</p>
+<p>손님이 시간당 500명 안팎이면 모든 층에 서는 쪽이 낫습니다. 평균 대기도 짧고, 1분 넘게 기다리는 사람도 적습니다. 1:1로 세면 거의 반반이지만, 버튼 앞에 서 있는 사람에게는 모든 층에 서는 쪽이 확실히 편합니다.</p>
+<p>손님을 늘리면 이야기가 바뀝니다. 800명을 넘기면 1:1에서 짝수·홀수가 앞서기 시작하고, 1,000명쯤이면 평균 대기도 짝수·홀수가 이깁니다. 차가 사람으로 꽉 차면 모든 층에 서는 차는 거의 층마다 멈추고, 짝수·홀수 차는 그 정차의 절반쯤을 건너뛸 수 있기 때문입니다. 어디서 뒤집히는지는 손님 막대를 직접 밀어 보며 찾아보세요.</p>
+<div class="mtoy" data-mtoy="stops"></div>
+<p>손님이 적으면 반대입니다. 모든 층에 서는 차도 어차피 탄 사람이 내릴 층에만 섭니다. 손님이 적으면 그런 층이 몇 개 안 되니, 건너뛰어서 아낄 정차가 처음부터 없습니다. 남는 것은 한 층 사이를 오가는 사람이 걷거나 갈아타야 하는 수고뿐입니다.</p>
+<p>제가 이 시뮬레이터를 만들게 한 그 건물은 층이 낮고 이용객도 적었습니다. 차는 늘 비어 있었고, 아낄 정차는 없었습니다. 짝수·홀수가 줄 수 있는 이득이 하나도 없는 건물이었습니다. 그러니 그 분노는 정당했습니다. 다만 모든 건물에서 정당한 것은 아니었습니다.</p>
+</details>
+<details class="more"><summary>더 자세히: 모든 층에 서는 차를 한 대 섞으면</summary>
 <p>그래서 실제 건물에서는 짝수·홀수 차 옆에 모든 층에 서는 차를 한 대 따로 두기도 합니다. 4층에서 5층 가는 사람은 그 차를 타라는 뜻입니다. 이 시뮬레이터의 기본 선택지에는 이 방식을 넣지 않았습니다. 서는 층이 다른 차가 섞이면, 짝수·홀수로 나눈 효과가 얼마인지 딱 잘라 비교하기 어렵기 때문입니다. 궁금하시면 '직접 칠하기'로 한 대만 모든 층을 켜 보세요.</p>
 <p>다만 그 한 대는 4층에서 5층 가는 사람만 기다려 주지 않습니다. 로비에서 20층 가는 사람도, 12층에서 로비 가는 사람도 다 그 차를 탑니다. 정작 한 층 오르내릴 사람이 버튼을 누르면, 그 차는 늘 30층 어딘가에 있습니다. 결국 그 사람은 계단을 씁니다. 처음부터 그랬어야 했습니다.</p>
+</details>
 <p><b>직접 칠하기</b>는 차마다 서는 층을 한 칸씩 정합니다. 칸을 누르면 켜지거나 꺼지고, 누른 채로 끌면 여러 칸을 한 번에 칠합니다. 어느 차도 서지 않는 층이 생기면 그 층 손님은 갈 방법이 없으니, 고급 설정의 최소 조건을 끄지 않는 한 막아 둡니다.</p>
-<p><b>늘어난 사무실.</b> 꼭대기까지 가지 않는 차는 승강로를 그 높이에서 끊을 수 있습니다. 바로 위 한 층은 기계실로 쓰고, 그 위 공간은 사무실로 쓸 수 있다고 가정합니다. 저층 담당 차가 15층까지만 간다면, 17층부터 30층까지는 그 차의 승강로 자리가 사무실이 됩니다. 승강로 하나는 한 층에 약 4.5㎡(KONE 1,000kg 기종 기준), 직원 한 명 자리는 10㎡로 계산했습니다. 임대료를 더 많이 받을 수 있다는 뜻입니다. 이는 건물주가 가장 좋아하는 숫자입니다.</p>
+<p><b>늘어난 사무실.</b> 꼭대기까지 가지 않는 차는 승강로를 그 높이에서 끊을 수 있습니다.</p>
+<details class="more"><summary>더 자세히: 승강로를 끊으면 생기는 사무실</summary>
+<div class="mfig" data-mfig="shaft"></div>
+<p>바로 위 한 층은 기계실로 쓰고, 그 위 공간은 사무실로 쓸 수 있다고 가정합니다. 저층 담당 차가 15층까지만 간다면, 17층부터 30층까지는 그 차의 승강로 자리가 사무실이 됩니다. 승강로 하나는 한 층에 약 4.5㎡(KONE 1,000kg 기종 기준), 직원 한 명 자리는 10㎡로 계산했습니다. 임대료를 더 많이 받을 수 있다는 뜻입니다. 이는 건물주가 가장 좋아하는 숫자입니다.</p>
+</details>
 <h3 id="man-hall">6. 부르는 방식</h3>
 <p>버튼은 '어느 쪽으로 가는지'만, 키패드는 '몇 층에 가는지'까지 미리 알려 줍니다.</p>
 <p><b>위아래 버튼</b>을 달면 손님은 밖에서 ▲▼만 누르고, 탄 뒤에 층을 누릅니다. 엘리베이터는 손님이 타기 전까지 그 사람이 몇 층에 갈지 모릅니다. 그래서 3층·7층·12층·18층 가는 사람이 한 차에 섞여 타고, 그 차는 네 번 섭니다.</p>
@@ -1619,7 +1647,7 @@ function renderSceneSky(minute,x0,x1){
     }
   }
   // 가장자리 상점가 (네온)
-  const shops=[[0,70,'#ff4a6a','김밥지옥'],[86,74,'#3ae0ff','칼퇴 PC방'],[1146,78,'#ffc040','편의점 365'],[1230,70,'#7aff9a','월요병약국']];
+  const shops=[];   // (가게는 각 건물 1층 로비 간판으로 옮김: ofLobbyStatic)
   for(const [x,w,col,t] of shops){ R(c,x,GY-58,w,58,'#1c1a2a'); R(c,x,GY-58,w,1,'#3a3650'); R(c,x+4,GY-26,w-8,22,nt?'#ffd890':'#6a7088'); R(c,x+4,GY-26,w-8,1,'#ffffff'); R(c,x+6,GY-46,w-12,12,'#0e0c18'); c.font='10px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle=col; c.textAlign='center'; c.fillText(t,x+w/2,GY-40); c.textAlign='left'; if(nt||dk){ c.save(); c.globalCompositeOperation='lighter'; pool(c,x+w/2,GY-40,40,14,hexRgb(col),0.4); pool(c,x+w/2,GY-10,40,16,'255,210,140',0.3); c.restore(); } }
   // 인도 · 도로 · 광장
   R(c,x0,GY,XW,10,'#3a3644'); for(let x=x0;x<x1;x+=12) R(c,x,GY,1,10,'#2e2a38'); R(c,x0,GY,XW,1,'#5a5468');
@@ -1764,6 +1792,14 @@ function ofLobbyStatic(c,i,y,fl,sky){
   R(c,x0+192,y+7,56,13,'#1e2430'); c.font='10px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle=i?'#7fe8ff':'#ffb860'; c.fillText(i?'B 오피스':'A 오피스',x0+198,y+13.5);
   for(const gx of OF_GATES){ R(c,gx,fl-13,5,13,'#5a6270'); R(c,gx,fl-13,5,1,'#8a94a4'); c.fillStyle='rgba(170,220,255,0.55)'; c.fillRect(gx+5,fl-10,9,5); }
   plantP(c,x0+112,fl,true); plantP(c,x1-10,fl,true);
+  // 1층 상가 간판 (A동: 김밥지옥 · 칼퇴 PC방, B동: 편의점 365 · 월요병약국)
+  const SHOPS=i?[['편의점 365','#ffc040'],['월요병약국','#7aff9a']]:[['김밥지옥','#ff4a6a'],['칼퇴 PC방','#3ae0ff']];
+  c.font='10px Galmuri11, monospace'; c.textBaseline='middle';
+  let sx=x0+28;
+  for(const [t,col] of SHOPS){ const w=Math.ceil(c.measureText(t).width)+12;
+    R(c,sx,y+7,w,13,'#14121e'); R(c,sx,y+19,w,1,col); c.fillStyle=col; c.fillText(t,sx+6,y+13.5);
+    for(let k=0;k<w;k+=6) R(c,sx+k,y+20,3,2,k%12?'#f4ece0':col);   // 줄무늬 차양
+    sx+=w+8; }
 }
 // 로비 움직임: 안내데스크 직원, 게이트 불빛(최근 몇 초 안에 들어온 사람이 있으면 초록)
 // 시간대별 로비 풍경(장식): 출근엔 커피 들고 들어오는 사람, 점심엔 문 앞 수다, 퇴근엔 나가는 사람, 그 밖엔 안내데스크 방문객 하나
@@ -2012,6 +2048,17 @@ function drawScene(dt){
   drawClouds(c,dt,minute);
   for(let i=0;i<2;i++){ if(!sims[i]) continue; c.save(); c.translate(OX[i],OY); drawBuilding(c,i,dt,minute); c.restore(); }
   drawTraffic(c,dt,minute);
+  drawSpotMarks(c,X,dd);
+}
+// 비추는 손님의 층 번호표 옆 '!' — 화면 기준 크기라 줌아웃해도 작아지지 않음(최소 14px), 깜빡임
+function drawSpotMarks(c,X,dd){
+  if((performance.now()/400|0)%2) return;
+  c.save(); c.setTransform(1,0,0,1,0,0);
+  for(let i=0;i<2;i++){ const m=vis[i]&&vis[i].spotMark; if(!m) continue;
+    const s=Math.round(Math.max(14*dd,11*X.sc)), x=Math.round(X.ox+m.x*X.sc), y=Math.round(X.oy+m.y*X.sc-s/2);
+    c.fillStyle='#0b0a16'; c.fillRect(x-1,y-1,s+2,s+2); c.fillStyle=m.col; c.fillRect(x,y,s,s);
+    c.fillStyle='#0b0a16'; const bw=Math.max(2,Math.round(s*0.18)); c.fillRect(x+Math.round((s-bw)/2),y+Math.round(s*0.16),bw,Math.round(s*0.46)); c.fillRect(x+Math.round((s-bw)/2),y+Math.round(s*0.7),bw,bw); }
+  c.restore();
 }
 function drawBuilding(c,i,dt,minute){
   const S=sims[i], V=vis[i], cfg=S.cfg;
@@ -2816,6 +2863,7 @@ function spotPick(){
   if(best!==null&&pById(sims[0],best)&&pById(sims[1],best)) SPOT={id:best,end:[0,0],res:[null,null]};
 }
 function drawSpot(c,i,now){
+  vis[i].spotMark=null;
   if(i===0) spotPick(); if(!SPOT) return;
   const S=sims[i], V=vis[i], p=pById(S,SPOT.id); if(!p) return;
   let h=null, label, col;
@@ -2829,6 +2877,9 @@ function drawSpot(c,i,now){
   if(!h) return;
   const x=Math.round(h.x), lift=SEL&&SEL.id===SPOT.id?16:0, y=Math.round(h.b-40-lift);
   if(p.state==='wait'){ c.save(); c.globalCompositeOperation='lighter'; pool(c,x,h.b-12,12,18,'255,250,235',0.28); c.restore(); }
+  if(p.state==='wait'){   // 그 층 번호표 옆에 깜빡이는 '!' (건물이 작게 보여도 어느 층인지 바로 찾게)
+    let fl=-1; for(let f=0;f<NF;f++){ const t=G.top(f); if(h.b>t&&h.b<=t+G.FH+2){ fl=f; break; } }
+    if(fl>=0) V.spotMark={x:OX[i]+34, y:OY+G.top(fl)+25, col}; }   // (그리는 건 화면 크기 기준: drawSpotMarks)
   c.font='10px Galmuri11, monospace'; c.textBaseline='middle';
   const tw=Math.ceil(c.measureText(label).width)+8, bx=Math.max(2,Math.min(W-tw-2,x-Math.round(tw/2)));
   R(c,bx-1,y-1,tw+2,14,col); R(c,bx,y,tw,12,'#0b0a16'); c.fillStyle=col; c.fillText(label,bx+4,y+6);
@@ -3095,8 +3146,8 @@ function sndUpdate(now){
   if(!SND.on||!SND.buf||now-SND.lastUpd<120) return; SND.lastUpd=now; const t=SND.ac.currentTime;
   for(let i=0;i<2;i++){ const S=sims[i]; if(!S) continue;
     const mov=playing?S.cars.filter(c=>!c.out&&c.state==='moving').length:0, wait=S.queues.reduce((s,q)=>s+q.length,0);
-    SND.motor[i].gain.setTargetAtTime(0.3+0.25*Math.min(1,mov/4),t,1.5);
-    SND.crowd[i].gain.setTargetAtTime(0.55+0.25*Math.min(1,wait/40),t,2); }
+    SND.motor[i].gain.setTargetAtTime(0.21+0.18*Math.min(1,mov/4),t,1.5);   /* (처음 값의 약 -3dB) */
+    SND.crowd[i].gain.setTargetAtTime(0.62+0.28*Math.min(1,wait/40),t,2); }
   if(now>SND.copierAt){ if(SND.copierAt) sndShot('copier',Math.random()<0.5?0:1,0.45,0.95+0.1*Math.random()); SND.copierAt=now+1000*(25+30*Math.random()); }
 }
 
@@ -3175,4 +3226,143 @@ window.__T=()=>({sceneCtx,camXform,vis,OX,OY,sims,SB,cam,bandCSS,cfgs,curCAL,cal
   window.addEventListener('scroll',()=>{ if(cur) place(cur); },{passive:true});
 })();
 
+
+// ================= 설명서 그림: 5장 서는 층 =================
+(function(){
+  const NS='http://www.w3.org/2000/svg', COL=['#ffc040','#3ae0ff','#ff6ac8','#7dff8a'], DIM='#8a84a8', INK='#e8e6f5', LINE='#2e2a44', SHAFT='#16142a';
+  const el=(tag,a={},txt)=>{ const e=document.createElementNS(NS,tag); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; };
+  const svg=(w,h,kids)=>{ const s=el('svg',{viewBox:`0 0 ${w} ${h}`,'aria-hidden':'true'}); kids.forEach(k=>s.append(k)); return s; };
+  const arrowHead=(x,y,dx,dy,col)=>{ const L=8,W=4.5,px=-dy,py=dx; return el('polygon',{points:[[x,y],[x-dx*L+px*W,y-dy*L+py*W],[x-dx*L-px*W,y-dy*L-py*W]].map(p=>p.join(',')).join(' '),fill:col}); };
+
+  // 그림 1: 10층 4대, 세 방식
+  function figServe(){
+    const NF=10, k=[];
+    const plans=[['모든 층',()=>true],
+      ['아래·위 나누기',(c,f)=>f===1||(c<2?f<=5:f>=6)],
+      ['짝수·홀수',(c,f)=>f===1||(c<2?f%2===1:f%2===0)]];
+    const PW=196, CW=26, RH=15, TOP=34;
+    plans.forEach(([name,on],i)=>{
+      const x0=8+i*PW, gx=x0+30;
+      k.push(el('text',{x:gx+2*CW+12,y:20,'text-anchor':'middle',fill:'#ffa300'},name));
+      for(let f=1;f<=NF;f++){ const y=TOP+(NF-f)*RH;
+        k.push(el('text',{x:gx-6,y:y+RH-4,'text-anchor':'end',fill:DIM},f+'층'));
+        for(let c=0;c<4;c++){ const x=gx+c*(CW+6), lit=on(c,f);
+          k.push(el('rect',lit?{x,y:y+1,width:CW,height:RH-3,fill:COL[c]}:{x:x+.5,y:y+1.5,width:CW-1,height:RH-4,fill:'none',stroke:LINE})); } }
+      for(let c=0;c<4;c++) k.push(el('text',{x:gx+c*(CW+6)+CW/2,y:TOP+NF*RH+14,'text-anchor':'middle',fill:COL[c]},(c+1)+'호기'));
+    });
+    return svg(600,TOP+NF*RH+24,k);
+  }
+
+  // 그림 2: 나누기 건물에서 세 손님의 길 (10층, 저층 차 1~5층, 고층 차 1층+6~10층)
+  function figRoute(){
+    const NF=10, RH=20, TOP=14, Y=f=>TOP+(NF-f)*RH+RH/2, k=[];
+    const LX=[150,190], HX=[270,310];
+    for(let f=1;f<=NF;f++){ k.push(el('line',{x1:60,y1:Y(f)+RH/2,x2:400,y2:Y(f)+RH/2,stroke:LINE})); k.push(el('text',{x:52,y:Y(f)+4,'text-anchor':'end',fill:DIM},f+'층')); }
+    k.push(el('rect',{x:LX[0],y:Y(5)-RH/2,width:LX[1]-LX[0],height:5*RH,fill:SHAFT,stroke:COL[0]}));
+    k.push(el('rect',{x:HX[0],y:Y(10)-RH/2,width:HX[1]-HX[0],height:10*RH,fill:SHAFT,stroke:COL[2]}));
+    k.push(el('rect',{x:HX[0]+1,y:Y(5)-RH/2,width:HX[1]-HX[0]-2,height:3*RH+RH,fill:'url(#rhatch)'}));
+    const defs=el('defs'); const pat=el('pattern',{id:'rhatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'}); pat.append(el('line',{x1:0,y1:0,x2:0,y2:6,stroke:'#3a3458','stroke-width':2})); defs.append(pat); k.unshift(defs);
+    k.push(el('text',{x:(LX[0]+LX[1])/2,y:Y(5)-RH/2-6,'text-anchor':'middle',fill:COL[0]},'저층 차'));
+    k.push(el('text',{x:(HX[0]+HX[1])/2,y:Y(10)-RH/2-6,'text-anchor':'middle',fill:COL[2]},'고층 차'));
+    const path=(d,col,end)=>{ k.push(el('path',{d,fill:'none',stroke:col,'stroke-width':3})); k.push(arrowHead(...end,col)); };
+    const A='#22f2ff', B='#ffe14a', C='#ff2bd6';
+    path(`M80 ${Y(1)-5} H${LX[0]+14} V${Y(4)} H112`,A,[104,Y(4),-1,0]);
+    path(`M80 ${Y(1)+1} H${HX[0]+14} V${Y(8)} H366`,B,[374,Y(8),1,0]);
+    path(`M112 ${Y(2)} H${LX[0]+28} V${Y(1)+6} H${HX[0]+28} V${Y(8)+6} H384`,C,[392,Y(8)+6,1,0]);
+    k.push(el('circle',{cx:80,cy:Y(1)-2,r:4,fill:INK})); k.push(el('circle',{cx:112,cy:Y(2),r:4,fill:C}));
+    [['바로 감',A],['건너뜀',B],['로비에서 갈아탐',C]].forEach(([t,col],i)=>{ const y=Y(9)+i*24; k.push(el('line',{x1:426,y1:y,x2:452,y2:y,stroke:col,'stroke-width':3})); k.push(el('text',{x:460,y:y+4,fill:INK},t)); });
+    return svg(600,TOP+NF*RH+6,k);
+  }
+
+  // 그림 3: 30층 단면, 저층 차 승강로가 15층에서 끝남
+  function figShaft(){
+    const NF=30, RH=10, TOP=12, Y=f=>TOP+(NF-f)*RH, k=[], BX=70, BW=260;
+    const S1=[170,200], S2=[130,160];
+    for(let f=1;f<=NF;f++) k.push(el('rect',{x:BX,y:Y(f),width:BW,height:RH-1,fill:'#1c1a2e'}));
+    for(let f=17;f<=NF;f++) k.push(el('rect',{x:S1[0],y:Y(f),width:S1[1]-S1[0],height:RH-1,fill:'#3a2c08',stroke:'#ffa300','stroke-width':.6}));
+    k.push(el('rect',{x:S1[0],y:Y(16),width:S1[1]-S1[0],height:RH-1,fill:'#3a3458'}));
+    k.push(el('rect',{x:S1[0],y:Y(15),width:S1[1]-S1[0],height:15*RH-1,fill:SHAFT,stroke:COL[0]}));
+    k.push(el('rect',{x:S2[0],y:Y(30),width:S2[1]-S2[0],height:30*RH-1,fill:SHAFT,stroke:COL[2]}));
+    [1,15,17,30].forEach(f=>k.push(el('text',{x:BX-6,y:Y(f)+RH-1,'text-anchor':'end',fill:DIM},f+'층')));
+    const lab=(x1,y,t,col)=>{ k.push(el('line',{x1,y1:y,x2:360,y2:y,stroke:col})); k.push(el('text',{x:366,y:y+4,fill:col},t)); };
+    lab(S1[1],Y(8),'승강로',COL[0]); lab(S1[1],Y(16)+RH/2,'기계실',INK);
+    k.push(el('path',{d:`M352 ${Y(30)} H356 V${Y(17)+RH-1} H352`,fill:'none',stroke:'#ffa300'})); k.push(el('text',{x:366,y:Y(24)+4,fill:'#ffa300'},'늘어난 사무실'));
+    return svg(600,TOP+NF*RH+8,k);
+  }
+
+  // 장난감: 차 한 대는 몇 번 서나 (20층 건물, 로비에서 탄 사람들이 2~20층으로 흩어짐)
+  function toyStops(box){
+    const ALL=[], EVEN=[]; for(let f=2;f<=20;f++){ ALL.push(f); if(f%2===0) EVEN.push(f); }
+    const exp=(n,p)=>n*(1-Math.pow(1-1/n,p));
+    const row=document.createElement('div'); row.className='trow';
+    const lab=document.createElement('label'); lab.textContent='차에 탄 사람';
+    const inp=document.createElement('input'); Object.assign(inp,{type:'range',min:1,max:13,step:1,value:3});
+    const out=document.createElement('b'); const re=document.createElement('button'); re.type='button'; re.className='btn'; re.textContent='다시 태우기';
+    row.append(lab,inp,out,re);
+    const fig=document.createElement('div'); fig.className='tfig'; const say=document.createElement('p'); say.className='tsay';
+    box.append(row,fig,say);
+    const CW=26, GX=118;
+    function strip(y,name,col,floors,hit,k){
+      k.push(el('text',{x:GX-8,y:y+12,'text-anchor':'end',fill:col},name));
+      for(let f=2;f<=20;f++){ const x=GX+(f-2)*(CW+2), serve=floors.includes(f), on=hit.has(f);
+        k.push(el('rect',on?{x,y,width:CW,height:16,fill:col}:{x:x+.5,y:y+.5,width:CW-1,height:15,fill:'none',stroke:serve?'#4a4470':'#1a1830'})); }
+    }
+    function draw(){
+      const p=+inp.value; out.textContent=p+'명';
+      const pick=fl=>{ const s=new Set(); for(let i=0;i<p;i++) s.add(fl[Math.floor(Math.random()*fl.length)]); return s; };
+      const a=pick(ALL), b=pick(EVEN), k=[];
+      for(let f=2;f<=20;f+=2) k.push(el('text',{x:GX+(f-2)*(CW+2)+CW/2,y:12,'text-anchor':'middle',fill:DIM},f+'층'));
+      strip(22,'모든 층에 서는 차','#22f2ff',ALL,a,k); strip(46,'짝수·홀수 차','#ff2bd6',EVEN,b,k);
+      fig.replaceChildren(svg(GX+19*(CW+2),68,k));
+      const ea=exp(ALL.length,p), eb=exp(EVEN.length,p);
+      say.innerHTML=`이번에는 ${a.size}번 대 ${b.size}번 섭니다. 여러 번 태우면 평균 ${ea.toFixed(1)}번 대 ${eb.toFixed(1)}번, <span>아낀 정차</span>는 ${(ea-eb).toFixed(1)}번입니다.`;
+    }
+    inp.addEventListener('input',draw); re.addEventListener('click',draw); draw();
+  }
+
+
+  // 장난감: 신뢰구간 (게임과 같은 Wilson 구간, z=2.29 → 97.8%)
+  function toyCI(box){
+    const Z=2.29, NS_=[500,1020,1990], W=600, L=20, R=W-20, TOP=26, H=240, X=v=>L+(v-0.3)/0.6*(R-L);
+    const wil=(x,m)=>{ const ph=x/m, d=1+Z*Z/m, c=(ph+Z*Z/(2*m))/d, h=Z*Math.sqrt(ph*(1-ph)/m+Z*Z/(4*m*m))/d; return [c-h,c+h]; };
+    let truth=0.6, n=1020, days=[], tot=0, hit=0, cross=0;
+    const mk=(t,cls,txt)=>{ const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+    const r1=mk('div','trow'), lab=mk('label',null,'진짜 이긴 비율'), inp=mk('input'), out=mk('b');
+    Object.assign(inp,{type:'range',min:40,max:80,step:1,value:60}); r1.append(lab,inp,out);
+    const r2=mk('div','trow'); r2.append(mk('label',null,'손님 수'));
+    const nb=NS_.map(v=>{ const b=mk('button','btn',v.toLocaleString()+'명'); b.type='button'; b.onclick=()=>{ n=v; nb.forEach(x=>x.classList.toggle('on',x===b)); }; r2.append(b); return b; });
+    nb[1].classList.add('on');
+    const r3=mk('div','trow'), b1=mk('button','btn','하루 지켜보기'), b100=mk('button','btn','100일 지켜보기'), bc=mk('button','btn','지우기');
+    [b1,b100,bc].forEach(b=>b.type='button');
+    const hideL=mk('label','tcheck'), hide=mk('input'); hide.type='checkbox'; hideL.append(hide,' 진짜 비율 가리기');
+    r3.append(b1,b100,bc,hideL);
+    const fig=mk('div','tfig'), say=mk('p','tsay'), say2=mk('p','tsay'), note=mk('p','tnote','장난감 속 손님은 서로 영향을 주지 않는다고 칩니다. 그래서 위에서 말한 \'같은 차를 타서 함께 운이 좋거나 나쁜\' 효과가 없고, 게임 속 구간보다 조금 좁게 나옵니다.');
+    box.append(r1,r2,r3,fig,say,say2,note);
+    const pct=v=>Math.round(v*100)+'%';
+    function day(){ let x=0; for(let i=0;i<n;i++) if(Math.random()<truth) x++; const [lo,hi]=wil(x,n), d={n,x,lo,hi,in:lo<=truth&&truth<=hi,cr:lo<0.5&&hi>0.5};
+      days.push(d); if(days.length>100) days.shift(); tot++; if(d.in) hit++; if(d.cr) cross++; }
+    function draw(){
+      out.textContent=pct(truth); const hid=hide.checked, k=[];
+      for(let v=0.3;v<=0.901;v+=0.1){ const x=X(v); k.push(el('line',{x1:x,y1:TOP,x2:x,y2:TOP+H,stroke:'#1e1b30'})); k.push(el('text',{x,y:TOP+H+16,'text-anchor':'middle',fill:DIM},pct(v))); }
+      k.push(el('line',{x1:X(.5),y1:TOP-4,x2:X(.5),y2:TOP+H,stroke:INK,'stroke-dasharray':'4 4'})); k.push(el('text',{x:X(.5),y:TOP+H+30,'text-anchor':'middle',fill:INK},'반반'));
+      const rh=Math.min(12,H/Math.max(days.length,1));
+      days.forEach((d,i)=>{ const y=TOP+i*rh, miss=!hid&&!d.in, col=miss?'#ff3a4a':'#22f2ff', th=Math.max(miss?2:1,rh*0.7);
+        k.push(el('rect',{x:X(Math.max(.3,d.lo)),y:y+(rh-th)/2,width:Math.max(1,X(Math.min(.9,d.hi))-X(Math.max(.3,d.lo))),height:th,fill:col,opacity:miss?1:.7}));
+        if(rh>=4) k.push(el('circle',{cx:X(d.x/d.n),cy:y+rh/2,r:Math.min(3,rh/2),fill:INK})); });
+      if(!hid){ k.push(el('line',{x1:X(truth),y1:TOP-4,x2:X(truth),y2:TOP+H,stroke:'#ffa300','stroke-width':2})); k.push(el('text',{x:X(truth),y:14,'text-anchor':'middle',fill:'#ffa300'},'진짜 비율')); }
+      fig.replaceChildren(svg(W,TOP+H+36,k));
+      const d=days[days.length-1];
+      say.textContent=d?`오늘: ${d.n.toLocaleString()}명 중 ${pct(d.x/d.n)}가 이김, 구간 ${pct(d.lo)}~${pct(d.hi)}`:'아직 지켜본 날이 없습니다.';
+      say2.textContent=`지켜본 날 ${tot}일 · 진짜 비율을 포함한 구간 ${hid?'?':hit}개 · 50%를 걸친 구간 ${cross}개`;
+    }
+    const clear=()=>{ days=[]; tot=hit=cross=0; draw(); };
+    inp.addEventListener('input',()=>{ truth=+inp.value/100; clear(); });
+    b1.onclick=()=>{ day(); draw(); }; b100.onclick=()=>{ for(let i=0;i<100;i++) day(); draw(); }; bc.onclick=clear; hide.onchange=draw;
+    draw();
+  }
+  const FIGS={serve:figServe,route:figRoute,shaft:figShaft};
+  document.querySelectorAll('[data-mfig]').forEach(d=>{ const f=FIGS[d.dataset.mfig]; if(f) d.replaceChildren(f()); });
+  document.querySelectorAll('[data-mtoy="stops"]').forEach(toyStops);
+  document.querySelectorAll('[data-mtoy="ci"]').forEach(toyCI);
+})();
 </script></body></html>
