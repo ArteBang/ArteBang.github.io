@@ -314,12 +314,20 @@
     #scene .bottom{position:static;order:3;margin-top:6px}
     .blabel{top:6px}
     .quick{top:36px}
+    #scene[data-h="11"] #scv{aspect-ratio:1300/690}
     .topline #speeds{display:flex;margin-right:auto;gap:6px} .topline #speeds button{font-size:11px;padding:1px 7px;line-height:1.6}
   }
   #gbub{position:fixed;z-index:95;max-width:260px;padding:6px 9px;background:#2a0d16;color:#ffd6dc;font-size:11px;line-height:1.5;border-radius:4px;box-shadow:0 0 0 1px #ff6a7a,0 4px 0 0 #000;pointer-events:none;opacity:0;transition:opacity .2s;word-break:keep-all}
   #gbub.on{opacity:1}
   #gbub::after{content:"";position:absolute;left:calc(var(--ax,50%) - 6px);bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#ff6a7a}
   #gbub.below::after{bottom:auto;top:-6px;border-top:0;border-bottom:6px solid #ff6a7a}
+  #sndBtnFs{display:none;line-height:0;padding:3px 6px} #sndBtnFs[aria-pressed="true"]{color:var(--yel)}
+  #sim:fullscreen #sndBtnFs,#sim.pseudo #sndBtnFs{display:inline-block}
+  #notice .side{position:relative} #gauge{cursor:pointer} #gauge:hover{box-shadow:inset 0 0 0 1px var(--yel)}
+  .gbub2{position:absolute;right:0;bottom:calc(100% + 10px);z-index:20;width:240px;padding:6px 9px;background:var(--yel);color:#111;font-size:11px;line-height:1.5;border-radius:4px;cursor:pointer;word-break:keep-all;animation:gbBob 1.6s ease-in-out infinite}
+  .gbub2[hidden]{display:none}
+  .gbub2::after{content:"";position:absolute;right:40px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--yel)}
+  @keyframes gbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -333,7 +341,7 @@
     <div id="scene">
       <canvas id="scv" aria-label="A·B 건물 실시간 시뮬레이션"></canvas>
       <div class="pill tl"><span id="clock"></span><span class="seg" id="skyMode"></span></div>
-      <div class="pill tr"><label class="rt" for="rate2">손님</label><span class="rwrap"><input type="range" id="rate2" min="30" max="600" step="10" value="240"><i class="pk" id="peakMark2"></i><i class="pk dz" id="designMark2"></i><span class="bands"><span class="bl"><b class="a">A</b><i id="bandA2"></i></span><span class="bl"><b class="b">B</b><i id="bandB2"></i></span></span></span><span class="rv"><b id="rate2V">240</b>명/시간</span><button type="button" class="btn" id="fs">⛶ 전체화면</button><button type="button" class="btn go" id="play">❚❚ 멈춤</button><span class="seg" id="speeds"></span></div>
+      <div class="pill tr"><label class="rt" for="rate2">손님</label><span class="rwrap"><input type="range" id="rate2" min="30" max="600" step="10" value="240"><i class="pk" id="peakMark2"></i><i class="pk dz" id="designMark2"></i><span class="bands"><span class="bl"><b class="a">A</b><i id="bandA2"></i></span><span class="bl"><b class="b">B</b><i id="bandB2"></i></span></span></span><span class="rv"><b id="rate2V">240</b>명/시간</span><button type="button" class="btn" id="sndBtnFs" aria-label="소리 켜기/끄기"></button><button type="button" class="btn" id="fs">⛶ 전체화면</button><button type="button" class="btn go" id="play">❚❚ 멈춤</button><span class="seg" id="speeds"></span></div>
       <div class="blabel" id="cfgA" style="left:25.4%"></div>
       <div class="blabel" id="cfgB" style="left:74.6%"></div>
       <div class="quick" id="quick" hidden></div>
@@ -347,7 +355,7 @@
         </div>
       </div>
     </div>
-  <div id="notice" class="off"><span class="st">📢 관리실</span><span class="teaser" id="noticeTeaser">두 빌딩을 위한 유일한 관리실 · 지금 방송 중</span><span class="msg" id="noticeMsg"><span class="nidle" id="noticeIdle"></span><span class="ncorner" id="noticeCorner" hidden></span></span><span class="side"><span class="song" id="noticeSong" hidden></span><span class="go" id="noticeGo" role="button" tabindex="0">▶ 켜서 듣기</span><span class="gauge" id="gauge"><i id="gaugeFill"></i><b id="gaugeTxt">표본 –</b></span></span></div>
+  <div id="notice" class="off"><span class="st">📢 관리실</span><span class="teaser" id="noticeTeaser">두 빌딩을 위한 유일한 관리실 · 지금 방송 중</span><span class="msg" id="noticeMsg"><span class="nidle" id="noticeIdle"></span><span class="ncorner" id="noticeCorner" hidden></span></span><span class="side"><span class="song" id="noticeSong" hidden></span><span class="go" id="noticeGo" role="button" tabindex="0">▶ 켜서 듣기</span><span class="gbub2" id="gaugeBub" hidden></span><span class="gauge" id="gauge"><i id="gaugeFill"></i><b id="gaugeTxt">표본 –</b></span></span></div>
   </div>
 
   <div class="host px"><span class="man" id="manPic"></span><div class="bubble" id="diffMsg"></div></div>
@@ -1242,7 +1250,7 @@ function bandCSS(n){
 }
 function updateBands(){ for(const s of ['','2']) for(const i of [0,1]){ const el=$('band'+(i?'B':'A')+s); if(el) el.style.background=bandCSS(cfgs[i]); } }
 function setRateRange(){ const nf=NF<=11?11:NF<=20?20:30; for(const id of ['rate','rate2']){ $(id).max=RATE_MAX[nf]; $(id).step=10; } RATE=peakRate(); setRate(RATE,false); updateBands(); markPeak(); }
-function setHeight(nf){ if(nf===NF) return; setFloors(nf); relayout(); const d=typeDefaults(CUR_BTYPE); cfgs[0]=d[0]; cfgs[1]=d[1]; paint[0]=paint[1]=false; setRateRange(); renderEditor(); restart(); }
+function setHeight(nf){ if(nf===NF) return; setFloors(nf); $('scene').dataset.h=nf;   /* (휴대폰: 11층은 그림을 납작하게 해서 땅 밑 빈 곳을 없앰) */ relayout(); const d=typeDefaults(CUR_BTYPE); cfgs[0]=d[0]; cfgs[1]=d[1]; paint[0]=paint[1]=false; setRateRange(); renderEditor(); restart(); }
 function buildHeights(){ seg($('heights'),[11,20,30].map(n=>({id:n,name:n+'층'})),h=>h.id===NF,h=>setHeight(h.id)); }
 const cfgs=typeDefaults('office');
 const sims=[null,null];
@@ -1957,7 +1965,9 @@ let SCN={sky:null,skyKey:-1,x0:0};
 // ---------- 카메라 ----------
 // 기본: 하늘 위부터 지면 조금 아래까지가 (아래 통계 띠를 뺀) 화면에 꽉 차게. 휠로 확대, 끌어서 이동, 두 번 눌러 원래대로
 const cam={z:1, cx:0, cy:0, free:false};
-function camBase(w,h){ const hv=h*0.80, worldH=OY+G.GROUND+24; return {base:Math.min(w/SW, hv/worldH), hv, worldH}; }
+// 아래 20%는 그림 위에 겹치는 판(1:1, 통계)의 자리. 휴대폰은 그 판이 그림 밖으로 빠지므로 거의 다 씀
+const PHONE_MQ=matchMedia('(max-width:699px)');
+function camBase(w,h){ const hv=h*(PHONE_MQ.matches?0.97:0.80), worldH=OY+G.GROUND+24; return {base:Math.min(w/SW, hv/worldH), hv, worldH}; }
 function camReset(){ cam.z=1; cam.free=false; }
 function camXform(w,h){
   const {base,hv,worldH}=camBase(w,h);
@@ -2108,6 +2118,7 @@ function drawBuilding(c,i,dt,minute){
     V.pos.set('car'+k,{x:cx+cw/2,y:cy-16});
   });
   drawSel(c,i,now);
+  drawSpot(c,i,now);
   // 말풍선
   for(let k=V.bubbles.length-1;k>=0;k--) if(V.bubbles[k].until<now) V.bubbles.splice(k,1);
   c.font='10px Galmuri11, monospace'; c.textBaseline='middle';
@@ -2228,13 +2239,17 @@ const sameArr=(a,b)=>a.length===b.length&&a.every((x,k)=>x===b[k]);
 // 서는 층이 다른 무리끼리 두 층 이상 겹치는가 (그래야 한 사람이 고를 수 있는 무리가 둘 이상 생김)
 // 급행 구간(안 서는 층이 4층 이상 이어짐)이 있는 차만 고속 기종을 달 수 있음
 const expCars=c=>[...Array(c.n).keys()].filter(k=>hasExpress(c.serve[k],NF));
+// 고속을 못 고르는 이유: 1층에 안 서서 건너뛸 구간이 없는 차가 있으면 그 차를 짚어 줌
+function fastWhy(c){ const noLobby=[...Array(c.n).keys()].filter(k=>!c.serve[k][0]&&c.serve[k].some(Boolean)&&hasExpress([true,...c.serve[k].slice(1)],NF));
+  if(noLobby.length) return `${noLobby.map(k=>(k+1)+'호기').join(', ')}는 1층에 서지 않아서 건너뛰는 구간이 없습니다. 1층 칸을 켜면 고속 기종을 고를 수 있습니다.`;
+  return '서는 층 사이에 안 서는 층이 4층 이상 끼어 있는 차가 없어서 고를 수 없습니다(예: 1층과 7층에만 서는 차). 아래·위 나누기를 고르거나 직접 칠해 보세요.'; }
 function speedRow(c){
   const ex=expCars(c), on=!!c.fast&&ex.length>0, mps=x=>(x*FLOOR_M).toFixed(1);
   const TIP={0:`건물 높이에 맞춘 기본 속도입니다(초속 ${mps(SPEED)}m, 꼭대기까지 약 ${Math.round((NF-1)/SPEED)}초). 커피를 들고 타도 쏟지 않습니다.`,
     1:`로비에서 꼭대기까지 ${FAST_T}초에 가는 빠른 기종입니다. 길게 건너뛰는 급행 차에만 달 수 있고, 고정비는 ${FAST_COST}배입니다. 귀가 먹먹해지는 건 서비스입니다.`};
-  const B=(v,t)=>`<button type="button" data-fast="${v}" aria-pressed="${on===!!v}"${ex.length?'':' disabled'}>${t}</button><span class="qm" tabindex="0" data-more="man-speed" data-tip="${TIP[v]}">?</span>`;
+  const B=(v,t)=>`<button type="button" data-fast="${v}" aria-pressed="${on===!!v}"${ex.length?'':' aria-disabled="true"'}>${t}</button><span class="qm" tabindex="0" data-more="man-speed" data-tip="${TIP[v]}">?</span>`;
   return `<div class="row2 ctl"${ex.length?'':' style="opacity:.5"'}><span class="k2">급행 구간이 있는 차</span><div class="seg ctlseg">${B(0,'기본 속도')}${B(1,'고속 기종')}</div>
-    <small class="ctlnote">${ex.length?`급행 구간이 있는 차: ${ex.map(k=>(k+1)+'호기').join(', ')}`:'서는 층 사이에 안 서는 층이 4층 이상 끼어 있는 차가 없어서 고를 수 없습니다(예: 1층과 7층에만 서는 차). 아래·위 나누기를 고르거나 직접 칠해 보세요.'}</small></div>`;
+    <small class="ctlnote">${ex.length?`급행 구간이 있는 차: ${ex.map(k=>(k+1)+'호기').join(', ')}`:fastWhy(c)}</small></div>`;
 }
 // ---------- 공간: 꼭대기까지 안 가는 차의 승강로 위쪽은 사무실이 됨 ----------
 // 승강로 1개 ≈ 2.0 m × 2.0~2.45 m (KONE 1,000 kg 기종 기준) → 한 층에 약 4.5㎡. 차가 서는 가장 높은 층 바로 위 한 층은
@@ -2353,7 +2368,7 @@ function bindSide(i,el){
   el.querySelectorAll('[data-hall]').forEach(b=>b.onclick=()=>setHall(i,b.dataset.hall));
   el.querySelectorAll('[data-gcp]').forEach(b=>b.onclick=()=>setGc(i,b.dataset.gcp));
   el.querySelectorAll('[data-press]').forEach(b=>b.onclick=()=>{ c.press=b.dataset.press; changed(); });
-  el.querySelectorAll('[data-fast]').forEach(b=>b.onclick=()=>{ c.fast=b.dataset.fast==='1'; changed(); });
+  el.querySelectorAll('[data-fast]').forEach(b=>b.onclick=()=>{ if(!expCars(c).length){ if(b.dataset.fast==='1'){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); guard(fastWhy(c),b); } return; } c.fast=b.dataset.fast==='1'; changed(); });
   el.querySelectorAll('[data-idlet]').forEach(r=>{ r.oninput=()=>{ r.parentElement.querySelector('.v').textContent=r.value+'초'; }; r.onchange=()=>{ c.idleT[+r.dataset.idlet]=+r.value; changed(); }; });
   el.querySelectorAll('[data-idlef]').forEach(s=>s.onchange=()=>{ c.idleF[+s.dataset.idlef]=s.value===''?null:+s.value; changed(); });
   el.querySelectorAll('[data-w]').forEach(r=>{ r.oninput=()=>{ r.parentElement.querySelector('.val').textContent=r.value; }; r.onchange=()=>{ c[r.dataset.w]=+r.value; changed(); }; });
@@ -2657,9 +2672,15 @@ function noticeLine(k){
   if(VER.same) return ['두 건물 설정이 같습니다. 한쪽만 바꿔 보세요.','res'];
   return [GATHER_JOKES[(k/2|0)%GATHER_JOKES.length],'joke'];
 }
+// 만족도 한 단계가 다 차면 게이지 위에 말풍선. 게이지를 누르면 아래 '만족도 판정' 자리로 내려감
+let gaugeStage=0;
+function gaugeGo(){ const b=$('gaugeBub'); if(b) b.hidden=true; const go=()=>{ $('deep').open=true; $('stages').scrollIntoView({behavior:'smooth',block:'center'}); };
+  if(isFull()){ $('fs').click(); setTimeout(go,200); } else go(); }
 function updateGauge(){
   const el=$('gauge'); if(!el||!sims[0]||!VER.sat) return;
   const V=VER.sat, st=V.stage;
+  if(st<gaugeStage) gaugeStage=st;
+  if(st>gaugeStage){ gaugeStage=st; const b=$('gaugeBub'); if(b){ b.textContent=`만족도 ${st}단계 판정이 나왔습니다. 게이지를 누르면 자세히 볼 수 있습니다.`; b.hidden=false; clearTimeout(b._t); b._t=setTimeout(()=>{ b.hidden=true; },15000); } }
   if(VER.same){ el.className='gauge done'; $('gaugeFill').style.width='100%'; $('gaugeTxt').textContent='설정이 같습니다'; el.title='두 건물 설정이 같아 같은 손님은 똑같이 도착합니다.'; return; }
   if(st>=3){ el.className='gauge done'; $('gaugeFill').style.width='100%'; $('gaugeTxt').textContent='만족도 판정 끝 · 3단계'; return; }
   const n=SB.a+SB.b, lo=st?V.targets[st-1]:0, hi=V.targets[st], f=Math.max(0,Math.min(1,(n-lo)/(hi-lo)));
@@ -2779,6 +2800,39 @@ function drawSel(c,i,now){
   R(c,x-3,y,7,2,'#ffe14a'); R(c,x-2,y+2,5,2,'#ffe14a'); R(c,x-1,y+4,3,2,'#ffe14a'); R(c,x,y+6,1,1,'#ffe14a');
   R(c,x-4,y-1,9,1,'#3a2a08');
   V.selPos={x:OX[i]+x, y:OY+h.b-12};
+}
+// ---------- 오래 기다리는 손님 한 명 비추기 ----------
+// 두 건물을 통틀어 지금 가장 오래 기다리는(10초 넘게) 손님 한 명을 골라, 같은 사람을 A·B 양쪽에서 함께 비춥니다.
+// 머리 위 초시계: 30초 전 흰색, 1분 전 노랑, 넘으면 빨강. 타면 그 건물에서 '○초 만에 탑승'을 3초 보여 주고 끝.
+// 양쪽 모두 끝나면 다음 사람으로 넘어갑니다. 한 번에 한 명만.
+let SPOT=null;   // {id, end:[실시간 ms], res:[탑승까지 기다린 초 또는 null]}
+function spotPick(){
+  if(!sims[0]||!sims[1]) return; const now=performance.now();
+  if(SPOT){ const a=pById(sims[0],SPOT.id), b=pById(sims[1],SPOT.id);
+    if(a&&b&&([a,b].some(p=>p.state==='wait')||[0,1].some(i=>SPOT.end[i]&&now-SPOT.end[i]<3000))) return;
+    SPOT=null; }
+  let best=null, bw=10;
+  for(let i=0;i<2;i++){ const S=sims[i]; for(const q of S.queues) for(const p of q){ const w=p.wait+S.t-p.waitStart; if(w>bw){ bw=w; best=p.id; } } }
+  if(best!==null&&pById(sims[0],best)&&pById(sims[1],best)) SPOT={id:best,end:[0,0],res:[null,null]};
+}
+function drawSpot(c,i,now){
+  if(i===0) spotPick(); if(!SPOT) return;
+  const S=sims[i], V=vis[i], p=pById(S,SPOT.id); if(!p) return;
+  let h=null, label, col;
+  if(p.state==='wait'){ h=(V.hits||[]).find(x=>x.id===p.id); const w=p.wait+S.t-p.waitStart; label=fmtT(w); col=w<30?'#f4f2fb':w<60?'#ffe14a':'#ff6a7a'; }
+  else {
+    if(!SPOT.end[i]){ SPOT.end[i]=now; SPOT.res[i]=(p.state==='ride'||p.state==='done')?p.wait:null; }
+    if(SPOT.res[i]==null||now-SPOT.end[i]>3000) return;
+    if(p.state==='ride'){ const cp=V.pos.get('car'+p.car); if(cp) h={x:cp.x,b:cp.y+36}; }
+    label=`${fmtT(SPOT.res[i])} 만에 탑승`; col='#55c472';
+  }
+  if(!h) return;
+  const x=Math.round(h.x), lift=SEL&&SEL.id===SPOT.id?16:0, y=Math.round(h.b-40-lift);
+  if(p.state==='wait'){ c.save(); c.globalCompositeOperation='lighter'; pool(c,x,h.b-12,12,18,'255,250,235',0.28); c.restore(); }
+  c.font='10px Galmuri11, monospace'; c.textBaseline='middle';
+  const tw=Math.ceil(c.measureText(label).width)+8, bx=Math.max(2,Math.min(W-tw-2,x-Math.round(tw/2)));
+  R(c,bx-1,y-1,tw+2,14,col); R(c,bx,y,tw,12,'#0b0a16'); c.fillStyle=col; c.fillText(label,bx+4,y+6);
+  R(c,x-2,y+13,5,1,col); R(c,x-1,y+14,3,1,col); R(c,x,y+15,1,1,col);
 }
 function followCam(){
   if(!FOL) return; const V=vis[FOL.i]; if(!V.selPos) return;
@@ -3073,7 +3127,9 @@ function sndFade(to,sec){ const g=SND.master.gain, t=SND.ac.currentTime; g.cance
 const SPK=(on)=>`<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="1" height="6"/><rect x="5" y="4" width="1" height="8"/><rect x="6" y="3" width="1" height="10"/><rect x="7" y="2" width="1" height="12"/>${on
   ?'<rect x="10" y="6" width="1" height="4"/><rect x="12" y="4" width="1" height="2"/><rect x="13" y="6" width="1" height="4"/><rect x="12" y="10" width="1" height="2"/>'
   :'<rect x="10" y="5" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="7" width="2" height="2"/><rect x="14" y="5" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/>'}</svg>`;
-function sndShow(){ const b=$('sndBtn'); b.innerHTML=SPK(SND.on); b.setAttribute('aria-pressed',String(SND.on)); $('sndVols').hidden=!SND.on; $('noticeGo').hidden=SND.on; $('notice').classList.toggle('off',!SND.on); }
+function sndShow(){ const b=$('sndBtn'); b.innerHTML=SPK(SND.on); b.setAttribute('aria-pressed',String(SND.on)); const bf=$('sndBtnFs'); bf.innerHTML=SPK(SND.on); bf.setAttribute('aria-pressed',String(SND.on)); $('sndVols').hidden=!SND.on; $('noticeGo').hidden=SND.on; $('notice').classList.toggle('off',!SND.on); }
+// 전체화면에서는 위 줄이 안 보이므로 화면 안 오른쪽 막대에도 같은 스피커 버튼을 둠
+$('sndBtnFs').addEventListener('click',()=>$('sndBtn').click());
 // 소리가 꺼져 있으면 관리실 띠 끝의 '▶ 켜서 듣기'도 켜는 버튼입니다
 $('notice').addEventListener('click',e=>{ if(!SND.on&&!e.target.closest('.qm,a')) $('sndBtn').click(); });
 $('noticeGo').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('sndBtn').click(); } });
@@ -3095,7 +3151,9 @@ sndShow();
 { const mq=matchMedia('(max-width:699px)'), sp=$('speeds'), home=sp.parentNode, top=document.querySelector('.topline');
   const place=()=>{ if(mq.matches){ if(sp.parentNode!==top) top.prepend(sp); } else if(sp.parentNode!==home) home.appendChild(sp); };
   place(); mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place); }
-window.elevatorLab={SND,TK};
+$('gauge').addEventListener('click',e=>{ e.stopPropagation(); gaugeGo(); });
+$('gaugeBub').addEventListener('click',e=>{ e.stopPropagation(); gaugeGo(); });
+window.elevatorLab={SND,TK,spot:()=>SPOT};
 window.__T=()=>({sceneCtx,camXform,vis,OX,OY,sims,SB,cam,bandCSS,cfgs,curCAL,calLay}); // 점검용
 }
 // ? 설명: 화면 밖으로 잘리지 않는 떠 있는 상자. 짧은 설명 + '자세히 ↓'(아래 설명서로 이동)
