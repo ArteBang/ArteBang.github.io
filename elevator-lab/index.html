@@ -1102,7 +1102,8 @@ function stepCar(S,c){
 // 건물 전체 한 관제: 이 사람이 탈 수 있는 모든 무리의 차를 한 무리처럼 보고, 문 열고 있거나 오는 차가 없으면 한 대 부름
 function sharedCall(S,f,p){
   const pool=[...new Set(p.groups.flatMap(gi=>S.groups[gi].cars))].map(i=>S.cars[i]).filter(c=>!c.out);
-  if(pool.some(c=>(c.state==='doors'&&c.phase!=='closing'&&c.pos===f&&(c.ann===p.dir||c.ann===0)) || c.reqs.has(lk(f,p.dir)))) return;
+  if(pool.some(c=>c.state==='doors'&&c.phase!=='closing'&&c.pos===f&&(c.ann===p.dir||c.ann===0))) return;
+  const X=pool.find(c=>c.reqs.has(lk(f,p.dir))); if(X){ takeIdle(S,pool,f,p.dir,X); return; }
   const c=choose(S,pool.filter(c=>usable(c)),f,p.dir,null,true); if(!c) return;
   c.reqs.add(lk(f,p.dir)); c.park=null; S.hall.set(hk(c.group,f,p.dir),c.id);
 }
@@ -1116,6 +1117,16 @@ function nextUpHold(S,c,f){
   if(nu!==undefined && nu!==c.id){ const o=S.cars[nu]; if(o && !o.out && o.pos===0 && o.state==='doors' && o.phase!=='closing') return false; }
   if(c.lobbyT!==null && c.lobbyT!==undefined && S.t-c.lobbyT>=NEXT_T) return false;
   S.up.next[c.group]=c.id; return true;
+}
+// 같은 층 빈 차에 넘기기 (위아래 버튼): 문 닫고 쉬는 차가 손님 층에 서 있으면, 먼 차에 걸린 호출을 그 차로 넘김.
+// 그 층에서 버튼을 누르면 서 있는 차 문이 바로 열리는 것과 같음. 원래 차가 IDLE_LOCK초 안에 도착하면(예고등이 켜졌다고 봄) 그대로 둠
+const IDLE_LOCK=3, NO_IDLE_TAKE=!!(typeof process!=='undefined'&&process.env&&process.env.NO_IDLE_TAKE);
+function idleHere(cars,f){ return cars.find(c=>!c.out && c.state==='idle' && c.pos===f && c.reqs.size===0 && c.calls.size===0 && c.pax.length<capOf(c)); }
+function takeIdle(S,cars,f,d,X){
+  if(NO_IDLE_TAKE || !X || X.out) return false;
+  const I=idleHere(cars,f); if(!I || I===X || eta(X,f,d)<=IDLE_LOCK) return false;
+  X.reqs.delete(lk(f,d)); for(const [k,v] of S.hall) if(v===X.id && k%100===lk(f,d)%100 && Math.floor(k/100)===X.group) S.hall.delete(k);
+  I.reqs.add(lk(f,d)); I.park=null; S.hall.set(hk(I.group,f,d),I.id); S.st.idleTake=(S.st.idleTake||0)+1; return true;
 }
 function sweep(S){
   for(let f=0;f<NF;f++){
@@ -1136,6 +1147,7 @@ function sweep(S){
           if(gc.some(c=>c.state==='doors'&&c.phase!=='closing'&&c.pos===f&&(c.ann===p.dir||c.ann===0))) continue;
           let cid=S.hall.get(k);
           if(cid===undefined||cid<0||S.cars[cid].out||!S.cars[cid].reqs.has(lk(f,p.dir))){ S.hall.delete(k); callHall(S,gi,f,p.dir); }
+          else takeIdle(S,gc,f,p.dir,S.cars[cid]);
         }
       }
     }
