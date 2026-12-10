@@ -93,7 +93,7 @@
   .mbody{max-width:900px;padding:4px 18px;font-size:14px;line-height:1.85;color:#e4e0f2} .mbody b{color:#5ee6ff} .mbody h3{font-size:20px;color:#ffe14a;text-shadow:2px 2px 0 #6a4a00;margin:30px 0 10px;scroll-margin-top:16px;padding:2px 6px;border-radius:3px;transition:background .6s} .mbody li::marker{color:#e4e0f2} .mbody h3.flash{background:rgba(255,225,74,.22)} .mbody p{margin:0 0 10px} .mbody ul,.mbody ol{margin:0 0 10px;padding-left:20px} .mbody li{margin:0 0 4px} .mbody a{color:#7fe8ff;word-break:break-all} .mbody .refs{font-size:12px;color:#b8b4cc}
   .mbody details.more{margin:6px 0 14px;padding:0 14px;background:#0c0b16;border-left:2px solid var(--mag)} .mbody details.more>summary{cursor:pointer;padding:8px 0;color:var(--mag);list-style:none} .mbody details.more>summary::-webkit-details-marker{display:none} .mbody details.more>summary::before{content:"▶ "} .mbody details.more[open]>summary::before{content:"▼ "} .mbody details.more[open]{padding-bottom:6px}
   .mfig{margin:8px 0 14px;overflow-x:auto} .mfig svg{min-width:540px;display:block;width:100%;max-width:640px;height:auto;background:#08070f;box-shadow:var(--edge);font-family:var(--body);font-size:11px}
-  .mtoy{margin:8px 0 14px;padding:12px 12px 8px;background:#08070f;box-shadow:var(--edge);max-width:640px;font-size:12px;line-height:1.7} .mtoy .trow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px} .mtoy .trow label{flex:0 0 auto;color:#8a84a8} .mtoy .trow input{flex:1 1 auto;min-width:0;accent-color:var(--cyan)} .mtoy .trow b{flex:0 0 auto;min-width:36px;text-align:right;color:var(--ink)} .mtoy .btn{padding:2px 8px;white-space:nowrap} .mtoy .tfig{overflow-x:auto} .mtoy svg{display:block;width:100%;min-width:540px;height:auto;margin:4px 0 6px;font-family:var(--body);font-size:11px} .mtoy .tsay{margin:0;color:var(--ink)} .mtoy .btn.on{color:#05040a;background:var(--cyan)} .mtoy .tnote{margin:6px 0 0;color:#8a84a8;font-size:11px} .mtoy .tcheck{color:#8a84a8;cursor:pointer} .mtoy .tsay span{color:var(--org)}
+  .mtoy{margin:8px 0 14px;padding:12px 12px 8px;background:#08070f;box-shadow:var(--edge);max-width:640px;font-size:12px;line-height:1.7} .mtoy .trow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px} .mtoy .trow label{flex:0 0 auto;color:#8a84a8} .mtoy .trow input{flex:1 1 auto;min-width:0;accent-color:var(--cyan)} .mtoy .trow b{flex:0 0 auto;min-width:36px;text-align:right;color:var(--ink)} .mtoy .btn{padding:2px 8px;white-space:nowrap} .mtoy .tfig{overflow-x:auto} .mtoy svg{display:block;width:100%;min-width:540px;height:auto;margin:4px 0 6px;font-family:var(--body);font-size:11px} .mtoy .tsay{margin:0;color:var(--ink)} .mtoy .btn.on{color:#05040a;background:var(--cyan)} .mtoy .tnote{margin:6px 0 0;color:#8a84a8;font-size:11px} .mtoy .tcheck{color:#8a84a8;cursor:pointer} .mtoy .tsay.big{min-height:3.4em} .mtoy .tsay span{color:var(--org)}
   #qtip a.more{display:inline-block;margin-top:6px;color:#7fe8ff;cursor:pointer;text-decoration:underline}
   #qtip{position:fixed;z-index:9999;max-width:min(320px,calc(100vw - 16px));white-space:pre-line;background:#0b0a14;color:#e8e6f0;box-shadow:0 0 0 1px #ffe14a;padding:8px 10px;font-size:11px;line-height:1.55;text-align:left;border-radius:4px;display:none}
   .trade{grid-column:1/-1} .trade .tr{display:grid;grid-template-columns:190px 1fr;gap:4px 10px;align-items:center;margin:4px 0}
@@ -491,8 +491,17 @@
 <p>누가 부르면 어느 차를 보낼지 정하는 규칙입니다. 3층에서 누가 ▲를 눌렀다고 해 봅시다. 1호기는 2층에서 내려가는 중이고, 2호기는 1층에서 올라오는 중이고, 3호기는 10층에 서 있습니다.</p>
 <p><b>가까운 차부터</b>는 방향을 따지지 않고 가장 가까운 차를 보냅니다. 가장 가까운 건 2층의 1호기지만, 1호기는 내려가는 중이라 로비까지 갔다가 다시 올라와야 합니다. 위로 갈 손님에게 아래로 내려가던 차가 오는 셈입니다.</p>
 <p><b>가는 길에 태우기</b>는 올라오던 2호기를 보냅니다. 2호기는 어차피 위로 가는 길이니, 3층에서 잠깐 서서 태우면 됩니다. 버튼 건물의 기본 배차입니다.</p>
+<details class="more"><summary>더 자세히: 누구를 보낼까</summary>
+<div class="mtoy" data-mtoy="gc1"></div>
+</details>
 <p>키패드 건물에서 '가는 길에 태우기'를 고르면 조금 다르게 움직입니다. 손님마다 '내가 제일 빨리 도착하는 차'를 고르는 이기적인 배차가 됩니다. 한 사람만 보면 최선이지만, 다들 그렇게 고르면 이미 손님이 가득한 차에 정차가 계속 늘어나 차가 이리저리 불려 다닙니다. 결국 모두가 조금씩 늦어집니다.</p>
-<p><b>같은 층끼리 몰기</b>(키패드만)는 모든 손님의 도착 시간을 더한 값이 가장 작아지게 차를 정합니다. 관제는 차마다 앞으로 설 층의 순서를 따라가 보면서 세 가지를 계산합니다. 새 손님은 언제 도착하는지, 이미 탄 사람과 기다리는 사람은 그 때문에 몇 초씩 늦어지는지, 차가 지금 맡은 일을 끝내는 시각은 얼마나 밀리는지입니다. 나 혼자는 조금 손해 볼 수 있어도, 전체로는 이득입니다. 키패드로 바꾸면 배차는 자동으로 이 방식이 됩니다. 사회가 돌아가는 원리와 비슷합니다. 엘리베이터 쪽이 더 잘 지킵니다.</p>
+<p><b>같은 층끼리 몰기</b>(키패드만)는 모든 손님의 도착 시간을 더한 값이 가장 작아지게 차를 정합니다. 관제는 차마다 앞으로 설 층의 순서를 따라가 보면서 세 가지를 계산합니다. 새 손님은 언제 도착하는지, 이미 탄 사람과 기다리는 사람은 그 때문에 몇 초씩 늦어지는지, 차가 지금 맡은 일을 끝내는 시각은 얼마나 밀리는지입니다. 이런 계산을 업계에서는 ETD(Estimated Time to Destination, 목적층 도착 예상 시간) 방식이라고 부릅니다. 앞의 두 가지, 새 손님의 도착 시간과 다른 사람들이 늦어지는 시간이 원래의 ETD입니다. 세 번째인 차가 일을 끝내는 시각(ΔRTT)은 이 시뮬레이터가 더한 것으로, 그 차를 다음에 탈 사람들까지 생각하라는 뜻입니다. 나 혼자는 조금 손해 볼 수 있어도, 전체로는 이득입니다. 키패드로 바꾸면 배차는 자동으로 이 방식이 됩니다. 사회가 돌아가는 원리와 비슷합니다. 엘리베이터 쪽이 더 잘 지킵니다.</p>
+<details class="more"><summary>더 자세히: 나만 빠른 차, 모두가 빠른 차</summary>
+<div class="mtoy" data-mtoy="gc2"></div>
+<p>이름은 '같은 층끼리 몰기'지만, 관제가 정말로 같은 층 손님만 골라 태우는 것은 아닙니다. 관제가 보는 것은 층 번호가 아니라 시간입니다. 새 손님을 어느 차에 태우면 모두가 합쳐서 몇 초 늦어지는지를 차마다 따져 보고, 그 합이 가장 작은 차를 고릅니다.</p>
+<p>같은 층끼리 모이는 것은 그 결과입니다. 9층 가는 사람이 탄 차에 9층 손님을 더 태우면 새로 설 층이 생기지 않으니, 늦어지는 사람이 없습니다. 그래서 대개는 같은 층끼리, 아니면 가까운 층끼리 모입니다.</p>
+<p>하지만 다른 차가 한참 뒤에 온다면 이야기가 달라집니다. 9층 가는 네 명이 탄 차에 5층 손님을 태우면 네 명이 8초씩, 모두 32초 늦어집니다. 다른 차가 3초 뒤에 오면 기다리게 하는 편이 낫지만, 40초 뒤에 온다면 지금 차에 태우고 5층에 한 번 서는 편이 모두에게 덜 손해입니다. 그래서 키패드 건물에서도 5층과 9층 손님이 한 차를 타는 일은 흔합니다. 층이 섞이는 것은 그게 덜 손해일 때뿐입니다.</p>
+</details>
 <p><b>출근 모드.</b> 버튼 건물은 로비에서 반 넘게 찬 차가 연달아 떠나면 "지금은 출근 시간이구나" 하고 출근 모드를 켭니다. 할 일 없는 차를 로비로 모으고, 로비에서는 한 대씩 문을 열어 손님을 모아 태웁니다. 손님이 여러 차에 흩어져 타는 것보다 한 차를 채워 보내는 편이 빠르기 때문입니다.</p>
 <h3 id="man-speed">8. 속도</h3>
 <p><b>기본 속도</b>는 건물 높이에 맞춘 속도입니다. 11층 건물은 초속 1.75m, 20층은 2.5m, 30층은 3.5m로 달립니다. 높은 건물일수록 빠른 차를 씁니다. 커피를 들고 타도 쏟지 않는 속도입니다.</p>
@@ -3388,9 +3397,79 @@ window.__T=()=>({sceneCtx,camXform,vis,OX,OY,sims,SB,cam,bandCSS,cfgs,curCAL,cal
     b1.onclick=()=>{ day(); draw(); }; b100.onclick=()=>{ for(let i=0;i<100;i++) day(); draw(); }; bc.onclick=clear; hide.onchange=draw;
     draw();
   }
+
+  // 장난감: 배차 1 — 3층 ▲ 호출에 누구를 보낼까 (한 층 2초, 한 번 정차 8초)
+  function toyGc1(box){
+    const MV=2, ST=8, NF=10, RH=22, TOP=16, X=[150,230,310], Y=f=>TOP+(NF-f)*RH;
+    const mk=(t,cls,txt)=>{ const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+    const r=mk('div','trow'), bN=mk('button','btn','가까운 차부터'), bW=mk('button','btn','가는 길에 태우기'), go=mk('button','btn','▶ 움직여 보기');
+    [bN,bW,go].forEach(b=>b.type='button'); r.append(bN,bW,go);
+    const fig=mk('div','tfig'), say=mk('p','tsay big'); box.append(r,fig,say);
+    const RULES={near:{car:0,path:[[2,1],[ST],[1,3]],txt:'1호기를 보냅니다. 가장 가깝지만 내려가는 중이라, 1층까지 가서 손님을 내려 준 뒤 다시 올라옵니다. 3층 손님은 약 14초 기다립니다.'},
+      way:{car:1,path:[[1,3]],txt:'2호기를 보냅니다. 어차피 올라오는 길이라 3층에서 잠깐 서면 됩니다. 3층 손님은 약 4초 기다립니다.'}};
+    let rule='near', anim=null;
+    const posAt=(path,t)=>{ let pos=path[0].length===2?path[0][0]:1; for(const seg of path){ const d=seg.length===2?Math.abs(seg[1]-seg[0])*MV:seg[0];
+        if(t<=d){ return seg.length===2? seg[0]+(seg[1]-seg[0])*(t/d) : pos; } t-=d; if(seg.length===2) pos=seg[1]; } return pos; };
+    const dur=path=>path.reduce((a,s)=>a+(s.length===2?Math.abs(s[1]-s[0])*MV:s[0]),0);
+    function draw(t){
+      const R=RULES[rule], k=[], start=[2,1,10], pos=start.slice();
+      if(t!=null) pos[R.car]=posAt(R.path,t);
+      for(let f=1;f<=NF;f++){ k.push(el('line',{x1:60,y1:Y(f)+RH,x2:360,y2:Y(f)+RH,stroke:LINE})); k.push(el('text',{x:52,y:Y(f)+15,'text-anchor':'end',fill:DIM},f+'층')); }
+      X.forEach((x,i)=>{ k.push(el('rect',{x:x-14,y:Y(NF),width:28,height:NF*RH,fill:SHAFT,stroke:'#2e2a44'})); });
+      // 보낸 차의 길
+      const P=R.path, cx=X[R.car];
+      let d=''; let cur=start[R.car]; d+=`M${cx} ${Y(cur)+RH/2}`; for(const seg of P) if(seg.length===2){ d+=` L${cx+(seg[1]<seg[0]?-4:4)} ${Y(seg[0])+RH/2} L${cx+(seg[1]<seg[0]?-4:4)} ${Y(seg[1])+RH/2}`; cur=seg[1]; }
+      k.push(el('path',{d,fill:'none',stroke:'#ffa300','stroke-width':2,'stroke-dasharray':'4 3'}));
+      // 3층 호출
+      k.push(el('text',{x:80,y:Y(3)+15,fill:'#ffe14a'},'▲'));
+      k.push(el('circle',{cx:100,cy:Y(3)+11,r:4,fill:INK}));
+      const lab=['1호기 ▼','2호기 ▲','3호기'];
+      X.forEach((x,i)=>{ const y=Y(pos[i])+3, on=i===R.car; k.push(el('rect',{x:x-11,y,width:22,height:RH-6,fill:COL[i],opacity:on?1:.45}));
+        if(i===0) k.push(el('circle',{cx:x,cy:y+(RH-6)/2,r:3,fill:'#05040a'}));
+        k.push(el('text',{x,y:Y(NF)-4,'text-anchor':'middle',fill:COL[i]},lab[i])); });
+      if(t!=null){ const tt=Math.min(t,dur(P)); k.push(el('text',{x:380,y:Y(3)+15,fill:'#ffe14a'},`3층 손님 ${Math.round(tt)}초째`)); }
+      fig.replaceChildren(svg(560,TOP+NF*RH+8,k)); say.textContent=R.txt;
+    }
+    function pick(id){ rule=id; bN.classList.toggle('on',id==='near'); bW.classList.toggle('on',id==='way'); stop(); draw(null); }
+    function stop(){ if(anim){ cancelAnimationFrame(anim); anim=null; } }
+    function play(){ stop(); const D=dur(RULES[rule].path), t0=performance.now(); const tick=now=>{ const t=(now-t0)/1000*4; draw(Math.min(t,D)); if(t<D) anim=requestAnimationFrame(tick); else anim=null; }; anim=requestAnimationFrame(tick); }
+    bN.onclick=()=>pick('near'); bW.onclick=()=>pick('way'); go.onclick=play; pick('near');
+  }
+
+  // 장난감: 배차 2 — 키패드, 나만 빠르게(ETD 본인만) vs 모두 빠르게(ETD + 남들 지연 + ΔRTT)
+  function toyGc2(box){
+    const mk=(t,cls,txt)=>{ const e=document.createElement(t); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+    const r=mk('div','trow'), lab=mk('label',null,'B호기가 로비에 오기까지'), inp=mk('input'), out=mk('b');
+    Object.assign(inp,{type:'range',min:1,max:60,step:1,value:3}); r.append(lab,inp,out);
+    const fig=mk('div','tfig'), s1=mk('p','tsay'), s2=mk('p','tsay'); box.append(r,fig,s1,s2);
+    const C={own:'#22f2ff',oth:'#ff2bd6',fin:'#ffa300'};
+    function draw(){
+      const x=+inp.value; out.textContent=x+'초';
+      const A={own:8,oth:32,fin:8}, B={own:x+8,oth:0,fin:16}, tA=48, tB=x+24, grp=tB<tA?'B':'A';
+      const k=[], L=150, W=600, SC=(W-L-60)/90;
+      // 로비 그림
+      k.push(el('rect',{x:20,y:10,width:60,height:46,fill:SHAFT,stroke:COL[0]})); k.push(el('text',{x:50,y:70,'text-anchor':'middle',fill:COL[0]},'A호기'));
+      for(let i=0;i<4;i++) k.push(el('circle',{cx:32+i*12,cy:40,r:4,fill:INK})); k.push(el('text',{x:50,y:26,'text-anchor':'middle',fill:DIM},'9층 ×4'));
+      k.push(el('rect',{x:110,y:10,width:60,height:46,fill:'none',stroke:COL[1],'stroke-dasharray':'4 3'})); k.push(el('text',{x:140,y:70,'text-anchor':'middle',fill:COL[1]},`B호기 (${x}초 뒤)`));
+      k.push(el('circle',{cx:205,cy:40,r:5,fill:'#ffe14a'})); k.push(el('text',{x:205,y:26,'text-anchor':'middle',fill:'#ffe14a'},'5층'));
+      // 막대
+      [['A호기에 태우면',A,tA,'A'],['B호기를 기다리면',B,tB,'B']].forEach(([name,v,tot,id],i)=>{ const y=96+i*34; let xx=L;
+        k.push(el('text',{x:L-8,y:y+12,'text-anchor':'end',fill:id===grp?INK:DIM},name));
+        for(const key of ['own','oth','fin']){ const w=v[key]*SC; if(w>0){ k.push(el('rect',{x:xx,y,width:w,height:16,fill:C[key],opacity:id===grp?1:.5})); xx+=w; } }
+        k.push(el('text',{x:xx+6,y:y+12,fill:INK},tot+'초')); });
+      [['본인 도착','own'],['남들이 늦어진 시간','oth'],['차가 늦게 끝나는 시간','fin']].forEach(([t,key],i)=>{ const x0=L+i*140; k.push(el('rect',{x:x0,y:168,width:12,height:10,fill:C[key]})); k.push(el('text',{x:x0+18,y:177,fill:DIM},t)); });
+      fig.replaceChildren(svg(W,186,k));
+      s1.innerHTML='<span>나만 빠르게:</span> 5층 손님은 바로 떠나는 A호기를 탑니다. 본인만 보면 가장 빠릅니다. 대신 9층 가는 네 명이 5층에서 8초씩 멈춰 섭니다.';
+      s2.innerHTML='<span>모두 빠르게:</span> '+(grp==='B'?`5층 손님은 B호기를 ${x}초 기다립니다. 본인은 조금 늦지만, 아무도 중간에 멈추지 않습니다.`
+        :`B호기가 너무 멀어서, 5층 손님도 A호기에 태웁니다. 네 명이 8초씩 멈추는 쪽이 한 사람을 ${x}초 기다리게 하는 것보다 덜 손해이기 때문입니다. 층이 달라도 같은 차를 탑니다.`);
+    }
+    inp.addEventListener('input',draw); draw();
+  }
   const FIGS={serve:figServe,route:figRoute,shaft:figShaft};
   document.querySelectorAll('[data-mfig]').forEach(d=>{ const f=FIGS[d.dataset.mfig]; if(f) d.replaceChildren(f()); });
   document.querySelectorAll('[data-mtoy="stops"]').forEach(toyStops);
   document.querySelectorAll('[data-mtoy="ci"]').forEach(toyCI);
+  document.querySelectorAll('[data-mtoy="gc1"]').forEach(toyGc1);
+  document.querySelectorAll('[data-mtoy="gc2"]').forEach(toyGc2);
 })();
 </script></body></html>
