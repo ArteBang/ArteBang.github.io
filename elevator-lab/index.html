@@ -1008,7 +1008,8 @@ function closeDoors(S,c,f){
   if(c.pax.length>=capOf(c) && q.some(p=>p.dir===c.ann)) S.events.push({type:'full', floor:f});
   if(c.ann!==0) c.dir=c.ann;
   // 출근 모드 감지: 로비에서 위로 떠나는 차의 무게
-  if(f===0 && c.ann===1 && c.pax.length){ const ld=c.pax.length/capOf(c), U=S.up; U.deps.push([S.t,ld]); if(U.deps.length>4) U.deps.shift();
+  // 기준은 차 한 칸 정원(12명): 출근 모드는 '로비에서 위로 가는 사람이 몰리는가'를 보는 신호라, 더블데크라고 두 배로 둔해지면 안 됨
+  if(f===0 && c.ann===1 && c.pax.length){ const ld=c.pax.length/CAP, U=S.up; U.deps.push([S.t,ld]); if(U.deps.length>4) U.deps.shift();
     const n=U.deps.length; if(ld>=UP_LOAD){ if(U.on) U.until=S.t+UP_HOLD; else if(n>=2 && U.deps[n-2][1]>=UP_LOAD && S.t-U.deps[n-2][0]<=UP_WIN){ U.on=true; U.until=S.t+UP_HOLD; S.events.push({type:'uppeak',on:true}); } } }
   if(f===0 && S.up.next[c.group]===c.id) delete S.up.next[c.group];
   c.lobbyT=null;
