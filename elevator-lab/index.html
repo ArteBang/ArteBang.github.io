@@ -491,7 +491,7 @@
 <p><b>늘어난 사무실.</b> 꼭대기까지 가지 않는 차는 승강로를 그 높이에서 끊을 수 있습니다.</p>
 <details class="more"><summary>더 자세히: 승강로를 끊으면 생기는 사무실</summary>
 <div class="mfig" data-mfig="shaft"></div>
-<p>바로 위 한 층은 기계실로 쓰고, 그 위 공간은 사무실로 쓸 수 있다고 가정합니다. 저층 담당 차가 15층까지만 간다면, 17층부터 30층까지는 그 차의 승강로 자리가 사무실이 됩니다. 승강로 하나는 한 층에 약 4.5㎡(KONE 1,000kg 기종 기준), 직원 한 명 자리는 10㎡로 계산했습니다. 그만큼 임대료가 더 들어옵니다. 이 시뮬레이터는 ㎡당 시간당 50원으로 셉니다(10장 돈과 공간 참고). 건물주가 가장 좋아하는 숫자입니다.</p>
+<p>바로 위 한 층은 기계실로 쓰고, 그 위 공간은 사무실로 쓸 수 있다고 가정합니다. 저층 담당 차가 15층까지만 간다면, 17층부터 30층까지는 그 차의 승강로 자리가 사무실이 됩니다. 승강로 하나는 한 층에 약 4.5㎡(KONE 1,000kg 기종 기준)로 계산했습니다. 그만큼 임대료가 더 들어옵니다. 이 시뮬레이터는 ㎡당 시간당 50원으로 셉니다(11장 돈과 공간 참고). 화면에서는 안 쓰는 승강로 자리와 합쳐 '임대 공간'으로 보여 줍니다. 건물주가 가장 좋아하는 숫자입니다.</p>
 </details>
 <h3 id="man-hall">6. 부르는 방식</h3>
 <p>버튼은 '어느 쪽으로 가는지'만, 키패드는 '몇 층에 가는지'까지 미리 알려 줍니다.</p>
@@ -515,7 +515,11 @@
 <p>같은 층끼리 모이는 것은 그 결과입니다. 9층 가는 사람이 탄 차에 9층 손님을 더 태우면 새로 설 층이 생기지 않으니, 늦어지는 사람이 없습니다. 그래서 대개는 같은 층끼리, 아니면 가까운 층끼리 모입니다.</p>
 <p>하지만 다른 차가 한참 뒤에 온다면 이야기가 달라집니다. 9층 가는 네 명이 탄 차에 5층 손님을 태우면 네 명이 8초씩, 모두 32초 늦어집니다. 다른 차가 3초 뒤에 오면 기다리게 하는 편이 낫지만, 40초 뒤에 온다면 지금 차에 태우고 5층에 한 번 서는 편이 모두에게 덜 손해입니다. 그래서 키패드 건물에서도 5층과 9층 손님이 한 차를 타는 일은 흔합니다. 층이 섞이는 것은 그게 덜 손해일 때뿐입니다.</p>
 </details>
-<p><b>출근 모드.</b> 버튼 건물은 로비에서 반 넘게 찬 차가 연달아 떠나면 "지금은 출근 시간이구나" 하고 출근 모드를 켭니다. 할 일 없는 차를 로비로 모으고, 로비에서는 한 대씩 문을 열어 손님을 모아 태웁니다. 손님이 여러 차에 흩어져 타는 것보다 한 차를 채워 보내는 편이 빠르기 때문입니다.</p>
+<p><b>출근 모드.</b> 로비에서 위로 떠나는 차가 3분 안에 두 번 연달아 반 넘게 차면, 관제는 "지금은 출근 시간이구나" 하고 출근 모드를 켭니다. 여기서 반은 칸 하나 정원(12명)의 반인 6명입니다. 더블데크는 칸이 둘이라 차 한 대 정원이 24명이지만, 반을 12명으로 올려 잡지 않고 똑같이 6명으로 봅니다. 출근 모드는 차가 얼마나 꽉 찼는지가 아니라, 로비에서 위로 가는 사람이 얼마나 몰리는지를 보는 장치입니다. 칸이 둘이라고 눈치가 두 배로 무뎌지면 안 됩니다.</p>
+<p>출근 모드가 켜지면 할 일 없는 차가 로비로 돌아와 기다립니다. 위아래 버튼 건물에서는 하나가 더 있습니다. 로비에서 한 대씩만 문을 열어 손님을 모아 태우고, 첫 손님이 탄 뒤 6초가 지나거나 정원의 80%가 차면 떠납니다. 손님이 여러 차에 흩어져 타는 것보다 한 차를 채워 보내는 편이 빠르기 때문입니다. 5분 동안 붐비는 차가 안 떠나면 출근 모드는 꺼집니다.</p>
+<p>현실의 관제는 출근 모드를 두 가지 방법으로 켭니다[6]. 하나는 <b>시간 기반 출근 모드</b>입니다. 관리실이 아침 8시 반부터 9시 반까지처럼 시간을 정해 두면, 그동안 출근 모드를 계속 켜 둡니다. 출근 손님은 버스나 지하철이 도착할 때마다 한꺼번에 밀려오니, 잠깐 한산해졌다고 끄지 않는 것입니다. 다만 시계만 믿으면 주말에도 빈 건물에서 차들이 로비에 모여 헛돕니다. 그래서 정해진 시간이 됐어도, 반 넘게 찬 차가 실제로 로비를 한 번 떠나야 켜집니다. 시간은 문을 열어 둘 뿐이고, 방아쇠는 실제 손님이 당기는 셈입니다.</p>
+<p>다른 하나는 <b>부하 기반 출근 모드</b>입니다. 시계와 상관없이 반 넘게 찬 차가 정해진 시간 안에 연달아 로비를 떠나면 켜고, 붐비는 차가 끊기면 끕니다. 점심시간이 끝나고 손님이 들쭉날쭉 돌아올 때처럼, 언제 붐빌지 미리 알기 어려운 때를 위한 방법입니다.</p>
+<p>이 시뮬레이터는 부하 기반 출근 모드만 씁니다. 여기에는 시계가 없기 때문입니다. 건물은 출근, 점심, 퇴근 가운데 한 시간을 계속 되풀이하고, 출근 러시 같은 사건은 아무 때나 터집니다. 시계 방식을 쓰려면 관제에게 지금이 어떤 시간인지 미리 알려 줘야 합니다. 하지만 관제가 볼 수 있는 것이 버튼과 차 안의 무게뿐이어야 배차 방식끼리 공정하게 비교할 수 있습니다. 부하 기반은 차에 실제로 몇 명이 탔는지만 보니, 출근이든 점심이든 같은 규칙으로 판단합니다. 설정에서 출근 모드를 끄고 돌려 보면, 이 규칙이 얼마나 일하는지 보입니다.</p>
 <h3 id="man-speed">8. 속도</h3>
 <p><b>기본 속도</b>는 건물 높이에 맞춘 속도입니다. 11층 건물은 초속 1.75m, 20층은 2.5m, 30층은 3.5m로 달립니다. 높은 건물일수록 빠른 차를 씁니다. 커피를 들고 타도 쏟지 않는 속도입니다.</p>
 <p><b>고속 기종</b>은 로비에서 꼭대기까지 17.5초 만에 가는 빠른 기종입니다. 30층 건물에서는 초속 5.8m로, 기본 속도보다 1.6배쯤 빠릅니다.</p>
@@ -537,23 +541,34 @@
 <div class="mtoy" data-mtoy="ctl2"></div>
 </details>
 <p>그래서 요즘 상가는 차마다 버튼이 따로 있어도, 하나를 누르면 모든 버튼에 불이 들어오는 곳이 많습니다. 다 눌린 척하지만 실제로는 관제 하나가 한 대만 보냅니다. 겉은 '따로', 속은 '건물 전체 한 관제'인 셈입니다. 그래도 버튼을 또 누르는 사람은 있습니다. 이미 불이 들어와 있는데도요.</p>
-<h3 id="man-money">10. 돈과 공간</h3>
-<p><b>운영비</b>는 비교용 가상 단가로 셉니다. 엘리베이터 1대에 시간당 2,500원, 한 층 움직일 때마다 4원, 멈췄다가 출발할 때마다 15원을 매깁니다. 고속 기종은 시간당 고정비가 1.5배입니다. 1인당 운영비는 이 돈을 실어 나른 손님 수로 나눈 값입니다. 그래서 차를 한 대 늘리면 시간당 2,500원이 더 들지만, 손님이 많으면 1인당으로는 오히려 싸질 수도 있습니다. 실제 금액이 아니라 두 설정을 비교하기 위한 값이고, 관리비 고지서와는 무관합니다. 아마도요.</p>
-<p>늘어난 사무실은 임대료 수입으로도 셉니다. 단가는 ㎡당 시간당 50원입니다. 서울 프라임 오피스의 명목 임대료(3.3㎡당 월 13만 원대)를 참고해 둥글게 잡은 가상 단가로, 운영비와 마찬가지로 두 건물을 비교하려는 숫자이지 실제 시세가 아닙니다. 저층 담당 차의 승강로를 15층에서 끊으면 17층부터 30층까지 63㎡가 생기고, 시간당 3,150원이 들어옵니다. 엘리베이터 한 대의 시간당 고정비 2,500원보다 많습니다. 꼭대기까지 안 가는 차를 두는 것만으로 엘리베이터 한 대 값을 버는 셈입니다. 유감스럽게도 손님들은 이 계산에 동의하지 않을 수 있습니다.</p>
+<h3 id="man-kind">10. 특수 기종</h3>
+<p>더블데크는 2층 버스 같은 엘리베이터입니다. 버스에 좌석을 두 층으로 쌓으면 같은 도로로 사람을 두 배 실어 나르듯, 승강로 하나에 칸 두 개를 위아래로 붙여 넣었습니다. 두 칸은 한 몸으로 움직이고, 한 번 서면 두 층에서 동시에 문을 엽니다. 아래 칸은 1·3·5…층, 위 칸은 2·4·6…층을 맡습니다. 다만 2층 버스와 달리 안에 계단이 없습니다. 탈 때부터 위층인지 아래층인지 골라야 합니다.</p>
+<p>그래서 로비가 두 층이 됩니다. 1층에서 짝수 층에 가는 손님은 에스컬레이터로 2층 로비에 올라가서 위 칸을 탑니다. 에스컬레이터는 15초 걸립니다. 다른 층에서 짝이 안 맞는 손님은 계단으로 한 층 걸어가서 탑니다. 5층에서 8층에 가는 손님은 6층까지 걸어 올라가 위 칸을 타는 식입니다. 더블데크는 서는 층을 따로 정할 수 없고, 늘 짝을 맞춰 섭니다.</p>
+<p>돈은 승강로 하나에 시간당 고정비 1.6배, 움직일 때 드는 전기값 1.3배로 셉니다. 칸이 둘인데 2배가 아닌 것은 승강로와 기계, 관제를 같이 쓰기 때문입니다. 물론 이것도 가정한 값입니다.</p>
+<details class="more"><summary>더 자세히: 칸이 두 배면 두 배 빠를까</summary>
+<p>그렇지 않습니다. 대기 시간은 차가 얼마나 자주 오는지, 그리고 온 차에 탈 수 있는지, 이 두 가지로 정해집니다. 더블데크는 두 번째를 두 배로 늘리지만, 첫 번째는 거의 그대로입니다. 승강로가 4개면 로비에 오는 차도 4대입니다. 버스를 2층으로 바꿔도 정류장에 오는 간격은 그대로인 것과 같습니다.</p>
+<p>그래서 손님이 적으면 칸이 두 배인 장점이 놀고, 에스컬레이터 15초와 두 칸이 같이 서는 손해만 남습니다. 30층 건물에서 출근 시간에 시간당 800명이면, 더블데크 4개보다 일반 엘리베이터 6대가 대기도 도착도 조금 빠릅니다. 손님이 늘수록 차이는 줄어들고, 1,500명쯤이면 대기가 더블데크 쪽이 30초 넘게 짧습니다. 그 상태로 오래 돌리면 차이는 더 벌어집니다. 일반 6대는 다 못 실은 손님이 로비에 쌓이기 시작하기 때문입니다.</p>
+<p>결국 더블데크는 손님이 넘치는 건물을 위한 물건입니다. 한산한 건물에 달면 에스컬레이터만 바빠집니다.</p>
+</details>
+<p>트윈은 승강로 하나에 차 두 대를 따로 움직이게 하는 기종입니다. 아직 준비 중입니다.</p>
+<h3 id="man-money">11. 돈과 공간</h3>
+<p><b>운영비</b>는 비교용 가상 단가로 셉니다. 엘리베이터 1대에 시간당 2,500원, 한 층 움직일 때마다 4원, 멈췄다가 출발할 때마다 15원을 매깁니다. 고속 기종은 시간당 고정비가 1.5배입니다. 더블데크는 승강로 하나에 고정비 1.6배, 한 층 움직일 때 드는 값 1.3배입니다. 1인당 운영비는 이 돈을 실어 나른 손님 수로 나눈 값입니다. 그래서 차를 한 대 늘리면 시간당 2,500원이 더 들지만, 손님이 많으면 1인당으로는 오히려 싸질 수도 있습니다. 실제 금액이 아니라 두 설정을 비교하기 위한 값이고, 관리비 고지서와는 무관합니다. 아마도요.</p>
+<p>늘어난 공간은 임대료 수입으로도 셉니다. 기준은 승강로 6개짜리 건물입니다. 엘리베이터를 6대보다 적게 두면 안 쓰는 승강로 자리는 2층부터 꼭대기까지 오피스텔로 세를 놓고, 꼭대기까지 안 가는 차의 승강로는 끊은 자리 위로 사무실이 됩니다(5장 참고). 둘을 합쳐 화면에는 '임대 공간'으로 나옵니다. 단가는 ㎡당 시간당 50원입니다. 서울 프라임 오피스의 명목 임대료(3.3㎡당 월 13만 원대)를 참고해 둥글게 잡은 가상 단가로, 운영비와 마찬가지로 두 건물을 비교하려는 숫자이지 실제 시세가 아닙니다. 오피스텔도 같은 단가로 셉니다.</p>
+<p>30층 건물에 엘리베이터를 5대만 두면, 남는 승강로 하나가 2층부터 30층까지 약 130㎡의 오피스텔이 되어 시간당 6,525원이 들어옵니다. 저층 담당 차의 승강로를 15층에서 끊으면 17층부터 30층까지 63㎡가 더 생기고, 시간당 3,150원이 들어옵니다. 엘리베이터 한 대의 시간당 고정비 2,500원보다 많습니다. 꼭대기까지 안 가는 차를 두는 것만으로 엘리베이터 한 대 값을 버는 셈입니다. 유감스럽게도 손님들은 이 계산에 동의하지 않을 수 있습니다.</p>
 <p><b>기다림 · 돈 · 공간</b> 표는 세 가지를 나란히 보여 줍니다. 차를 늘리면 기다림은 줄지만 돈이 들고, 나누기를 하면 공간은 늘지만 갈아타는 손님이 생깁니다. 한 설정이 셋 다 이기기는 어렵습니다. 무엇을 내주고 무엇을 얻었는지 보세요.</p>
-<h3 id="man-events">11. 사건</h3>
+<h3 id="man-events">12. 사건</h3>
 <p>사건 버튼은 누르는 순간 두 건물에 똑같이 일어납니다. 같은 손님을 쓰는 것처럼, 같은 사건도 두 건물에 똑같이 줍니다.</p>
 <ul><li><b>출근 러시</b>와 <b>점심 몰림</b>은 25명이 한꺼번에 나타납니다. 출근 러시는 로비에, 점심 몰림은 위층 여기저기에 나타납니다.</li><li><b>택배·퀵</b>은 짐수레 3대가 들어옵니다. 수레 하나가 사람 한 명 자리를 차지합니다.</li><li><b>사무실 이전</b>은 엘리베이터 한 대를 8분 동안 짐 나르는 데 씁니다.</li><li><b>고장</b>은 한 대를 6분 동안 멈춥니다.</li></ul>
 <p>엘리베이터가 한 대뿐인 건물은 이전과 고장을 받지 않습니다. 한 대뿐인 차를 빼앗으면 비교가 아니라 재난이 되기 때문입니다.</p>
-<h3 id="man-limits">12. 이 시뮬레이터가 모르는 것</h3>
+<h3 id="man-limits">13. 이 시뮬레이터가 모르는 것</h3>
 <p>이 시뮬레이터는 엘리베이터 설정을 바꾸면 무엇이 달라지는지 비교해 보려고 만든 것입니다. 우리 회사 엘리베이터를 실제로 몇 초 기다리게 될지는 예측하지 못합니다. 현실에는 있지만 여기에는 빠진 것들을 솔직하게 적어 두겠습니다.</p>
 <ul><li><b>꽉 찬 차 앞의 눈치</b>: 없습니다. 손님은 정원 12명이 찰 때까지 끝까지 탑니다. 현실에서는 열 명쯤 타 있으면 "다음 거 탈게요" 하고 물러나는 사람이 많아서, 실제로 차는 정원의 80% 정도만 찹니다. 원래는 정원이 16명인 차가 많지만, 이 시뮬레이터에서 정원을 12명으로 둔 이유도 이와 같습니다. 여기 손님들은 늘 100%를 정확히 채우기 때문에, 정원을 그만큼 낮춰야 현실과 비슷해집니다.</li><li><b>문 잡아 주기와 닫힘 버튼</b>: 없습니다. 문은 늘 같은 시간만큼 열려 있다가 닫힙니다. 뛰어오는 사람을 위해 문을 잡아 주는 사람도, 닫힘 버튼을 연타하는 사람도 없습니다.</li><li><b>휠체어, 유모차, 반려동물</b>: 없습니다. 자리를 더 차지하는 건 택배 수레뿐이고, 수레도 사람 한 명 자리만 차지합니다.</li><li><b>걷는 속도</b>: 모두 같습니다. 계단은 한 층 차이로 바로 못 가는 손님과, 기다리다 지친 손님만 씁니다. 3층에서 4층 가는데 엘리베이터를 부르는 사람도 현실에는 있지만, 여기서는 그런 사람도 엘리베이터를 기다립니다.</li><li><b>하루의 흐름</b>: 출근, 점심, 퇴근 가운데 한 시간짜리 흐름 하나만 계속 되풀이합니다. 오후 3시의 커피 타임이나 회식 날 저녁 같은 시간은 없습니다.</li><li><b>실제 관제의 두뇌</b>: 엘리베이터 회사들의 실제 배차 방식은 공개되지 않습니다. 영업 비밀이라고 합니다. 저도 찾아보려 애썼지만 끝내 알아내지 못했습니다. 아마 모르는 게 서로에게 좋을 겁니다. 여기의 배차는 공개된 원리를 따라 만든 근사입니다.</li><li><b>가정한 값</b>: 손님 흐름과 정점은 실제로 잰 값을 따랐습니다. 하지만 문이 열리고 닫히는 시간(3초씩), 타고 내리는 시간(한 명에 1초), 계단 한 층(14초), 운영비 단가 같은 숫자는 그럴듯하게 정한 값입니다.</li><li><b>검증</b>: 엘리베이터 한 바퀴 시간을 업계 표준 계산식과는 맞춰 봤지만, 실제 건물에서 잰 대기 시간과 비교한 적은 없습니다.</li></ul>
 <p>마지막으로, 이 시뮬레이터에서는 아무도 엘리베이터 거울을 보지 않습니다. 이 사이트에서 가장 비현실적인 가정입니다.</p>
-<h3 id="man-sources">13. 근거와 검증</h3>
+<h3 id="man-sources">14. 근거와 검증</h3>
 <p>이 시뮬레이터의 숫자가 어디서 왔는지 적어 둡니다.</p>
 <ul><li><b>손님 흐름:</b> 고층 오피스 25곳을 하루씩 잰 실측 평균을 따랐습니다[1]. 출근 시간 가장 붐비는 5분 동안 인구의 10.7%가 움직였고, 방향은 출근 때 올라감 66.7%, 점심 때 올라감 39.9%·내려감 38.2%, 퇴근 때 내려감 61.5%였습니다. 일행 크기는 같은 연구진이 로비에서 관찰한 결과를 따랐습니다[2].</li><li><b>설계 기준:</b> "출근 5분에 인구의 12%"는 1980년 이후 엘리베이터 설계에서 널리 쓰인 수요 기준입니다[3][4].</li><li><b>엔진 검증:</b> 엘리베이터 한 바퀴 시간을 업계 표준 계산식[4]과 비교했더니 차이가 −5~8% 안쪽이었습니다. 손님이 한 명도 사라지지 않는지, 과부하 뒤에도 손님이 다 빠지는지 검사하는 시험도 고칠 때마다 돌립니다.</li><li><b>키패드:</b> 같은 손님으로 출근·점심·퇴근 일곱 가지 조건을 돌려 보니, 키패드 건물이 문에서 문까지 5~25초 빨랐고, 1:1로는 열에 여섯쯤 키패드가 이겼습니다. 기다리는 시간은 비슷하고 타는 시간이 짧아지는 모습은 업계에서 알려진 목적층 키패드의 특징과 같습니다. 이점은 출근 때 가장 크고, 오르내림이 섞이는 점심과 퇴근에는 줄어듭니다. 목적층 제어에 가장 어려운 조건이 섞인 교통이라는 보고와 같은 방향입니다[5]. 예전 버전에서는 키패드가 유난히 느리게 나왔습니다. 알고 보니 위아래 버튼 건물에 현실에는 없는 기능이 숨어 있었습니다. 손님이 얼마나 올지 미리 정확하게 아는 능력이었습니다. 지금은 그 기능을 뺐습니다.</li></ul>
 <h3 id="man-refs">참고문헌</h3>
-<ol class="refs"><li>Sorsa, J., Laine, T. (2022). <i>New Evidence on Lift Passenger Demand in High-Rise Office Buildings.</i> Proceedings of the 13th Symposium on Lift &amp; Escalator Technologies, Northampton. <a href="https://liftescalatorlibrary.org/paper_indexing/papers/00000513.pdf" target="_blank" rel="noopener">https://liftescalatorlibrary.org/paper_indexing/papers/00000513.pdf</a></li><li>Sorsa, J., Kuusinen, J.-M., Siikonen, M.-L. <i>Passenger Batch Arrivals at Elevator Lobbies.</i> Elevator World. <a href="https://elevatorworld.com/?p=38552" target="_blank" rel="noopener">https://elevatorworld.com/?p=38552</a></li><li>Peters, R. <i>ISO 8100-32:2020 Guidance.</i> Elevator World. <a href="https://elevatorworld.com/?p=20988" target="_blank" rel="noopener">https://elevatorworld.com/?p=20988</a></li><li>CIBSE (2020). <i>CIBSE Guide D: Transportation Systems in Buildings.</i> Chartered Institution of Building Services Engineers.</li><li>Siikonen, M.-L., Sorsa, J. (2018). <i>People Flow Analysis in Lift Modernization.</i> Proceedings of the 8th Symposium on Lift &amp; Escalator Technologies, Hong Kong. <a href="https://liftescalatorlibrary.org/paper_indexing/papers/00000159.pdf" target="_blank" rel="noopener">https://liftescalatorlibrary.org/paper_indexing/papers/00000159.pdf</a></li></ol></div></section>
+<ol class="refs"><li>Sorsa, J., Laine, T. (2022). <i>New Evidence on Lift Passenger Demand in High-Rise Office Buildings.</i> Proceedings of the 13th Symposium on Lift &amp; Escalator Technologies, Northampton. <a href="https://liftescalatorlibrary.org/paper_indexing/papers/00000513.pdf" target="_blank" rel="noopener">https://liftescalatorlibrary.org/paper_indexing/papers/00000513.pdf</a></li><li>Sorsa, J., Kuusinen, J.-M., Siikonen, M.-L. <i>Passenger Batch Arrivals at Elevator Lobbies.</i> Elevator World. <a href="https://elevatorworld.com/?p=38552" target="_blank" rel="noopener">https://elevatorworld.com/?p=38552</a></li><li>Peters, R. <i>ISO 8100-32:2020 Guidance.</i> Elevator World. <a href="https://elevatorworld.com/?p=20988" target="_blank" rel="noopener">https://elevatorworld.com/?p=20988</a></li><li>CIBSE (2020). <i>CIBSE Guide D: Transportation Systems in Buildings.</i> Chartered Institution of Building Services Engineers.</li><li>Siikonen, M.-L., Sorsa, J. (2018). <i>People Flow Analysis in Lift Modernization.</i> Proceedings of the 8th Symposium on Lift &amp; Escalator Technologies, Hong Kong. <a href="https://liftescalatorlibrary.org/paper_indexing/papers/00000159.pdf" target="_blank" rel="noopener">https://liftescalatorlibrary.org/paper_indexing/papers/00000159.pdf</a></li><li>Bittar, J., Mendelsohn, A. (1981). <i>Variable Elevator Up Peak Dispatching Interval.</i> US Patent 4,305,479. Otis Elevator Co. <a href="https://patents.google.com/patent/US4305479" target="_blank" rel="noopener">https://patents.google.com/patent/US4305479</a></li></ol></div></section>
 </main>
 <footer class="wrap">ARTE_BANG · 엘리베이터 실험실 (시제품 22)</footer>
 
@@ -595,7 +610,7 @@ const PRICE = { fixPerHour: 2500, perFloor: 4, perStart: 15 };  // 고속 기종
 
 function defaultCfg(){
   return {
-    hall:'button', press:'all', fast:false, kind:'std', n:3,
+    hall:'button', press:'all', fast:false, kind:'std', n:3, up:'auto',
     serve:Array.from({length:MAXCARS},()=>Array(NF).fill(true)),
     idleT:Array(MAXCARS).fill(30), idleF:Array(MAXCARS).fill(null),
     wDir:100, wLoad:30, wGroup:0, minCover:true,
@@ -1015,7 +1030,7 @@ function closeDoors(S,c,f){
   if(c.ann!==0) c.dir=c.ann;
   // 출근 모드 감지: 로비에서 위로 떠나는 차의 무게
   // 기준은 차 한 칸 정원(12명): 출근 모드는 '로비에서 위로 가는 사람이 몰리는가'를 보는 신호라, 더블데크라고 두 배로 둔해지면 안 됨
-  if(f===0 && c.ann===1 && c.pax.length){ const ld=c.pax.length/CAP, U=S.up; U.deps.push([S.t,ld]); if(U.deps.length>4) U.deps.shift();
+  if(f===0 && c.ann===1 && c.pax.length && S.cfg.up!=='off'){ /* 출근 모드 끔이면 감지 안 함 */ const ld=c.pax.length/CAP, U=S.up; U.deps.push([S.t,ld]); if(U.deps.length>4) U.deps.shift();
     const n=U.deps.length; if(ld>=UP_LOAD){ if(U.on) U.until=S.t+UP_HOLD; else if(n>=2 && U.deps[n-2][1]>=UP_LOAD && S.t-U.deps[n-2][0]<=UP_WIN){ U.on=true; U.until=S.t+UP_HOLD; S.events.push({type:'uppeak',on:true}); } } }
   if(f===0 && S.up.next[c.group]===c.id) delete S.up.next[c.group];
   c.lobbyT=null;
@@ -1513,7 +1528,7 @@ function drain(i){
   const S=sims[i];
   for(const e of S.events){ noteEvent(i,e,S);
     sndEvent(i,e);
-    if(e.type==='uppeak'){ if(e.on) showNotice(`${i?'B':'A'}동 출근 모드가 켜졌습니다. 놀던 차를 로비로 모으고, 한 대씩 문을 열어 손님을 모아 태웁니다.`,performance.now()); continue; }
+    if(e.type==='uppeak'){ if(e.on) showNotice(S.cfg.hall==='button'&&S.cfg.press!=='car'?`${i?'B':'A'}동 출근 모드가 켜졌습니다. 놀던 차를 로비로 모으고, 한 대씩 문을 열어 손님을 모아 태웁니다.`:`${i?'B':'A'}동 출근 모드가 켜졌습니다. 놀던 차를 로비로 모읍니다.`,performance.now()); continue; }
     if(e.type==='bubble') addB(i,{pid:e.pid,text:e.text});
     else if(e.type==='stairs'||e.type==='walkStart'){ if(e.text&&Math.random()<0.6) addB(i,{x:G.H0+40,y:G.floorY(e.floor)-28,text:e.text}); }
     else if(e.type==='exit'){ const toStreet=e.final&&e.floor===0; vis[i].walkers.push({x:G.SH0-6,f:e.floor,kind:e.kind,tx:toStreet?G.SHOP0+2:e.final?G.SHOP1-10:G.QR-30,id:e.lookId,lookId:e.final&&!toStreet?e.lookId:undefined}); }
@@ -2418,6 +2433,11 @@ const sameArr=(a,b)=>a.length===b.length&&a.every((x,k)=>x===b[k]);
 // 급행 구간(안 서는 층이 4층 이상 이어짐)이 있는 차만 고속 기종을 달 수 있음
 const expCars=c=>[...Array(c.n).keys()].filter(k=>hasExpress(c.serve[k],NF));
 // 고속을 못 고르는 이유: 1층에 안 서서 건너뛸 구간이 없는 차가 있으면 그 차를 짚어 줌
+function upRow(c){
+  const on=c.up!=='off', TIP={auto:'자동: 로비에서 반 넘게 찬 차가 연달아 떠나면 출근 모드를 켭니다.', off:'끔: 출근 시간에도 평소처럼 움직입니다.'};
+  const B=(v,t)=>`<button type="button" data-up="${v}" aria-pressed="${(v==='auto')===on}">${t}</button><span class="qm" tabindex="0" data-more="man-gc" data-tip="${TIP[v]}">?</span>`;
+  return `<div class="row2 ctl"><span class="k2">출근 모드</span><div class="seg ctlseg">${B('auto','자동')}${B('off','끔')}</div></div>`;
+}
 function speedRow(c){
   const ex=expCars(c), on=!!c.fast, mps=x=>(x*FLOOR_M).toFixed(1);
   const TIP={0:`건물 높이에 맞춘 기본 속도입니다(초속 ${mps(SPEED)}m, 꼭대기까지 약 ${Math.round((NF-1)/SPEED)}초). 커피를 들고 타도 쏟지 않습니다.`,
@@ -2462,10 +2482,11 @@ function diffs(){
   if(!gcDep && (gcName(a)!==gcName(b) || a.wDir!==b.wDir || (a.hall!=='keypad'&&a.wLoad!==b.wLoad) || (a.hall==='keypad'&&b.hall==='keypad'&&a.wGroup!==b.wGroup))) d.push('gc');
   const m=Math.min(a.n,b.n), bothBtn=a.hall==='button'&&b.hall==='button', adv=x=>JSON.stringify([x.idleT.slice(0,m), x.idleF.slice(0,m), x.minCover]);
   if(adv(a)!==adv(b)) d.push('adv');
+  if((a.up||'auto')!==(b.up||'auto')) d.push('up');
   if(!!a.fast!==!!b.fast){ const f=a.fast?a:b; if(!(d.includes('serve')&&expCars(f).length)) d.push('speed'); }   // 서는 층을 바꿔 급행 구간이 생기며 고속이 자동으로 켜진 경우는 서는 층 차이에 묶음
   return d;
 }
-const DNAME={kind:'특수 기종',n:'엘리베이터 수',serve:'서는 층',hall:'부르는 방식',gc:'배차 방식',adv:'고급 설정',speed:'엘리베이터 기종'};
+const DNAME={up:'출근 모드',kind:'특수 기종',n:'엘리베이터 수',serve:'서는 층',hall:'부르는 방식',gc:'배차 방식',adv:'고급 설정',speed:'엘리베이터 기종'};
 function diffMessage(){
   const d=diffs(), [a,b]=cfgs, u=t=>`<u>${t}</u>`;
   if(!d.length) return `지금 A동과 B동은 설정이 완전히 같습니다. 한쪽만 하나 바꿔 보세요. 무엇이 달라지는지 바로 보입니다.<br>숫자가 똑같이 나와도 고장이 아닙니다. 두 건물에 같은 설정을 넣으셨기 때문입니다. 관리실은 이 문의를 하루에 세 번 받습니다.`;
@@ -2491,6 +2512,7 @@ function diffMessage(){
   if(k==='hall'&&a.hall!==b.hall&&[a,b].some(c=>c.hall==='keypad'&&(gcPreset(c)||{}).kp)){ const K=a.hall==='keypad'?'A':'B', O=K==='A'?'B':'A', o=K==='A'?b:a;
     return `지금 A동과 B동은 ${u('부르는 방식')}이 다릅니다. ${K}동은 목적층 키패드에 '같은 층끼리 몰기' 배차를 썼고, ${O}동은 ${HALL_NAME[o.hall]}에 '${gcName(o)}' 배차입니다. 몰기는 키패드가 있어야 쓸 수 있어서 한 묶음으로 봅니다.<br>키패드 덕인지 몰기 덕인지 가리려면 ${O}동도 키패드로 두고 배차만 다르게 해 보세요. 키패드는 한가할 때는 비슷하고, 붐빌수록 크게 앞섭니다.`; }
   if(k==='hall') return `지금 A동과 B동은 ${u('부르는 방식')}만 다릅니다. A동은 ${HALL_NAME[a.hall]}, B동은 ${HALL_NAME[b.hall]}입니다.<br>키패드 쪽 관리비가 더 비싸 보인다면 기분 탓입니다. 이 시뮬레이션에서는 두 방식의 운영비가 같다고 가정합니다. 현실에서는 설치할 때 한 번에 청구됩니다.`;
+  if(k==='up') return `지금 A동과 B동은 ${u('출근 모드')}만 다릅니다. A동은 ${a.up==='off'?'끔':'자동'}, B동은 ${b.up==='off'?'끔':'자동'}입니다.<br>놀던 차를 로비에 모아 두는 게 얼마나 도움이 되는지 아래 숫자에 나옵니다. 출근 시간이 아니면 두 건물은 똑같이 움직입니다. 출근 시간에도 똑같다면, 그건 그것대로 흥미로운 결과입니다.`;
   if(k==='gc') return `지금 A동과 B동은 ${u('배차 방식')}만 다릅니다. A동은 '${gcName(a)}', B동은 '${gcName(b)}'입니다.<br>엘리베이터는 똑같고 머리만 다릅니다. 같은 팀에 팀장만 바뀐 셈입니다. 그게 얼마나 큰 차이인지는 다들 아실 겁니다.`;
   return `지금 A동과 B동은 ${u('고급 설정')}만 다릅니다.<br>고급 설정까지 바꾸셨다면 이미 늦었습니다. 관리실은 존경 반, 걱정 반으로 지켜보고 있습니다. 아래 숫자가 얼마나 달라지는지 보세요.`;
 }
@@ -2525,7 +2547,7 @@ function sideHTML(i){
   h+=q(i,'hall','부르는 방식','엘리베이터 앞에 무슨 버튼을 달지 정합니다.'+QM(QTIP.hall,'man-hall'),
     `<div class="opts o2"><button type="button" class="op wide${c.hall==='button'?' on':''}" data-hall="button">${PXART.BTN}<span><b>위아래 버튼</b><small><span class="s">가장 흔한 방식입니다.</span><span class="s">타고 나서 층을 누릅니다.</span></small></span></button><button type="button" class="op wide${c.hall==='keypad'?' on':''}" data-hall="keypad">${PXART.KP}<span><b>목적층 키패드</b><small><span class="s">밖에서 층을 누르면 탈 차를 정해 줍니다.</span><span class="s">주로 임대료가 비싼 빌딩에 달려 있습니다.</span></small></span></button></div>`+(()=>{ const kp=c.hall==='keypad', same=!kp&&!servesOverlap(c), P=kp?'shared':c.press, TIP={"shared": "관제 하나가 모든 차를 보고, 부르면 가장 빨리 갈 차 한 대만 보냅니다. 관제는 쉬지 않습니다. 월급도 받지 않습니다.", "all": "서는 층이 같은 차끼리 팀을 짜고, 팀마다 관제가 따로 있습니다. 두 팀을 다 탈 수 있는 손님에게는 두 팀이 한 대씩 보내서 헛걸음이 생깁니다.", "car": "차마다 관제와 버튼이 따로 있습니다. 눌린 차가 전부 와서 헛걸음이 생기고, 차들이 몰려다니며 대기가 길어집니다."}; const B=(v,t)=>`<button type="button" data-press="${v}" aria-pressed="${P===v}"${kp?' disabled':''}>${t}</button><span class="qm" tabindex="0" data-more="man-ctl" data-tip="${TIP[v]}">?</span>`; return `<div class="row2 ctl"${kp?' style="opacity:.5"':''}><span class="k2">관제 범위<span class="qm" tabindex="0" data-more="man-ctl" data-tip="관제는 '어느 차를 보낼지' 정하는 엘리베이터의 두뇌입니다. 관제 범위는 관제 하나가 몇 대를 같이 보는지를 정합니다.">?</span></span><div class="seg ctlseg">${B('shared','건물 전체 한 관제')}${B('all','무리마다 한 관제')}${B('car','엘리베이터마다 따로')}</div><small class="ctlnote">${kp?'키패드는 늘 건물 전체 한 관제입니다.':same&&P!=='car'?'지금 배치는 한 손님을 태워 갈 무리가 늘 하나라, 앞의 두 가지 결과가 같습니다.':''}</small></div>`; })(),d);
   h+=q(i,'gc','배차 방식','누가 부르면 어느 차를 보낼지 정합니다.'+QM(QTIP.gc,'man-gc'),
-    (c.hall==='button'&&c.press==='car'?'<p class="note">엘리베이터마다 관제가 따로라, 차는 자기 버튼만 보고 움직입니다. 배차 방식을 고를 수 없습니다.</p>':'')+'<div class="opts o3"'+(c.hall==='button'&&c.press==='car'?' style="opacity:.35;pointer-events:none"':'')+'>'+GC_PRESETS.map(p=>{ const ok=!p.kp||c.hall==='keypad'; return `<button type="button" class="op${gp===p?' on':''}${ok?'':' dis'}" data-gcp="${p.id}" ${ok?'':'disabled'}>${PXART.DG[p.id]}<b>${p.name}</b><small>${c.hall==='keypad'&&p.kpSub?p.kpSub:p.sub}</small></button>`; }).join('')+'</div>',d);
+    (c.hall==='button'&&c.press==='car'?'<p class="note">엘리베이터마다 관제가 따로라, 차는 자기 버튼만 보고 움직입니다. 배차 방식을 고를 수 없습니다.</p>':'')+'<div class="opts o3"'+(c.hall==='button'&&c.press==='car'?' style="opacity:.35;pointer-events:none"':'')+'>'+GC_PRESETS.map(p=>{ const ok=!p.kp||c.hall==='keypad'; return `<button type="button" class="op${gp===p?' on':''}${ok?'':' dis'}" data-gcp="${p.id}" ${ok?'':'disabled'}>${PXART.DG[p.id]}<b>${p.name}</b><small>${c.hall==='keypad'&&p.kpSub?p.kpSub:p.sub}</small></button>`; }).join('')+'</div>'+upRow(c),d);
   // 고급 설정
   let adv='';
   adv+=`<div class="row2 col"><span class="k2">한가할 때 (호출이 없으면)</span>`;
@@ -2562,6 +2584,7 @@ function bindSide(i,el){
   el.querySelectorAll('[data-gcp]').forEach(b=>b.onclick=()=>setGc(i,b.dataset.gcp));
   el.querySelectorAll('[data-press]').forEach(b=>b.onclick=()=>{ c.press=b.dataset.press; changed(); });
   el.querySelectorAll('[data-fast]').forEach(b=>b.onclick=()=>{ c.fast=b.dataset.fast==='1'; changed(); });
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ c.up=b.dataset.up; changed(); });
   el.querySelectorAll('[data-idlet]').forEach(r=>{ r.oninput=()=>{ r.parentElement.querySelector('.v').textContent=r.value+'초'; }; r.onchange=()=>{ c.idleT[+r.dataset.idlet]=+r.value; changed(); }; });
   el.querySelectorAll('[data-idlef]').forEach(s=>s.onchange=()=>{ c.idleF[+s.dataset.idlef]=s.value===''?null:+s.value; changed(); });
   el.querySelectorAll('[data-w]').forEach(r=>{ r.oninput=()=>{ r.parentElement.querySelector('.val').textContent=r.value; }; r.onchange=()=>{ c[r.dataset.w]=+r.value; changed(); }; });
@@ -3284,6 +3307,7 @@ function drawRecap(){
     ['엘리베이터 기종',c=>c.fast?'고속 기종':'기본 속도','speed'],
     ['부르는 방식',c=>c.hall==='keypad'?'목적층 키패드 · 건물 전체 한 관제':'위아래 버튼 · '+PRESS_NAME[c.press],'hall'],
     ['배차 방식',c=>c.hall==='button'&&c.press==='car'?'— (차마다 따로)':gcName(c),'gc'],
+    ['출근 모드',c=>c.up==='off'?'끔':'자동','up'],
     ['고급 설정',c=>advStr(c),'adv'],
   ];
   const com=`${NF}층 오피스 · ${win.name} · 시간당 ${RATE}명 · ${(ARRS.find(x=>x.id===REAL)||{}).name}`;
