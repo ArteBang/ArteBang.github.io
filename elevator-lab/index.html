@@ -349,6 +349,13 @@
   .mphoto figcaption{font-size:11px;color:var(--dim);line-height:1.5;margin-top:6px} .mphoto .cred{font-size:10px} .mphoto a{color:var(--dim)}
   .mbody h3{clear:both}
   @media(max-width:699px){ .mphoto{float:none;width:min(220px,70%);margin:8px auto 14px} }
+  /* 설명서 목차와 「↑ 목차」 버튼 */
+  .mtoc{margin:6px 0 22px;padding:10px 14px 8px;background:rgba(255,255,255,.03);box-shadow:var(--edge);scroll-margin-top:16px}
+  .mtoc .tt{font-size:12px;color:var(--dim);margin:0 0 6px} .mtoc ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}
+  .mtoc li{margin:0 0 3px;break-inside:avoid} .mtoc a{color:#ffe14a;text-decoration:none;word-break:keep-all} .mtoc a:hover{text-decoration:underline}
+  @media(max-width:699px){ .mtoc ul{columns:1} }
+  .totop{position:fixed;right:16px;bottom:16px;z-index:40;padding:6px 12px;font-size:13px;background:var(--panel);color:#ffe14a;text-decoration:none;box-shadow:var(--edge);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s}
+  .totop.on{opacity:1;pointer-events:auto;transform:none}
 </style>
 </head>
 <body>
@@ -572,7 +579,7 @@
 <h3 id="man-money">11. 돈과 공간</h3>
 <p><b>운영비</b>는 비교용 가상 단가로 셉니다. 엘리베이터 1대에 시간당 2,500원, 한 층 움직일 때마다 4원, 멈췄다가 출발할 때마다 15원을 매깁니다. 고속 기종은 시간당 고정비가 1.5배입니다. 더블데크는 승강로 하나에 고정비 1.6배, 한 층 움직일 때 드는 값 1.3배입니다. 1인당 운영비는 이 돈을 실어 나른 손님 수로 나눈 값입니다. 그래서 차를 한 대 늘리면 시간당 2,500원이 더 들지만, 손님이 많으면 1인당으로는 오히려 싸질 수도 있습니다. 실제 금액이 아니라 두 설정을 비교하기 위한 값이고, 관리비 고지서와는 무관합니다. 아마도요.</p>
 <p>늘어난 공간은 임대료 수입으로도 셉니다. 기준은 승강로 6개짜리 건물입니다. 엘리베이터를 6대보다 적게 두면 안 쓰는 승강로 자리는 2층부터 꼭대기까지 오피스텔로 세를 놓고, 꼭대기까지 안 가는 차의 승강로는 끊은 자리 위로 사무실이 됩니다(5장 참고). 둘을 합쳐 화면에는 '임대 공간'으로 나옵니다. 단가는 ㎡당 시간당 50원입니다. 서울 프라임 오피스의 명목 임대료(3.3㎡당 월 13만 원대)를 참고해 둥글게 잡은 가상 단가로, 운영비와 마찬가지로 두 건물을 비교하려는 숫자이지 실제 시세가 아닙니다. 오피스텔도 같은 단가로 셉니다.</p>
-<p>30층 건물에 엘리베이터를 5대만 두면, 남는 승강로 하나가 2층부터 30층까지 약 130㎡의 오피스텔이 되어 시간당 6,525원이 들어옵니다. 저층 담당 차의 승강로를 15층에서 끊으면 17층부터 30층까지 63㎡가 더 생기고, 시간당 3,150원이 들어옵니다. 엘리베이터 한 대의 시간당 고정비 2,500원보다 많습니다. 꼭대기까지 안 가는 차를 두는 것만으로 엘리베이터 한 대 값을 버는 셈입니다. 유감스럽게도 손님들은 이 계산에 동의하지 않을 수 있습니다.</p>
+<p>30층 건물에 엘리베이터를 5대만 두면, 남는 승강로 하나가 2층부터 30층까지 약 130㎡의 오피스텔이 되어 시간당 6,525원이 들어옵니다. 저층 담당 차의 승강로를 15층에서 끊으면 17층부터 30층까지 63㎡가 더 생기고, 시간당 3,150원이 들어옵니다. 거꾸로 15층부터 30층까지만 서는 차를 두면, 그 아래 2층부터 13층까지 54㎡가 사무실이 됩니다. 엘리베이터 한 대의 시간당 고정비 2,500원보다 많습니다. 꼭대기까지 안 가는 차를 두는 것만으로 엘리베이터 한 대 값을 버는 셈입니다. 유감스럽게도 손님들은 이 계산에 동의하지 않을 수 있습니다.</p>
 <p><b>기다림 · 돈 · 공간</b> 표는 세 가지를 나란히 보여 줍니다. 차를 늘리면 기다림은 줄지만 돈이 들고, 나누기를 하면 공간은 늘지만 갈아타는 손님이 생깁니다. 한 설정이 셋 다 이기기는 어렵습니다. 무엇을 내주고 무엇을 얻었는지 보세요.</p>
 <h3 id="man-events">12. 사건</h3>
 <p>사건 버튼은 누르는 순간 두 건물에 똑같이 일어납니다. 같은 손님을 쓰는 것처럼, 같은 사건도 두 건물에 똑같이 줍니다.</p>
@@ -1783,8 +1790,9 @@ function renderShade(i,S,minute){
     if(k>=S.cfg.n){ c.fillStyle=dim; c.fillRect(sx,G.top(0),G.SHW,G.GROUND-G.top(0));
       for(let f=1;f<NF;f++){ const h=hash(f*31+k*17+5), lit=eve?h<0.85:day?h<0.35:h<0.12; room(sx,sx+G.SHW,G.top(f),lit,[sx+G.SHW/2],true); } continue; }
     if(isSP(S.cfg)) continue;
-    const top=topServed(S.cfg.serve[k]); if(top>=NF-2) continue;
-    for(let f=top+2;f<NF;f++) room(sx,sx+G.SHW,G.top(f),work||hash(f*31+k*13+7)<0.3,[sx+G.SHW/2]); }
+    const cut=shaftCut(S.cfg,S.cfg.serve[k]);
+    if(cut.t!==null) for(let f=cut.t+2;f<NF;f++) room(sx,sx+G.SHW,G.top(f),work||hash(f*31+k*13+7)<0.3,[sx+G.SHW/2]);
+    if(cut.b!==null) for(let f=1;f<=cut.b-2;f++) room(sx,sx+G.SHW,G.top(f),work||hash(f*31+k*13+7)<0.3,[sx+G.SHW/2]); }
   { const x=G.SH0+MAXCARS*G.SHW; c.fillStyle=dim; c.fillRect(x,G.TOP,G.BX1-x+4,G.GROUND-G.TOP); }   // 오른쪽 외벽
   return [cv,gv];
 }
@@ -2078,8 +2086,8 @@ function renderBuilding(i,S,minute){
   for(let f=0;f<NF;f++){ const fl=G.fl(f); R(c,G.L1,fl-26,G.S0-G.L1,26,'#2a1a10'); R(c,G.S1,fl-26,G.H0-G.S1,26,'#2a1a10'); }
   for(let f=0;f<NF;f++){ const y=G.top(f)+18; R(c,2,y,30,14,'#2a1a10'); R(c,3,y+1,28,12,'#4a2e1a'); R(c,3,y+1,28,1,'#8a5a30'); c.font='12px VT323, monospace'; c.textBaseline='middle'; c.fillStyle='#ffc870'; c.fillText('F'+(f+1),8,y+7.5); }
   // 승강로 자리의 임대 공간 (f0층부터 꼭대기까지). 위가 잘린 승강로는 사무실, 바깥쪽 안 쓴 승강로는 오피스텔
-  function shaftOffice(sx,k,f0){
-    for(let f=f0;f<NF;f++){ const y=G.top(f), fl=G.fl(f), v=ofV(f), kind=shaftRoom(f,k,false);
+  function shaftOffice(sx,k,f0,f1){
+    for(let f=f0;f<=(f1===undefined?NF-1:f1);f++){ const y=G.top(f), fl=G.fl(f), v=ofV(f), kind=shaftRoom(f,k,false);
       vgrad(c,sx,y,G.SHW,fl-y,OF_WALLS[v][0],OF_WALLS[v][1]); R(c,sx,y,G.SHW,3,'#2a3040');
       R(c,sx+4,y+7,G.SHW-8,15,'#5a6474'); c.fillStyle=sky; c.fillRect(sx+5,y+8,G.SHW-10,13);
       R(c,sx+G.SHW/2-8,y+3,16,2,'#9aa4b4'); R(c,sx,fl,G.SHW,4,OF_CARPETS[v]); R(c,sx,fl,G.SHW,1,shade(OF_CARPETS[v],1.3));
@@ -2140,6 +2148,16 @@ function renderBuilding(i,S,minute){
         c.font='8px Galmuri11, monospace'; c.textBaseline='middle'; c.fillStyle='#9aa0b0'; c.fillText('기계실',sx+5,y+8); }
       // 그 위는 사무실
       shaftOffice(sx,k,top+2); R(c,sx,G.top(NF-1),1,G.fl(top+1)-G.top(NF-1)+4,'#2a3040');
+    }
+    const lo=shaftCut(S.cfg,car.serve).b;
+    if(lo!==null){
+      // 바닥 구덩이 (차가 서는 가장 낮은 층 바로 밑): 완충기 두 개
+      { const f=lo-1, y=G.top(f), fl=G.fl(f); R(c,sx,y,G.SHW,fl-y+4,'#16181f'); R(c,sx,y,G.SHW,2,'#2a2c34'); R(c,sx,fl+2,G.SHW,2,'#4a4e5a');
+        for(const bx of [sx+10,sx+G.SHW-16]){ R(c,bx,fl-12,6,12,'#3a3e4a'); for(let q=0;q<4;q++) R(c,bx-1,fl-11+q*3,8,1,'#ffd34a'); R(c,bx-2,fl-14,10,2,'#5a5e6a'); } }
+      // 그 아래 2층까지 사무실, 1층은 로비 벽
+      if(lo>=3) shaftOffice(sx,k,1,lo-2);
+      brickWall(c,sx,G.top(0),G.SHW,G.GROUND-G.top(0),'#6a4a32',k*13);
+      R(c,sx,G.top(lo-1),1,G.GROUND-G.top(lo-1),'#2a3040');
     }
   }
   const g0=G.top(0); R(c,G.BX0,g0+16,G.L0-G.BX0,G.fl(0)-g0-12,'#ffd890'); c.save(); c.globalCompositeOperation='lighter'; pool(c,G.BX0+4,G.fl(0)-10,24,20,'255,200,120',0.4); c.restore();
@@ -2368,8 +2386,9 @@ function drawBuilding(c,i,dt,minute){
     const ch=44, cw=34, cx=sx+6, cy=Math.round(G.TOP+(NF-1-pos)*G.FH+2); // 방 천장~바닥과 같은 높이
     const cyT=car.dd?cy-G.FH:cy;   // 맨 위 칸의 윗변 (더블데크는 위 칸)
     const mate=car.tw?S.cars[car.mate]:null, mcy=mate?Math.round(G.TOP+(NF-1-ipos(mate))*G.FH+2):0;
-    if(car.tw==='lo'){ R(c,sx+4,G.TOP-16,1,cyT-G.TOP+12,'#8a7a68'); R(c,sx+5,G.TOP-16,1,cyT-G.TOP+12,'#6a5a4a'); }   // 아래 차 줄은 위 차 옆으로 지나감
-    else { R(c,sx+22,G.TOP-16,1,cyT-G.TOP+12,'#9a8a78'); R(c,sx+24,G.TOP-16,1,cyT-G.TOP+12,'#7a6a5a'); }
+    const cut=car.tw?{t:null,b:null}:shaftCut(S.cfg,car.serve), yT=cut.t!==null?G.fl(cut.t+1)-14:G.TOP-16, yB=cut.b!==null?G.fl(cut.b-1):G.GROUND;   // 끊은 승강로는 기계실~바닥 구덩이까지만
+    if(car.tw==='lo'){ R(c,sx+4,yT,1,cyT-yT-4,'#8a7a68'); R(c,sx+5,yT,1,cyT-yT-4,'#6a5a4a'); }   // 아래 차 줄은 위 차 옆으로 지나감
+    else { R(c,sx+22,yT,1,cyT-yT-4,'#9a8a78'); R(c,sx+24,yT,1,cyT-yT-4,'#7a6a5a'); }
     const ci=car.tw?car.shaft:k, tk=car.tw==='hi'?1.25:car.tw==='lo'?0.8:1;
     const col = car.out ? '#ff5a5a' : (tk===1?CAR_COL[ci]:shade(CAR_COL[ci],tk)), rgb=tk===1?CAR_RGB[ci]:CAR_RGB[ci].split(',').map(v=>Math.min(255,Math.round(+v*tk))).join(',');
     // 승강로 빛줄기: 올라갈 때는 아래로, 내려갈 때는 위로 꼬리가 길게 남음. 멈추면 천천히 줄어듦
@@ -2377,10 +2396,10 @@ function drawBuilding(c,i,dt,minute){
     const mv=car.state==='moving'&&!car.out, tDn=car.out?0:mv&&car.dir>0?220:mv?0:40, tUp=mv&&car.dir<0?220:0;
     const ease=1-Math.exp(-dt*(playing?2.2:0)); bm.dn+=(tDn-bm.dn)*ease; bm.up+=(tUp-bm.up)*ease;
     c.save(); c.globalCompositeOperation='lighter';
-    c.globalAlpha=0.06; c.fillStyle=`rgb(${rgb})`; c.fillRect(sx+G.SHW/2,G.TOP,1,G.GROUND-G.TOP); c.globalAlpha=1;
+    c.globalAlpha=0.06; c.fillStyle=`rgb(${rgb})`; c.fillRect(sx+G.SHW/2,Math.max(G.TOP,yT),1,yB-Math.max(G.TOP,yT)); c.globalAlpha=1;
     const spr=beamSprite(rgb);
-    { const len=Math.min(bm.dn,(car.tw==='hi'?mcy:G.GROUND)-cy-ch); if(len>2){ c.globalAlpha=0.9*Math.min(1,bm.dn/60); c.drawImage(spr,0,0,28,160*len/220,cx+cw/2-14,cy+ch,28,len); } }
-    { const len=Math.min(bm.up,cyT-4-(car.tw==='lo'?mcy+44:G.TOP)); if(len>2){ c.globalAlpha=0.9*Math.min(1,bm.up/60); c.save(); c.translate(0,cyT-4); c.scale(1,-1); c.drawImage(spr,0,0,28,160*len/220,cx+cw/2-14,0,28,len); c.restore(); } }
+    { const len=Math.min(bm.dn,(car.tw==='hi'?mcy:yB)-cy-ch); if(len>2){ c.globalAlpha=0.9*Math.min(1,bm.dn/60); c.drawImage(spr,0,0,28,160*len/220,cx+cw/2-14,cy+ch,28,len); } }
+    { const len=Math.min(bm.up,cyT-4-(car.tw==='lo'?mcy+44:Math.max(G.TOP,yT))); if(len>2){ c.globalAlpha=0.9*Math.min(1,bm.up/60); c.save(); c.translate(0,cyT-4); c.scale(1,-1); c.drawImage(spr,0,0,28,160*len/220,cx+cw/2-14,0,28,len); c.restore(); } }
     c.globalAlpha=1;
     const cabYs=car.dd?[cyT,cy]:[cy];   // 더블데크는 두 칸 모두 빛나게
     if(mv){ const gs=carGlowSprite(rgb,cw,ch); for(let j=1;j<=6;j++){ c.globalAlpha=0.2*(1-j/7); for(const y of cabYs) c.drawImage(gs,cx-16,y-16+car.dir*j*6); } c.globalAlpha=1; }
@@ -2561,6 +2580,9 @@ function speedRow(c){
 // 기계실·꼭대기 여유 공간으로 남기고, 그 위부터 사무실로 셈. 직원 1명 자리는 10㎡로 가정
 const SHAFT_M2=4.5, SEAT_M2=10, RENT_M2H=50;   // 늘어난 사무실 임대료: ㎡당 시간당 50원 (서울 프라임 오피스 명목 임대료를 참고한 가상 단가)
 const topServed=sv=>{ for(let f=NF-1;f>=0;f--) if(sv[f]) return f; return 0; };
+const lowServed=sv=>{ for(let f=0;f<NF;f++) if(sv[f]) return f; return 0; };
+// 승강로 끊는 자리: t = 맨 위 서는 층(그 위 한 층은 기계실, 그 위는 사무실), b = 맨 아래 서는 층(그 밑 한 층은 바닥 구덩이, 그 아래 2층까지 사무실, 1층은 로비 벽)
+function shaftCut(cfg,sv){ if(isSP(cfg)) return {t:null,b:null}; const t=topServed(sv), b=lowServed(sv); return {t:t<NF-2?t:null, b:b>=2?b:null}; }
 function isDD(c){ return !!c && c.kind==='dd'; }
 function isTW(c){ return !!c && c.kind==='twin'; }
 function carCol(S,k){ const car=S.cars[k]; if(!car||!car.tw) return CAR_COL[k]; return shade(CAR_COL[car.shaft],car.tw==='hi'?1.25:0.8); }
@@ -2569,7 +2591,7 @@ const twZone=()=>{ const m=Math.floor((NF-1)/2); return {lo:`${FLOORS[0].no.repl
 // 승강로 자리 임대 공간의 방 종류: 사무실(위가 잘린 승강로) / 오피스텔(바깥쪽 안 쓴 승강로)
 const HOMETEL_WALL=['#e6c49a','#d4c0ae','#e2c8a0','#e8b89c','#c8ccb4','#d0c4d8'], HOMETEL_CUR=['#b8584a','#4a6a9a','#c8a040','#6a8a5a','#8a5a8a'];
 function shaftRoom(f,k,home){ const h=hash(f*17+k*5+(home?3:0)); return home?['bed','tv','kitchen','desk','guitar'][Math.floor(h*5)]:h<0.5?'desk':h<0.7?'meet':h<0.85?'lounge':'copy'; }
-function freedSpace(cfg){ let floors=0; const per=[]; for(let k=0;k<cfg.n;k++){ const fr=isSP(cfg)?0:Math.max(0,NF-1-(topServed(cfg.serve[k])+1)); per.push(fr); floors+=fr; }
+function freedSpace(cfg){ let floors=0; const per=[]; for(let k=0;k<cfg.n;k++){ const fr=isSP(cfg)?0:Math.max(0,NF-1-(topServed(cfg.serve[k])+1))+Math.max(0,lowServed(cfg.serve[k])-2); per.push(fr); floors+=fr; }
   floors+=(MAXCARS-cfg.n)*(NF-1);   // 승강로 6개 건물 대비: 안 쓴 승강로는 2층부터 꼭대기까지 사무실
   const m2=floors*SHAFT_M2; return {floors, per, m2, seats:Math.floor(m2/SEAT_M2)}; }
 const ctlTag=c=>c.press==='car'?'(차마다 따로)':c.press==='shared'&&servesOverlap(c)?'(전체 한 관제)':'';
@@ -2784,8 +2806,17 @@ const DUELS=[
    msg:'B동은 저층과 고층을 나눴습니다. 최대 다수의 최대 행복을 약속합니다. 갈아타시는 분은 그 다수에 포함되지 않습니다.'},
   {name:'전층 vs 짝홀',h:20,n:[4,4],rate:470,f:(a,b)=>{ b.serve=SERVE_PRE.find(x=>x.id==='oddeven').f(b.n); },
    msg:'B동은 짝수·홀수로 나눴습니다. 4층에서 5층 가시는 분은 계단을 이용해 주십시오. 관리실은 여러분의 하체를 믿습니다.'},
+  {name:'승강로 6개 vs 더블데크 4개',h:30,n:[6,4],k:['std','dd'],rate:900,f:(a,b)=>{ b.kind='dd'; },
+   msg:'B동은 승강로 두 개를 메워 세를 놓고, 남은 네 개에 2층 버스를 넣었습니다. 짝수 층에 가시는 분은 에스컬레이터를 타고 2층으로 올라가 주십시오.'},
+  {name:'승강로 6개 vs 트윈 4개',h:30,n:[6,4],k:['std','twin'],rate:900,f:(a,b)=>{ duelKP(a); duelKP(b); b.kind='twin'; },
+   msg:'B동은 승강로 두 개를 메워 세를 놓고, 남은 네 개에 차를 두 대씩 넣었습니다. 고층에 가시는 분은 에스컬레이터를 타고 2층으로 올라가 주십시오. 기다림과 도착, 어느 쪽이 이기는지 보십시오.'},
+  {name:'더블데크 vs 트윈',h:30,n:[4,4],k:['dd','twin'],rate:900,f:(a,b)=>{ duelKP(a); duelKP(b); a.kind='dd'; b.kind='twin'; },
+   msg:'두 건물 모두 승강로 네 개에 칸을 여덟 개 넣었습니다. A동은 칸 두 개를 한 틀에 붙였고, B동은 차 두 대를 한 승강로에 따로 넣었습니다. 그 대신 B동의 위 차는 아래 차가 비켜 줄 때까지 기다려야 합니다.'},
 ];
-function duelTitle(d){ return `${d.h}층 · ${d.n[0]===d.n[1]?d.n[0]+'대':`A ${d.n[0]}대, B ${d.n[1]}대`} · ${(WINS.find(w=>w.id===(d.win||'am'))||WINS[0]).short} · 시간당 ${d.rate.toLocaleString()}명`; }
+// 트윈 대결은 양쪽 모두 키패드로 맞춤 (트윈은 키패드만 되므로, 기종 차이만 보이게). 일반 vs 더블데크는 기본값인 위아래 버튼
+function duelKP(c){ c.hall='keypad'; Object.assign(c,GC_PRESETS.find(x=>x.id==='group').v); }
+function duelTitle(d){ const u=i=>{ const k=(d.k||[])[i]; return k==='dd'?`더블데크 ${d.n[i]}개`:k==='twin'?`트윈 ${d.n[i]}개`:`${d.n[i]}대`; };
+  return `${d.h}층 · ${d.n[0]===d.n[1]&&!d.k?d.n[0]+'대':`A ${u(0)}, B ${u(1)}`} · ${(WINS.find(w=>w.id===(d.win||'am'))||WINS[0]).short} · 시간당 ${d.rate.toLocaleString()}명`; }
 function startDuel(d){
   if(NF!==d.h){ setFloors(d.h); $('scene').dataset.h=d.h; relayout(); }
   const a=defaultCfg(), b=defaultCfg(); a.n=d.n[0]; b.n=d.n[1]; d.f(a,b); cfgs[0]=a; cfgs[1]=b; paint[0]=paint[1]=false; fixIdle(a); fixIdle(b);
@@ -2796,6 +2827,16 @@ function startDuel(d){
 function buildDuels(){ const el=$('duels'); if(!el) return; el.innerHTML='';
   DUELS.forEach(d=>{ const b=document.createElement('button'); b.type='button'; b.textContent=d.name; b.title=duelTitle(d); b.onclick=()=>startDuel(d); el.appendChild(b); }); }
 buildDuels();
+// 설명서 목차: 장 제목(h3)에서 자동으로 만듦. 목차 아래로 내려가면 오른쪽 아래에 「↑ 목차」 버튼
+(function(){ const body=document.querySelector('#manual .mbody'); if(!body) return;
+  const hs=[...body.querySelectorAll('h3[id]')], nav=document.createElement('nav'); nav.className='mtoc'; nav.id='man-toc'; nav.setAttribute('aria-label','설명서 목차');
+  const tt=document.createElement('div'); tt.className='tt'; tt.textContent='목차'; const ol=document.createElement('ul'); nav.append(tt,ol);
+  const go=h=>{ h.scrollIntoView({behavior:'smooth',block:'start'}); h.classList.add('flash'); setTimeout(()=>h.classList.remove('flash'),1600); };
+  hs.forEach(h=>{ const li=document.createElement('li'), a=document.createElement('a'); a.href='#'+h.id; a.textContent=h.textContent; a.onclick=e=>{ e.preventDefault(); go(h); }; li.appendChild(a); ol.appendChild(li); });
+  body.insertBefore(nav,body.firstChild);
+  const btn=document.createElement('a'); btn.className='totop px'; btn.href='#man-toc'; btn.textContent='↑ 목차'; btn.onclick=e=>{ e.preventDefault(); nav.scrollIntoView({behavior:'smooth',block:'start'}); }; document.body.appendChild(btn);
+  const upd=()=>{ const r=nav.getBoundingClientRect(), m=body.getBoundingClientRect(); btn.classList.toggle('on', r.bottom<0 && m.bottom>innerHeight*0.4); };
+  addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd(); })();
 function renderWarn(){
   const msgs=[];
   if(performance.now()<guardUntil) msgs.push(guardMsg);
@@ -2860,7 +2901,7 @@ function cardsMarkup(s){
   <div class="sc px"><div class="t">도착까지 <i>${s}</i></div><div class="n" id="r${s}">–</div><div class="v sub vwr" id="rl${s}" title="정차: 탄 사람이 자기 층에 가기 전에 중간에 선 횟수 (1인 평균)">탑승 – · 정차 –</div><canvas id="sp${s}"></canvas></div>
   <div class="sc px"><div class="t">혼잡도 <i>${s}</i></div><div class="g"><b id="cg${s}"></b></div><div class="v vwr" id="c${s}">–</div>
     <div class="t" style="margin-top:3px">운영비 <span>1인당</span></div><div class="g cost"><b id="pg${s}"></b></div><div class="v" id="p${s}">–</div>
-    <div class="v sub vwr" id="sq${s}" title="승강로 6개짜리 건물과 비교해 늘어난 임대 공간입니다. 안 쓰는 승강로는 2층부터 꼭대기까지 오피스텔로 씁니다. 꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준)로 계산했습니다. 늘어난 공간은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">임대 공간 –</div></div>`;
+    <div class="v sub vwr" id="sq${s}" title="승강로 6개짜리 건물과 비교해 늘어난 임대 공간입니다. 안 쓰는 승강로는 2층부터 꼭대기까지 오피스텔로 씁니다. 꼭대기까지 안 가는 엘리베이터는 승강로를 그 차의 맨 위 층에서 끊을 수 있습니다. 바로 위 한 층은 기계실, 그 위는 사무실로 씁니다. 2층 아래로 내려가지 않는 엘리베이터는 아래쪽도 끊습니다. 맨 아래 층 바로 밑 한 층은 바닥 구덩이로 남기고, 그 아래 2층까지 사무실로 씁니다. 승강로 1개는 한 층에 약 ${SHAFT_M2}㎡(KONE 1,000kg 기종 기준)로 계산했습니다. 늘어난 공간은 ㎡당 시간당 ${RENT_M2H}원의 가상 임대료로 셉니다.">임대 공간 –</div></div>`;
 }
 $('stripA').innerHTML=cardsMarkup('A'); $('stripB').innerHTML=cardsMarkup('B');
 function fitCanvas(cv){ const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); const W2=Math.max(1,Math.round(r.width*dpr)), H2=Math.max(1,Math.round(r.height*dpr)); if(cv.width!==W2||cv.height!==H2){ cv.width=W2; cv.height=H2; } const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return [c,r.width,r.height]; }
