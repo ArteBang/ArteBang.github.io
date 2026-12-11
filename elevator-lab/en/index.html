@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elevator Lab (beta) · ARTE_BANG</title>
+<title>Elevator Lab · ARTE_BANG</title>
 <meta name="description" content="Same passengers, two buildings. Whose elevators keep them waiting less?">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ARTE_BANG">
@@ -376,13 +376,14 @@
     .pill.tr{flex-wrap:wrap;justify-content:center;row-gap:6px}
     .pill.tr .rt{display:inline;flex:0 0 auto} .pill.tr .rwrap{display:flex;flex:1 1 calc(100% - 60px);min-width:0} .pill.tr .rwrap input{display:block;width:100%}
   }
-  .hdr-r{display:flex;align-items:center;gap:14px} .lang{color:var(--cyan);text-decoration:none;font-size:13px} .lang:hover{text-decoration:underline}
+  /* 언어 바꾸기 (교차로 실험실과 같은 모양) */
+  .langsw{display:flex;gap:12px} .langsw a{display:inline-block;padding:5px 12px;font-size:15px;line-height:1.2;text-decoration:none;color:var(--dim);border:2px solid var(--line);background:var(--bg)} .langsw a:hover{color:var(--ink)} .langsw a.on{background:var(--mag);border-color:var(--mag);color:#fff;box-shadow:0 0 10px rgba(255,43,214,.5);cursor:default}
 </style>
 </head>
 <body>
-<header class="wrap"><a class="home" href="../../"><span class="a">ARTE</span>_<span class="b">BANG</span></a><span class="hdr-r"><a class="lang" href="../" hreflang="ko" lang="ko">한국어</a><span style="color:var(--dim)">beta</span></span></header>
+<header class="wrap"><a class="home" href="../../"><span class="a">ARTE</span>_<span class="b">BANG</span></a><nav class="langsw" aria-label="Language"><a class="on" aria-current="page" lang="en">EN</a><a href="../" hreflang="ko" lang="ko">한국어</a></nav></header>
 <main class="wrap">
-  <h1>Elevator Lab <span style="font-size:.45em;color:var(--dim);text-shadow:none;vertical-align:middle">(beta)</span></h1>
+  <h1>Elevator Lab</h1>
   <p class="sub">Same passengers. Two buildings. Whose elevators keep them waiting less?</p>
 
   <div class="topline"><span class="tr"><button type="button" class="btn" id="sndBtn" aria-label="Sound on/off"></button><span class="vols" id="sndVols" hidden><label>Effects<input type="range" id="sfxVol" min="0" max="100" step="1" aria-label="Effects volume">volume"></label><label>Music<input type="range" id="bgVol" min="0" max="100" step="1" aria-label="Music volume">lume"></label></span></span></div>
