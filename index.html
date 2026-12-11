@@ -355,7 +355,7 @@
 
 <script>
 /* ---------- toy list: 새 웹토이는 여기에 하나씩 추가 ----------
-   href: 완성되면 "폴더이름/" 을 넣고, 그 전에는 null
+   href: 완성되면 "폴더이름/" 을 넣고, 그 전에는 null (영어판이 따로 있으면 hrefEn에 그 주소)
    thumb: 썸네일 그림 (나중에 실제 화면 캡처로 바꾸려면 thumbImg: "폴더/thumb.png") */
 /* best: 권장 기기 "pc" | "phone" | "both"  (권장하는 쪽 아이콘은 노랑, 아닌 쪽은 어둡게)
    party: true면 같이 하기 아이콘(자홍 두 사람)
@@ -372,12 +372,12 @@ const TOYS = [
     thumbImg: "junction-lab/img/thumb.jpg",
   },
   {
-    title: { en: "Elevator Lab (beta)", ko: "엘리베이터 실험실 (베타테스트)" },
+    title: { en: "Elevator Lab", ko: "엘리베이터 실험실" },
     desc: {
-      en: "Same passengers, two buildings. Which lifts keep them waiting less? (Korean only for now)",
+      en: "Same passengers, two buildings. Whose elevators keep them waiting less?",
       ko: "같은 손님. 두 건물. 어느 쪽 엘리베이터가 덜 기다리게 할까?",
     },
-    tags: ["elevator", "simulation"], href: "elevator-lab/",
+    tags: ["elevator", "simulation"], href: "elevator-lab/", hrefEn: "elevator-lab/en/",
     best: "pc", added: "2026-12-09",
     thumbImg: "elevator-lab/img/thumb.jpg",
   },
@@ -1645,6 +1645,7 @@ function applyLang(next) {
   q.setAttribute("aria-label", T.search);
   empty.textContent = out(T.empty);
   items.forEach(({ toy, el }) => {
+    if (toy.hrefEn) el.href = lang === "en" ? toy.hrefEn : toy.href;   // 영어로 보면 영어판으로
     el.querySelector(".title").textContent = out(toy.title[lang]);
     el.querySelector(".desc").textContent = out(toy.desc[lang]);
     el.querySelector(".ctags").innerHTML = toy.tags.map((t) => `<span>${out("#" + tagName(t))}</span>`).join("");
