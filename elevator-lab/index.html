@@ -969,7 +969,7 @@ function twGo(S,c,dir,end){
     if(c.tw==='hi' && dir<0 && end<=S.twMid){ const m=S.cars[c.mate]; if(m.yield){ m.yield=false; } }
     return true;
   }
-  if(c.tw==='hi' && dir<0){ const m=S.cars[c.mate]; if(!m.yield && !m.out){ m.yield=true; S.st.twYield=(S.st.twYield||0)+1; }
+  if(c.tw==='hi' && dir<0){ const m=S.cars[c.mate]; if(!m.yield && !m.out){ m.yield=true; m.yieldT=S.t; S.st.twYield=(S.st.twYield||0)+1; }
     // 기다리는 동안 갈 수 있는 데까지 내려와 있음 (길이 열리면 2층까지 금방)
     const lim=Math.max(S.twMid+1, twIv(m)[1]+1);
     if(c.pos>lim+1e-6 && !c.out){ c.resEnd=lim; startMove(c,-1); return true; } }
@@ -1043,7 +1043,7 @@ function kin(S,c,dt){
 
 function arrive(S,c,f){
   for(const p of c.pax) if(p.g!==f) p.istop=(p.istop||0)+1;   // 내 층이 아닌데 선 횟수
-  c.state='doors'; c.phase='opening'; c.timer=DOOR_OPEN; c.v=0; c.target=null; c.servedHall=false; c.exited=0; c.boarded=0;
+  c.state='doors'; c.phase='opening'; c.timer=DOOR_OPEN; c.v=0; c.target=null; c.doorT=S.t; c.servedHall=false; c.exited=0; c.boarded=0;
   S.events.push({type:'door',car:c.id,floor:f,open:1});
   const up=c.reqs.has(lk(f,1)), dn=c.reqs.has(lk(f,-1));
   let ann;
@@ -1074,7 +1074,7 @@ function canBoard(S,c,p){
   if(S.cfg.hall==='keypad'){ if(p.car!==c.id) return false; }
   else if(!p.groups.includes(c.group)) return false;
   if(c.ann!==0 && p.dir!==c.ann) return false;
-  if(c.yield && p.dir>0) return false;
+  if(c.yield && p.dir>0 && !(c.state==='doors' && c.yieldT>c.doorT)) return false;   // 문을 연 뒤에 양보 부탁이 왔으면 이번 손님까지는 태움
   if(p.bid>=0 && c.pax.length>0){ let n=0; for(const x of S.queues[p.f]) if(x.bid===p.bid&&x.dir===p.dir) n++; if(CAP-(c.dd?deckN(c,p.deck):c.pax.length)<n) return false; }
   return true;
 }
@@ -1104,14 +1104,14 @@ function closeDoors(S,c,f){
 }
 function decide(S,c){
   const f=c.pos;
-  if(c.calls.has(f) || (c.dir!==0 && c.reqs.has(lk(f,c.dir))) ||
-     ((c.reqs.has(lk(f,1))||c.reqs.has(lk(f,-1))) && (c.dir===0 || !hasAhead(c,f,c.dir)))){ arrive(S,c,f); return; }
   if(c.tw==='lo' && c.yield && !twNeeds2F(S.cars[c.mate])) c.yield=false;   // 위 차가 2층에 볼일이 없어졌으면 양보 끝
-  if(c.tw==='lo' && c.yield){   // 비켜 주는 중: 위로 갈 손님만 먼저 내려 주고 1층으로
+  if(c.tw==='lo' && c.yield && !c.calls.has(f) && !c.reqs.has(lk(f,-1))){   // 비켜 주는 중: 올라갈 손님에게는 문을 열지 않음 (양보가 끝나면 태움)
     if([...c.calls].some(x=>x>f)){ go(S,c,1,twEnd(c,1,true)); return; }
     if(f>0){ go(S,c,-1,0); return; }
     c.dir=0; c.state='idle'; return;
   }
+  if(c.calls.has(f) || (c.dir!==0 && c.reqs.has(lk(f,c.dir))) ||
+     ((c.reqs.has(lk(f,1))||c.reqs.has(lk(f,-1))) && (c.dir===0 || !hasAhead(c,f,c.dir)))){ arrive(S,c,f); return; }
   const fl=reqFloors(c);
   if(fl.length===0){
     if(c.idleSince<0) c.idleSince=S.t;
