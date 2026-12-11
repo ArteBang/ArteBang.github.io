@@ -344,6 +344,11 @@
   .cars.kindi.dd .pxi+.pxi{margin-top:-3px}   /* 두 칸이 한 몸 */
   .cars.kindi.twin{gap:0} .cars.kindi.twin .pxi{width:14px;height:12px} .cars.kindi.twin .pxi+.pxi{margin-top:10px;position:relative}
   .op.dis .cars.kindi{opacity:.45}
+  /* 설명서 사진: 넓은 화면에서는 글 오른쪽에, 폰에서는 가운데 */
+  .mphoto{float:right;width:170px;margin:2px 0 12px 18px} .mphoto img{width:100%;height:auto;display:block;background:#fff;border-radius:2px;box-shadow:var(--edge)}
+  .mphoto figcaption{font-size:11px;color:var(--dim);line-height:1.5;margin-top:6px} .mphoto .cred{font-size:10px} .mphoto a{color:var(--dim)}
+  .mbody h3{clear:both}
+  @media(max-width:699px){ .mphoto{float:none;width:min(220px,70%);margin:8px auto 14px} }
 </style>
 </head>
 <body>
@@ -544,7 +549,9 @@
 </details>
 <p>그래서 요즘 상가는 차마다 버튼이 따로 있어도, 하나를 누르면 모든 버튼에 불이 들어오는 곳이 많습니다. 다 눌린 척하지만 실제로는 관제 하나가 한 대만 보냅니다. 겉은 '따로', 속은 '건물 전체 한 관제'인 셈입니다. 그래도 버튼을 또 누르는 사람은 있습니다. 이미 불이 들어와 있는데도요.</p>
 <h3 id="man-kind">10. 특수 기종</h3>
+<figure class="mphoto"><img src="img/doubledeck-vek.jpg" width="420" height="964" alt="더블데크 엘리베이터 구조도. 한 틀 안에 칸 두 개가 위아래로 붙어 있다." loading="lazy"><figcaption>더블데크 엘리베이터. 칸 두 개가 한 틀에 위아래로 붙어 있습니다.<br><span class="cred">그림: <a href="https://commons.wikimedia.org/wiki/File:Double-deck_VEK_elevator_for_Global_Lighthouse_project_in_Yekaterinburg_(TV_Tower).jpg" target="_blank" rel="noopener">ООО ТД &quot;Век&quot;</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 위키미디어 커먼즈 (크기 줄임)</span></figcaption></figure>
 <p>더블데크는 2층 버스 같은 엘리베이터입니다. 버스에 좌석을 두 층으로 쌓으면 같은 도로로 사람을 두 배 실어 나르듯, 승강로 하나에 칸 두 개를 위아래로 붙여 넣었습니다. 두 칸은 한 몸으로 움직이고, 한 번 서면 두 층에서 동시에 문을 엽니다. 아래 칸은 1·3·5…층, 위 칸은 2·4·6…층을 맡습니다. 다만 2층 버스와 달리 안에 계단이 없습니다. 탈 때부터 위층인지 아래층인지 골라야 합니다.</p>
+<div class="mfig" data-mfig="dd"></div>
 <p>그래서 로비가 두 층이 됩니다. 1층에서 짝수 층에 가는 손님은 에스컬레이터로 2층 로비에 올라가서 위 칸을 탑니다. 에스컬레이터는 15초 걸립니다. 다른 층에서 짝이 안 맞는 손님은 계단으로 한 층 걸어가서 탑니다. 5층에서 8층에 가는 손님은 6층까지 걸어 올라가 위 칸을 타는 식입니다. 더블데크는 서는 층을 따로 정할 수 없고, 늘 짝을 맞춰 섭니다.</p>
 <p>돈은 승강로 하나에 시간당 고정비 1.6배, 움직일 때 드는 전기값 1.3배로 셉니다. 칸이 둘인데 2배가 아닌 것은 승강로와 기계, 관제를 같이 쓰기 때문입니다. 물론 이것도 가정한 값입니다.</p>
 <details class="more"><summary>더 자세히: 칸이 두 배면 두 배 빠를까</summary>
@@ -553,8 +560,15 @@
 <p>하지만 빠르기만이 전부는 아닙니다. 건물이 높을수록 승강로가 차지하는 면적도 층마다 쌓여서 커집니다. 더블데크 4개가 일반 엘리베이터 6대와 비슷하거나 조금 느린 정도라면, 승강로 2개를 아낀 자리에 세를 놓을 수 있으니 오히려 이득일 수 있습니다. 화면의 '기다림 · 돈 · 공간' 표에서 직접 확인해 보세요. 한산한 건물에 달면 에스컬레이터만 바빠지지만, 승강로 자리가 아까운 고층 건물이라면 이야기가 달라집니다.</p>
 </details>
 <p>트윈은 승강로 하나에 차 두 대를 위아래로 넣고 따로 움직이게 하는, 상당히 신기한 기종입니다. 이 시뮬레이터의 트윈은 아래 차가 저층, 위 차가 고층을 맡습니다. 30층 건물이면 아래 차는 1층과 3~15층, 위 차는 2층과 16~30층에 섭니다. 위 차는 아래 차를 뚫고 1층까지 내려올 수 없으니, 고층 손님은 더블데크처럼 에스컬레이터로 2층 로비에 올라가서 탑니다. 구역을 건너는 손님은 1층에서 갈아탑니다. 그래서 트윈은 '아래·위 나누기'를 승강로 절반으로 하는 것과 같습니다. 트윈은 티센크루프(지금의 TK엘리베이터)가 2003년 독일 슈투트가르트의 한 대학 건물에 처음 설치한 기종입니다[7]. 회사는 지금도 승강로 하나에 독립된 두 차를 넣은 엘리베이터는 자기들의 트윈뿐이라고 소개합니다[8].</p>
+<div class="mfig" data-mfig="twin"></div>
 <p>두 차는 서로 부딪치지 않게 움직입니다. 출발할 때 갈 구간을 미리 잡아 두고, 상대 차의 구간과 한 층 이상 떨어져 있을 때만 출발합니다. 위 차가 2층 로비로 내려가야 하는데 아래 차가 길을 막고 있으면, 아래 차가 태운 손님만 내려 주고 1층으로 비켜 줍니다. 위 차는 할 일이 없으면 16층에서 쉽니다. 트윈은 목적층 키패드로만 움직입니다. 누를 때 어느 차를 탈지 정해야, 두 차가 서로 길을 막지 않게 배정할 수 있기 때문입니다.</p>
 <p>돈은 승강로 하나에 시간당 고정비 1.8배로 셉니다. 전기값은 두 차가 각자 움직인 만큼 따로 셉니다. 물론 이것도 가정한 값입니다.</p>
+<details class="more"><summary>더 자세히: 트윈은 언제 이기나</summary>
+<p>트윈이 가장 강한 때는 출근 시간입니다. 1층에서는 아래 차, 2층에서는 위 차가 동시에 손님을 싣고 떠나고, 위 차는 저층을 서지 않고 지나쳐 고층으로 곧장 갑니다. '아래·위 나누기'가 출근 시간에 강한 이유와 같습니다. 그래서 30층 건물 출근 시간에 시간당 900명이면, 트윈 승강로 4개가 일반 엘리베이터 6대와 비슷합니다. 승강로 하나가 일반 엘리베이터 한 대 반 몫을 하는 셈입니다.</p>
+<p>점심과 퇴근에는 이득이 줄어듭니다. 손님이 저층과 고층 여기저기서 로비로 내려오니, 위 차가 2층으로 내려올 때마다 저층을 오르내리던 아래 차가 비켜 줘야 하기 때문입니다. 그래도 두 칸이 한 몸으로 움직이는 더블데크보다는 유연합니다.</p>
+<p>다만 트윈은 목적층 키패드로만 움직이니, 키패드 덕도 함께 봅니다. 더블데크에도 키패드를 달고 비교하면 차이는 생각보다 작습니다. 대기는 트윈이 몇 초 짧지만, 도착까지 걸리는 시간은 거의 같습니다. 공정하게 비교하려면 상대 건물에도 키패드를 달아 보세요.</p>
+<p>그래도 승강로 2개를 아끼면 그 자리에 세를 놓을 수 있습니다. 더블데크와 마찬가지로, 트윈도 빨라지려고 쓰는 기종이라기보다 승강로 자리를 아끼려고 쓰는 기종입니다.</p>
+</details>
 <h3 id="man-money">11. 돈과 공간</h3>
 <p><b>운영비</b>는 비교용 가상 단가로 셉니다. 엘리베이터 1대에 시간당 2,500원, 한 층 움직일 때마다 4원, 멈췄다가 출발할 때마다 15원을 매깁니다. 고속 기종은 시간당 고정비가 1.5배입니다. 더블데크는 승강로 하나에 고정비 1.6배, 한 층 움직일 때 드는 값 1.3배입니다. 1인당 운영비는 이 돈을 실어 나른 손님 수로 나눈 값입니다. 그래서 차를 한 대 늘리면 시간당 2,500원이 더 들지만, 손님이 많으면 1인당으로는 오히려 싸질 수도 있습니다. 실제 금액이 아니라 두 설정을 비교하기 위한 값이고, 관리비 고지서와는 무관합니다. 아마도요.</p>
 <p>늘어난 공간은 임대료 수입으로도 셉니다. 기준은 승강로 6개짜리 건물입니다. 엘리베이터를 6대보다 적게 두면 안 쓰는 승강로 자리는 2층부터 꼭대기까지 오피스텔로 세를 놓고, 꼭대기까지 안 가는 차의 승강로는 끊은 자리 위로 사무실이 됩니다(5장 참고). 둘을 합쳐 화면에는 '임대 공간'으로 나옵니다. 단가는 ㎡당 시간당 50원입니다. 서울 프라임 오피스의 명목 임대료(3.3㎡당 월 13만 원대)를 참고해 둥글게 잡은 가상 단가로, 운영비와 마찬가지로 두 건물을 비교하려는 숫자이지 실제 시세가 아닙니다. 오피스텔도 같은 단가로 셉니다.</p>
@@ -3858,7 +3872,40 @@ window.__T=()=>({sceneCtx,camXform,vis,OX,OY,sims,SB,cam,bandCSS,cfgs,curCAL,cal
     bS.onclick=()=>{ press='shared'; draw(); }; bC.onclick=()=>{ press='car'; draw(); }; re.onclick=()=>{ seed=1+Math.floor(Math.random()*9999); draw(); };
     draw();
   }
-  const FIGS={serve:figServe,route:figRoute,shaft:figShaft};
+  // 더블데크: 칸 두 개가 한 몸. 아래 칸은 홀수 층, 위 칸은 짝수 층. 1층 ↔ 2층 로비는 에스컬레이터
+  function figDD(){
+    const NF=8, RH=18, TOP=14, Y=f=>TOP+(NF-f)*RH, k=[], BX=70, BW=270, SX=[196,232];
+    for(let f=1;f<=NF;f++) k.push(el('rect',{x:BX,y:Y(f),width:BW,height:RH-1,fill:'#1c1a2e'}));
+    k.push(el('rect',{x:SX[0],y:Y(NF),width:SX[1]-SX[0],height:NF*RH-1,fill:SHAFT,stroke:LINE}));
+    for(let f=1;f<=NF;f++){ const c=f%2?COL[0]:COL[1]; k.push(el('rect',{x:SX[1]+2,y:Y(f)+RH-4,width:8,height:3,fill:c})); }   // 그 층에 서는 칸의 색
+    const cab=(f,c)=>{ k.push(el('rect',{x:SX[0]+4,y:Y(f)+2,width:SX[1]-SX[0]-8,height:RH-5,fill:'#3a3020',stroke:c,'stroke-width':1.2})); };
+    cab(3,COL[0]); cab(4,COL[1]); k.push(el('rect',{x:SX[0]+4,y:Y(3)-2,width:SX[1]-SX[0]-8,height:3,fill:'#2a2018'}));   // 두 칸을 잇는 틀
+    k.push(el('line',{x1:214,y1:TOP-10,x2:214,y2:Y(4)+2,stroke:'#9a8a78'}));
+    k.push(el('line',{x1:118,y1:Y(1)+RH-2,x2:168,y2:Y(2)+RH-2,stroke:'#dfe6f0','stroke-width':3}));   // 에스컬레이터
+    [1,2,3,4,8].forEach(f=>k.push(el('text',{x:BX-6,y:Y(f)+RH-4,'text-anchor':'end',fill:DIM},f+'층')));
+    const lab=(x1,y,t,col)=>{ k.push(el('line',{x1,y1:y,x2:372,y2:y,stroke:col})); k.push(el('text',{x:378,y:y+4,fill:col},t)); };
+    lab(SX[1]-4,Y(4)+RH/2,'위 칸 · 2·4·6…층',COL[1]); lab(SX[1]-4,Y(3)+RH/2,'아래 칸 · 1·3·5…층',COL[0]);
+    k.push(el('text',{x:143,y:Y(2)+RH-10,'text-anchor':'middle',fill:INK},'에스컬레이터'));
+    return svg(600,TOP+NF*RH+8,k);
+  }
+  // 트윈: 승강로 하나에서 차 두 대가 따로 움직이는 모습 (움직이는 도식). 위 차는 늘 아래 차보다 위에 있음
+  function figTwin(){
+    const NF=30, RH=12, TOP=14, Y=f=>TOP+(NF-f)*RH, k=[], SX=[246,310], T='12s', CX=(246+310)/2;
+    k.push(el('rect',{x:SX[0],y:Y(NF),width:SX[1]-SX[0],height:NF*RH,fill:SHAFT,stroke:LINE}));
+    for(let f=1;f<=NF;f++) k.push(el('rect',{x:SX[0]-14,y:Y(f)+RH-2,width:10,height:1,fill:'#2e2a44'}));
+    [1,15,30].forEach(f=>k.push(el('text',{x:SX[0]-20,y:Y(f)+RH-2,'text-anchor':'end',fill:DIM,'font-size':9},f+'층')));
+    // 시간표: 아래 차는 1층과 저층, 위 차는 고층을 돌다 아래 차가 1층에 있을 때만 2층 로비로 내려옴
+    const kt='0;.15;.3;.45;.6;.75;.9;1', lo=[1,9,9,1,1,1,6,1], hi=[22,28,18,18,2,2,20,22];
+    const top=f=>Y(f)+2, anim=(a,fl)=>el('animate',{attributeName:a,dur:T,repeatCount:'indefinite',keyTimes:kt,values:fl.map(top).join(';')});
+    // 줄: 위 차는 가운데 두 줄, 아래 차는 위 차 옆(승강로 가장자리)으로 두 줄
+    const car=(fl,col,xs,cc,ins)=>{ xs.forEach(x=>{ const ln=el('line',{x1:x,y1:TOP-10,x2:x,y2:top(fl[0]),stroke:cc}); ln.append(anim('y2',fl)); k.push(ln); });
+      const r=el('rect',{x:SX[0]+ins,y:top(fl[0]),width:SX[1]-SX[0]-2*ins,height:RH-3,fill:'#3a3020',stroke:col,'stroke-width':1.4}); r.append(anim('y',fl)); k.push(r); };
+    car(lo,COL[0],[SX[0]+8,SX[1]-8],'#b09a6a',5); car(hi,COL[1],[CX-6,CX+6],'#7a9aa8',13);
+    const leg=(y,col,t)=>{ k.push(el('rect',{x:340,y:y-8,width:14,height:10,fill:'#3a3020',stroke:col,'stroke-width':1.4})); k.push(el('text',{x:362,y,fill:col},t)); };
+    leg(Y(24),COL[1],'위 차 · 2층, 16~30층'); leg(Y(8),COL[0],'아래 차 · 1층, 3~15층');
+    return svg(600,TOP+NF*RH+8,k);
+  }
+  const FIGS={serve:figServe,route:figRoute,shaft:figShaft,dd:figDD,twin:figTwin};
   document.querySelectorAll('[data-mfig]').forEach(d=>{ const f=FIGS[d.dataset.mfig]; if(f) d.replaceChildren(f()); });
   document.querySelectorAll('[data-mtoy="stops"]').forEach(toyStops);
   document.querySelectorAll('[data-mtoy="ci"]').forEach(toyCI);
