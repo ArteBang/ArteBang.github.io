@@ -338,6 +338,12 @@
     #sim:fullscreen #scene,#sim.pseudo #scene{width:100vw;max-width:none;aspect-ratio:auto;height:calc(100vh - 66px);max-height:none;min-height:0}
     #sim:fullscreen #notice,#sim.pseudo #notice{max-width:none;width:calc(100vw - 16px)}
   }
+  /* 특수 기종 아이콘: 일반 한 칸, 더블데크는 두 칸을 붙여 쌓고, 트윈은 두 칸 사이를 띄움 */
+  .cars.kindi{flex-direction:column;align-items:center;justify-content:flex-end;gap:0;height:34px;margin:0 auto 2px}
+  .cars.kindi .pxi{width:18px;height:16px}
+  .cars.kindi.dd .pxi+.pxi{margin-top:-3px}   /* 두 칸이 한 몸 */
+  .cars.kindi.twin{gap:0} .cars.kindi.twin .pxi{width:14px;height:12px} .cars.kindi.twin .pxi+.pxi{margin-top:10px;position:relative}
+  .op.dis .cars.kindi{opacity:.45}
 </style>
 </head>
 <body>
@@ -2468,10 +2474,12 @@ function diffMessage(){
     const head=`지금 A동과 B동은 ${u('특수 기종')}과 ${u('승강로 수')}가 다릅니다. A동은 ${say(a)}, B동은 ${say(b)}입니다.<br>`;
     return head+(D.n<N.n?'승강로를 덜 쓰고도 손님을 그만큼 실어 나를 수 있는지 보는 비교입니다. 아낀 승강로 자리는 오피스텔로 세를 놓았습니다. 엘리베이터 소음 문제는 서명하신 계약서에 적혀 있었습니다. 아주 작게요.'
       :'칸도 두 배, 승강로도 더 많으면 얼마나 빨라지는지, 운영비는 얼마나 느는지 아래 숫자에 나옵니다.'); }
-  if(d.length>1){ const last=DNAME[d[d.length-1]], ch=last.charCodeAt(last.length-1)-0xac00, ig=ch>=0&&ch%28?'이':'가';
-    return `지금 A동과 B동은 ${d.map(k=>u(DNAME[k])).join(', ')}${ig} 다릅니다.<br>여러 가지를 한꺼번에 바꾸면 무엇 때문에 숫자가 달라졌는지 알 수 없습니다.`; }
+  const DN=k=>k==='n'&&(isDD(a)||isDD(b))?'승강로 수':DNAME[k];   // 더블데크가 끼면 '승강로 수'
+  if(d.length>1){ const last=DN(d[d.length-1]), ch=last.charCodeAt(last.length-1)-0xac00, ig=ch>=0&&ch%28?'이':'가';
+    return `지금 A동과 B동은 ${d.map(k=>u(DN(k))).join(', ')}${ig} 다릅니다.<br>여러 가지를 한꺼번에 바꾸면 무엇 때문에 숫자가 달라졌는지 알 수 없습니다.`; }
   const k=d[0];
   if(k==='kind') return `지금 A동과 B동은 ${u('특수 기종')}만 다릅니다. ${isDD(a)?'A':'B'}동만 더블데크입니다. 승강로 수는 ${a.n}개로 같습니다.<br>같은 승강로에 칸을 두 배로 넣으면 얼마나 빨라지는지, 운영비는 얼마나 느는지 아래 숫자에 나옵니다.`;
+  if(k==='n'&&isDD(a)) return `지금 A동과 B동은 ${u('승강로 수')}만 다릅니다. 둘 다 더블데크이고, A동은 ${a.n}개, B동은 ${b.n}개입니다.<br>승강로가 하나 더 있으면 얼마나 빨라지는지, 관리비는 얼마나 오르는지 아래 숫자에 나옵니다. 관리비 민원은 받습니다. 하지만 읽지는 않습니다.`;
   if(k==='n') return `지금 A동과 B동은 ${u('엘리베이터 수')}만 다릅니다. A동은 ${a.n}대, B동은 ${b.n}대입니다.<br>한 대 더 있으면 얼마나 빨라지는지, 관리비는 얼마나 오르는지 아래 숫자에 나옵니다. 관리비 민원은 받습니다. 하지만 읽지는 않습니다.`;
   if(k==='serve'){ const fs=[a,b].map(x=>!!x.fast); if(fs[0]!==fs[1]){ const i=fs[0]?0:1, me=cfgs[i], other=cfgs[1-i], L=i?'B':'A', O=i?'A':'B';
     return `지금 A동과 B동은 ${u('서는 층')}이 다릅니다. ${L}동은 '${SERVE_PRE.find(p=>p.id===servePreset(me))?.name||'직접 칠한 배치'}'에 고속 기종을 달았고, ${O}동은 '${SERVE_PRE.find(p=>p.id===servePreset(other))?.name||'직접 칠한 배치'}'입니다. 급행 구간이 생기면 고속 기종이 자동으로 켜져서 한 묶음으로 봅니다.<br>서는 층 덕인지 고속 덕인지 가리려면 ${O}동에도 고속 기종을 켜 보세요.`; } }
@@ -2495,9 +2503,9 @@ function sideHTML(i){
   const sp=servePreset(c), gp=gcPreset(c);
   const dd=isDD(c), FIX=PRICE.fixPerHour*(dd?DD_COST:1);
   let h=`<header><span class="bn">${side}</span><span class="bs">${dd?'더블데크 ':'엘리베이터 '}${c.n}대 · ${HALL_NAME[c.hall]} · ${gcName(c)}</span><span class="sp"></span><button type="button" class="btn sm" data-copy="1">${side} → ${i?'A':'B'} 복사</button></header>`;
-  h+=q(i,'kind','특수 기종','승강로 하나에 칸을 둘 넣는 기종입니다. 초고층에서 승강로 자리를 아끼려고 씁니다.',
-    `<div class="opts o3"><button type="button" class="op${dd?'':' on'}" data-kind="std"><b>일반</b><small>칸 하나</small></button><button type="button" class="op${dd?' on':''}" data-kind="dd"><b>더블데크</b><small>2층짜리 차 · 고정비 ${DD_COST}배</small></button><button type="button" class="op dis" disabled><b>트윈</b><small>준비 중</small></button></div>`,d);
-  h+=q(i,'n',dd?'승강로 수':'엘리베이터 수',dd?'더블데크는 승강로 하나에 칸이 둘입니다.':'많을수록 빨리 옵니다. 고지서는 그보다 더 빨리 옵니다.',
+  h+=q(i,'kind','특수 기종','승강로 하나에 칸을 더 넣는 기종입니다. 초고층에서 승강로 자리를 아끼려고 씁니다.',
+    `<div class="opts o3"><button type="button" class="op${dd?'':' on'}" data-kind="std"><span class="cars kindi">${KIND_ICON.std}</span><b>일반</b><small>칸 하나</small></button><button type="button" class="op${dd?' on':''}" data-kind="dd"><span class="cars kindi dd">${KIND_ICON.dd}</span><b>더블데크</b><small>2층짜리 차 · 고정비 ${DD_COST}배</small></button><button type="button" class="op dis" disabled><span class="cars kindi twin">${KIND_ICON.twin}</span><b>트윈</b><small>준비 중</small></button></div>`,d);
+  h+=q(i,'n',dd?'승강로 수':'엘리베이터 수',dd?`더블데크는 승강로 하나에 칸이 둘입니다. 그리고 고지서는 한 장인데 값은 ${DD_COST}배입니다.`:'많을수록 빨리 옵니다. 고지서는 그보다 더 빨리 옵니다.',
     '<div class="opts o6">'+[1,2,3,4,5,6].map(k=>`<button type="button" class="op${c.n===k?' on':''}" data-n="${k}"><span class="cars">${PXART.CARS.slice(0,k).join('')}</span><b>${dd?k+'개':k+'대'}</b><small>${dd?`칸 ${k*2}개 · `:''}시간당 ${(k*FIX).toLocaleString()}원</small></button>`).join('')+'</div>',d);
   let serve='<div class="opts o4s">'+SERVE_PRE.map(p=>{ const ok=p.ok(c.n), on=!paint[i]&&sp===p.id; return `<button type="button" class="op${on?' on':''}${ok?'':' dis'}" data-sp="${p.id}" ${ok?'':'disabled'}>${picHTML(p.f(c.n),c.n)}<b>${p.name}</b><small>${p.sub}</small></button>`; }).join('')
     +`<button type="button" class="op${paint[i]||!sp?' on':''}" data-paint="1">${paint[i]||!sp?picHTML(c.serve,c.n):'<span class="pen">✎</span>'}<b>직접 칠하기</b><small>한 층씩 정합니다</small></button></div>`;
@@ -2512,7 +2520,7 @@ function sideHTML(i){
     for(let f=NF-1;f>=0;f--){ serve+=`<tr><th class="fl">${FLOORS[f].no}</th>`; for(let k=0;k<c.n;k++) serve+=`<td><button type="button" class="cell ${c.serve[k][f]?'on':''}" style="--k:${CAR_COL[k]}" data-cell="${k},${f}" aria-label="${k+1}호기 ${FLOORS[f].no}"></button></td>`; serve+='</tr>'; }
     serve+='</table><small class="ctlnote paintnote">누른 채로 끌면 여러 칸을 한 번에 칠합니다.</small>';
   }
-  if(dd) serve='<p class="note">더블데크는 늘 짝을 맞춰 섭니다. 아래 칸은 1·3·5…층, 위 칸은 2·4·6…층입니다. 1층에서 짝수 층에 가는 손님은 에스컬레이터로 2층 로비에 올라가 탑니다.</p>';
+  if(dd) serve='<p class="note">더블데크는 늘 짝을 맞춰 섭니다. 아래 칸은 1·3·5…층, 위 칸은 2·4·6…층입니다. 1층에서 짝수 층에 가는 손님은 에스컬레이터로 2층 로비에 올라가 탑니다. 다른 층에서 짝이 안 맞으면 계단으로 한 층 걸어가서 탑니다.</p>';
   h+=q(i,'serve','서는 층',dd?'더블데크는 서는 층을 따로 정하지 않습니다.':'그림 한 줄이 엘리베이터 한 대입니다. 불 꺼진 칸은 그냥 지나갑니다.'+QM(QTIP.serve,'man-serve'),serve+speedRow(c),d);
   h+=q(i,'hall','부르는 방식','엘리베이터 앞에 무슨 버튼을 달지 정합니다.'+QM(QTIP.hall,'man-hall'),
     `<div class="opts o2"><button type="button" class="op wide${c.hall==='button'?' on':''}" data-hall="button">${PXART.BTN}<span><b>위아래 버튼</b><small><span class="s">가장 흔한 방식입니다.</span><span class="s">타고 나서 층을 누릅니다.</span></small></span></button><button type="button" class="op wide${c.hall==='keypad'?' on':''}" data-hall="keypad">${PXART.KP}<span><b>목적층 키패드</b><small><span class="s">밖에서 층을 누르면 탈 차를 정해 줍니다.</span><span class="s">주로 임대료가 비싼 빌딩에 달려 있습니다.</span></small></span></button></div>`+(()=>{ const kp=c.hall==='keypad', same=!kp&&!servesOverlap(c), P=kp?'shared':c.press, TIP={"shared": "관제 하나가 모든 차를 보고, 부르면 가장 빨리 갈 차 한 대만 보냅니다. 관제는 쉬지 않습니다. 월급도 받지 않습니다.", "all": "서는 층이 같은 차끼리 팀을 짜고, 팀마다 관제가 따로 있습니다. 두 팀을 다 탈 수 있는 손님에게는 두 팀이 한 대씩 보내서 헛걸음이 생깁니다.", "car": "차마다 관제와 버튼이 따로 있습니다. 눌린 차가 전부 와서 헛걸음이 생기고, 차들이 몰려다니며 대기가 길어집니다."}; const B=(v,t)=>`<button type="button" data-press="${v}" aria-pressed="${P===v}"${kp?' disabled':''}>${t}</button><span class="qm" tabindex="0" data-more="man-ctl" data-tip="${TIP[v]}">?</span>`; return `<div class="row2 ctl"${kp?' style="opacity:.5"':''}><span class="k2">관제 범위<span class="qm" tabindex="0" data-more="man-ctl" data-tip="관제는 '어느 차를 보낼지' 정하는 엘리베이터의 두뇌입니다. 관제 범위는 관제 하나가 몇 대를 같이 보는지를 정합니다.">?</span></span><div class="seg ctlseg">${B('shared','건물 전체 한 관제')}${B('all','무리마다 한 관제')}${B('car','엘리베이터마다 따로')}</div><small class="ctlnote">${kp?'키패드는 늘 건물 전체 한 관제입니다.':same&&P!=='car'?'지금 배치는 한 손님을 태워 갈 무리가 늘 하나라, 앞의 두 가지 결과가 같습니다.':''}</small></div>`; })(),d);
@@ -2579,6 +2587,7 @@ function bindSide(i,el){
     grid.querySelectorAll('[data-cell]').forEach(b=>b.onkeydown=e=>{ if(e.key!==' '&&e.key!=='Enter') return; e.preventDefault(); drag={v:!b.classList.contains('on'),n:0,last:b}; apply(b); end(); });
   }
 }
+const KIND_ICON={ std:PXART.CARS[0], dd:PXART.CARS[0]+PXART.CARS[0], twin:PXART.CARS[0]+PXART.CARS[0] };
 PXART.CARS.push(PXART.CARS[0].split('#ffc040').join('#7dff8a')); PXART.CARS.push(PXART.CARS[0].split('#ffc040').join('#ffe14a')); PXART.CARS.push(PXART.CARS[0].split('#ffc040').join('#b08aff'));
 $('manPic').innerHTML=PXART.MAN;
 
