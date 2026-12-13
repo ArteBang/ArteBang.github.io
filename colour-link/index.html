@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Link · ARTE_BANG</title>
+<meta name="description" content="Connect matching colors without crossing and fill every cell on a 7×7, 9×9 or 11×11 board.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARTE_BANG">
+<meta property="og:title" content="Colour Link">
+<meta property="og:description" content="Connect matching colors without crossing and fill every cell on a 7×7, 9×9 or 11×11 board.">
+<meta property="og:url" content="https://artebang.github.io/colour-link/">
+<meta property="og:image" content="https://artebang.github.io/colour-link/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Colour Link: a 9×9 board with every pair linked but one">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07060d; --panel: #110e1f; --line: #3a3260; --ink: #e8e6f5; --dim: #8a84a8;
+    --cyan: #22f2ff; --mag: #ff2bd6; --yel: #ffe14a; --org: #ffa300; --red: #ff3d6e; --grn: #00e65b;
+    --display: "VT323", monospace; --body: "Galmuri11", monospace; --bold: "Galmuri11", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--ink); font-family: var(--body); font-size: 11px; line-height: 1.8;
+    background-image: radial-gradient(#16132a 1px, transparent 1.2px); background-size: 8px 8px;
+    -webkit-font-smoothing: none; font-smooth: never;
+  }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+  /* pixel border: notched corners + hard drop shadow */
+  .px {
+    background: var(--panel); border: 0;
+    box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line), 0 6px 0 0 #000;
+  }
+
+  header.wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 8px; gap: 12px; }
+  .home { font-family: var(--display); font-size: 26px; text-decoration: none; line-height: 1; }
+  .home .a { color: var(--cyan); } .home .b { color: var(--mag); }
+  .home:hover .a, .home:hover .b { color: var(--yel); }
+
+  h1 {
+    margin: 10px 0 6px; font-family: var(--bold); font-weight: 700; font-size: 44px; line-height: 1.1;
+    color: var(--org); text-shadow: 4px 4px 0 #6b1d5c; letter-spacing: 0;
+  }
+  @media (max-width: 520px) { h1 { font-size: 33px; text-shadow: 3px 3px 0 #6b1d5c; } }
+  .sub { margin: 0 0 22px; color: var(--dim); }
+  .sub::before { content: "> "; color: var(--mag); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+
+  button { font-family: var(--body); font-size: 11px; line-height: 1.8; cursor: pointer; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 18px; margin: 4px 2px 22px; }
+  .seg { display: flex; gap: 10px; }
+  .seg button, .btn {
+    color: var(--dim); padding: 3px 9px; position: relative; top: 0;
+    background: var(--panel);
+    box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line), 0 5px 0 0 #000;
+    border: 0;
+  }
+  .seg button:hover, .btn:hover { color: var(--ink); }
+  .seg button:active, .btn:active { top: 3px; box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line), 0 2px 0 0 #000; }
+  .seg button:disabled, .btn:disabled { opacity: .35; cursor: not-allowed; top: 0; }
+  .seg button[aria-pressed="true"] { background: var(--cyan); color: #05040a; box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan), 0 5px 0 0 #0a5d66; }
+  .btn[aria-pressed="true"] { background: var(--yel); color: #05040a; box-shadow: 0 -2px 0 0 var(--yel), 0 2px 0 0 var(--yel), -2px 0 0 0 var(--yel), 2px 0 0 0 var(--yel), 0 5px 0 0 #7a6a10; }
+  .btn.go { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag), 0 5px 0 0 #6b1d5c; }
+  .btn.solve { color: var(--cyan); }
+  .btn.solve:hover { color: #a8f9ff; }
+  kbd { font-family: var(--body); font-size: 11px; opacity: .65; }
+
+  .lang { display: flex; gap: 10px; }
+  .lang button { color: var(--dim); padding: 1px 8px; background: var(--panel); border: 0; box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line); }
+  .lang button[aria-pressed="true"] { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag); }
+
+  canvas#board { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; image-rendering: pixelated; }
+  .hint { min-height: 1.8em; margin-top: 6px; text-align: center; color: var(--yel); }
+  .hint:not(:empty)::before { content: "▶ "; }
+
+  .svbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 14px; margin: 2px 2px 18px; }
+  .svpos { color: var(--dim); min-width: 7em; text-align: center; }
+
+  .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 6px 2px 0; }
+  .hud div { padding: 4px 10px 2px; }
+  .hud .k { display: block; color: var(--dim); text-transform: uppercase; }
+  .hud .v { display: block; font-family: var(--display); font-size: 40px; line-height: .9; color: var(--yel); text-shadow: 2px 2px 0 #5a4a00; }
+  .result { margin: 22px 2px 0; min-height: 3.6em; color: var(--dim); }
+  .result b { color: var(--cyan); font-weight: 400; }
+  .result b.pf { color: var(--yel); }
+  .result b.bad { color: var(--red); }
+
+  section.panel { margin: 2px 2px 30px; padding: 0 0 12px; }
+  section.panel h2 {
+    margin: 0 0 8px; padding: 2px 10px; font-family: var(--body); font-size: 11px; font-weight: 400;
+    background: var(--line); color: var(--ink); text-transform: uppercase;
+  }
+  section.panel h2::before { content: "■ "; color: var(--mag); }
+  .panel > :not(h2) { margin-left: 12px; margin-right: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { text-align: right; padding: 2px 6px; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 400; color: var(--mag); border-bottom: 2px dotted var(--line); }
+  td { color: var(--ink); }
+  tr:nth-child(odd) td { background: rgba(255,255,255,.02); }
+  td.na { color: #4a4470; }
+  td.pf { color: var(--yel); }
+  .tablewrap { overflow-x: auto; }
+  .note { margin-top: 10px; margin-bottom: 0; color: var(--dim); }
+  .reset { margin-top: 14px; margin-bottom: 4px; }
+  footer.wrap { padding-top: 6px; padding-bottom: 30px; color: var(--dim); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="home" href="../"><span class="a">ARTE</span>_<span class="b">BANG</span></a>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="ko">한국어</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 data-i18n="title">COLOUR LINK</h1>
+  <p class="sub" data-i18n="sub"></p>
+
+  <div class="layout">
+    <div>
+      <div class="controls">
+        <div class="seg" id="sizes" role="group">
+          <button type="button" data-size="7">7×7 <span data-i18n="easy">Easy</span></button>
+          <button type="button" data-size="9">9×9 <span data-i18n="medium">Medium</span></button>
+          <button type="button" data-size="11">11×11 <span data-i18n="hard">Hard</span></button>
+        </div>
+        <button type="button" class="btn" id="symbols" data-i18n="symbols">Symbols</button>
+        <button type="button" class="btn" id="sound" data-i18n="sound">Sound</button>
+        <button type="button" class="btn go" id="newBoard"><span data-i18n="newBoard">New</span> <kbd>Space</kbd></button>
+        <button type="button" class="btn" id="clearBoard"><span data-i18n="clearBoard">Reset</span> <kbd>R</kbd></button>
+        <button type="button" class="btn solve" id="solveBtn" data-i18n="solve">Solve</button>
+      </div>
+
+      <div class="boardbox">
+        <canvas id="board"></canvas>
+        <div class="hint" id="hint"></div>
+      </div>
+
+      <div class="svbar" id="svbar" hidden>
+        <button type="button" class="btn go" id="svPlay"></button>
+        <button type="button" class="btn" id="svStep" aria-label="step">▶</button>
+        <button type="button" class="btn" id="svSpeed"></button>
+        <button type="button" class="btn" id="svInstant" data-i18n="instant">Instant</button>
+        <span class="svpos" id="svPos"></span>
+      </div>
+
+      <div class="hud">
+        <div class="px"><span class="k" id="k1"></span><span class="v" id="v1">0/0</span></div>
+        <div class="px"><span class="k" id="k2"></span><span class="v" id="v2">0%</span></div>
+        <div class="px"><span class="k" id="k3"></span><span class="v" id="v3">0</span></div>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+
+    <div>
+      <section class="panel px">
+        <h2 data-i18n="statsTitle">stats</h2>
+        <div class="tablewrap"><table id="stats"></table></div>
+        <p class="note" data-i18n="statsNote"></p>
+      </section>
+      <section class="panel px">
+        <h2><span data-i18n="recentTitle">recent solves</span> · <span id="recentSize"></span></h2>
+        <div class="tablewrap"><table id="recent"></table></div>
+        <button type="button" class="btn reset" id="resetRec" data-i18n="resetRec">reset records</button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap" data-i18n="footer"></footer>
+
+<script>
+(() => {
+  // ---------- i18n ----------
+  const TEXT = {
+    en: {
+      title: "COLOUR LINK",
+      sub: "Connect matching nodes without crossing and fill every cell.",
+      easy: "Easy", medium: "Medium", hard: "Hard",
+      symbols: "Symbols", sound: "Sound", newBoard: "New", clearBoard: "Reset", solve: "Solve", stopSolve: "Stop",
+      play: "play", pause: "pause", instant: "Instant",
+      flows: "flows", fill: "fill", cuts: "cuts", steps: "steps", backtracks: "backtracks",
+      hintDrag: "drag from a node to connect · tap a node to clear its line",
+      hintUnfilled: "all pairs connected — fill the remaining cells to finish",
+      hintSolving: "backtracking solver running (MRV + dead-end & reachability pruning)",
+      solved: (p, c) => `All <b>${p}</b> pairs linked` + (c ? ` (${c} cut${c > 1 ? "s" : ""}).` : "."),
+      clean: () => `<b class="pf">CLEAN</b> · Zero line cuts, zero resets. Pure flow.`,
+      solverDone: (st, bt) => `Solver finished in <b>${st}</b> steps (<b>${bt}</b> backtracks). Solver runs are not recorded.`,
+      solverSnap: (st, bt) => `Search budget reached after <b>${st}</b> steps (<b>${bt}</b> backtracks) — snapped to reference solution. Not recorded.`,
+      noRecord: "You used the solver on this board, so this clear is not recorded.",
+      statsTitle: "stats", recentTitle: "recent solves", resetRec: "reset records", resetConfirm: "click again to delete all records",
+      statsNote: "Based on Numberlink: connect every pair of matching colors without crossing paths and fill 100% of the grid. Finish without cutting another line or resetting the board to earn a CLEAN badge.",
+      rows: { solves: "solves", clean: "CLEAN", cleanRate: "CLEAN rate", avgCuts: "mean cuts" },
+      cols: { n: "#", pairs: "pairs", cuts: "cuts", tag: "tag" },
+      empty: "no solves yet",
+      footer: "ideas and design: arte bang · code built with ai assistance",
+    },
+    ko: {
+      title: "컬러 링크",
+      sub: "같은 색 노드를 겹치지 않게 이어 모든 빈칸을 채우세요.",
+      easy: "쉬움", medium: "보통", hard: "어려움",
+      symbols: "기호", sound: "소리", newBoard: "새 판", clearBoard: "초기화", solve: "정답 보기", stopSolve: "중지",
+      play: "재생", pause: "일시정지", instant: "즉시 완료",
+      flows: "연결", fill: "채움", cuts: "끊기", steps: "탐색", backtracks: "되돌림",
+      hintDrag: "노드에서 드래그해 연결하세요 · 노드를 누르면 해당 선이 지워집니다",
+      hintUnfilled: "모든 쌍이 연결되었습니다 — 남은 빈칸을 채워야 완성됩니다",
+      hintSolving: "백트래킹 솔버 탐색 중 (MRV + 고립 영역·도달성 가지치기)",
+      solved: (p, c) => `<b>${p}</b>쌍 모두 연결 완료` + (c ? ` (선 끊기 ${c}회).` : "."),
+      clean: () => `<b class="pf">CLEAN</b> · 선 끊기 0회, 초기화 0회. 완벽한 흐름입니다.`,
+      solverDone: (st, bt) => `솔버 탐색 완료: <b>${st}</b>단계 (되돌림 <b>${bt}</b>회). 솔버를 사용한 판은 기록되지 않습니다.`,
+      solverSnap: (st, bt) => `<b>${st}</b>단계 (되돌림 <b>${bt}</b>회) 후 탐색 한도에 도달해 기준 해답으로 완료했습니다. 기록되지 않습니다.`,
+      noRecord: "솔버를 확인한 판이라 기록되지 않습니다.",
+      statsTitle: "통계", recentTitle: "최근 기록", resetRec: "기록 초기화", resetConfirm: "한 번 더 누르면 모든 기록이 지워집니다",
+      statsNote: "넘버링크(Numberlink) 규칙에 따라 같은 색 쌍을 교차 없이 연결하고 격자의 100%를 채워야 합니다. 다른 선을 끊거나 판을 초기화하지 않고 한 번에 완성하면 CLEAN 배지를 얻습니다.",
+      rows: { solves: "완성 횟수", clean: "CLEAN", cleanRate: "CLEAN 비율", avgCuts: "평균 끊기" },
+      cols: { n: "#", pairs: "쌍", cuts: "끊기", tag: "배지" },
+      empty: "아직 기록이 없습니다",
+      footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
+    },
+  };
+  let lang;
+  try { lang = localStorage.getItem("lang"); } catch (e) {}
+  if (lang !== "en" && lang !== "ko") lang = (navigator.language || "").toLowerCase().startsWith("ko") ? "ko" : "en";
+  const T = () => TEXT[lang];
+
+  // ---------- palette (13 distinct high-contrast neon/retro tones) ----------
+  // [main, highlight, glowRGBA, inkForSymbol]
+  const PALETTE = [
+    ["#ff3d6e", "#ff9db4", "rgba(255,61,110,0.16)", "#2a0614"],   // 0 neon red
+    ["#22f2ff", "#a8faff", "rgba(34,242,255,0.14)", "#042024"],   // 1 cyan
+    ["#ffe14a", "#fff3a8", "rgba(255,225,74,0.15)", "#2c2200"],   // 2 yellow
+    ["#00e65b", "#94ffbc", "rgba(0,230,91,0.14)", "#032610"],     // 3 neon green
+    ["#ffa300", "#ffd27a", "rgba(255,163,0,0.16)", "#2b1600"],    // 4 orange
+    ["#b47bff", "#e0c8ff", "rgba(180,123,255,0.17)", "#1a0a33"],  // 5 violet
+    ["#ff4fd8", "#ffadf0", "rgba(255,79,216,0.15)", "#2d0524"],   // 6 magenta
+    ["#3b82ff", "#a3c6ff", "rgba(59,130,255,0.18)", "#061533"],   // 7 royal blue
+    ["#e8e8f4", "#ffffff", "rgba(232,232,244,0.13)", "#1a1829"],  // 8 crisp white
+    ["#a8ff35", "#dcff9e", "rgba(168,255,53,0.14)", "#1a2b00"],   // 9 lime
+    ["#c9382b", "#f28c82", "rgba(201,56,43,0.19)", "#2b0906"],    // 10 crimson
+    ["#ff9b7a", "#ffd1c2", "rgba(255,155,122,0.16)", "#2e120a"],  // 11 coral
+    ["#6b93a8", "#b3cfde", "rgba(107,147,168,0.18)", "#0e1a21"],  // 12 steel
+  ];
+  const SYMS = "123456789ABCD";
+
+  // ---------- settings & records ----------
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const settings = Object.assign({ size: 7, symbols: false, sound: true, svSpeed: 5 }, load("cl-settings-v1", {}));
+  if (![7, 9, 11].includes(settings.size)) settings.size = 7;
+  if (![1, 5, 20].includes(settings.svSpeed)) settings.svSpeed = 5;
+  let records = load("cl-records-v1", []); // {size, pairs, cuts, clean, ts}
+
+  // ---------- state ----------
+  // phase: ready | running | solved | solving | shown
+  let n = settings.size, N = n * n, K = 0;
+  let pairs = [];       // [{a, b}] cell indices
+  let solution = [];    // reference solution paths (array of cell-index arrays)
+  let epColor = null;   // Int8Array(N): color index if endpoint, else -1
+  let paths = [];       // array of arrays of cell indices for each color
+  let cellOwner = null; // Int8Array(N): color index occupying cell, else -1
+  let phase = "ready";
+  let cuts = 0, resetUsed = false, usedSolver = false;
+  let dragColor = -1, dragStartCell = -1, dragMoved = false, lastDragCell = -1;
+  let lastSolve = null;
+
+  // solver visualization state
+  let sv = null;
+  const SV_SPEEDS = [1, 5, 20];
+
+  const $ = (id) => document.getElementById(id);
+  const cv = $("board"), ctx = cv.getContext("2d", { alpha: false });
+
+  // ---------- synth sound (Web Audio API, zero external files) ----------
+  // Simple ascending pentatonic scale starting lower (G3..A6, 17 notes); clamps at top.
+  const PENTA = [
+    196.00, 220.00,                         // G3, A3
+    261.63, 293.66, 329.63, 392.00, 440.00, // C4..A4
+    523.25, 587.33, 659.25, 783.99, 880.00, // C5..A5
+    1046.50, 1174.66, 1318.51, 1567.98, 1760.00, // C6..A6
+  ];
+  let actx = null, lastSvSound = 0;
+  function audio() {
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); } catch (e) { return null; } }
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  const snd = () => (settings.sound ? audio() : null);
+
+  function synthNote(a, t0, freq, dur, vol, type, slideTo) {
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur * 0.85);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function sfxDraw(len, back) {
+    const a = snd(); if (!a) return;
+    const idx = Math.min(PENTA.length - 1, Math.max(0, len - 2));
+    const f = PENTA[idx];
+    synthNote(a, a.currentTime, f, back ? 0.06 : 0.095, back ? 0.045 : 0.075, back ? "sine" : "triangle");
+  }
+  function sfxConnect(colorIdx) {
+    const a = snd(); if (!a) return;
+    const rootIdx = 2 + (colorIdx % 5); // C4..A4
+    const f1 = PENTA[rootIdx];
+    const f2 = PENTA[rootIdx + 2];
+    const f3 = PENTA[rootIdx + 5];
+    const t0 = a.currentTime;
+    synthNote(a, t0, f1, 0.22, 0.065, "triangle");
+    synthNote(a, t0 + 0.02, f2, 0.24, 0.055, "triangle");
+    synthNote(a, t0 + 0.04, f3, 0.28, 0.045, "sine");
+  }
+  function sfxCut() {
+    const a = snd(); if (!a) return;
+    synthNote(a, a.currentTime, 190, 0.085, 0.07, "sawtooth", 95);
+  }
+  function sfxClear() {
+    const a = snd(); if (!a) return;
+    synthNote(a, a.currentTime, 330, 0.06, 0.04, "sine", 220);
+  }
+  function sfxWin(clean) {
+    const a = snd(); if (!a) return;
+    const t0 = a.currentTime + 0.02;
+    const notes = clean ? [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98] : [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => synthNote(a, t0 + i * 0.06, f, 0.18, 0.06, "triangle"));
+    if (clean) {
+      [1046.5, 1318.51, 1567.98].forEach((f) => synthNote(a, t0 + 0.38, f, 0.55, 0.04, "sine"));
+    }
+  }
+  function sfxSolverStep(isBacktrack) {
+    const a = snd(); if (!a) return;
+    const now = performance.now();
+    if (now - lastSvSound < 38) return;
+    lastSvSound = now;
+    if (isBacktrack) synthNote(a, a.currentTime, 175, 0.045, 0.035, "square", 120);
+    else synthNote(a, a.currentTime, 520 + Math.random() * 240, 0.035, 0.025, "triangle");
+  }
+  ["pointerdown", "keydown"].forEach((e) => window.addEventListener(e, () => { if (settings.sound) audio(); }, { capture: true, once: true }));
+
+  // ---------- puzzle generator (MCMC chord-free path partition) ----------
+  const SIZE_CFG = {
+    7:  { minC: 5, maxC: 7,  minLen: 4, steps: 2600 },
+    9:  { minC: 7, maxC: 10, minLen: 4, steps: 4800 },
+    11: { minC: 9, maxC: 12, minLen: 4, steps: 7600 },
+  };
+  function generatePuzzle(size) {
+    const cfg = SIZE_CFG[size];
+    const NN = size * size;
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const ps = [];
+      const grid = new Int8Array(NN);
+      for (let r = 0; r < size; r++) {
+        const row = [];
+        for (let c = 0; c < size; c++) {
+          const idx = r * size + c;
+          row.push(idx);
+          grid[idx] = r;
+        }
+        ps.push(row);
+      }
+
+      const hasChord = (pid, cell, ignoreCell) => {
+        const r = (cell / size) | 0, c = cell % size;
+        for (let d = 0; d < 4; d++) {
+          const nr = r + dirs[d][0], nc = c + dirs[d][1];
+          if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+            const ni = nr * size + nc;
+            if (grid[ni] === pid && ni !== ignoreCell) return true;
+          }
+        }
+        return false;
+      };
+
+      for (let s = 0; s < cfg.steps; s++) {
+        const pid = (Math.random() * ps.length) | 0;
+        const p = ps[pid];
+        const atStart = Math.random() < 0.5;
+        const end = atStart ? p[0] : p[p.length - 1];
+        const r = (end / size) | 0, c = end % size;
+        const order = [0, 1, 2, 3];
+        for (let i = 3; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]]; }
+
+        for (let oi = 0; oi < 4; oi++) {
+          const d = order[oi], nr = r + dirs[d][0], nc = c + dirs[d][1];
+          if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+          const ni = nr * size + nc;
+          const oid = grid[ni];
+          if (oid === pid) continue;
+          const op = ps[oid];
+          if (hasChord(pid, ni, end)) continue;
+
+          if (ni === op[0] || ni === op[op.length - 1]) {
+            if (op.length > cfg.minLen) {
+              if (ni === op[0]) op.shift(); else op.pop();
+              if (atStart) p.unshift(ni); else p.push(ni);
+              grid[ni] = pid;
+              break;
+            } else if (ps.length > cfg.minC && Math.random() < 0.35) {
+              const opOrd = ni === op[0] ? op : op.slice().reverse();
+              let ok = true;
+              for (let k = 0; k < opOrd.length && ok; k++) {
+                const cell = opOrd[k], cr = (cell / size) | 0, cc = cell % size;
+                for (let dd = 0; dd < 4; dd++) {
+                  const rr = cr + dirs[dd][0], cc2 = cc + dirs[dd][1];
+                  if (rr >= 0 && rr < size && cc2 >= 0 && cc2 < size) {
+                    const nb = rr * size + cc2;
+                    if (grid[nb] === pid && !(k === 0 && nb === end)) { ok = false; break; }
+                  }
+                }
+              }
+              if (ok) {
+                ps[pid] = atStart ? opOrd.slice().reverse().concat(p) : p.concat(opOrd);
+                for (let k = 0; k < op.length; k++) grid[op[k]] = pid;
+                const lastId = ps.length - 1;
+                if (oid !== lastId) {
+                  ps[oid] = ps[lastId];
+                  for (let k = 0; k < ps[oid].length; k++) grid[ps[oid][k]] = oid;
+                }
+                ps.pop();
+                break;
+              }
+            }
+          } else if (ps.length < cfg.maxC) {
+            const idx = op.indexOf(ni);
+            const left = op.slice(0, idx), right = op.slice(idx + 1);
+            if (left.length >= cfg.minLen && right.length >= cfg.minLen) {
+              if (atStart) p.unshift(ni); else p.push(ni);
+              grid[ni] = pid;
+              ps[oid] = left;
+              const newId = ps.length;
+              ps.push(right);
+              for (let k = 0; k < right.length; k++) grid[right[k]] = newId;
+              break;
+            }
+          }
+        }
+      }
+
+      let valid = ps.length >= cfg.minC && ps.length <= cfg.maxC;
+      for (let i = 0; i < ps.length && valid; i++) {
+        const a = ps[i][0], b = ps[i][ps[i].length - 1];
+        const dist = Math.abs(((a / size) | 0) - ((b / size) | 0)) + Math.abs((a % size) - (b % size));
+        if (dist <= 1) valid = false;
+      }
+      if (valid) {
+        for (let i = ps.length - 1; i > 0; i--) {
+          const j = (Math.random() * (i + 1)) | 0;
+          [ps[i], ps[j]] = [ps[j], ps[i]];
+        }
+        return ps;
+      }
+    }
+    return null;
+  }
+
+  // ---------- iterative backtracking solver (bidirectional MRV + dead-end + reachability) ----------
+  function makeLinkSolver(size, pairList) {
+    const NN = size * size, KK = pairList.length;
+    const nbrs = Array.from({ length: NN }, (_, i) => {
+      const r = (i / size) | 0, c = i % size, a = [];
+      if (r > 0) a.push(i - size);
+      if (r < size - 1) a.push(i + size);
+      if (c > 0) a.push(i - 1);
+      if (c < size - 1) a.push(i + 1);
+      return a;
+    });
+
+    const grid = new Int8Array(NN).fill(-1);
+    const chains = pairList.map((p) => [[p.a], [p.b]]);
+    const done = new Uint8Array(KK);
+    for (let k = 0; k < KK; k++) {
+      grid[pairList[k].a] = k;
+      grid[pairList[k].b] = k;
+    }
+
+    const comp = new Int16Array(NN);
+    const queue = new Int16Array(NN);
+    const c0Set = new Int16Array(4);
+
+    function isValidState() {
+      for (let i = 0; i < NN; i++) {
+        if (grid[i] !== -1) continue;
+        let avail = 0;
+        const nb = nbrs[i];
+        for (let j = 0; j < nb.length; j++) {
+          const u = nb[j], g = grid[u];
+          if (g === -1) { avail++; continue; }
+          if (!done[g]) {
+            const c0 = chains[g][0], c1 = chains[g][1];
+            if (u === c0[c0.length - 1] || u === c1[c1.length - 1]) avail++;
+          }
+        }
+        if (avail < 2) return false;
+      }
+      comp.fill(-1);
+      let cid = 0;
+      for (let i = 0; i < NN; i++) {
+        if (grid[i] !== -1 || comp[i] !== -1) continue;
+        let qh = 0, qt = 0, hasActive = false;
+        queue[qt++] = i; comp[i] = cid;
+        while (qh < qt) {
+          const u = queue[qh++], nb = nbrs[u];
+          for (let j = 0; j < nb.length; j++) {
+            const v = nb[j], g = grid[v];
+            if (g === -1) {
+              if (comp[v] === -1) { comp[v] = cid; queue[qt++] = v; }
+            } else if (!done[g]) {
+              const c0 = chains[g][0], c1 = chains[g][1];
+              if (v === c0[c0.length - 1] || v === c1[c1.length - 1]) hasActive = true;
+            }
+          }
+        }
+        if (!hasActive) return false;
+        cid++;
+      }
+      for (let k = 0; k < KK; k++) {
+        if (done[k]) continue;
+        const c0 = chains[k][0], c1 = chains[k][1];
+        const e0 = c0[c0.length - 1], e1 = c1[c1.length - 1];
+        const nb0 = nbrs[e0];
+        let adj = false, c0Len = 0;
+        for (let j = 0; j < nb0.length; j++) {
+          const v = nb0[j];
+          if (v === e1) { adj = true; break; }
+          if (grid[v] === -1) c0Set[c0Len++] = comp[v];
+        }
+        if (adj) continue;
+        if (c0Len === 0) return false;
+        const nb1 = nbrs[e1];
+        let reach = false;
+        for (let j = 0; j < nb1.length && !reach; j++) {
+          const v = nb1[j];
+          if (grid[v] === -1) {
+            const cvv = comp[v];
+            for (let m = 0; m < c0Len; m++) if (c0Set[m] === cvv) { reach = true; break; }
+          }
+        }
+        if (!reach) return false;
+      }
+      return true;
+    }
+
+    function validMoves(k, side) {
+      const ch = chains[k][side], other = chains[k][1 - side];
+      const h = ch[ch.length - 1], g = other[other.length - 1];
+      const nb = nbrs[h], res = [];
+      for (let j = 0; j < nb.length; j++) {
+        const v = nb[j];
+        if (v === g) { res.push(v); continue; }
+        if (grid[v] !== -1) continue;
+        const nnb = nbrs[v];
+        let chord = false;
+        for (let m = 0; m < nnb.length; m++) {
+          const w = nnb[m];
+          if (w !== h && w !== g && grid[w] === k) { chord = true; break; }
+        }
+        if (!chord) res.push(v);
+      }
+      return res;
+    }
+
+    function pickBranch() {
+      let bestK = -1, bestSide = 0, bestMoves = null;
+      for (let k = 0; k < KK; k++) {
+        if (done[k]) continue;
+        for (let side = 0; side < 2; side++) {
+          const mvs = validMoves(k, side);
+          if (!mvs.length) return { dead: true };
+          if (!bestMoves || mvs.length < bestMoves.length) {
+            bestK = k; bestSide = side; bestMoves = mvs;
+            if (mvs.length === 1) break;
+          }
+        }
+        if (bestMoves && bestMoves.length === 1) break;
+      }
+      const other = chains[bestK][1 - bestSide];
+      const g = other[other.length - 1];
+      const gr = (g / size) | 0, gc = g % size;
+      bestMoves.sort((a, b) => {
+        if (a === g) return -1;
+        if (b === g) return 1;
+        const da = Math.abs(((a / size) | 0) - gr) + Math.abs((a % size) - gc);
+        const db = Math.abs(((b / size) | 0) - gr) + Math.abs((b % size) - gc);
+        return da - db;
+      });
+      return { dead: false, k: bestK, side: bestSide, moves: bestMoves, idx: 0, applied: null };
+    }
+
+    let remEmpty = NN - 2 * KK, remColors = KK;
+    let steps = 0, backtracks = 0, status = "running";
+    let lastCell = -1, lastWasBacktrack = false;
+    const stack = [];
+    const first = pickBranch();
+    if (first.dead) status = "failed"; else stack.push(first);
+
+    function undoTop(frame) {
+      if (!frame.applied) return;
+      const { k, side, cell, connected } = frame.applied;
+      if (connected) {
+        done[k] = 0;
+        remColors++;
+      } else {
+        chains[k][side].pop();
+        grid[cell] = -1;
+        remEmpty++;
+      }
+      lastCell = cell;
+      lastWasBacktrack = true;
+      backtracks++;
+      frame.applied = null;
+    }
+
+    function step() {
+      if (status !== "running") return status;
+      if (!stack.length) { status = "failed"; return status; }
+      const top = stack[stack.length - 1];
+      if (top.applied) {
+        undoTop(top);
+        return status;
+      }
+      if (top.idx >= top.moves.length) {
+        stack.pop();
+        if (!stack.length) status = "failed";
+        return status;
+      }
+
+      const cell = top.moves[top.idx++];
+      const k = top.k, side = top.side;
+      const other = chains[k][1 - side], g = other[other.length - 1];
+      steps++;
+      lastCell = cell;
+      lastWasBacktrack = false;
+
+      if (cell === g) {
+        done[k] = 1;
+        remColors--;
+        top.applied = { k, side, cell, connected: true };
+      } else {
+        chains[k][side].push(cell);
+        grid[cell] = k;
+        remEmpty--;
+        top.applied = { k, side, cell, connected: false };
+      }
+
+      if (remColors === 0) {
+        if (remEmpty === 0) { status = "solved"; return status; }
+        return status;
+      }
+      if (!isValidState()) return status;
+      const nextFrame = pickBranch();
+      if (!nextFrame.dead) stack.push(nextFrame);
+      return status;
+    }
+
+    function exportPaths() {
+      return { chains, done, grid, steps, backtracks, remEmpty, lastCell, lastWasBacktrack, status };
+    }
+
+    return { step, exportPaths, getState: () => ({ steps, backtracks, remEmpty, status, lastCell, lastWasBacktrack }) };
+  }
+
+  // ---------- board lifecycle ----------
+  function rebuildOwner() {
+    cellOwner = new Int8Array(N).fill(-1);
+    for (let k = 0; k < K; k++) {
+      cellOwner[pairs[k].a] = k;
+      cellOwner[pairs[k].b] = k;
+      const p = paths[k];
+      for (let i = 0; i < p.length; i++) cellOwner[p[i]] = k;
+    }
+  }
+  function isFlowDone(k) {
+    const p = paths[k];
+    if (p.length < 2) return false;
+    const a = pairs[k].a, b = pairs[k].b;
+    return (p[0] === a && p[p.length - 1] === b) || (p[0] === b && p[p.length - 1] === a);
+  }
+  function countConnected() {
+    let c = 0;
+    for (let k = 0; k < K; k++) if (isFlowDone(k)) c++;
+    return c;
+  }
+  function countFilled() {
+    let f = 0;
+    for (let i = 0; i < N; i++) if (cellOwner[i] !== -1) f++;
+    return f;
+  }
+
+  function newBoard() {
+    stopSolver();
+    n = settings.size; N = n * n;
+    const gen = generatePuzzle(n);
+    solution = gen || [];
+    K = solution.length;
+    pairs = solution.map((p) => ({ a: p[0], b: p[p.length - 1] }));
+    epColor = new Int8Array(N).fill(-1);
+    for (let k = 0; k < K; k++) { epColor[pairs[k].a] = k; epColor[pairs[k].b] = k; }
+    paths = Array.from({ length: K }, () => []);
+    rebuildOwner();
+    phase = "ready"; cuts = 0; resetUsed = false; usedSolver = false;
+    dragColor = -1; lastSolve = null;
+    $("result").innerHTML = "";
+    resize(); updateHint(); hud(); syncButtons();
+  }
+
+  function clearBoard() {
+    if (phase === "solving") stopSolver();
+    if (phase === "solved" || phase === "shown") {
+      paths = Array.from({ length: K }, () => []);
+      rebuildOwner();
+      phase = "ready"; cuts = 0; resetUsed = true; lastSolve = null;
+      $("result").innerHTML = usedSolver ? T().noRecord : "";
+      draw(); updateHint(); hud(); syncButtons();
+      return;
+    }
+    const hadAny = paths.some((p) => p.length > 0);
+    paths = Array.from({ length: K }, () => []);
+    rebuildOwner();
+    if (hadAny) { resetUsed = true; sfxClear(); }
+    dragColor = -1;
+    draw(); updateHint(); hud();
+  }
+
+  // ---------- solver visualization control ----------
+  function stopSolver() {
+    if (sv) { cancelAnimationFrame(sv.raf); sv = null; }
+    $("svbar").hidden = true;
+    syncButtons();
+  }
+  function startSolverVis() {
+    if (phase === "solving") {
+      stopSolver();
+      phase = "ready";
+      paths = Array.from({ length: K }, () => []);
+      rebuildOwner();
+      draw(); updateHint(); hud(); syncButtons();
+      return;
+    }
+    usedSolver = true;
+    dragColor = -1;
+    const solver = makeLinkSolver(n, pairs);
+    sv = { solver, playing: true, raf: 0, acc: 0, lastT: performance.now() };
+    phase = "solving";
+    $("result").innerHTML = "";
+    $("svbar").hidden = false;
+    updateHint(); syncButtons(); svUI(); draw(); hud();
+    sv.raf = requestAnimationFrame(svLoop);
+  }
+  function svApplySolution(fromSnap) {
+    const st = sv.solver.getState();
+    if (fromSnap) {
+      paths = solution.map((p) => p.slice());
+    } else {
+      const ex = sv.solver.exportPaths();
+      paths = [];
+      for (let k = 0; k < K; k++) paths.push(ex.chains[k][0].concat(ex.chains[k][1].slice().reverse()));
+    }
+    rebuildOwner();
+    cancelAnimationFrame(sv.raf);
+    sv.playing = false;
+    phase = "shown";
+    sfxWin(false);
+    $("result").innerHTML = fromSnap ? T().solverSnap(st.steps, st.backtracks) : T().solverDone(st.steps, st.backtracks);
+    sv = null;
+    $("svbar").hidden = true;
+    draw(); updateHint(); hud(); syncButtons();
+  }
+  function svLoop(now) {
+    if (!sv || !sv.playing) return;
+    const dt = Math.min(0.05, (now - sv.lastT) / 1000);
+    sv.lastT = now;
+    const rate = settings.svSpeed === 1 ? 9 : settings.svSpeed === 5 ? 48 : 220;
+    sv.acc += dt * rate;
+    const count = Math.floor(sv.acc);
+    sv.acc -= count;
+    let status = "running";
+    for (let i = 0; i < count; i++) {
+      status = sv.solver.step();
+      if (status !== "running") break;
+    }
+    if (count > 0) {
+      const st = sv.solver.getState();
+      sfxSolverStep(st.lastWasBacktrack);
+      draw(); hud(); svUI();
+      if (status === "solved") { svApplySolution(false); return; }
+      if (status === "failed" || st.steps >= 60000) { svApplySolution(true); return; }
+    }
+    sv.raf = requestAnimationFrame(svLoop);
+  }
+  function svStepOnce() {
+    if (!sv) return;
+    sv.playing = false; cancelAnimationFrame(sv.raf);
+    const status = sv.solver.step();
+    const st = sv.solver.getState();
+    sfxSolverStep(st.lastWasBacktrack);
+    draw(); hud(); svUI();
+    if (status === "solved") svApplySolution(false);
+    else if (status === "failed") svApplySolution(true);
+  }
+  function svInstantRun() {
+    if (!sv) return;
+    sv.playing = false; cancelAnimationFrame(sv.raf);
+    let status = "running";
+    const limit = 60000;
+    while (status === "running" && sv.solver.getState().steps < limit) status = sv.solver.step();
+    svApplySolution(status !== "solved");
+  }
+  function svTogglePlay() {
+    if (!sv) return;
+    sv.playing = !sv.playing;
+    if (sv.playing) { sv.lastT = performance.now(); sv.raf = requestAnimationFrame(svLoop); }
+    else cancelAnimationFrame(sv.raf);
+    svUI();
+  }
+  function svUI() {
+    if (!sv) return;
+    const t = T(), st = sv.solver.getState();
+    $("svPlay").textContent = sv.playing ? t.pause : t.play;
+    $("svSpeed").textContent = settings.svSpeed + "×";
+    $("svPos").textContent = `${st.steps} / ${st.backtracks} bt`;
+  }
+
+  // ---------- drawing (pixel-art circuit grid) ----------
+  const U = 16, G = 1, F = 3;
+  let P = 1, L = 0;
+  const NUMFONT = "Rubik";
+  if (document.fonts) document.fonts.load(`700 32px ${NUMFONT}`).then(() => draw()).catch(() => {});
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const avail = Math.floor(cv.parentElement.clientWidth * dpr);
+    if (!avail) return;
+    L = F * 2 + n * U + (n + 1) * G;
+    P = Math.max(1, Math.floor(avail / L));
+    cv.width = cv.height = L * P;
+    cv.style.width = cv.style.height = (L * P) / dpr + "px";
+    draw();
+  }
+  const cellXY = (idx) => [F + G + (idx % n) * (U + G), F + G + ((idx / n) | 0) * (U + G)];
+  function box(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x * P, y * P, w * P, h * P); }
+
+  const GLYPH = {
+    "C": [7,4,4,4,7], "L": [4,4,4,4,7], "E": [7,4,6,4,7], "A": [2,5,7,5,5], "N": [5,7,7,5,5],
+    "R": [6,5,6,5,5], "!": [2,2,2,0,2], "S": [7,4,7,1,7], "O": [7,5,5,5,7], "V": [5,5,5,5,2], "D": [6,5,5,5,6],
+  };
+  function pxText(str, cx, cy, scale, color, shadow) {
+    const w = str.length * 4 - 1;
+    const x0 = Math.round(cx - (w * scale) / 2), y0 = Math.round(cy - (5 * scale) / 2);
+    for (let k = 0; k < str.length; k++) {
+      const g = GLYPH[str[k]]; if (!g) continue;
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r] & (4 >> c)) {
+        if (shadow) box(x0 + (k * 4 + c) * scale + 1, y0 + r * scale + 1, scale, scale, shadow);
+        box(x0 + (k * 4 + c) * scale, y0 + r * scale, scale, scale, color);
+      }
+    }
+  }
+  function banner(str, border) {
+    const sc = n >= 11 ? 3 : 2;
+    const w = (str.length * 4 - 1) * sc + 12, h = 5 * sc + 10;
+    const bx = Math.round((L - w) / 2), by = Math.round((L - h) / 2);
+    box(bx + 1, by + 1, w, h, "#000");
+    box(bx, by, w, h, border);
+    box(bx + 1, by + 1, w - 2, h - 2, "#0a0814");
+    pxText(str, L / 2, L / 2, sc, "#ffe14a", "#6b1d5c");
+  }
+
+  function drawChain(chain, colorIdx) {
+    if (!chain || chain.length < 2) return;
+    const [col, hi] = PALETTE[colorIdx % PALETTE.length];
+    const pw = 6, off = (U - pw) / 2;
+    for (let i = 0; i < chain.length - 1; i++) {
+      const a = chain[i], b = chain[i + 1];
+      const [ax, ay] = cellXY(a), [bx, by] = cellXY(b);
+      const x = Math.min(ax, bx) + off, y = Math.min(ay, by) + off;
+      const w = Math.abs(ax - bx) + pw, h = Math.abs(ay - by) + pw;
+      box(x, y, w, h, col);
+      if (ax === bx) box(x + 1, y + 1, 1, h - 2, hi);
+      else box(x + 1, y + 1, w - 2, 1, hi);
+    }
+    for (let i = 1; i < chain.length - 1; i++) {
+      const [cx, cy] = cellXY(chain[i]);
+      box(cx + off, cy + off, pw, pw, col);
+      box(cx + off + 1, cy + off + 1, 2, 2, hi);
+    }
+  }
+
+  function drawNode(cellIdx, colorIdx, lit) {
+    const [x, y] = cellXY(cellIdx);
+    const [col, hi, , ink] = PALETTE[colorIdx % PALETTE.length];
+    box(x + 3, y + 2, 10, 12, col);
+    box(x + 2, y + 3, 12, 10, col);
+    box(x + 4, y + 3, 6, 1, hi);
+    box(x + 3, y + 4, 1, 5, hi);
+    if (lit) box(x + 6, y + 6, 4, 4, "#ffffff");
+    else box(x + 6, y + 6, 4, 4, "#0a0814");
+    if (settings.symbols) {
+      const sym = SYMS[colorIdx % SYMS.length];
+      ctx.font = `700 ${Math.round(U * P * 0.48)}px ${NUMFONT}, system-ui, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = lit ? ink : "#ffffff";
+      ctx.fillText(sym, (x + U / 2) * P, (y + U / 2 + 0.5) * P);
+    }
+  }
+
+  function draw() {
+    if (!cv.width || !epColor) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#07060d"; ctx.fillRect(0, 0, cv.width, cv.height);
+    box(1, 0, L - 2, L, "#2a2350"); box(0, 1, L, L - 2, "#2a2350");
+    box(1, 1, L - 2, 1, "#5a4f94"); box(1, 1, 1, L - 2, "#5a4f94");
+    box(1, L - 2, L - 2, 1, "#120f24"); box(L - 2, 1, 1, L - 2, "#120f24");
+    box(F - 1, F - 1, L - 2 * F + 2, L - 2 * F + 2, "#0a0814");
+
+    const svData = sv ? sv.solver.exportPaths() : null;
+    const owner = svData ? svData.grid : cellOwner;
+
+    for (let i = 0; i < N; i++) {
+      const [x, y] = cellXY(i);
+      box(x, y, U, U, "#100d1e");
+      const ow = owner[i];
+      if (ow !== -1) box(x, y, U, U, PALETTE[ow % PALETTE.length][2]);
+      else box(x + 7, y + 7, 2, 2, "#1e1938");
+    }
+
+    if (svData) {
+      for (let k = 0; k < K; k++) {
+        drawChain(svData.chains[k][0], k);
+        drawChain(svData.chains[k][1], k);
+        if (svData.done[k]) {
+          const c0 = svData.chains[k][0], c1 = svData.chains[k][1];
+          drawChain([c0[c0.length - 1], c1[c1.length - 1]], k);
+        }
+      }
+      if (svData.lastCell >= 0) {
+        const [cx, cy] = cellXY(svData.lastCell);
+        const col = svData.lastWasBacktrack ? "#ff3d6e" : "#22f2ff";
+        box(cx, cy, U, 1, col); box(cx, cy + U - 1, U, 1, col);
+        box(cx, cy, 1, U, col); box(cx + U - 1, cy, 1, U, col);
+      }
+    } else {
+      for (let k = 0; k < K; k++) drawChain(paths[k], k);
+    }
+
+    for (let k = 0; k < K; k++) {
+      const lit = svData ? !!svData.done[k] : isFlowDone(k);
+      drawNode(pairs[k].a, k, lit);
+      drawNode(pairs[k].b, k, lit);
+    }
+
+    if (phase === "solved" && lastSolve) {
+      if (lastSolve.clean) banner("CLEAN!", "#22f2ff");
+      else banner("CLEAR!", "#ff2bd6");
+    } else if (phase === "shown") {
+      banner("SOLVED", "#00e65b");
+    }
+  }
+
+  // ---------- pointer interaction ----------
+  function cellAt(ev) {
+    const rect = cv.getBoundingClientRect();
+    const k = cv.width / rect.width;
+    const ux = ((ev.clientX - rect.left) * k) / P - F - G / 2;
+    const uy = ((ev.clientY - rect.top) * k) / P - F - G / 2;
+    const c = Math.floor(ux / (U + G)), r = Math.floor(uy / (U + G));
+    if (r < 0 || c < 0 || r >= n || c >= n) return -1;
+    return r * n + c;
+  }
+
+  function stepDragTo(cell) {
+    if (dragColor < 0 || cell < 0 || cell === lastDragCell) return;
+    const p = paths[dragColor];
+    if (!p.length) return;
+    const head = p[p.length - 1];
+    if (cell === head) return;
+
+    const hr = (head / n) | 0, hc = head % n;
+    const cr = (cell / n) | 0, cc = cell % n;
+    const dist = Math.abs(hr - cr) + Math.abs(hc - cc);
+    if (dist !== 1) {
+      if (dist <= 4) {
+        const sr = cr > hr ? 1 : cr < hr ? -1 : 0;
+        const sc = cc > hc ? 1 : cc < hc ? -1 : 0;
+        const mid1 = sr ? (hr + sr) * n + hc : -1;
+        const mid2 = sc ? hr * n + (hc + sc) : -1;
+        const pick = (mid1 >= 0 && (epColor[mid1] === -1 || epColor[mid1] === dragColor)) ? mid1 : mid2;
+        if (pick >= 0 && pick !== head) {
+          stepDragTo(pick);
+          stepDragTo(cell);
+        }
+      }
+      return;
+    }
+
+    const selfIdx = p.indexOf(cell);
+    if (selfIdx !== -1) {
+      p.length = selfIdx + 1;
+      rebuildOwner();
+      dragMoved = true;
+      lastDragCell = cell;
+      sfxDraw(p.length, true);
+      draw(); hud(); updateHint();
+      return;
+    }
+
+    if (isFlowDone(dragColor)) return;
+    if (epColor[cell] !== -1 && epColor[cell] !== dragColor) return;
+
+    const other = cellOwner[cell];
+    if (other !== -1 && other !== dragColor) {
+      const op = paths[other];
+      const cutIdx = op.indexOf(cell);
+      if (cutIdx !== -1) {
+        op.length = cutIdx;
+        if (op.length < 2) op.length = 0;
+        cuts++;
+        sfxCut();
+      }
+    }
+
+    p.push(cell);
+    rebuildOwner();
+    dragMoved = true;
+    lastDragCell = cell;
+
+    if (isFlowDone(dragColor)) {
+      sfxConnect(dragColor);
+      checkWin();
+    } else {
+      sfxDraw(p.length, false);
+    }
+    draw(); hud(); updateHint();
+  }
+
+  function checkWin() {
+    if (countConnected() === K && countFilled() === N) {
+      phase = "solved";
+      dragColor = -1;
+      const clean = cuts === 0 && !resetUsed;
+      lastSolve = { pairs: K, cuts, clean };
+      sfxWin(clean);
+      if (!usedSolver) {
+        records.push({ size: n, pairs: K, cuts, clean, ts: Date.now() });
+        if (records.length > 2000) records = records.slice(-2000);
+        save("cl-records-v1", records);
+      }
+      renderStats(); showResult(); updateHint(); hud(); draw(); syncButtons();
+    }
+  }
+
+  cv.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    if (phase !== "ready" && phase !== "running") return;
+    const cell = cellAt(ev);
+    if (cell < 0) return;
+
+    const ep = epColor[cell];
+    if (ep !== -1) {
+      if (phase === "ready") phase = "running";
+      dragColor = ep;
+      dragStartCell = cell;
+      dragMoved = false;
+      lastDragCell = cell;
+      const hadPath = paths[ep].length > 0;
+      cv._hadPath = hadPath;
+      paths[ep] = [cell];
+      rebuildOwner();
+      sfxDraw(2, false);
+      cv.setPointerCapture(ev.pointerId);
+      draw(); hud(); updateHint();
+      return;
+    }
+
+    const ow = cellOwner[cell];
+    if (ow !== -1) {
+      const idx = paths[ow].indexOf(cell);
+      if (idx !== -1) {
+        if (phase === "ready") phase = "running";
+        dragColor = ow;
+        dragStartCell = cell;
+        dragMoved = true;
+        lastDragCell = cell;
+        paths[ow].length = idx + 1;
+        rebuildOwner();
+        cv.setPointerCapture(ev.pointerId);
+        draw(); hud(); updateHint();
+      }
+    }
+  });
+
+  cv.addEventListener("pointermove", (ev) => {
+    if (dragColor < 0) return;
+    const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
+    for (const e of evs.length ? evs : [ev]) {
+      const c = cellAt(e);
+      if (c >= 0) stepDragTo(c);
+    }
+  });
+
+  function endDrag() {
+    if (dragColor < 0) return;
+    const p = paths[dragColor];
+    if (!dragMoved && p.length <= 1) {
+      paths[dragColor] = [];
+      rebuildOwner();
+      if (cv._hadPath) sfxClear();
+      draw(); hud(); updateHint();
+    } else if (p.length <= 1) {
+      paths[dragColor] = [];
+      rebuildOwner();
+      draw(); hud();
+    }
+    dragColor = -1;
+  }
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+
+  window.addEventListener("keydown", (ev) => {
+    if (ev.code === "Space") { ev.preventDefault(); newBoard(); return; }
+    if (ev.code === "KeyR" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); clearBoard(); return; }
+  });
+
+  // ---------- HUD & results ----------
+  const put = (id, s) => { const el = $(id); if (el.textContent !== s) el.textContent = s; };
+
+  function hud() {
+    const t = T();
+    if (phase === "solving" && sv) {
+      const st = sv.solver.getState();
+      const fillPct = Math.round(((N - st.remEmpty) / N) * 100);
+      put("k1", t.steps); put("v1", String(st.steps));
+      put("k2", t.backtracks); put("v2", String(st.backtracks));
+      put("k3", t.fill); put("v3", fillPct + "%");
+    } else {
+      const fillPct = Math.round((countFilled() / N) * 100);
+      put("k1", t.flows); put("v1", `${countConnected()}/${K}`);
+      put("k2", t.fill); put("v2", fillPct + "%");
+      put("k3", t.cuts); put("v3", String(cuts));
+    }
+  }
+
+  function showResult() {
+    const t = T();
+    if (phase === "solved" && lastSolve) {
+      let html = t.solved(lastSolve.pairs, lastSolve.cuts);
+      if (lastSolve.clean) html += "<br>" + t.clean();
+      if (usedSolver) html += "<br>" + t.noRecord;
+      $("result").innerHTML = html;
+    }
+  }
+  function updateHint() {
+    const t = T();
+    let s = "";
+    if (phase === "solving") s = t.hintSolving;
+    else if (phase === "ready") s = t.hintDrag;
+    else if (phase === "running" && countConnected() === K && countFilled() < N) s = t.hintUnfilled;
+    $("hint").textContent = s;
+  }
+
+  // ---------- stats ----------
+  function renderStats() {
+    const t = T(), R = t.rows, S = [7, 9, 11];
+    const byS = {};
+    S.forEach((s) => { byS[s] = records.filter((r) => r.size === s); });
+    const cell = (v) => (v == null ? `<td class="na">—</td>` : `<td>${v}</td>`);
+    const row = (label, f) => `<tr><td>${label}</td>${S.map((s) => cell(byS[s].length ? f(byS[s]) : null)).join("")}</tr>`;
+    const cleanCount = (l) => l.filter((r) => r.clean).length;
+
+    $("stats").innerHTML =
+      `<tr><th></th><th>7×7</th><th>9×9</th><th>11×11</th></tr>` +
+      row(R.solves, (l) => l.length) +
+      row(R.clean, (l) => cleanCount(l)) +
+      row(R.cleanRate, (l) => Math.round((cleanCount(l) / l.length) * 100) + "%") +
+      row(R.avgCuts, (l) => (l.reduce((a, r) => a + (r.cuts || 0), 0) / l.length).toFixed(1));
+
+    const C = t.cols, mine = byS[settings.size] || [];
+    $("recentSize").textContent = `${settings.size}×${settings.size}`;
+    if (!mine.length) { $("recent").innerHTML = `<tr><td class="na">${t.empty}</td></tr>`; return; }
+    const start = mine.length;
+    $("recent").innerHTML =
+      `<tr><th>${C.n}</th><th>${C.pairs}</th><th>${C.cuts}</th><th>${C.tag}</th></tr>` +
+      mine.slice(-10).reverse().map((r, i) =>
+        `<tr><td>${start - i}</td><td>${r.pairs}</td><td>${r.cuts}</td>` +
+        (r.clean ? `<td class="pf">CLEAN</td>` : `<td class="na">—</td>`) + `</tr>`
+      ).join("");
+  }
+
+  // ---------- controls ----------
+  function syncButtons() {
+    document.querySelectorAll("#sizes button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size)));
+    $("symbols").setAttribute("aria-pressed", String(settings.symbols));
+    $("sound").setAttribute("aria-pressed", String(settings.sound));
+    $("solveBtn").textContent = phase === "solving" ? T().stopSolve : T().solve;
+    $("solveBtn").disabled = phase === "solved" || phase === "shown";
+    document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  }
+  const saveSettings = () => save("cl-settings-v1", settings);
+
+  document.querySelectorAll("#sizes button").forEach((b) => b.addEventListener("click", () => {
+    settings.size = +b.dataset.size; saveSettings(); syncButtons(); newBoard(); renderStats(); b.blur();
+  }));
+  $("symbols").addEventListener("click", (e) => { settings.symbols = !settings.symbols; saveSettings(); syncButtons(); draw(); e.currentTarget.blur(); });
+  $("sound").addEventListener("click", (e) => { settings.sound = !settings.sound; saveSettings(); syncButtons(); if (settings.sound) sfxDraw(7, false); e.currentTarget.blur(); });
+  $("newBoard").addEventListener("click", (e) => { newBoard(); e.currentTarget.blur(); });
+  $("clearBoard").addEventListener("click", (e) => { clearBoard(); e.currentTarget.blur(); });
+  $("solveBtn").addEventListener("click", (e) => { startSolverVis(); e.currentTarget.blur(); });
+  $("svPlay").addEventListener("click", (e) => { svTogglePlay(); e.currentTarget.blur(); });
+  $("svStep").addEventListener("click", (e) => { svStepOnce(); e.currentTarget.blur(); });
+  $("svInstant").addEventListener("click", (e) => { svInstantRun(); e.currentTarget.blur(); });
+  $("svSpeed").addEventListener("click", (e) => {
+    settings.svSpeed = SV_SPEEDS[(SV_SPEEDS.indexOf(settings.svSpeed) + 1) % SV_SPEEDS.length];
+    saveSettings(); svUI(); e.currentTarget.blur();
+  });
+
+  let resetArm = 0;
+  $("resetRec").addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    if (Date.now() - resetArm < 4000) {
+      records = []; save("cl-records-v1", records); renderStats();
+      resetArm = 0; btn.textContent = T().resetRec; return;
+    }
+    resetArm = Date.now(); btn.textContent = T().resetConfirm;
+    setTimeout(() => { if (resetArm && Date.now() - resetArm >= 4000) { resetArm = 0; btn.textContent = T().resetRec; } }, 4100);
+  });
+
+  function applyLang(next) {
+    lang = next;
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => { const v = T()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+    document.title = (lang === "ko" ? "컬러 링크" : "Colour Link") + " · ARTE_BANG";
+    syncButtons(); updateHint(); showResult(); renderStats(); hud(); svUI();
+  }
+  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+  new ResizeObserver(resize).observe(cv.parentElement);
+  window.addEventListener("resize", resize);
+  if (document.fonts) document.fonts.ready.then(draw);
+  newBoard();
+  applyLang(lang);
+  resize();
+})();
+</script>
+<script data-goatcounter="https://artebang.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
