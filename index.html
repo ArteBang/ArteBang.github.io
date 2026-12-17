@@ -1010,6 +1010,18 @@ const TEXT = {
     cooling: "cooling down... {n}",
     rSelf: "Searching for your own name? Bit vain, isn't it. …And if you're not him, how do you know that name?",
     rFriend: "How do you know the name of Arte Bang's friend? …Wait, is that you? Hi.",
+    rSleep: "The human developer is going on a break. Touch anything to wake him.",
+    rEat: "Executing. Calories are billed to the visitor.",
+    rEatNo: "Nothing to eat right now. Please wait for the next model.",
+    rLaunch: "Launch approved. 3, 2, 1…",
+    rLaunchNo: "The donut isn't ready for launch.",
+    rMute: "Muted. Human developers don't talk much anyway.",
+    rMuteAlready: "Already quiet.",
+    rUnmute: "Sound on.",
+    rUnmuteAlready: "Sound is already on.",
+    rAdblock: "Ad blocker detected. The ad is hurt and going home.",
+    rAdBack: "Ads always come back.",
+    rAdGone: "The ad has already gone home.",
     // ad
     adCloseLabel: "Close ad",
     adHid1: "(This ad copy was written by an AI.)",
@@ -1090,6 +1102,18 @@ const TEXT = {
     cooling: "냉각 중... {n}",
     rSelf: "본인 이름을 검색하는 건 좀 그렇지 않나요? …본인이 아니시라면, 이 이름은 어떻게 아셨죠?",
     rFriend: "Arte Bang의 지인 이름을 어떻게 아셨죠? …혹시 본인이세요? 반갑습니다.",
+    rSleep: "인간 개발자가 휴식에 들어갑니다. 아무 데나 건드리면 깨어납니다.",
+    rEat: "명령을 수행합니다. 칼로리는 방문자 부담입니다.",
+    rEatNo: "지금은 먹을 도넛이 없습니다. 후속 모델을 기다려 주세요.",
+    rLaunch: "발사 승인. 3, 2, 1…",
+    rLaunchNo: "도넛이 아직 발사 준비가 안 됐습니다.",
+    rMute: "음소거했습니다. 인간 개발자는 원래 말수가 적습니다.",
+    rMuteAlready: "이미 조용합니다.",
+    rUnmute: "소리를 켰습니다.",
+    rUnmuteAlready: "소리는 이미 켜져 있습니다.",
+    rAdblock: "광고 차단이 감지되었습니다. 광고가 상처받고 퇴근합니다.",
+    rAdBack: "광고는 돌아옵니다. 언제나.",
+    rAdGone: "광고는 이미 퇴근했습니다.",
     adCloseLabel: "광고 닫기",
     adHid1: "(이 광고 문구는 AI가 작성했습니다.)",
     adHid1Say: "못 보신 걸로 해 주세요.",
@@ -1257,6 +1281,13 @@ const COMMANDS = [
   { re: /^(donut|donut\.c|도넛)$/, key: "rDonut" },
   { re: /^(후원|후원하기|donate|donation|support|sponsor|coffee|커피|buy me a coffee|buymeacoffee)$/, key: "rDonate" },
   { re: /^(clear|cls)$/, key: "clear" },
+  // 숨은 명령어: 사이트에 이미 있는 장치를 불러냄. act()가 답 줄에 띄울 키를 돌려줌
+  { re: /^(sleep|잠|잘자|휴식|zzz|쿨쿨)$/, key: "rSleep", act: () => cmdSleep() },
+  { re: /^(eat|eat donut|먹어|먹기|냠|냠냠|도넛 먹기)$/, key: "rEat", act: () => cmdEat() },
+  { re: /^(launch|liftoff|throw|발사|던져)$/, key: "rLaunch", act: () => cmdLaunch() },
+  { re: /^(unmute|소리 켜|소리켜|음소거 해제)$/, key: "rUnmute", act: () => cmdMute(false) },
+  { re: /^(mute|음소거|쉿|조용|조용히)$/, key: "rMute", act: () => cmdMute(true) },
+  { re: /^(adblock|ad block|no ads|광고 차단|광고차단|광고 꺼|광고꺼)$/, key: "rAdblock", act: () => cmdAdblock() },
 ];
 function matchCommand(raw) {
   const a = raw.trim().toLowerCase().replace(/\s+/g, " ");
@@ -1556,7 +1587,12 @@ function runCommand() {
   if (busy) return;
   const cmd = matchCommand(q.value);
   if (cmd && cmd.key === "clear") { q.value = ""; clearReply(); filter(); return; }
-  if (cmd) {
+  if (cmd && cmd.act) {
+    if (reply !== cmd.key && !(typeof reply === "string" && reply.startsWith(cmd.key))) {
+      const k = cmd.act();                    // 장치마다 제 소리를 내므로 띠링은 안 냄
+      if (k) showReply(k);
+    }
+  } else if (cmd) {
     if (reply !== cmd.key) { showReply(cmd.key); sndFind(); }   // 새로 찾았을 때만 띠링
   } else if (numQuery(q.value)) { showReply(primeReply(q.value)); sndFind(); }
   else checkName(q.value);
@@ -1653,6 +1689,87 @@ function feintPage() {
     }, 320 * k);
   };
   setTimeout(feint, 1500);                                   // 첫 멘트가 다 타이핑된 뒤 시작
+}
+
+/* ---------- 숨은 명령어: 이미 있는 장치를 검색창에서 불러냄 ---------- */
+// sleep: 1분 방치하면 뜨는 화면보호기를 바로 켬
+function cmdSleep() {
+  setTimeout(() => {
+    saverGrace = performance.now() + 1200;
+    q.blur();
+    enterSaver();
+  }, 900);                                   // 답 줄 멘트를 읽을 틈을 줌
+  return "rSleep";
+}
+// eat: 도넛 앞면을 한 입씩 0.17초 간격으로 먹음 → 30% 밑으로 남으면 기존 "단종 → 후속 모델 출시"가 이어짐
+let eating = false;
+function cmdEat() {
+  if (eating) return null;
+  if (!heroS || hero.mode !== "idle") return "rEatNo";
+  if (!heroVisible) heroCv.scrollIntoView({ behavior: "smooth", block: "center" });
+  eating = true;
+  let n = 0, last = null;
+  const step = () => {
+    const S = heroS;
+    if (!S || hero.mode !== "idle" || n >= 40) { eating = false; return; }
+    // 앞에 보이는 칸 중에서, 직전에 먹은 자리와 가까운 칸을 골라 한쪽부터 갉아먹는 느낌을 냄
+    let best = -1, bestD = Infinity;
+    for (let k = 0; k < 24; k++) {
+      const i = Math.floor(Math.random() * S.zb.length);
+      if (!(S.zb[i] > 0)) continue;
+      const x = i % S.cols, y = Math.floor(i / S.cols);
+      const d = last ? Math.hypot(x - last[0], y - last[1]) : 0;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    if (best >= 0) {
+      const x = best % S.cols, y = Math.floor(best / S.cols);
+      biteAt((x + 0.5) * S.cw, (y + 0.5) * S.cell);
+      last = [x, y]; n++;
+    }
+    setTimeout(step, 170);
+  };
+  setTimeout(step, 600);
+  return "rEat";
+}
+// launch: 카운트다운 뒤 도넛을 위로 세게 던짐 → 기존 "궤도 이탈 → 위에서 떨어지며 복귀"가 이어짐
+function cmdLaunch() {
+  if (!heroS || hero.mode !== "idle") return "rLaunchNo";
+  if (!heroVisible) heroCv.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => {
+    if (hero.mode !== "idle") return;
+    hero.wx = 6 * (Math.random() < 0.5 ? -1 : 1); hero.wy = 4;   // 날아가며 빙글빙글 돎
+    launch((Math.random() - 0.5) * 1600, -4200);
+  }, 1500);
+  return "rLaunch";
+}
+// mute / unmute: 소리 버튼을 대신 눌러 줌
+function cmdMute(on) {
+  if (muted === on) return on ? "rMuteAlready" : "rUnmuteAlready";
+  document.getElementById("snd").click();
+  return on ? "rMute" : "rUnmute";
+}
+// adblock: 광고가 상처받고 옆으로 퇴근했다가 8초 뒤 돌아옴
+let adAway = false;
+function cmdAdblock() {
+  if (adAway) return "rAdGone";
+  if (!ad || ad.offsetParent === null) return null;
+  adAway = true;
+  const root = document.documentElement, oldOverflow = root.style.overflowX;
+  setTimeout(() => {
+    sndSigh();
+    root.style.overflowX = "hidden";                        // 화면 밖으로 나갈 때 가로 스크롤바가 생기지 않게
+    ad.style.transition = reduceMotion ? "opacity .4s" : "transform 1.4s cubic-bezier(.55,0,1,.45), opacity 1.4s";
+    ad.style.transform = reduceMotion ? "" : "translateX(115vw) rotate(4deg)";
+    ad.style.opacity = "0";
+  }, 1200);
+  setTimeout(() => {
+    ad.style.transition = reduceMotion ? "opacity .4s" : "transform .9s cubic-bezier(.2,.8,.3,1.2), opacity .5s";
+    ad.style.transform = ""; ad.style.opacity = "";
+    if (reply === "rAdblock") showReply("rAdBack");
+    sndNew();
+    setTimeout(() => { ad.style.transition = ""; root.style.overflowX = oldOverflow; adAway = false; }, 1000);
+  }, 9200);
+  return "rAdblock";
 }
 
 /* rm -rf / : 페이지가 와르르 무너졌다가 복구됨 */
@@ -2039,7 +2156,9 @@ function exitSaver() {
   hero.sv = 1;
   if (heroMsgKey === "heroIdle") hideHeroMsg();
 }
+let saverGrace = 0;
 function poke() {
+  if (saverOn && performance.now() < saverGrace) return;
   if (saverOn) exitSaver();
   clearTimeout(idleTimer);
   idleTimer = setTimeout(enterSaver, 60000);
