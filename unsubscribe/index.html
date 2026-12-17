@@ -9,8 +9,8 @@
 <meta property="og:site_name" content="ARTE_BANG">
 <meta property="og:title" content="구독을 해지하세요.">
 <meta property="og:description" content="한국에서는 구독 해지도 방탈출 콘텐츠가 됩니다. 온갖 방해 공작을 뚫고 탈출하세요.">
-<meta property="og:url" content="https://artebang.github.io/unsubscribe/">
-<meta property="og:image" content="https://artebang.github.io/unsubscribe/img/og.jpg">
+<meta property="og:url" content="https://artebang.com/unsubscribe/">
+<meta property="og:image" content="https://artebang.com/unsubscribe/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="구독을 해지하세요: AI 딸깍 프리미엄의 요금제, 홈, 마이페이지 화면">
@@ -2050,7 +2050,7 @@ function finishGame() {
   sndOk();
 }
 $("share").onclick = async () => {
-  const t = `AI 딸깍 프리미엄 해지하는 데 ${dayNow()}일, ${won(S.paid)} 냈습니다.${S.pats.has("sneak") ? " 뉴스레터는 아직 구독 중." : ""}\nartebang.github.io/unsubscribe/`;
+  const t = `AI 딸깍 프리미엄 해지하는 데 ${dayNow()}일, ${won(S.paid)} 냈습니다.${S.pats.has("sneak") ? " 뉴스레터는 아직 구독 중." : ""}\nartebang.com/unsubscribe/`;
   try { await navigator.clipboard.writeText(t); $("share").textContent = "복사했습니다"; } catch (e) { $("share").textContent = "복사 실패"; }
 };
 $("again").onclick = () => { $("cont")?.remove(); $("start").textContent = "해지하러 가기"; $("start").classList.remove("alt"); reset(); oldInbox(); hideHint(); $("notice").textContent = ""; $("toasts").innerHTML = ""; badge(); $("end").hidden = true; $("intro").hidden = false; go("home"); };
