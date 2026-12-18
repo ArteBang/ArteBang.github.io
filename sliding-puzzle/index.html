@@ -385,7 +385,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       statsTitle: "stats", recentTitle: "recent solves", reset: "reset records", resetConfirm: "click again to delete all records",
       statsNote: "Every tile that moves one cell counts as one move, so sliding three tiles at once counts as 3. The optimal solution is counted the same way. The closer Efficiency is to 1, the closer you were to the optimal solution, and exactly 1.000 is a PERFECT. The closer it is to 0, the more you are saying: forget the optimal solution, I am the truth. ao5 and ao12 average your last 5 or 12 solves after dropping the fastest and the slowest. Optimal-mode solves and flipped boards are not counted in the speed records.",
       secSpeed: "speed", secOpt: "optimal mode", secRage: "rage",
-      rows: { solves: "solves", best: "best time", ao5: "ao5", ao12: "ao12", mean: "mean time", bestMoves: "fewest moves", eff: "mean efficiency", bestEff: "best efficiency", perfect: "PERFECT", eff90: "best time (eff ≥ 0.9)", optSolved: "boards solved", flips: "flips", bestFix: "fastest put-back", traps: "fell for the swap" },
+      rows: { solves: "solves", best: "best time", ao5: "ao5", ao12: "ao12", bestAo5: "best ao5", bestAo12: "best ao12", mean: "mean time", bestMoves: "fewest moves", eff: "mean efficiency", bestEff: "best efficiency", perfect: "PERFECT", eff90: "best time (eff ≥ 0.9)", optSolved: "boards solved", flips: "flips", bestFix: "fastest put-back", traps: "fell for the swap" },
       cols: { n: "#", time: "time", moves: "moves", opt: "optimal", eff: "eff.", tps: "TPS" },
       empty: "no solves yet",
       footer: "ideas and design: arte bang · code built with ai assistance",
@@ -417,7 +417,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       statsTitle: "통계", recentTitle: "최근 기록", reset: "기록 초기화", resetConfirm: "한 번 더 누르면 모든 기록이 지워집니다",
       statsNote: "이동 수는 타일이 한 칸 움직일 때마다 1씩 셉니다. 타일 세 개를 한 번에 밀면 3수로 치고, 최적해도 같은 방식으로 셉니다. Efficiency는 1에 가까울수록 최적해에 가깝고, 딱 1.000이면 PERFECT입니다. 0에 가까울수록 최적해고 뭐고 내가 곧 진리라는 뜻입니다. ao5와 ao12는 최근 5판, 12판에서 가장 빠른 기록과 가장 느린 기록을 하나씩 빼고 낸 평균입니다. 최적해 모드 기록과 엎은 판은 스피드 기록에 넣지 않습니다.",
       secSpeed: "스피드", secOpt: "최적해 모드", secRage: "빡침",
-      rows: { solves: "완성 횟수", best: "최고 기록", ao5: "ao5", ao12: "ao12", mean: "평균 시간", bestMoves: "최소 이동", eff: "평균 Efficiency", bestEff: "최고 Efficiency", perfect: "PERFECT", eff90: "최고 기록 (Eff ≥ 0.9)", optSolved: "푼 판", flips: "엎은 횟수", bestFix: "다시 꽂기 최고", traps: "함정에 빠진 횟수" },
+      rows: { solves: "완성 횟수", best: "최고 기록", ao5: "ao5", ao12: "ao12", bestAo5: "최고 ao5", bestAo12: "최고 ao12", mean: "평균 시간", bestMoves: "최소 이동", eff: "평균 Efficiency", bestEff: "최고 Efficiency", perfect: "PERFECT", eff90: "최고 기록 (Eff ≥ 0.9)", optSolved: "푼 판", flips: "엎은 횟수", bestFix: "다시 꽂기 최고", traps: "함정에 빠진 횟수" },
       cols: { n: "#", time: "시간", moves: "이동", opt: "최적해", eff: "Eff.", tps: "TPS" },
       empty: "아직 기록이 없습니다",
       footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
@@ -1113,6 +1113,16 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   }
 
   // ---------- stats ----------
+  // best average of k over every run of k consecutive solves (same trimming as avgOf)
+  function bestAvgOf(list, k) {
+    let best = null;
+    for (let i = k; i <= list.length; i++) {
+      const s = list.slice(i - k, i).map((r) => r.time).sort((a, b) => a - b);
+      const v = s.slice(1, -1).reduce((a, b) => a + b, 0) / (k - 2);
+      if (best == null || v < best) best = v;
+    }
+    return best;
+  }
   function avgOf(list, k) {
     if (list.length < k) return null;
     const s = list.slice(-k).map((r) => r.time).sort((a, b) => a - b);
@@ -1135,7 +1145,9 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       row(R.solves, sp, (l) => l.length) +
       row(R.best, sp, (l) => fmt(Math.min(...l.map((r) => r.time)))) +
       row(R.ao5, sp, (l) => { const a = avgOf(l, 5); return a == null ? null : fmt(a); }) +
+      row(R.bestAo5, sp, (l) => { const a = bestAvgOf(l, 5); return a == null ? null : fmt(a); }) +
       row(R.ao12, sp, (l) => { const a = avgOf(l, 12); return a == null ? null : fmt(a); }) +
+      row(R.bestAo12, sp, (l) => { const a = bestAvgOf(l, 12); return a == null ? null : fmt(a); }) +
       row(R.mean, sp, (l) => fmt(l.reduce((a, r) => a + r.time, 0) / l.length)) +
       row(R.bestMoves, sp, (l) => Math.min(...l.map((r) => r.moves))) +
       row(R.eff, sp, meanEff) +
