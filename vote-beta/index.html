@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>투표 게임 1부 시제품</title>
+<meta name="claude:search" content="다수결 투표 게임의 1부 시제품입니다. 체스판 위에 주민 말이 서 있고, 플레이어는 정책을 뜻하는 킹을 판 위에 놓아 표결에 부칩니다. 장마다 단계별 안내와 직접 해 보기, 주민별 거리 비교표가 이어지는 설명형 게임입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#100f0d;--panel:#1b1916;--card2:#24211d;--line:#36312a;
+--ink:#ede5d5;--ink2:#c8bfaf;--mute:#8d8576;
+--sqL:#35302a;--sqD:#25221d;
+--acc:#e0464e;--yes:#46b393;--no:#e4664f;--band:#e3b44a;--piece:#f3ede1;--pline:#16140f;
+--yesbg:#17271f;--nobg:#2d1b18;--accbg:#2d1b1b;--amber:#d9a441;
+--mono:"Galmuri11","JetBrains Mono",ui-monospace,monospace;--px:"Galmuri11","Noto Sans KR",system-ui,sans-serif}
+@font-face{font-family:"Galmuri11";src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Galmuri11";src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
+*{box-sizing:border-box;min-width:0}
+body{word-break:keep-all;overflow-wrap:break-word;margin:0;background:radial-gradient(ellipse at 70% -10%,#2a231c 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:16px/1.65 var(--px);overflow-x:clip;-webkit-font-smoothing:none;font-smooth:never}
+button{font:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px max(16px,2.4vw) 10px;max-width:1440px;width:100%;margin:0 auto}
+.crumb{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.crumb b{color:var(--ink);font-weight:700}
+.crumb i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:600 13px var(--mono)}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button.done{border-color:var(--yes);color:var(--yes)}
+nav button.done[aria-current=true]{color:#0f1f19;background:var(--yes)}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1440px;width:100%;margin:0 auto;padding:0 max(16px,2.4vw) 24px;align-items:start}
+@media(min-width:901px){
+  .app{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:560px}
+  main{flex:1 1 0;min-height:0;grid-template-columns:minmax(360px,30rem) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;padding-bottom:14px}
+  .left{min-height:0;height:100%}
+  #text{flex:1 1 0;height:auto;min-height:0}
+  #table{flex:0 0 auto;height:240px;overflow:hidden}
+  #stage{display:flex;flex-direction:column;min-height:0;height:100%}
+  #board{flex:1 1 0;min-height:0;height:100%}
+}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 22px 44px -26px #000,inset 0 1px 0 rgba(255,255,255,.03)}
+.left{display:flex;flex-direction:column;gap:12px}
+#text{padding:18px 22px 14px;display:flex;flex-direction:column;height:480px}
+#scroll{position:relative;flex:1;min-height:0;overflow:hidden;font-size:16px}
+
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#kicker{color:var(--acc);font-weight:700;font-size:13px;margin:0;letter-spacing:.01em}
+#counter{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+#counter i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line)}
+#counter i.on{background:var(--acc)}
+#counter b{font:700 13px var(--mono);color:var(--ink);margin-left:2px}
+#title{font-size:clamp(24px,2.4vw,32px);line-height:1.15;margin:6px 0 8px;font-weight:800;letter-spacing:-.035em}
+#body p{margin:0 0 .6em;font-size:1em;color:var(--ink2)}
+.bubble{position:relative;padding:12px 18px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:1.06em;line-height:var(--lh,1.75);color:var(--ink);cursor:pointer;min-height:4.4em;user-select:none}
+.bubble::before{content:"";position:absolute;left:22px;top:-8px;width:14px;height:14px;background:var(--card2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.bubble b{color:var(--amber);font-weight:700}
+.bubble .ghost,.bubble .ghost *{color:transparent!important}
+.bubble .more{position:absolute;right:14px;bottom:8px;color:var(--amber);font-size:12px;font-style:normal;animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+.beats{display:flex;gap:4px;justify-content:flex-end;margin:6px 2px 0}
+.beats i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.beats i.on{background:var(--amber)}
+#body .who{font-size:14.5px;line-height:1.75;padding:10px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);color:var(--ink)}
+.note-card{margin:12px 0 0;padding:12px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.note-card b{display:block;font-weight:700;font-size:.94em}
+.note-card span{display:block;font-size:.82em;color:var(--ink2);margin-top:3px;line-height:1.6}
+.note-card.yes{background:var(--yesbg);border-color:color-mix(in srgb,var(--yes) 30%,transparent)}
+.note-card.no{background:var(--nobg);border-color:color-mix(in srgb,var(--no) 30%,transparent)}
+#insight{margin:0;padding:14px 18px 16px;border-radius:16px;background:var(--yesbg);border:1px solid color-mix(in srgb,var(--yes) 30%,transparent);display:none;font-size:1.02em;line-height:var(--lh,1.75)}
+#insight::before{content:'정리';display:block;margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--yes)}
+#insight.show{display:block}
+#insight a{color:var(--yes);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ctl button{min-height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:15px}
+.ctl button.main{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 0 color-mix(in srgb,var(--acc) 70%,#000)}
+.ctl button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.ctl button:focus-visible,nav button:focus-visible,#why button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#next{margin-left:auto}
+#why{margin:12px 4px 2px}
+#why .wh{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:8px}
+#why .wh b{color:var(--ink);font-weight:700}
+#why .wh em{font-style:normal;color:var(--yes);font-weight:700}
+#why .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#why .seg button{min-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-size:13px;font-weight:600}
+#why .seg button[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#0f1f19}
+#table{padding:12px 16px 10px}
+.empty{display:grid;place-items:center;height:170px;color:var(--mute);font-size:14px;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:0 20px}
+.th{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--mute)}
+.th b{color:var(--ink);font-size:14.5px}
+.th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 10px}
+.res{display:grid;grid-template-columns:6.4rem minmax(0,1fr);align-items:center;gap:0 12px;border:1px solid var(--line);border-radius:11px;padding:6px 12px;margin-bottom:6px;background:var(--panel)}
+.rh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}
+.av{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;color:#15130f;font:700 12px var(--mono)}
+.rh b{font-size:13.5px}
+.rh em{flex-basis:100%;font-style:normal;font-weight:700;font-size:12px;line-height:1.3}
+.rh em.yes{color:var(--yes)}.rh em.no{color:var(--no)}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) 32px;align-items:center;gap:8px;font-size:11px;white-space:nowrap;color:var(--mute);line-height:1.75}
+.bar div{height:7px;border-radius:4px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .25s}
+.bar b{font:700 12.5px var(--mono);color:var(--ink);text-align:right}
+#stage{padding:12px 16px 10px}
+#pill{display:flex;justify-content:center;margin:0 0 8px;min-height:32px}
+#pill span{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-weight:700;font-size:14px;text-align:center}
+#pill span i{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}
+#pill span.acc i{background:var(--acc)}
+#pill span.yes{color:var(--yes);background:var(--yesbg)}#pill span.yes i{background:var(--yes)}
+#pill span.no{color:var(--no);background:var(--nobg)}#pill span.no i{background:var(--no)}
+#board{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair}
+#board.locked{cursor:default}
+.screen.cue::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;box-shadow:inset 0 0 0 3px #e3b44a,inset 0 0 46px rgba(227,180,74,.38);opacity:0;animation:cue 1.7s ease-in-out 1}
+@keyframes cue{0%{opacity:0}22%{opacity:1}48%{opacity:.25}72%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .screen.cue::after{animation:cueStill 1.7s linear 1} @keyframes cueStill{0%,80%{opacity:.8}100%{opacity:0}} }
+#legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;font-size:12.5px;color:var(--mute);margin-top:6px;min-height:20px}
+#legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{display:inline-block;width:22px}
+.sw.dash{border-top:2px dashed var(--c)}.sw.line{border-top:3px solid var(--c)}
+.sw.box{width:14px;height:14px;border-radius:3px;background:var(--c);opacity:.6}
+.sw.hatch{width:14px;height:14px;border-radius:3px;border:1px solid var(--c);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--c) 45%,transparent) 0 2px,color-mix(in srgb,var(--c) 15%,transparent) 2px 5px)}
+.sw.flag{width:14px;height:14px;border-radius:50%;border:2px dashed var(--c)}
+#meter{display:none;align-items:center;gap:10px;margin:0 4px 10px;font-size:13px;color:var(--mute)}
+#meter.show{display:flex}
+#meter div{flex:1;height:8px;background:var(--card2);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+#meter i{display:block;height:100%;background:var(--acc);transition:width .4s}
+#meter b{font:700 13px var(--mono);color:var(--ink)}
+#more{max-width:760px;margin:0 auto 60px;padding:0 max(16px,4vw)}
+#more h2{font-size:24px;margin:32px 0 6px;font-weight:800;letter-spacing:-.02em}
+#more h3{font-size:18px;margin:26px 0 6px;font-weight:800}
+#more p{margin:0 0 12px;font-size:17px;color:var(--ink2)}
+#more .kick{color:var(--acc);font-weight:700;font-size:13px;margin:0}
+#more p b{color:var(--ink)}
+#more .toy{margin:16px 0;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+#more .toy svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;border-radius:8px}
+#more .tv{margin:10px 4px 0;font-size:15.5px;line-height:1.7;color:var(--ink2);min-height:3.4em}
+#more .tv b.g{color:var(--yes)} #more .tv b.r{color:var(--no)}
+#more .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#more .chips i{font-style:normal;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+#more .chips i.g{color:var(--yes)} #more .chips i.r{color:var(--no)}
+#more .tb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 4px 2px}
+#more .tb button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid #111;background:linear-gradient(#34322d,#25231f);color:#e8dfcd;font-weight:700;font-size:13.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 #0b0a09}
+#more .src{font-size:14px;color:var(--mute)}
+#more .box{padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.hl{animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.2}}
+[hidden]{display:none!important}
+/* ===== 느와르 책상: 금속 콘솔 + 낡은 종이 + CRT 모니터 ===== */
+:root{--sqL:#3a3f2d;--sqD:#2a2e22;--grid:#5d6345;--phos:#d8d6a0}
+body{background:
+  linear-gradient(180deg,#15120e 0,#15120e 24vh,rgba(21,18,14,0) 46vh),
+  url("bg_left.webp") left bottom/auto 76vh no-repeat,
+  url("bg_right.webp") right bottom/auto 76vh no-repeat,
+  url("bg_mid.jpg") center bottom/100% 76vh no-repeat,
+  #15120e;background-attachment:fixed}
+@media(min-width:901px){
+  main{--side:clamp(16px,11vw,300px);grid-template-columns:27rem min(calc(100dvh - 104px),calc(100vw - 27rem - 2 * var(--side) - 14px));justify-content:center;max-width:none;margin:0;padding-left:var(--side);padding-right:var(--side)}
+}
+main{padding-top:14px}
+@media(min-width:901px){.app{position:relative}}
+.console{position:relative;padding:14px 14px 14px;border-radius:16px;border:1px solid #3c3934;
+  background:radial-gradient(circle at 12px 12px,#57524a 2.5px,#1b1a17 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 12px) 12px,#57524a 2.5px,#1b1a17 3.5px,transparent 4.5px),radial-gradient(circle at 12px calc(100% - 12px),#57524a 2.5px,#1b1a17 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#57524a 2.5px,#1b1a17 3.5px,transparent 4.5px),linear-gradient(180deg,#2c2a26,#1e1c19);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 0 rgba(0,0,0,.4),0 26px 50px -26px #000}
+.chead{padding:6px 12px 10px;border-bottom:1px solid #3a3731;margin:0 0 2px}
+.ctitle{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ctitle h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;color:#efe6d3}
+.ctitle p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.rank{padding:4px 12px;border-radius:8px;border:1.5px solid var(--amber);background:rgba(217,164,65,.08);color:var(--amber);font-size:13px;font-weight:700;box-shadow:0 0 14px rgba(217,164,65,.25);white-space:nowrap}
+.rank b{color:#ffd27a}
+nav#dots{display:flex;justify-content:space-between;gap:2px;margin-top:10px}
+nav#dots button{width:auto;height:auto;border:0;background:none;border-radius:0;padding:2px 4px;font:700 15px var(--mono);color:#7d766a;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav#dots button[aria-current=true]{color:var(--amber);background:none}
+nav#dots button.done{color:#b9ad93;background:none}
+nav#dots button.done[aria-current=true]{color:var(--amber);background:none}
+#bgm{position:fixed;top:12px;right:16px;z-index:70;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(14,13,11,.78);border:1px solid #3a3731;box-shadow:0 4px 14px rgba(0,0,0,.4);color:#cfc6b4;font-size:12px;backdrop-filter:blur(4px)}
+#bgm button{width:30px;height:30px;border-radius:50%;border:1px solid #111;background:linear-gradient(#34322d,#25231f);color:var(--amber);font-size:15px;line-height:1;display:grid;place-items:center}
+#bgm button[aria-pressed=false]{color:#6b655a;text-decoration:line-through}
+#bgm .row button{flex:none;width:26px;height:26px;font-size:13px}
+#bgm input{flex:1;min-width:0;width:84px;accent-color:var(--amber)}
+#bgm .cr{flex-basis:100%;display:flex;flex-direction:column;line-height:1.4;font-size:11.5px;word-break:keep-all}
+#bgm input{min-width:40px}
+#bgm .cr b{color:#ede5d5;font-weight:700}
+#bgm .cr .rl{color:#8f877a;white-space:nowrap}
+#bgm.off .cr,#bgm.off #bgmVol{opacity:.45}
+#bgm.sfxoff #sfxVol{opacity:.45}
+#bgm.humoff #humVol{opacity:.45}
+#bgm.tight .cr{display:none}
+#bgm button.wipe{color:#a39b8c;font-weight:500}
+#bgm button.wipe.ask{color:#e3b44a}
+#gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#281e12,#060504)}
+#gate[hidden]{display:none}
+#gate .gw{width:min(420px,100%);padding:28px 26px 22px;border-radius:16px;background:#1d1b17;border:1px solid #3a3731;box-shadow:0 24px 70px rgba(0,0,0,.6);text-align:center;color:#e9e1d2}
+#gate .gk{margin:0 0 6px;font-size:12px;letter-spacing:.12em;color:#d9534f}
+#gate h2{margin:0 0 8px;font-size:22px}
+#gate .gs{margin:0 0 18px;font-size:13.5px;line-height:1.6;color:#a39b8c}
+#gate input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #4a463f;background:#12110e;color:#f1e9da;font:700 22px/1 var(--px);letter-spacing:.3em;text-align:center}
+#gate input:focus{outline:2px solid #e3b44a;outline-offset:2px}
+#gate button{margin-top:12px;width:100%;min-height:44px;border-radius:10px;border:1px solid #7d1f22;background:linear-gradient(#e8625f,#c73c3e);color:#fff6ee;font:700 15px var(--px);cursor:pointer}
+#gate .ge{min-height:1.4em;margin:10px 0 0;font-size:13px;color:#e3b44a}
+#bgm .row{flex-basis:100%;display:flex;align-items:center;gap:6px}
+#bgm .lb{font-size:11px;color:#a39b8c;white-space:nowrap}
+#bgm.narrow .row{flex-wrap:wrap;row-gap:2px}
+#bgm.narrow .lb{order:-1;flex-basis:100%;font-size:10.5px;padding-left:2px}
+#bgm button.lamp{flex-basis:100%;width:auto;height:auto;border-radius:8px;padding:5px 8px;font-size:11.5px;color:#e3b44a;white-space:nowrap}
+#bgm button.lamp[aria-pressed=false]{color:#6b655a;text-decoration:none}
+#lampGlow,#lampDim{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0}
+#lampGlow{background:radial-gradient(ellipse 46% 58% at var(--lx,50%) var(--ly,30%),rgba(255,184,110,.34),rgba(255,160,80,.10) 50%,transparent 78%);mix-blend-mode:soft-light}
+#lampDim{background:radial-gradient(ellipse 62% 78% at var(--lx,50%) var(--ly,30%),transparent 0%,transparent 34%,rgba(8,5,2,.36) 78%,rgba(4,2,1,.58) 100%)}
+nav#dots .nv{display:flex;flex-direction:column;align-items:center;gap:4px}
+nav#dots u{display:flex;gap:3px;text-decoration:none;align-items:center;height:12px}
+nav#dots u.pick{gap:0}
+nav#dots button.st{padding:5px 3px;margin:-3px 0;cursor:pointer;display:grid;place-items:center}
+nav#dots button.st i{width:6px;height:6px;transition:transform .12s}
+nav#dots button.st:hover i{transform:scale(1.6)}
+nav#dots button.st.here i{box-shadow:0 0 0 2px #15130f,0 0 0 3.5px var(--amber)}
+nav#dots button u{display:flex;gap:3px;text-decoration:none}
+nav#dots u i{width:4px;height:4px;border-radius:50%;background:#4a463f}
+nav#dots u i.on{background:var(--amber);box-shadow:0 0 5px rgba(217,164,65,.8)}
+.dossier{position:relative;padding:18px 20px 14px!important;border-radius:3px;margin-top:10px;
+  background:linear-gradient(160deg,rgba(255,255,255,.025),rgba(0,0,0,.18)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .38 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#26231f;
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 20px,100% 100%,6px 100%,0 calc(100% - 5px));
+  box-shadow:none;border:0}
+.dossier::after{content:"";position:absolute;top:0;right:0;width:22px;height:20px;background:linear-gradient(225deg,#14120f 50%,#3a362f 50%)}
+.dossier .bubble{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.06)}
+.dossier .bubble::before{background:#1d1b18;border-color:rgba(255,255,255,.06)}
+.inset{padding:12px 14px 10px!important;border-radius:10px;margin-top:10px;border:1px solid #3a3731;
+  background:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/18px 18px,#191815;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.inset .res{background:rgba(32,30,27,.92);border-color:#3a3731}
+.ctl button{border-radius:8px;background:linear-gradient(#34322d,#25231f);border:1px solid #111;color:#e8dfcd;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 #0b0a09}
+.ctl button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 #0b0a09}
+.ctl button.main{background:linear-gradient(#e8625f,#c73c3e);border-color:#7d1f22;color:#fff6ee;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.2),0 3px 0 #6a1a1c}
+@keyframes nextGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.2),0 3px 0 #6a1a1c}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.2),0 3px 0 #6a1a1c,0 0 0 3px #e3b44a,0 0 20px 4px rgba(227,180,74,.55)}}
+.ctl button#next.hot,.ctl button#vote.hot{animation:nextGlow 1.1s ease-in-out 2}
+.ctl button#next.hot.loop,.ctl button#vote.hot.loop{animation:nextGlow 1.3s ease-in-out infinite}
+#board .cueframe{fill:none;stroke:#e3b44a;stroke-width:.07;opacity:0;pointer-events:none;filter:drop-shadow(0 0 .12px #e3b44a)}
+#board.cue .cueframe{animation:cue 1.7s ease-in-out 1}
+#board.cue.loop .cueframe{animation:cue 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){ .ctl button#next.hot,.ctl button#vote.hot{animation:none;outline:3px solid #e3b44a} #board.cue .cueframe{animation:none;opacity:.9} }
+.ctl button:disabled{box-shadow:none}
+/* 모니터 */
+.monitor{position:relative;padding:22px 22px 44px!important;border-radius:26px;border:1px solid #3a3833;
+  background:radial-gradient(circle at 14px 14px,#5a554c 2.5px,#191816 3.5px,transparent 4.5px),radial-gradient(circle at calc(100% - 14px) 14px,#5a554c 2.5px,#191816 3.5px,transparent 4.5px),linear-gradient(180deg,#2e2c28,#1c1b18);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.07),inset 0 -3px 0 rgba(0,0,0,.45),0 30px 60px -28px #000}
+.screen{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0;height:100%;padding:14px 16px 10px;border-radius:38px/30px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,#262a1f 0%,#181b14 75%,#0f110c 100%);
+  box-shadow:inset 0 0 0 3px #0b0b0a,inset 0 0 70px rgba(0,0,0,.85),0 0 0 8px #151412,0 0 0 9px #3a3833}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:inherit;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),radial-gradient(ellipse 60% 40% at 22% 8%,rgba(255,255,255,.07),transparent 70%),radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(0,0,0,.45) 100%)}
+.knobs{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:0 150px 0 34px;color:#7b7468;font-size:15px}
+.knobs .grille{margin-right:auto;width:70px;height:10px;background:repeating-linear-gradient(90deg,#0c0b0a 0 3px,transparent 3px 6px)}
+#snd{background:none;border:0;color:inherit;font-size:16px;padding:2px 4px;cursor:pointer}#snd:focus-visible{outline:2px solid var(--amber)}
+.knob{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#56524b,#1a1917 70%);border:1px solid #0a0a09;box-shadow:0 2px 3px #000}
+#pill span{background:rgba(10,12,8,.7);border-color:#4d5238;color:var(--phos)}
+#pill span.yes{background:rgba(20,40,30,.75);color:#7fe0b8}
+#pill span.no{background:rgba(48,20,18,.75);color:#ff9b88}
+#legend{color:#a6a585}
+#legend span{text-shadow:0 0 6px rgba(0,0,0,.6)}
+#meter{color:#a6a585}
+.cat{position:absolute;right:max(10px,1.2vw);bottom:6px;height:118px;pointer-events:none;z-index:4;filter:drop-shadow(0 8px 6px rgba(0,0,0,.6))}
+@media(max-width:900px){.cat{display:none}.monitor{padding:12px 12px 36px!important}.screen{border-radius:22px}}
+@media(min-width:901px){#stage.monitor{display:flex;flex-direction:column}#board{flex:1 1 0;min-height:0}.left{gap:0}#text{flex:1 1 0}}
+@media(min-width:901px){
+  #table{height:clamp(188px,29vh,240px)}
+  #title{font-size:clamp(20px,3.3vh,32px);margin:4px 0 6px}
+  .sp{margin:0 0 8px}
+  .dossier{padding:14px 18px 10px!important}
+  .chead{padding:4px 10px 8px}
+  nav#dots{margin-top:6px}
+  .ctl{margin-top:8px;padding-top:8px}
+  .ctl button{min-height:40px}
+  .res{padding:3px 12px;margin-bottom:5px}
+  .bar{line-height:1.45}
+  .res:last-child{margin-bottom:0}
+  #table{padding-bottom:8px!important}
+  .th{margin-bottom:6px}
+}
+
+.rank{margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:12.5px}
+.rank b{color:var(--amber)}
+.sp{display:flex;align-items:center;gap:7px;margin:0 0 12px;font-size:12.5px;color:var(--mute)}
+.sp i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#15130f;font:700 12px "Noto Serif KR",serif;font-style:normal}
+.sp b{color:var(--ink);font-size:13px}
+.sp .rv{margin-left:auto;display:flex;gap:6px}
+.sp .rv button{min-height:28px;padding:0 10px;border-radius:7px;border:1px solid #111;background:linear-gradient(#34322d,#25231f);color:#cfc6b4;font-weight:700;font-size:12px}
+.sp .rv button:disabled{opacity:.35;cursor:not-allowed}
+.bubble .rvtag{display:inline-block;margin:0 0 4px;font-size:11.5px;font-weight:800;color:var(--amber);letter-spacing:.02em}
+#log{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(8,7,6,.72)}
+#log[hidden]{display:none}
+#log .lg{width:min(640px,100%);max-height:min(80vh,760px);display:flex;flex-direction:column;border-radius:14px;background:#1f1d19;border:1px solid #3a3731;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#log .lh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #3a3731;color:#e9e1d2}
+#log .lh button{min-height:32px;padding:0 12px;border-radius:7px;border:1px solid #111;background:#2c2a25;color:#e8dfcd;font-weight:700}
+#logbody{overflow:auto;padding:10px 18px 18px;color:#d8cfbe;line-height:1.75;font-size:15px}
+#logbody h4{margin:16px 0 6px;font-size:12.5px;color:var(--amber);letter-spacing:.03em}
+#logbody p{margin:0 0 8px;padding-left:10px;border-left:2px solid #3a3731}
+#logbody p.cur{border-left-color:var(--amber);color:#f1e9da}
+#stage{position:relative}
+#stamp{position:absolute;left:50%;top:50%;z-index:5;pointer-events:none;opacity:0;padding:4px 22px;border:6px solid currentColor;border-radius:14px;font:700 clamp(40px,5vw,64px)/1.2 "Galmuri11",var(--px);letter-spacing:.2em;text-indent:.2em;transform:translate(-50%,-50%) rotate(-12deg)}
+#stamp.ok{color:var(--acc)}#stamp.no{color:#a7adbb}
+#stamp.go{animation:stamp 1.5s ease-out forwards}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(1.9)}12%{opacity:.88;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}70%{opacity:.88}100%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+#news{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#2c2621 0%,#110f0d 72%);color:#e9e1d2}
+#news::before{content:"";position:absolute;inset:-60px;background:repeating-linear-gradient(105deg,rgba(255,255,255,.045) 0 1px,transparent 1px 11px);animation:rain .45s linear infinite;pointer-events:none}
+@keyframes rain{to{transform:translate(-18px,60px)}}
+.nw{position:relative;max-width:660px;width:100%;text-align:center;animation:up .7s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.nk{font:700 13px var(--mono);letter-spacing:.18em;color:#d9a441;margin:0 0 18px}
+.np{font:500 clamp(18px,2.3vw,24px)/1.8 "Noto Serif KR",serif;margin:.15em 0}
+.paper{background:#efe7d6;color:#1d1a16;padding:22px 26px 24px;border-radius:3px;box-shadow:0 34px 60px -24px #000;transform:rotate(-1.2deg);text-align:left}
+.mast{display:flex;justify-content:space-between;font:700 12px var(--mono);letter-spacing:.12em;border-bottom:3px double #1d1a16;padding-bottom:8px;margin:0 0 14px}
+.paper h2{font:900 clamp(22px,3vw,32px)/1.32 "Noto Serif KR",serif;margin:0 0 12px;letter-spacing:-.02em}
+.paper .sub{font:500 15px/1.6 "Noto Serif KR",serif;color:#4a443a;margin:0}
+.rk{margin:26px 0 0;color:#d9a441;font-weight:700;font-size:15px}
+.rk b{color:#f3e7c9;font-size:18px}
+.nx{margin:16px 0 0;color:#a89f8f;font-size:14px}
+#news button{margin-top:24px;min-height:46px;padding:0 26px;border-radius:999px;border:1px solid #d9a441;background:transparent;color:#f3e7c9;font-weight:700;font-size:15px;cursor:pointer}
+#news button:hover{background:#d9a441;color:#1d1a16}
+#news button:focus-visible{outline:3px solid #f3e7c9;outline-offset:3px}
+</style>
+<div class="app">
+<main>
+  <div class="left console">
+    <div class="chead">
+      <div class="ctitle"><div><h2>공간 투표 실험실</h2><p>1부 · 공급자의 힘</p></div><span class="rank">직함 <b id="rank">수습</b></span></div>
+      <nav id="dots" aria-label="장 이동"></nav>
+    </div>
+    <section id="text" class="dossier" aria-live="polite">
+      <div class="row"><p id="kicker"></p><div id="counter"></div></div>
+      <h1 id="title"></h1>
+      <div class="sp"><i>권</i><b>권 보좌관</b><span>· 이 바닥 20년 차</span><span class="rv"><button id="prev" aria-label="이전 대사 보기">‹ 이전</button><button id="logbtn" aria-label="대화 기록 열기">기록</button></span></div>
+      <div id="scroll">
+        <div id="body"></div>
+        <div id="task" class="note-card" hidden></div>
+        <div id="status" class="note-card" hidden></div>
+        <div id="insight"></div>
+      </div>
+      <div class="ctl">
+        <button id="step" class="main">다음 →</button>
+        <button id="vote" class="main">표결</button>
+        <button id="smear">흠집 내기</button>
+        <button id="peek">여론조사</button>
+        <button id="reset">다시 하기</button>
+        <button id="next">다음 장 →</button>
+      </div>
+    </section>
+    <section id="table" class="inset"></section>
+  </div>
+  <section id="stage" class="monitor">
+    <div class="screen">
+      <div id="stamp" aria-hidden="true"></div>
+      <div id="pill" hidden></div>
+      <div id="meter"><span>지지율</span><div><i id="bar"></i></div><b id="appr">100</b></div>
+      <svg id="board" role="img" aria-label="정책 체스판"></svg>
+      <div id="legend"></div>
+      <div id="why" hidden>
+        <div class="wh"><b>왜 이겼을까? 단계별 보기</b><em>원 → 꽃잎 → 도전안</em></div>
+        <div class="seg">
+          <button data-w="1">1. 원 펼치기</button><button data-w="2">2. 꽃잎 영역</button><button data-w="3">3. 도전안</button><button data-w="4">전체 보기</button>
+        </div>
+      </div>
+    </div>
+    <div class="knobs"><span class="grille" aria-hidden="true"></span><i class="knob" aria-hidden="true"></i><span aria-hidden="true">☼</span></div>
+  </section>
+</main>
+</div>
+<article id="more" hidden></article>
+<div id="bgm" aria-label="배경음">
+  <div class="row"><button id="bgmOn" aria-pressed="true" aria-label="배경음 끄기">♪</button><span class="lb">배경음</span><input id="bgmVol" type="range" min="0" max="100" value="35" aria-label="배경음 크기"></div>
+  <div class="row"><button id="sfxOn" aria-pressed="true" aria-label="효과음 끄기">◉</button><span class="lb">효과음</span><input id="sfxVol" type="range" min="0" max="100" value="80" aria-label="효과음 크기"></div>
+  <div class="row"><button id="humOn" aria-pressed="true" aria-label="전구 소리 끄기">☼</button><span class="lb">전구</span><input id="humVol" type="range" min="0" max="100" value="60" aria-label="전구 소리 크기"></div>
+  <span class="cr"><b>Discovery</b><span>Arte Reverie</span><span class="rl">(작곡 ◦ 연주)</span></span>
+  <button id="lampOn" class="lamp" aria-pressed="true">조명 울렁임 켬</button>
+  <button id="wipe" class="lamp wipe">처음부터 하기</button>
+</div>
+<div id="lampGlow" aria-hidden="true"></div><div id="lampDim" aria-hidden="true"></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
+  <form class="gw" autocomplete="off">
+    <p class="gk">정책상황실 · 출입 통제</p>
+    <h2 id="gateT">출입증 번호를 입력하십시오</h2>
+    <p class="gs">베타 테스트 중입니다. 받으신 번호를 넣으면 들어갈 수 있습니다.</p>
+    <input id="gateIn" inputmode="numeric" aria-label="출입증 번호" placeholder="번호">
+    <button type="submit">들어가기 →</button>
+    <p id="gateErr" class="ge" role="alert"></p>
+  </form>
+</div>
+<div id="news" role="dialog" aria-modal="true" hidden></div>
+<div id="log" role="dialog" aria-modal="true" aria-label="대화 기록" hidden><div class="lg"><div class="lh"><b>대화 기록</b><button id="logx" aria-label="닫기">닫기 ✕</button></div><div id="logbody"></div></div></div>
+
+<script>
+{
+// ---------- 공통 계산 ----------
+const NAMES = ['A','B','C'];
+const HUE = ['#7fa6dc','#ad91e6','#e8975a'];
+const $ = (i) => document.getElementById(i);
+const svg = $('board');
+let boardOpen = false, lastVoteReady = false;                           // 표결(또는 판 누르기) 단계가 열려야 판에 말을 놓을 수 있음
+const dist = (p, q) => Math.hypot(p[0]-q[0], (p[1]??0.5)-(q[1]??0.5));
+const fmt = (n) => n.toFixed(1);
+const yesFor = (P, Q, V) => V.map((v) => dist(P, v) < dist(Q, v) - 1e-9);   // 거리가 같으면 반대
+const majority = (arr) => arr.filter(Boolean).length*2 > arr.length;
+const isLine = (c) => c.kind==='line' || c.kind==='setter';
+const P2 = (c, p) => isLine(c) ? [p[0], .5] : p;                             // 한 줄 마을은 y = .5
+
+// ---------- 장 설정 ----------
+const PL = [[2.5,2.5],[5.5,2.5],[4.5,5.5]];
+let S = {};                                  // 현재 장의 상태
+const vis = () => step().vis || CH[cur].V.map((_,i)=>i);       // 지금 단계에서 보이는 주민
+const who = (i) => CH[cur].names ? '주민' : '주민 '+NAMES[i];
+const ballotLines = () => {                  // 방금 표결에서 주민마다 왜 그렇게 찍었는지
+  const c = CH[cur];
+  if (!S.ballots || !S.last) return '';
+  return '<p class="who">' + vis().map((i)=>{
+    const V = P2(c,c.V[i]);
+    return `${who(i)}: 지금 정책까지 ${fmt(dist(V,S.last))}, 새 정책까지 ${fmt(dist(V,S.lastP))} → <b style="color:${S.ballots[i]?'var(--yes)':'var(--no)'}">${S.ballots[i]?'찬성':'반대'}</b>`;
+  }).join('<br>') + '</p>';
+};
+const result = () => {
+  const b = (S.ballots||[]).filter((x)=>x!==null), y = b.filter(Boolean).length;
+  if (b.length===1) return `주민이 ${y?'찬성':'반대'}해서 ${S.lastPass?'통과':'부결'}되었습니다.`;
+  return `${y}:${b.length-y}로 ${S.lastPass?'통과':'부결'}되었습니다.`;
+};
+
+const MORE4 = `
+<p class="kick">더 자세히 · 4장</p>
+<h2>왜 무적의 정책은 없을까</h2>
+<p>왕관을 이기려면, 왕관에서 <b>조금만</b> 옮긴 자리가 주민 두 명에게 더 가까우면 됩니다. 그림 세 개로 확인해 보겠습니다.</p>
+
+<h3>① 한 명</h3>
+<div class="toy" data-toy="1"></div>
+<p>A 쪽 절반으로 옮기면 A에게 가까워집니다. 각이 90°보다 작으면 가까워지는 쪽입니다.</p>
+
+<h3>② 두 명</h3>
+<div class="toy" data-toy="2"></div>
+<p>초록 화살표 쪽으로 옮긴 정책이 뽑힙니다. 화살표가 사라지는 건 <b>왕관이 선분 AB 위에 있을 때뿐</b>이고, 그때 왕관은 무적입니다.</p>
+
+<h3>③ 세 명</h3>
+<div class="toy" data-toy="3"></div>
+<p>짝이 셋이니 무적이려면 <b>세 선분 위에 동시에</b> 있어야 합니다. 삼각형에는 그런 점이 없습니다. 그래서 무적의 정책도 없습니다.</p>
+<p>'한 줄로 세우기'를 눌러 보세요. 셋이 한 줄에 서면 가운데 B의 자리가 세 선분 위에 모두 놓입니다. 1장에서 정책이 가운데 주민에게 모인 이유입니다.</p>
+
+<div class="box"><b>정리</b> · 두 명이면 둘을 잇는 선분 위가 무적입니다. 세 명이 삼각형으로 서면 세 선분이 한 점에서 만나지 않으니 무적인 자리가 없습니다.</div>
+
+<h3>④ 예외: 딱 맞게 서 있을 때</h3>
+<div class="toy" data-toy="4"></div>
+<p>주민이 가운데 한 명을 사이에 두고 정확히 마주 보고 서 있으면 가운데 자리가 무적입니다(플롯, 1967). 주민 한 명만 살짝 끌어도 깨집니다.</p>
+<p class="src">무적의 정책이 없으면 표결을 이어 판 위 어디로든 갈 수 있다는 것도 증명되어 있습니다(맥켈비, 1976). 6장 지그재그가 그 이야기입니다.</p>
+`;
+const MV = (a,b)=>[a[0]-b[0],a[1]-b[1]], NRM = (v)=>{ const n = Math.hypot(v[0],v[1]) || 1; return [v[0]/n, v[1]/n]; };
+function halfPoly(x, a, L=30){                 // 왕관 자리 x에서 a 쪽 절반 평면
+  const u = NRM(MV(a,x)), v = [-u[1], u[0]], P = (s,t)=>[x[0]+v[0]*s+u[0]*t, x[1]+v[1]*s+u[1]*t];
+  return {poly:[P(L,0),P(L,L),P(-L,L),P(-L,0)].map((p)=>p.join(',')).join(' '), w1:P(L,0), w2:P(-L,0)};
+}
+function toyBase(el, id, draw, handles){        // 공통: SVG 판 + 끌기
+  el.innerHTML = `<svg viewBox="0 0 10 6" aria-label="움직여 볼 수 있는 그림"></svg><p class="tv"></p><div class="tb"></div>`;
+  const svg = el.querySelector('svg'); let drag = null;
+  const pt = (e)=>{ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [Math.min(9.85,Math.max(.15,q.x)), Math.min(5.85,Math.max(.15,q.y))]; };
+  svg.addEventListener('pointerdown', (e)=>{ const h = e.target.closest('[data-h]'); if (!h) return; drag = h.dataset.h; try { svg.setPointerCapture(e.pointerId); } catch(_) {} e.preventDefault(); });
+  svg.addEventListener('pointermove', (e)=>{ if (drag){ handles[drag](pt(e)); draw(); } });
+  ['pointerup','pointercancel'].forEach((t)=>svg.addEventListener(t, ()=>{ drag = null; }));
+  return {svg, out: el.querySelector('.tv'), btns: el.querySelector('.tb')};
+}
+const TBG = (id) => `<defs><clipPath id="${id}"><rect width="10" height="6" rx=".25"/></clipPath><marker id="${id}m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--yes)"/></marker><marker id="${id}k" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ede5d5"/></marker></defs><rect width="10" height="6" rx=".25" fill="#1c1f17"/>`;
+const tDot = (p, col, lab) => `<circle cx="${p[0]}" cy="${p[1]}" r=".2" fill="${col}"/><text x="${p[0]}" y="${p[1]+.07}" text-anchor="middle" font-size=".2" font-weight="800" fill="#15130f">${lab}</text>`;
+const tKing = (p) => `<g data-h="x" style="cursor:grab"><circle cx="${p[0]}" cy="${p[1]}" r=".42" fill="transparent"/><image href="${SPR('king_r')}" x="${p[0]-.17}" y="${p[1]-.5}" width=".34" height=".6" pointer-events="none"/><circle cx="${p[0]}" cy="${p[1]}" r=".06" fill="#fff"/></g>`;
+function initToys(root){
+  root.querySelectorAll('.toy').forEach((el)=>{ ({1:toyOne, 2:toyTwo, 3:toyThree, 4:toyFour})[el.dataset.toy](el); });
+}
+function toyOne(el){
+  const A = [7.2,3]; let X = [3,3.4], D = NRM([1,-.6]);
+  const t = toyBase(el, 't1', ()=>draw(), {x:(p)=>{ X = p; }, tip:(p)=>{ const v = MV(p,X); if (Math.hypot(v[0],v[1]) > .2) D = NRM(v); }});
+  function draw(){
+    const atA = dist(X,A) < .08, h = halfPoly(X,A), tip = [X[0]+D[0]*1.5, X[1]+D[1]*1.5];
+    const u = NRM(MV(A,X)), dot = u[0]*D[0]+u[1]*D[1], ang = Math.round(Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI);
+    let s = TBG('t1') + `<g clip-path="url(#t1)">`;
+    if (!atA) s += `<polygon points="${h.poly}" fill="${HUE[0]}" opacity=".22"/><line x1="${h.w1[0]}" y1="${h.w1[1]}" x2="${h.w2[0]}" y2="${h.w2[1]}" stroke="#ede5d5" stroke-width=".035" stroke-dasharray=".12 .08"/>`;
+    s += `<line x1="${X[0]}" y1="${X[1]}" x2="${A[0]}" y2="${A[1]}" stroke="${HUE[0]}" stroke-width=".03" stroke-dasharray=".08 .06"/></g>`;
+    if (!atA) s += `<text x="${A[0]}" y="${A[1]+.62}" text-anchor="middle" font-size=".24" font-weight="700" fill="${HUE[0]}">A에게 가까워지는 쪽</text>`;
+    s += tDot(A, HUE[0], 'A');
+    if (!atA){                                   // 각도 호 + 숫자
+      const a0 = Math.atan2(u[1],u[0]); let da = Math.atan2(D[1],D[0]) - a0;
+      while (da > Math.PI) da -= 2*Math.PI; while (da < -Math.PI) da += 2*Math.PI;
+      const R = .62, pts = [];
+      for (let k = 0; k <= 24; k++){ const a = a0 + da*k/24; pts.push([X[0]+R*Math.cos(a), X[1]+R*Math.sin(a)]); }
+      const am = a0 + da/2, lp = [X[0]+1.02*Math.cos(am), X[1]+1.02*Math.sin(am)+.09];
+      const col = dot>1e-6 ? 'var(--yes)' : 'var(--no)';
+      s += `<polyline points="${pts.map((q)=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width=".05"/>`;
+      s += `<text x="${lp[0]}" y="${lp[1]}" text-anchor="middle" font-size=".3" font-weight="800" fill="${col}" stroke="#1c1f17" stroke-width=".08" paint-order="stroke">${ang}°</text>`;
+    }
+    s += `<line x1="${X[0]}" y1="${X[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="${dot>1e-6?'var(--yes)':'var(--no)'}" stroke-width=".07" marker-end="url(#t1m)"/>`;
+    s += `<g data-h="tip" style="cursor:grab"><circle cx="${tip[0]}" cy="${tip[1]}" r=".38" fill="transparent"/><circle cx="${tip[0]}" cy="${tip[1]}" r=".14" fill="#ede5d5" stroke="#15130f" stroke-width=".03"/></g>`;
+    s += tKing(X);
+    t.svg.innerHTML = s;
+    const st = [X[0]+D[0]*.3, X[1]+D[1]*.3], d0 = dist(X,A), d1 = dist(st,A);
+    t.out.innerHTML = atA ? '왕관이 A의 자리에 있습니다. A와의 거리가 이미 0이라 어느 쪽으로 가도 가까워질 수 없습니다.'
+      : dot > 1e-6 ? `화살표와 A 쪽 사이의 각은 <b>${ang}°</b>, 90°보다 작습니다. 이쪽으로 한 걸음 가면 <b class="g">A에게 가까워집니다</b>. (A까지 ${d0.toFixed(2)} → ${d1.toFixed(2)})`
+      : `화살표와 A 쪽 사이의 각은 <b>${ang}°</b>, 90°이거나 그보다 큽니다. 이쪽으로 가면 <b class="r">A에게 가까워지지 않습니다</b>. (A까지 ${d0.toFixed(2)} → ${d1.toFixed(2)})`;
+  }
+  draw();
+}
+function toyTwo(el){
+  const A = [2.2,2], B = [7.8,4]; let X = [4.6,4.7];
+  const t = toyBase(el, 't2', ()=>draw(), {x:(p)=>{ X = snapSeg(p, [[A,B]], [A,B]); }});
+  t.btns.innerHTML = `<button data-b="mid">선분 AB 위에 놓기</button><button data-b="free">다시 다른 곳에</button>`;
+  t.btns.onclick = (e)=>{ const b = e.target.closest('button'); if (!b) return; X = b.dataset.b === 'mid' ? [(A[0]+B[0])/2, (A[1]+B[1])/2] : [4.6,4.7]; draw(); };
+  function draw(){
+    const blocked = onSeg(X,A,B);
+    let s = TBG('t2') + `<g clip-path="url(#t2)">`;
+    if (dist(X,A) > .08) s += `<polygon points="${halfPoly(X,A).poly}" fill="${HUE[0]}" opacity=".2"/>`;
+    if (dist(X,B) > .08) s += `<polygon points="${halfPoly(X,B).poly}" fill="${HUE[1]}" opacity=".2"/>`;
+    s += blocked ? `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#e3b44a" stroke-width=".07"/></g>`
+                 : `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#a39b8c" stroke-width=".035" stroke-dasharray=".1 .08"/></g>`;
+    const tag = (p, txt, col, bg) => { const w = .19*txt.length + .3; return `<g transform="translate(${p[0]},${p[1]})" pointer-events="none"><rect x="${-w/2}" y="-.2" width="${w}" height=".36" rx=".08" fill="${bg}" stroke="${col}" stroke-width=".025"/><text y=".07" text-anchor="middle" font-size=".2" font-weight="800" fill="${col}">${txt}</text></g>`; };
+    const n = NRM([-(B[1]-A[1]), B[0]-A[0]]);              // 선분에 수직인 방향
+    if (!blocked){
+      const side = ((X[0]-A[0])*n[0] + (X[1]-A[1])*n[1]) > 0 ? -1 : 1;      // 왕관 반대편에 이름표
+      const m = [A[0]+(B[0]-A[0])*.78 + side*n[0]*.85, A[1]+(B[1]-A[1])*.78 + side*n[1]*.85];
+      s += tag(m, '이 선분 위에 올리면 무적', '#cfc6b4', 'rgba(28,31,23,.85)');
+    }
+    s += tDot(A, HUE[0], 'A') + tDot(B, HUE[1], 'B');
+    if (!blocked){
+      const d = NRM([NRM(MV(A,X))[0]+NRM(MV(B,X))[0], NRM(MV(A,X))[1]+NRM(MV(B,X))[1]]), g = [X[0]+d[0]*.7, X[1]+d[1]*.7];
+      s += `<line x1="${X[0]}" y1="${X[1]}" x2="${X[0]+d[0]*1.4}" y2="${X[1]+d[1]*1.4}" stroke="var(--yes)" stroke-width=".08" marker-end="url(#t2m)"/>`;
+      s += `<image href="${SPR('king_b')}" x="${g[0]-.12}" y="${g[1]-.36}" width=".24" height=".44" opacity=".8" pointer-events="none"/>`;
+      const pp = [-d[1], d[0]], sd = ((pp[0]*(A[0]+B[0]-2*X[0]) + pp[1]*(A[1]+B[1]-2*X[1])) > 0) ? -1 : 1;   // 선분 이름표와 반대쪽 옆에
+      s += tag([g[0]+pp[0]*sd*1.15, g[1]+pp[1]*sd*1.15], '이쪽 정책이 뽑힘', 'var(--yes)', 'rgba(20,30,24,.9)');
+    } else s += tag([X[0], X[1]-.85], '선분 위 = 무적', '#e3b44a', 'rgba(36,30,18,.92)');
+    s += tKing(X);
+    t.svg.innerHTML = s;
+    t.out.innerHTML = blocked ? '<b class="r">겹치는 쪽이 없습니다. 무적입니다.</b> 왕관이 선분 AB 위라서 A 쪽과 B 쪽이 정반대입니다. 한 명에게 다가가면 다른 한 명에게서 멀어집니다.'
+      : '<b class="g">두 색이 겹치는 쪽이 있습니다.</b> 초록 화살표 쪽으로 조금 옮긴 정책(작은 왕관)이 A와 B 모두에게 더 가까워서, <b class="g">왕관 대신 그 정책이 뽑힙니다.</b>';
+  }
+  draw();
+}
+function onSeg(x,p,q){ return dist(x,p) + dist(x,q) - dist(p,q) < .004; }
+function snapSeg(p, segs, verts){              // 꼭짓점·변 가까이 가면 달라붙음
+  for (const v of verts) if (dist(p,v) < .2) return [...v];
+  for (const [a,b] of segs){
+    const ab = MV(b,a), t = Math.max(0, Math.min(1, ((p[0]-a[0])*ab[0]+(p[1]-a[1])*ab[1]) / (ab[0]*ab[0]+ab[1]*ab[1])));
+    const q = [a[0]+ab[0]*t, a[1]+ab[1]*t];
+    if (dist(p,q) < .15) return q;
+  }
+  return p;
+}
+function toyFour(el){
+  const SYM = {E:[5,3], A:[3,1.8], C:[7,4.2], B:[6.3,1.5], D:[3.7,4.5]}, PAIR = {A:'C', C:'A', B:'D', D:'B'};
+  const NAMES = ['A','B','C','D','E'], COL = {A:HUE[0], B:HUE[1], C:HUE[2], D:'#d98fb0', E:'#c9b46a'};
+  let P = JSON.parse(JSON.stringify(SYM)), X = [...SYM.E];
+  const hs = {x:(p)=>{ for (const n of NAMES) if (dist(p,P[n]) < .2){ X = [...P[n]]; return; } X = p; }};
+  NAMES.forEach((n)=>{ hs[n] = (p)=>{                   // 짝의 정반대 자리 가까이 가면 달라붙음
+    if (n !== 'E'){ const m = P[PAIR[n]], E = P.E, r = dist(p,E), v = NRM(MV(E,m)), q = [E[0]+v[0]*r, E[1]+v[1]*r]; if (dist(p,q) < .18) p = q; }
+    const wasK = dist(X,P[n]) < 1e-9; P[n] = p; if (wasK) X = [...p]; }; });
+  const t = toyBase(el, 't4', ()=>draw(), hs);
+  t.btns.innerHTML = `<button data-b="sym">대칭으로 되돌리기</button><button data-b="nudge">B를 살짝 옮기기</button><button data-b="e">왕관을 E 자리에</button>`;
+  t.btns.onclick = (e)=>{ const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.b === 'sym'){ P = JSON.parse(JSON.stringify(SYM)); X = [...SYM.E]; }
+    if (b.dataset.b === 'nudge'){ P.B = [P.B[0]+.45, P.B[1]+.25]; if (dist(X,SYM.B) < 1e-9) X = [...P.B]; }
+    if (b.dataset.b === 'e') X = [...P.E];
+    draw(); };
+  function best(){                                  // 찬성이 가장 많은 방향 찾기 (한 걸음 옮길 때)
+    let top = {n:-1};
+    for (let k = 0; k < 3600; k++){
+      const a = k*Math.PI/1800, d = [Math.cos(a), Math.sin(a)];
+      const yes = NAMES.filter((n)=>{ const v = MV(P[n],X), r = Math.hypot(v[0],v[1]); return r > 1e-6 && (v[0]*d[0]+v[1]*d[1])/r > 1e-7; });
+      if (yes.length > top.n) top = {n:yes.length, d, yes};
+    }
+    return top;
+  }
+  function draw(){
+    const b = best(), win = b.n >= 3;
+    let s = TBG('t4');
+    ['A','B'].forEach((n)=>{ const m = P[PAIR[n]]; s += `<line x1="${P[n][0]}" y1="${P[n][1]}" x2="${m[0]}" y2="${m[1]}" stroke="#a39b8c" stroke-width=".03" stroke-dasharray=".1 .08"/>`; });
+    NAMES.forEach((n)=>{ const p = P[n], on = win && b.yes.includes(n);
+      s += `<g data-h="${n}" style="cursor:grab"><circle cx="${p[0]}" cy="${p[1]}" r=".38" fill="transparent"/>${on ? `<circle cx="${p[0]}" cy="${p[1]}" r=".3" fill="none" stroke="var(--yes)" stroke-width=".05"/>` : ''}${tDot(p, COL[n], n)}</g>`; });
+    if (win) s += `<line x1="${X[0]}" y1="${X[1]}" x2="${X[0]+b.d[0]*1.2}" y2="${X[1]+b.d[1]*1.2}" stroke="var(--yes)" stroke-width=".08" marker-end="url(#t4m)"/>`;
+    s += tKing(X);
+    if (dist(X,P.E) < 1e-9) s += `<text x="${P.E[0]+.38}" y="${P.E[1]+.34}" font-size=".22" font-weight="800" fill="${COL.E}" stroke="#1c1f17" stroke-width=".07" paint-order="stroke">E</text>`;
+    t.svg.innerHTML = s;
+    t.out.innerHTML = win
+      ? `<b class="g">찬성 ${b.n}표로 이기는 방향이 있습니다.</b> 초록 화살표 쪽으로 한 걸음 옮기면 ${b.yes.join('·')}가 함께 찬성합니다. 왕관은 더 이상 무적이 아닙니다.`
+      : `<b class="r">어느 쪽으로 옮겨도 찬성은 많아야 ${Math.max(b.n,0)}표입니다.</b> 과반인 3표에 못 미치니, 지금 왕관 자리는 무적입니다.`;
+  }
+  draw();
+}
+function toyThree(el){
+  const TRI = {A:[2,4.6], B:[5,1.3], C:[8,4.4]}, LINE = {A:[1.4,3], B:[5,3], C:[8.6,3]};
+  let P = {...TRI}, X = [5,3.6], line = false;
+  const segs = () => [[P.A,P.B],[P.B,P.C],[P.C,P.A]];
+  const t = toyBase(el, 't3', ()=>draw(), {x:(p)=>{ X = snapSeg(p, segs(), [P.A,P.B,P.C]); }});
+  const btns = () => { t.btns.innerHTML = `<button data-b="line">${line ? '삼각형으로 되돌리기' : '한 줄로 세우기'}</button><button data-b="b">B 자리에 놓기</button><button data-b="free">가운데에 놓기</button>`; };
+  btns();
+  t.btns.onclick = (e)=>{ const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.b === 'line'){ line = !line; P = line ? {...LINE} : {...TRI}; X = [5, line ? 3.9 : 3.6]; btns(); }
+    if (b.dataset.b === 'b') X = [...P.B];
+    if (b.dataset.b === 'free') X = line ? [5,3.9] : [5,3.6];
+    draw(); };
+  function draw(){
+    const pairs = [['A','B'],['B','C'],['C','A']].map(([m,n])=>({m, n, blocked: onSeg(X,P[m],P[n])}));
+    const opens = pairs.filter((q)=>!q.blocked), open = opens[0];
+    let s = TBG('t3');
+    segs().forEach(([a,b])=>{ s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#a39b8c" stroke-width=".035" stroke-dasharray=".1 .08"/>`; });
+    s += tDot(P.A, HUE[0], 'A') + tDot(P.B, HUE[1], 'B') + tDot(P.C, HUE[2], 'C');
+    opens.forEach((q)=>{                          // 열린 짝마다 화살표 하나: 그 두 사람에게 동시에 가까워지는 방향
+      const a = P[q.m], b = P[q.n], d = NRM([NRM(MV(a,X))[0]+NRM(MV(b,X))[0], NRM(MV(a,X))[1]+NRM(MV(b,X))[1]]);
+      const e = [X[0]+d[0]*1.25, X[1]+d[1]*1.25], g = [X[0]+d[0]*.55, X[1]+d[1]*.55], lp = [X[0]+d[0]*1.62, X[1]+d[1]*1.62+.08];
+      s += `<line x1="${X[0]}" y1="${X[1]}" x2="${e[0]}" y2="${e[1]}" stroke="var(--yes)" stroke-width=".07" marker-end="url(#t3m)"/>`;
+      s += `<image href="${SPR('king_b')}" x="${g[0]-.11}" y="${g[1]-.33}" width=".22" height=".4" opacity=".75" pointer-events="none"/>`;
+      s += `<text x="${lp[0]}" y="${lp[1]}" text-anchor="middle" font-size=".22" font-weight="800" fill="var(--yes)" stroke="#1c1f17" stroke-width=".07" paint-order="stroke">${q.m}·${q.n}</text>`;
+    });
+    s += tKing(X);
+    t.svg.innerHTML = s;
+    t.out.innerHTML = `<span class="chips">${pairs.map((q)=>`<i class="${q.blocked?'r':'g'}">${q.m}·${q.n} 짝 ${q.blocked?'막힘':'길 있음'}</i>`).join('')}</span>` +
+      (open ? `화살표 쪽으로 조금 옮긴 자리(작은 왕관)는 화살표 끝에 적힌 두 주민에게 더 가깝습니다. <b class="g">그 자리가 2:1로 왕관 대신 채택됩니다.</b>`
+            : '<b class="r">세 짝이 모두 막혔습니다. 무적의 자리입니다!</b> 셋이 한 줄에 설 때만 생깁니다.');
+  }
+  draw();
+}
+const CH = [
+  {kind:'line', kicker:'0장', title:'주민 한 명', V:[[4.5]], names:['주민'], Q:[2], preview:true, bandOf:0,
+   insight:'주민은 "지금 것보다 나은가"만 묻습니다. 그래서 무엇과 비교되느냐가 찬반을 가릅니다.', lesson:'수고하셨습니다. 방금 하신 걸 정리해 드리죠. 주민은 새 정책을 볼 때 딱 하나만 물으십니다. "지금 것보다 내 자리에 가까운가?" 그래서 주민이 찬성하는 곳은 주민을 가운데 둔 노란 띠가 되고, 그 띠의 한쪽 끝에는 언제나 지금 정책이 걸려 있죠. 여기서 중요한 건 주민이 "이 정책이 내 이상에 맞는가"는 묻지 않으신다는 점입니다. 지금 것보다 조금이라도 나으면 도장을 찍어 주시거든요. 그러니까 같은 정책이라도 무엇과 비교되느냐에 따라 찬성을 받기도 하고 반대를 받기도 하는 겁니다. 이 바닥 사람들은 이걸 일찍 배웁니다. 정책을 잘 만드는 것만큼이나, 그 정책을 무엇 옆에 세우느냐가 중요하다는 거죠.',
+   steps:[
+     {t:'축하드립니다. 오늘부로 이 동네 정책은 실장님 손에서 나옵니다. 아직 수습이시지만 호칭은 미리 올려 두겠습니다. 이 바닥은 호칭부터 올려 놓고 보기 때문이죠. 저는 권 보좌관입니다. 앞으로 실장님 옆에서 하나씩 짚어 드리겠습니다.'},
+     {t:'먼저 판부터 보시죠. 가로로 길게 놓인 이 줄이 이 동네 민심입니다. 왼쪽 끝과 오른쪽 끝은 서로 정반대인 생각이고, 가운데로 올수록 두 생각을 섞은 입장이 되거든요. 그래서 줄 위의 자리 하나가 생각 하나라고 보시면 됩니다. 양 끝에 계신 분들은 명절에도 한 상에 안 앉으시죠. 이 동네 정책도 전부 이 줄 위 어딘가에 놓입니다.', hl:'line'},
+     {t:'빨간 왕관이 보이시죠? 저게 지금 시행 중인 정책입니다. 왕관이 선 자리가 곧 그 정책의 생각, 그러니까 이념인 셈이죠. 다만 왕관이라고 너무 좋아하지는 마십시오. 플라스틱이거든요.', hl:'king'},
+     {t:'이제 주민 한 분을 모셨습니다. 이분이 서 계신 칸이 이분의 이념입니다. 즉, 이분이 가장 바라는 정책은 정확히 이 자리에 놓인 정책이죠. 그리고 이분 자리는 웬만해선 안 움직입니다. 움직이는 건 늘 저희 쪽이거든요.', hl:'pawns'},
+     {t:'그럼 이분은 지금 정책을 얼마나 마음에 들어 하실까요? 그걸 보여 주는 게 머리 위의 숫자입니다. 이 숫자는 이분과 지금 정책 사이의 거리인데, 지금은 2.5칸 떨어져 있네요. 거리가 짧을수록 정책이 이분 생각에 가깝다는 뜻이고, 그래서 이분은 그 정책을 더 좋아하십니다. 반대로 숫자가 클수록 서운해하시죠. 저희끼리는 이 숫자를 아예 서운함이라고 부릅니다.', hl:'nums'},
+     {t:'이제 실장님이 새 정책을 내 보실 차례입니다. 판을 누르면 반투명한 왕관이 하나 놓이는데, 이게 실장님의 새 정책이죠. 위치가 마음에 안 드시면 다시 누르거나 끌어서 옮기시면 됩니다. 발표 전까지는 몇 번을 바꿔도 아무도 모르거든요. 판 위 아무 곳이나 눌러 보십시오.', wait:'click'},
+     {t:'보시면 머리 위 숫자가 "지금 → 새 정책" 두 개로 늘었습니다. 앞의 숫자는 지금 정책까지의 거리, 뒤의 숫자는 새 정책까지의 거리죠. 주민은 이 두 숫자만 비교하십니다. 그래서 뒤의 숫자가 더 작으면 찬성, 같거나 더 크면 반대입니다. 예를 들어 "2.5 → 1.0"이면 찬성이고, "2.5 → 3.0"이면 반대인 거죠. 지금 것과 새것, 딱 두 개만 놓고 고르시는 겁니다. 세 번째를 보여 드리지 않는 게 저희 일이고요. 표결을 눌러 보십시오.', wait:'vote', hl:'nums'},
+     {t:()=>`<p>${result()}</p><p>주민이 찬성하시면 정책이 통과되고, 왕관은 새 정책 자리로 옮겨 갑니다. 반대로 주민이 반대하시면 부결이라서 왕관이 제자리에 남죠. 규칙은 사실 이게 전부입니다. 나머지는 전부 기술이거든요.</p>`},
+     {t:'이번엔 연습을 해 보겠습니다. 정책은 처음 자리로 돌려놓았고, 지금부터는 통과돼도 왕관이 움직이지 않습니다. 첫 연습은 반대를 받아 보는 겁니다. 의외로 쓸모 있는 기술이거든요. 머리 위 뒤쪽 숫자가 2.5보다 커지는 곳을 찾으면 됩니다. 이번에는 일부러 주민이 반대하실 정책을 내 보십시오.', wait:'vote', reset:true, sandbox:true, until:'fail', retryMsg:'찬성이 나와 버렸네요. 반대받기도 생각보다 어렵죠.\n머리 위 뒤쪽 숫자가 2.5보다 커지는 곳에 놓아 보십시오.'},
+     {t:()=>`<p>주민이 반대하셨습니다. 새 정책이 지금 정책보다 이분 자리에서 더 멀기 때문이죠. 이분 입장에서는 정책이 오히려 나빠지는 셈이니까요.</p>`},
+     {t:'이번엔 조금 까다로운 연습입니다. 지금 왕관은 주민의 왼쪽에 있죠. 그런데 주민의 오른쪽, 즉 왕관과 정반대 방향에 정책을 내면 어떻게 될까요? 단, 주민과 새 정책 사이의 거리는 2.5보다 짧아야 합니다. 주민을 사이에 두고 왕관의 반대편, 그러니까 주민의 오른쪽에 정책을 내 보십시오.', wait:'vote', sandbox:true, need:(P)=>P[0]>4.5, needMsg:'주민의 오른쪽을 눌러 정책을 놓아 보십시오.', until:'pass', retryMsg:'반대하셨네요.\n주민 오른쪽에서, 주민과의 거리가 2.5보다 짧은 곳에 놓아 보십시오.'},
+     {t:()=>`<p>찬성하셨죠? 주민은 새 정책이 지금 정책과 같은 쪽에 있는지 반대쪽에 있는지 따지지 않습니다. 오직 자기 자리에서 얼마나 가까운지만 보시거든요. 그래서 방향이 정반대인 정책이라도 지금 정책보다 가깝기만 하면 찬성하십니다. 이걸 아는 사람과 모르는 사람은 연봉이 다르죠.</p>`},
+     {t:'이제 정리해 보겠습니다. 이분이 찬성하시는 곳을 노란 띠로 칠해 두었습니다. 띠는 이분을 가운데 두고 양쪽으로 2.5씩, 즉 이분과 지금 정책 사이의 거리만큼 펼쳐지죠. 그래서 띠의 한쪽 끝은 언제나 지금 정책이 됩니다. 띠 안에 놓으면 찬성, 띠 밖에 놓거나 띠 끝에 딱 걸치면 반대입니다. 결재판 용어로는 도장과 반려죠.', show:{band:true}, hl:'band'},
+     {t:'이번엔 연습입니다. 띠 안과 밖, 그리고 띠 끝에도 마음대로 놓아 보십시오. 놓을 때마다 주민이 찬성하실지 반대하실지가 바로 보입니다. 충분히 해 보셨으면 **다 해봤어요**를 누르십시오.', wait:'free', show:{band:true}},
+   ]},
+
+  {kind:'line', kicker:'1장', title:'한 줄 마을', V:[[1.5],[4.5],[6.5]], Q:[2], T:[7.75], turns:3, preview:true, bandOf:1,
+   task:'남은 표결 3번으로 정책을 목표 정책까지 옮겨 보십시오.',
+   insight:'줄이 하나뿐이면 가운데 사람이 결과를 정합니다. 실장님 말고요.', lesson:'목표 정책까지는 못 가셨죠? 실장님 탓이 아닙니다. 줄이 하나뿐인 동네에서 과반을 얻으려면 가운데 계신 B 선생님의 표가 반드시 필요하거든요. A 선생님과 C 선생님은 서로 반대쪽 끝에 계셔서, 정책이 어느 쪽으로 움직이든 두 분 중 한 분은 등을 돌리시니까요. 그런데 B 선생님은 지금보다 자기 자리에 가까운 정책에만 찬성하십니다. 그래서 정책은 결국 B 선생님 쪽으로 끌려오고, 거기서 멈추죠. 정치학에서는 이걸 중위 투표자 정리라고 부릅니다. 가운데 선 한 사람이 동네 전체의 정책을 정한다는 뜻이죠. 선거철마다 다들 중도를 찾아 헤매는 데는 이유가 있는 겁니다. 다만 이 깔끔한 이야기는 줄이 하나일 때만 통합니다. 다음 장에서 줄이 하나 더 생기거든요.',
+   steps:[
+     {t:'이번 동네에는 주민이 세 분 계십니다. 왼쪽부터 A, B, C 선생님이죠. 세 분 다 같은 줄 위에 서 계시지만, 서 계신 칸이 다르니 생각도 다릅니다. 표를 던지는 방식은 0장의 주민과 똑같습니다. 각자 지금 정책과 새 정책 중에서 자기 자리에 더 가까운 쪽을 고르시는 거죠.', hl:'pawns'},
+     {t:'그런데 이제는 다수결입니다. 세 분 중 두 분 이상이 찬성하시면 통과하거든요. 즉, 두 분만 모시면 됩니다. 나머지 한 분은 다음 선거 때 찾아뵙죠. 판을 눌러 정책을 놓고 표결해 보십시오.', wait:'vote'},
+     {t:()=>`<p>${result()}</p><p>찬성이 두 분 이상이면 통과, 한 분 이하면 부결입니다. 누가 왜 찬성하고 반대했는지는 아래 비교표에 막대로 나와 있습니다. 빨간 막대보다 초록 막대가 짧은 분이 찬성하신 분이죠.</p>`},
+     {t:'이제 진짜 일입니다. 정책은 다시 처음 자리로 돌려놓았습니다. 위에서 원하시는 정책 기조는 오른쪽 끝 목표 정책입니다. 위가 어디냐고는 묻지 마십시오. 일단 한 번에 가 볼까요? 목표 정책 바로 위에 정책을 놓고 표결해 보십시오.', wait:'vote', reset:true, hl:'flag', need:(P)=>Math.abs(P[0]-7.75)<.5, needMsg:'목표 정책 바로 위를 눌러 정책을 놓아 보십시오.'},
+     {t:()=>`<p>${result()}</p><p>C 선생님 한 분만 찬성하셨네요. A, B 선생님께는 목표 정책보다 지금 정책이 더 가깝기 때문이죠. 비교표를 보시면 두 분은 초록 막대가 더 깁니다. 그러니까 과반을 얻으려면 한 분이 더 필요한데, 오른쪽으로 끌어올 수 있는 분은 가운데 계신 B 선생님뿐입니다.</p>`},
+     {t:'그래서 B 선생님이 이 줄의 킹메이커입니다. B 선생님이 찬성하시는 범위를 노란 띠로 칠해 두었습니다. 0장에서 본 띠와 같은 원리죠. B 선생님을 가운데 두고, B 선생님과 지금 정책 사이의 거리 2.5만큼 양쪽으로 펼쳐집니다.', show:{band:true}, hl:'band'},
+     {t:'C 선생님은 오른쪽 끝에 계시니, B 선생님 오른쪽 띠 안이라면 C 선생님도 함께 찬성하십니다. 즉, 띠 안 오른쪽에 놓으면 두 표가 확보되는 거죠. B 선생님 오른쪽, 노란 띠 안에서 목표 정책 쪽으로 최대한 멀리 정책을 내 보십시오.', wait:'vote', show:{band:true}, need:(P)=>P[0]>4.5, needMsg:'B 선생님 오른쪽, 목표 정책 쪽을 눌러 정책을 놓아 보십시오.', until:'pass', retryMsg:'반려됐습니다.\n노란 띠 안쪽에 놓아 보십시오. 띠 끝에 딱 걸치면 B 선생님께는 지금 정책과 거리가 같아서 반대하시거든요.'},
+     {t:()=>`<p>${result()} 목표 정책 쪽으로 꽤 왔네요.</p><p>그런데 노란 띠를 다시 보시죠. 정책이 옮겨 갔으니 띠도 B 선생님과 새 정책 사이의 거리로 다시 그려졌습니다. 이제 정책이 B 선생님 오른쪽에 있으니, 띠의 오른쪽 끝이 바로 지금 정책이 됩니다. 그러니까 지금 정책보다 더 오른쪽에 있는 정책은 B 선생님께 지금보다 멀고, 그래서 찬성을 받을 수 없는 거죠.</p>`, show:{band:true}, hl:'band'},
+     {t:'직접 확인해 보시는 게 제일 빠릅니다. 띠는 계속 띄워 두겠습니다. 남은 세 번으로 목표 정책까지 가 보십시오.', wait:'play', show:{band:true}},
+   ]},
+
+  {kind:'plane', kicker:'2장', title:'축이 하나 더', V:PL, Q:[6.2,6.2], goal:'pass1',
+   task:'두 분 이상의 원 안에 정책을 내서 정책을 하나 통과시키십시오.',
+   insight:'주민의 원 안은 그 주민에게 지금보다 나은 곳입니다. 두 원 안에 들면 통과하죠.', lesson:'잘하셨습니다. 원리는 한 줄 동네와 똑같습니다. 주민은 지금 정책보다 자기 자리에 가까운 정책에만 찬성하시죠. 다만 판이 평면이 되면서 "지금보다 가까운 곳"의 모양이 띠에서 원으로 바뀌었을 뿐입니다. 즉, 주민마다 그려진 원은 "지금 정책만큼 마음에 드는 점"들을 이은 경계선인 셈이죠. 원 안은 지금보다 나은 곳, 원 밖은 지금보다 못한 곳입니다. 그리고 세 분 중 두 분의 원 안에 정책을 내면 통과하죠. 보고서에는 "주민 의견을 원만하게 수렴했다"고 쓰시면 됩니다. 원이 세 개였다는 말은 굳이 안 쓰셔도 되고요.',
+   steps:[
+     {t:'동네가 커졌습니다. 이제 주민들은 두 가지 문제를 두고 싸우시죠. 그래서 판도 한 줄에서 평면으로 넓어졌습니다. 가로 방향은 첫째 문제에서 어느 쪽 입장인지를, 세로 방향은 둘째 문제에서 어느 쪽 입장인지를 나타냅니다. 즉, 판 위의 점 하나가 두 문제에 대한 입장을 한꺼번에 나타내는 셈이죠. 싸울 거리가 둘이 됐으니 저희 일도 두 배입니다.', vis:[0]},
+     {t:'복잡해 보이니 A 선생님 한 분만 먼저 보겠습니다. 주민은 여전히 자기 칸에 서 계십니다. 다만 정책인 왕관은 칸과 상관없이 판 위 어디에나 놓을 수 있죠.', vis:[0], hl:'pawns'},
+     {t:'A 선생님 머리 위의 숫자는 A 선생님에서 왕관까지 곧게 그은 선분의 길이입니다. 자를 대고 잰 길이라고 생각하시면 되죠. 예를 들어 가로로 3칸, 세로로 4칸 떨어져 있으면 거리는 5가 됩니다. 피타고라스는 이 동네 출신이 아닌데도 여기서 잘 통하거든요.', vis:[0], show:{lines:true}, hl:'nums'},
+     {t:'이번엔 A 선생님을 중심으로, 지금 정책을 지나는 원을 그려 보았습니다. 원 위의 점은 어디든 A 선생님에게서 지금 정책과 똑같은 거리에 있죠. 원의 반지름이 곧 지금 정책까지의 거리이기 때문입니다.', vis:[0], show:{lines:true, rings:[0]}},
+     {t:'그래서 A 선생님께 원 안은 지금 정책보다 가까운 곳이고, 원 밖은 더 먼 곳이 됩니다. 즉, A 선생님은 원 안에 놓인 정책에만 찬성하시죠. 0장과 1장의 노란 띠를 기억하시나요? 줄 위에서는 띠였던 것이 평면에서는 이 원이 되는 겁니다.', vis:[0], show:{rings:[0], fill:[0]}},
+     {t:'직접 확인해 보시죠. 연습이라 통과돼도 왕관은 안 움직입니다. 원 안이나 원 밖에 정책을 놓고 표결해 보십시오.', wait:'vote', sandbox:true, vis:[0], show:{rings:[0], fill:[0]}},
+     {t:()=>`<p>${S.ballots[0] ? '정책이 원 안에 놓였네요. 그래서 A 선생님이 찬성하셨습니다.' : '정책이 원 밖이나 원 위에 놓였네요. 그래서 A 선생님이 반대하셨습니다. 원 위에 걸치면 지금 정책과 거리가 똑같아서 반대거든요.'}</p>`, vis:[0], show:{rings:[0], fill:[0]}},
+     {t:'이제 B, C 선생님도 들어오십니다. 두 분도 각자 지금 정책을 지나는 자기 원을 가지고 계시죠. 그리고 A 선생님과 마찬가지로, 자기 원 안에 놓인 정책에만 찬성하십니다.', show:{rings:[0,1,2]}, hl:'pawns'},
+     {t:'그러니까 세 분 중 두 분 이상의 원 안에 정책을 내면 통과입니다. 원이 두 개 이상 겹친 곳을 찾으시면 되죠. 판을 눌러 정책을 놓고 표결해 보십시오.', wait:'play', show:{rings:[0,1,2]}},
+   ]},
+
+  {kind:'plane', kicker:'3장', title:'꽃잎 찾기', V:PL, Q:[4.2,3.4], goal:'streak3',
+   task:'꽃잎 안에 정책을 내서 연속으로 3번 통과시키십시오.',
+   insight:'정책이 움직일 때마다 꽃잎이 새로 생기고, 꽃잎은 사라지지 않습니다.', lesson:'세 번 연속 통과, 축하드립니다. 그런데 지나온 길을 한번 보시죠. 꽃잎은 정책이 옮겨 갈 때마다 새로 생겼고, 실장님은 매번 그 안에서만 고르셨습니다. 즉, 한 번 통과할 때마다 다음에 갈 수 있는 곳이 새로 열린 거죠. 그리고 눈치채셨는지 모르겠네요. 꽃잎이 아예 사라지는 순간은 한 번도 없었습니다. 정책을 어디에 두든, 그걸 이기는 정책이 늘 어딘가에 있었다는 뜻이죠. 밥줄이 끊기지 않는다니 반가운 일입니다. 다만 그건 실장님 정책도 언제든 뒤집힐 수 있다는 뜻이거든요. 다음 장에서 그걸 직접 겪어 보시죠.',
+   steps:[
+     {t:'지금 정책을 지나는 세 분의 원을 그려 두었습니다. 원이 서로 겹치는 곳을 잘 보십시오.', show:{rings:[0,1,2]}},
+     {t:'두 원이 겹친 곳은 두 분의 원 안에 동시에 들어갑니다. 그래서 거기에 정책을 내면 두 분이 함께 찬성하시죠. 세 분 중 두 분이면 과반이니, 그곳에 낸 정책은 반드시 통과합니다.', show:{rings:[0,1,2], petals:true}},
+     {t:'이렇게 통과할 수 있는 영역을 초록색으로 칠해 보았습니다. 생긴 게 꽃잎 같아서 저희는 꽃잎이라고 부르죠. 앞으로 이 꽃잎이 실장님 밥줄입니다.', show:{rings:[0,1,2], petals:true}, hl:'petals'},
+     {t:'그런데 새 정책이 통과하면 왕관이 그리로 옮겨 가고, 원도 새 정책을 지나도록 다시 그려집니다. 그러니 꽃잎도 매번 새로 생기는 거죠. 꽃잎 안에 정책을 내서 연속 세 번 통과시켜 보십시오.', wait:'play', show:{rings:[0,1,2], petals:true}},
+   ]},
+
+  {kind:'challenge', kicker:'4장', title:'무적의 정책은 없다', V:PL, Q:null, tries:3,
+   task:'어떤 도전안도 이기지 못하는 정책을 찾아보십시오. 기회는 모두 3번입니다.',
+   insight:'평면에서는 무적의 정책이 없습니다. 살아남은 정책은 아직 제대로 도전받지 않았을 뿐입니다. 증명은 <a href="#more">아래의 \'더 자세히\'</a>에 있습니다.', lesson:'세 번 다 지셨죠. 운이 나빠서 지신 게 아닙니다. 이건 수학적으로 증명된 사실이거든요. 실장님이 어디에 정책을 놓으시든, 그 정책을 이기는 다른 정책이 반드시 존재합니다. 즉, 평면에서는 무적의 정책이 없습니다. 한 줄 동네에서는 가운데 사람 자리가 무적이었죠. 그런데 축이 하나만 늘어도 그런 자리가 사라집니다. 그러니까 지금 시행 중인 정책은 가장 좋은 정책이라서 살아남은 게 아닙니다. 아직 아무도 그걸 이기는 정책을 들고 오지 않았을 뿐이죠. 반대편 사무실도 이걸 압니다. 그래서 그쪽도 오늘 밤 야근을 하고요. 증명이 궁금하시면 아래의 더 자세히를 보시죠.',
+   more:MORE4,
+   steps:[
+     {t:'지금까지는 정책을 밀어붙이는 쪽이었습니다. 이번엔 반대로 지키는 쪽을 해 보시죠. 실장님 정책을 판에 걸어 두면, 반대편 사무실에서 그걸 이길 정책을 들고 올 겁니다.'},
+     {t:'어디에 두시든 상관없습니다. 판 위 아무 곳에나 실장님 정책을 놓으십시오.', wait:'click'},
+     {t:'도전받기를 누르면 반대편 사무실이 실장님 정책을 이길 만한 정책을 찾아옵니다. 그쪽도 월급 받고 일하는 사람들이거든요. 도전받기를 눌러 보십시오.', wait:'vote'},
+     {t:()=>`<p>도전안이 ${S.ballots.filter(Boolean).length}:${3-S.ballots.filter(Boolean).length}로 이겼습니다. 찬성한 두 분께는 도전안이 실장님 정책보다 가까웠기 때문이죠.</p><p>판에 그어진 선을 보시면, 초록 실선이 빨간 점선보다 짧은 분이 도전안에 찬성한 분입니다. 정확한 거리는 아래 비교표에도 나와 있습니다.</p>`},
+     {t:'자, 이제부터가 진짜입니다. 기회는 세 번 드리겠습니다. 주민 바로 위나 판 한가운데처럼 버틸 것 같은 자리도 시험해 볼 만하죠. 어떤 도전안도 못 이기는 자리를 찾아 정책을 놓으십시오.', wait:'play'},
+   ]},
+
+  {kind:'plane', kicker:'5장', title:'흠집 내기', V:PL, Q:[3.2,4.5], T:[6.25,7], r:.5, goal:'smear', smear:{step:1, max:4, doubt:[[3,2],[4,1]]},
+   task:'흠집 내기로 꽃잎을 키운 뒤, 목표 원 안에 정책을 내서 통과시키십시오.',
+   insight:'주민은 눈앞의 다른 정책과 비교합니다. 그래서 상대를 나빠 보이게 하면 나쁜 정책도 통과하지만, 욕만 하면 결국 들킵니다.',
+   lesson:'통과됐습니다. 그런데 판을 다시 보시죠. 회색 왕관, 그러니까 실제 상대 정책은 처음 자리에서 한 칸도 움직이지 않았습니다. 움직인 건 주민 머릿속의 상대 정책뿐이죠. 그런데도 목표 쪽 정책이 통과됐습니다. 이유는 간단합니다. 주민은 실장님 정책을 자기 이상과 비교하지 않으시거든요. 눈앞에 놓인 다른 정책과 비교하시죠. 그래서 다른 정책이 나빠 보일수록, 웬만한 정책은 다 "그래도 저것보다는 낫다"가 됩니다. 즉, 정책을 내는 쪽은 좋은 정책을 만들 필요가 없습니다. 상대 정책을 끔찍해 보이게만 하면 되죠. 선거철마다 "저쪽은 최악"이라는 말이 그렇게 많이 들리는 이유입니다. 정치학에서는 비교 대상이 결과를 좌우하는 이 구조를 의제 설정자 모형으로 설명합니다. 다만 보셨다시피 흠집 내기에도 유통기한이 있습니다. 남 욕만 하고 자기 정책 얘기는 없으면 주민들도 눈치를 채시거든요. "그래서 당신네 정책은 뭔데요?" 이 질문이 나오기 시작하면 흠집은 더 이상 먹히지 않습니다. 이 바닥에서 제일 곤란한 질문이죠. 그러니 흠집은 딱 필요한 만큼만 내시는 겁니다. 이것도 제가 한 말은 아닙니다.',
+   steps:[
+     {t:'이번엔 반대편 사무실이 먼저 정책을 냈습니다. 회색 왕관이 상대 정책이죠. 이제 주민은 실장님 정책과 상대 정책을 놓고 더 가까운 쪽을 고르십니다. 그리고 실장님 정책이 지면 상대 정책이 시행됩니다.', show:{petals:true}, hl:'king'},
+     {t:'칠해진 꽃잎이 상대 정책을 이기는 자리입니다. 그런데 위에서 원하시는 정책 기조는 오른쪽 아래 목표 정책입니다. 보시다시피 목표 정책은 꽃잎 밖에 있죠. 즉, 지금 목표 쪽으로 정책을 내면 상대 정책에 집니다.', show:{petals:true}, hl:'flag'},
+     {t:'그래서 이 바닥에서 쓰는 방법이 하나 있습니다. 상대 정책을 바꾸는 게 아니라, 상대 정책이 주민 눈에 어떻게 보이는지를 바꾸는 거죠. **흠집 내기**를 누르면 기사가 하나 나갑니다. 그러면 주민 머릿속의 상대 정책이 주민들에게서 조금 더 멀어지죠. 실제 상대 정책은 한 칸도 안 움직였는데 말이죠.', show:{petals:true}},
+     {t:'주민 머릿속의 상대 정책이 멀어지면 꽃잎이 부풉니다. 그러니 꽃잎이 목표 정책에 닿을 때까지 흠집을 내신 다음, 목표 원 안에 정책을 내고 표결하십시오. 다만 너무 자주 쓰시면 주민들도 눈치채십니다.', wait:'play'},
+   ]},
+
+  {kind:'plane', kicker:'6장', title:'지그재그로 끌고 가기', V:PL, Q:[4,3.5], T:[7.25,7.25], r:.5, turns:6, goal:'reach', petalsAlways:true,
+   task:'6번 안에 정책을 목표 원 안으로 옮기십시오.',
+   insight:'차악만 고르는 동안 길은 정책을 내는 쪽이 정합니다. 때로는 이상을 두고 토론해야 그 덫에서 벗어납니다.', lesson:'보십시오. 목표 정책에 도착했습니다. 이제 판을 보시죠. 회색 왕관이 처음 정책이고, 붉은 왕관이 지금 정책입니다. 세 분 모두 처음 정책보다 지금 정책에서 더 멀리 계시죠. 즉, 모두가 처음보다 손해를 보신 겁니다. 그런데 표결은 매번 공정했고, 매번 과반이 찬성했습니다. 주민들은 한 번 한 번 분명히 지금보다 나은 쪽을 고르셨죠. 그럼 어떻게 이렇게 됐을까요? 주민이 고른 건 매번 눈앞에 놓인 두 개 중 하나였습니다. 그리고 그 두 개를 판 위에 올려놓은 건 실장님이었죠. 겉으로 보면 결과는 투표하는 사람들이 정한 것 같습니다. 하지만 무엇을 투표에 부칠지 정하는 사람이 결과를 그보다 훨씬 크게 좌우합니다. 그것도 한 걸음씩, 매번 과반의 찬성을 얻어 가면서 말이죠. 정치학자 맥켈비는 1976년에, 무적의 정책이 없는 곳에서는 이런 식으로 판 위 어디로든 갈 수 있다는 걸 증명했습니다. 보고서에는 "매 단계 주민 과반의 지지를 얻었다"고 쓰시면 됩니다. 거짓말은 한 줄도 없으니까요. 이제 5장과 6장을 겹쳐 보시죠. 5장에서는 상대 정책을 나빠 보이게 만들어서 한 번에 멀리 가셨고, 여기서는 한 걸음씩 끌고 오셨습니다. 이 둘을 합치면 이 바닥이 어떻게 돌아가는지 보입니다. 저마다 원하는 쪽으로 정책을 끌고 가려 하고, 그 수단으로 상대를 깎아내리죠. 그리고 주민 앞에는 늘 "이거 아니면 저거"만 놓입니다. 흔히들 정치는 차악을 고르는 일이라고 하시죠. 틀린 말은 아닙니다. 완벽한 정책은 세상에 없으니까요. 그런데 이 바닥의 영업 비밀을 하나 알려 드리겠습니다. 주민이 "지금 나온 둘 중에 뭐가 낫나"만 따지시고, "어차피 다 거기서 거기니 덜 나쁜 쪽으로"라고 마음먹으시면, 그다음부터 길은 저희가 정합니다. 투표는 주민이 하시고, 행선지는 저희가 고르는 셈이죠. 차악을 고르는 일이 정치의 전부가 되는 순간, 차악을 차려 내는 쪽이 판을 쥐게 되거든요. 다만 주민이 "왜 하필 이 두 개뿐이냐"고 묻기 시작하면 이야기가 달라집니다. 우리가 정말 원하는 게 무엇인지, 이상은 어디쯤에 있는지를 두고 토론하기 시작하면, 저희는 더 이상 둘만 골라서 내밀 수 없으니까요. 그래서 때로는 차악이 아니라 무엇이 최선인지를 두고 이야기해야 하는 겁니다. 저희 쪽에선 반갑지 않은 일이지만요. 그러니 실장님이 무서워하셔야 할 건 반대표가 아닙니다. 주민들이 모여 이상을 놓고 토론하는 자리죠. 물론 이건 제가 한 말이 아닙니다.',
+   steps:[
+     {t:'자, 이번엔 진짜 일입니다. 위에서 원하시는 정책 기조는 오른쪽 아래 목표 정책입니다. 그런데 지금 정책의 꽃잎을 보시면, 목표 정책은 꽃잎 밖에 있습니다. 즉, 한 번에는 못 간다는 뜻입니다.', show:{rings:[0,1,2], petals:true}, hl:'flag'},
+     {t:'대신 방법이 있습니다. 꽃잎 안 어디로든 정책을 옮기면, 그 자리를 기준으로 꽃잎이 새로 생기거든요. 그러니까 꽃잎을 징검다리 삼아 조금씩 목표 정책 쪽으로 가는 겁니다. 주민들은 매번 "이게 좀 낫네" 하시면서 찬성하실 테고요.', show:{rings:[0,1,2], petals:true}},
+     {t:'지금 정책의 꽃잎은 계속 칠해 두겠습니다. 다음 정책은 늘 꽃잎 안에서 고르시면 됩니다. 그리고 주민 얼굴도 같이 보시죠. 처음보다 정책이 멀어지면 찡그리시거든요. 그런데 재미있게도, 찡그리셔도 찬성은 하십니다. 여섯 번 안에 목표 원까지 가 보십시오.', wait:'play'},
+   ]},
+
+  {kind:'plane', kicker:'7장', title:'지지율의 압박', V:[[1.5,4.5],[4.5,1.5],[5.5,5.5]], Q:[4,4], T:[0.75,0.75], r:.5, turns:7, weeks:true, goal:'reach', peek:'paid', approval:true, noRings:true,
+   task:'7주 안에 정책을 목표 원 안으로 옮기십시오. 표결도 여론조사도 한 주씩 걸립니다.',
+   insight:'정보에는 시간이 듭니다. 언제 시간을 들여 확인하고 언제 감으로 던질지 아는 것, 그게 정책을 내는 사람의 기술입니다.', lesson:'무사히 도착하셨네요. 이번엔 지지율까지 지키셨습니다. 무리한 정책을 던졌다가 부결되면 기사가 났고, 여론조사를 돌리면 그만큼 기한이 줄었죠. 그래서 감으로 던질 때와 시간을 들여 확인할 때를 저울질하며 걸으셨을 겁니다. 정보에는 시간이 들고, 그 시간을 언제 쓸지 아는 것이 정책을 내는 사람의 기술입니다. 게다가 그 길 위에서 주민 누구도 표를 빼앗겼다고 느끼지 않으셨을 거고요. 축하드립니다. 이제 이 동네에서 실장님을 실세라고 부릅니다. 다만 2부부터는 정당이 생깁니다. 그때부터는 주민 말고도 설득할 사람이 생기죠. 그리고 그분들은 거리만 재지 않으십니다.',
+   steps:[
+     {t:'새 동네에 오셨습니다. 그런데 이번엔 기자들이 붙었네요. 이제 부결될 때마다 기사가 나고, 지지율이 15씩 깎입니다. 게다가 연달아 부결되면 10씩 더 깎이죠. 그리고 위에서 기한을 7주 주셨습니다. 표결 한 번에 한 주가 갑니다.'},
+     {t:'이번엔 원도 꽃잎도 띄워 드리지 않습니다. 원이 보이면 꽃잎은 눈으로도 찾을 수 있거든요. 대신 주민 머리 위 숫자, 그러니까 지금 정책까지의 거리는 보여 드리죠. 꽃잎을 보고 싶으시면 **여론조사**를 누르십시오. 지지율은 안 깎이지만, 결과가 나오는 데 한 주가 걸립니다. 그동안 위에서는 독촉 전화가 오고요. 그리고 지지율이 0이 되면 정치 생활은 거기서 끝입니다.'},
+     {t:'목표 정책은 왼쪽 위에 있습니다. 최소 세 번은 통과해야 닿는 거리죠. 그러니 7주 중 세 주는 표결에 써야 하고, 여론조사에 쓸 수 있는 건 많아야 네 주입니다. 감으로 던질지, 한 주를 들여 확인할지 저울질하면서 목표 정책까지 가 보십시오.', wait:'play', hl:'flag'},
+   ]},
+];
+
+// 장 사이 조간 헤드라인 (i장에 들어갈 때, i-1장의 결과를 비꼼)
+const NEWS = [
+  null,
+  {h:'정책실 수습, 첫 표결서 주민 1명 설득… "과반 달성" 자축', s:'주민 수는 1명이었다.'},
+  {h:'"가운데 사는 B 씨가 다 정한다"… 한 줄 마을 정책, 결국 B 씨 집 앞에', s:'B 씨 "아무도 나한테 안 물어봤는데 다 나한테 물어보더라"'},
+  {h:'동네 평면화 후 첫 표결… 정책실 "주민 의견 원만하게 수렴"', s:'원이 몇 개였는지는 밝히지 않았다.'},
+  {h:'정책실, 꽃잎 3연속 통과… 반대편 사무실 "우리도 꽃잎 볼 줄 안다"', s:'양측 모두 꽃잎의 출처는 "관계자"라고만 밝혔다.'},
+  {h:'"무적의 정책" 찾던 실장, 세 번 모두 패배… 수학계 "원래 없다"', s:'정책실은 "수학의 정치적 중립성이 의심된다"는 입장을 냈다.'},
+  {h:'"저쪽 정책은 최악" 기사 연일 보도… 정책실 쪽 정책, 목표 방향으로 통과', s:'상대 정책은 그동안 한 번도 바뀌지 않았다.'},
+  {h:'주민 전원 손해 본 정책, 매 단계 과반 찬성으로 통과… 정책실 "절차상 문제없다"', s:'실제로 절차상 문제는 없었다.'},
+];
+const OPENING = {k:'새벽 2시, 시청 지하 정책상황실', p:['오늘 당신은 정책 입안자 수습으로 발령받았다.','책상 위에는 결재판 하나와 식은 믹스커피 한 잔.','그리고 이 바닥에서 20년을 버틴 보좌관이 기다리고 있었다.'], b:'결재판 열기'};
+// 직함: 장마다 오르는 이름
+const RANK = ['수습','수습','정책관','정책관','정책실장','정책실장','정책실장','정책실장'];
+
+CH.forEach((c)=>c.steps.forEach((st)=>{ st.wait ??= 'next'; }));
+const ANN = {
+  0:{1:['spectrum'],2:['king'],3:['pawn'],4:['dist'],5:['click'],6:['compare'],7:['compare'],8:['compare'],9:['compare'],10:['compare'],11:['compare'],12:['band'],13:['band','compare']},
+  1:{0:['pawns3'],1:['majority'],2:['majority'],3:['flag','compare'],4:['compare'],5:['band'],6:['band','compare'],7:['band'],8:['band']},
+  2:{0:['axes'],1:['axes'],2:['segment'],3:['ringlabel'],4:['inout'],5:['inout','compare'],6:['inout','compare']},
+  3:{1:['petallegend'],2:['petallegend'],3:['petallegend']},
+  5:{0:['petallegend']},
+};
+for (const ch in ANN) for (const k in ANN[ch]) CH[ch].steps[k].ann = ANN[ch][k];
+['튜토리얼','한 줄 투표','공간 투표','공간 투표','공간 투표','기준안 게임','공간 투표','공간 투표'].forEach((t,i)=>{ CH[i].sub = t; });
+
+// ---------- 상태 ----------
+let cur = 0;
+const doneSet = new Set();
+const step = () => CH[cur].steps[S.step];
+const inTut = () => step().wait !== 'play';
+const SMEAR_NEWS = ['[단독] 상대 정책, 예산 추계 "부실" 의혹', '[사설] 상대 정책, 이대로 괜찮은가', '[칼럼] 저쪽은 최악이다', '[여론] "그래서 당신네 정책은 뭔데"'];
+const doubters = () => { const c = CH[cur]; return c.smear ? c.smear.doubt.filter(([k])=>S.smear >= k).map(([,i])=>i) : []; };
+function smearPos(){                                   // 주민 머릿속의 상대 안: 주민들 한가운데에서 멀어지는 쪽으로 밀림
+  const c = CH[cur], cen = [0,1].map((a)=>c.V.reduce((t,v)=>t+v[a],0)/c.V.length);
+  const u = NRM(MV(S.Q, cen));
+  return [S.Q[0]+u[0]*c.smear.step*S.smear, S.Q[1]+u[1]*c.smear.step*S.smear];
+}
+const refsOf = () => { const c = CH[cur], qp = smearPos(), dz = doubters(); return c.V.map((_,i)=> dz.includes(i) ? [...S.Q] : qp); };
+const view = () => step().show || {};
+
+function freshBoard(){
+  const c = CH[cur];
+  Object.assign(S, {Q: c.Q ? [...c.Q] : null, P:null, path: c.Q ? [[...c.Q]] : [], votes:0, last:null, lastP:null,
+    ballots:null, lastPass:null, streak:0, failStreak:0, over:null, peek:false, appr:100, smear:0, polls:0, tried:false,
+    start: c.Q ? c.V.map((v)=>dist(P2(c,v), P2(c,c.Q))) : null,
+    tries:0, cand:null, counter:null, round:0, results:[], waiting:false});
+}
+function enter(i){
+  cur = i; const c = CH[i]; try { saveProg(); } catch(e) {}
+  S = {step:0, done:false, why:4}; freshBoard();
+  $('kicker').textContent = `${c.kicker} · ${c.sub}`; $('title').textContent = c.title;
+  $('task').innerHTML = c.task ? `<b>${c.task}</b>` : '';
+  $('insight').innerHTML = c.insight || ''; $('insight').classList.remove('show'); S.note = null;
+  $('more').innerHTML = c.more || ''; if (c.more) initToys($('more')); $('more').hidden = !(c.more && doneSet.has(i));
+  say('');
+  $('meter').classList.toggle('show', !!c.approval);
+  try { window.claude?.hot?.snapshot(() => ({ch:cur})); } catch(e) {}
+  snap(); showStep(); render(); renderDots(); updateButtons();
+}
+function glue(html){                          // 한 글자 낱말은 앞뒤 말에 붙여서 줄을 바꿈 ("상대 정책", "새 정책", "두 명")
+  return String(html).split(/(<[^>]+>)/).map((t)=> t.startsWith('<') ? t :
+    t.replace(/(?<![.?!…,:]) (?=[가-힣A-Za-z0-9](?:[ .,?!…:)"'”’]|$))/g, '\u00a0')
+     .replace(/(^|[\s\u00a0("“‘])([가-힣A-Za-z0-9]) /g, '$1$2\u00a0')).join('');
+}
+function beatsOf(html){                       // 대사를 한 번에 보여 줄 덩어리로 나눔
+  const paras = html.includes('<p>') ? [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m)=>m[1]) : [html];
+  const bold = (x) => {
+    x = x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    if (!x.includes('<b>') && /십시오[.!]?$/.test(x) && !/마십시오[.!]?$/.test(x)) x = `<b>${x}</b>`;   // 할 일은 굵게
+    return x;
+  };
+  const out = [];
+  for (const p of paras){
+    let curB = '', lines = 0;
+    const est = (x) => Math.max(1, Math.ceil(x.replace(/<[^>]+>/g,'').length / 21));   // 한 줄에 스무 자 남짓
+    for (const x of p.split(/(?<=[.?!])\s+(?=\S)/).map(bold)){
+      const n = est(x);
+      if (curB && lines + n > 3){ out.push(curB); curB = x; lines = n; }       // 한 말풍선은 세 줄까지
+      else { curB = curB ? curB + '<br>' + x : x; lines += n; }                  // 한 말풍선 안에서는 문장마다 새 줄
+    }
+    if (curB) out.push(curB);
+  }
+  return out.map(glue);
+}
+let typer = null, typing = false;
+let LOG = [], LOGKEY = new Set(), rv = -1, GEN = 0;      // 대화 기록, 다시 보는 위치(-1이면 지금 대사)
+function logBeat(){
+  const k = `${cur}|${S.step}|${S.lessonMode?'L':'S'}|${S.bi}|${GEN}`;
+  if (LOGKEY.has(k)) return; LOGKEY.add(k);
+  LOG.push({ch:cur, html:S.beats[S.bi]});
+}
+let AC = null, muted = false;
+const SFX = {on:true, vol:.8, g:null};
+try { const sv = JSON.parse(localStorage.getItem('vote-sfx') || 'null'); if (sv){ SFX.on = !!sv.on; SFX.vol = +sv.vol; } } catch(e) {}
+muted = !SFX.on;
+const sfxLevel = () => SFX.on ? Math.pow(SFX.vol, 2) * 1.56 : 0;      // 기본값 80에서 원래 크기
+function sfxOut(){                             // 모든 효과음은 이 한 갈래를 지나감 → 효과음 슬라이더 하나로 조절
+  if (!SFX.g){ SFX.g = AC.createGain(); SFX.g.gain.value = sfxLevel(); SFX.g.connect(AC.destination); }
+  return SFX.g;
+}
+function blip(){                              // 글자 찍히는 소리: 짧은 사각파 + 약한 잡음
+  if (muted || !AC || AC.state !== 'running') return;   // 소리 장치는 사용자가 누를 때만 깨움
+  try {
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'square'; o.frequency.value = 380 + Math.random()*140;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t+0.004); g.gain.exponentialRampToValueAtTime(0.0001, t+0.055);
+    o.connect(g).connect(sfxOut()); o.start(t); o.stop(t+0.06);
+    const len = Math.floor(AC.sampleRate*0.035), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*(1-i/len);
+    const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain();
+    n.buffer = buf; f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = .8; ng.gain.value = 0.02;
+    n.connect(f).connect(ng).connect(sfxOut()); n.start(t);
+  } catch(e) {}
+}
+let PLACE = null, placeLoading = false;      // 체스 말 놓는 소리
+function loadSfx(){
+  if (PLACE || placeLoading) return; placeLoading = true;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return; }
+  fetch('sfx/place2.mp3').then((r)=>{ if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b)=>AC.decodeAudioData(b)).then((buf)=>{ PLACE = buf; }).catch(()=>{ placeLoading = false; });
+}
+function thud(vol=.6){
+  if (muted) return;
+  try {
+    loadSfx(); if (!PLACE) return;
+    if (AC.state === 'suspended') AC.resume();
+    const src = AC.createBufferSource(), g = AC.createGain();
+    src.buffer = PLACE; src.playbackRate.value = .94 + Math.random()*.12; g.gain.value = vol;
+    src.connect(g).connect(sfxOut()); src.start();
+  } catch(e) {}
+}
+// ---------- 배경음: Discovery (Arte Reverie 자작곡). 0~4초 도입 뒤 4~132초(120BPM, 64마디)를 끊김 없이 반복 ----------
+const BGM = {buf:null, src:null, gain:null, loading:false, on:true, vol:.35};
+try { const sv = JSON.parse(localStorage.getItem('vote-bgm') || 'null'); if (sv){ BGM.on = !!sv.on; BGM.vol = +sv.vol; } } catch(e) {}
+function saveBgm(){ try { localStorage.setItem('vote-bgm', JSON.stringify({on:BGM.on, vol:BGM.vol})); } catch(e) {} }
+function bgmUI(){
+  $('bgmOn').setAttribute('aria-pressed', String(BGM.on)); $('bgmOn').setAttribute('aria-label', BGM.on ? '배경음 끄기' : '배경음 켜기');
+  $('bgmVol').value = Math.round(BGM.vol*100); $('bgm').classList.toggle('off', !BGM.on);
+}
+const bgmLevel = () => BGM.on ? Math.pow(BGM.vol, 2) * .9 : 0;     // 귀에 고르게 들리도록 제곱
+function startBgm(){
+  if (BGM.src || !BGM.on) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch(e) { return; }
+  if (!BGM.buf){
+    if (BGM.loading) return; BGM.loading = true;
+    fetch('bgm/discovery.mp3').then((r)=>{ if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b)=>AC.decodeAudioData(b)).then((buf)=>{ BGM.buf = buf; BGM.loading = false; startBgm(); }).catch(()=>{ BGM.loading = false; });
+    return;
+  }
+  const lead = BGM.buf.duration - 133 > 0 ? BGM.buf.duration - 133 : 0;     // 인코더가 앞에 붙인 여백만큼 함께 밀기
+  BGM.gain = AC.createGain(); BGM.gain.gain.value = 0; BGM.gain.connect(AC.destination);
+  BGM.src = AC.createBufferSource(); BGM.src.buffer = BGM.buf; BGM.src.loop = true;
+  BGM.src.loopStart = 4 + lead; BGM.src.loopEnd = 132 + lead;
+  BGM.src.connect(BGM.gain); BGM.src.start();
+  BGM.gain.gain.setTargetAtTime(bgmLevel(), AC.currentTime, .8);     // 천천히 들어옴
+}
+function setBgm(){
+  saveBgm(); bgmUI();
+  if (BGM.on && !BGM.src) return startBgm();
+  if (BGM.gain) BGM.gain.gain.setTargetAtTime(bgmLevel(), AC.currentTime, .15);
+}
+$('bgmOn').addEventListener('click', ()=>{ BGM.on = !BGM.on; setBgm(); });
+$('bgmVol').addEventListener('input', (e)=>{ BGM.vol = e.target.value/100; if (!BGM.on && BGM.vol > 0) BGM.on = true; setBgm(); });
+bgmUI();
+function placeBgm(){                           // 화면을 가리지 않게 모니터 오른쪽 여백에 세움
+  const el = $('bgm'), r = $('stage').getBoundingClientRect(), room = innerWidth - r.right - 24;
+  if (room >= 84){ Object.assign(el.style, {left:(r.right + 12) + 'px', right:'auto', bottom:'auto', top:Math.max(12, r.top) + 'px', width:Math.min(220, room) + 'px'}); el.classList.remove('tight'); el.classList.toggle('narrow', room < 150); }
+  else { Object.assign(el.style, {left:'auto', right:'12px', top:'auto', bottom:'12px', width:'auto'}); el.classList.add('tight'); }
+}
+addEventListener('resize', placeBgm); placeBgm(); setTimeout(placeBgm, 300);
+// ---------- 백열전구 울렁임: 위치는 그대로, 밝기만 천천히 흔들림 (멀미 나지 않게 폭을 작게) ----------
+const raf = window.requestAnimationFrame ? (f)=>window.requestAnimationFrame(f) : (f)=>setTimeout(()=>f(Date.now()), 33);
+const LAMP = {on: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), n:0, dip:0, nextDip:0};
+try { const sv = localStorage.getItem('vote-lamp'); if (sv != null) LAMP.on = sv === '1'; } catch(e) {}
+function lampUI(){ $('lampOn').setAttribute('aria-pressed', String(LAMP.on)); $('lampOn').textContent = LAMP.on ? '조명 울렁임 켬' : '조명 울렁임 끔'; }
+function lampTick(t){                          // 책상 위에 매달린 백열전구: 천천히 좌우로 흔들리며 빛 웅덩이가 따라 움직이고, 가끔 흐려짐
+  const R = document.documentElement.style;
+  if (!LAMP.on){ $('lampGlow').style.opacity = 0; $('lampDim').style.opacity = 0; return; }
+  const s = t/1000, ph = s * 2*Math.PI / 7.5;                             // 한 번 왕복에 7.5초
+  LAMP.n += ((Math.random()*2-1) - LAMP.n) * .05;
+  if (s > LAMP.nextDip){ LAMP.dip = 1; LAMP.nextDip = s + 8 + Math.random()*12; }   // 8~20초에 한 번, 전압이 떨어져 흐려짐
+  LAMP.dip *= .92;
+  R.setProperty('--lx', (50 + 7*Math.sin(ph)).toFixed(2) + '%');        // 좌우 흔들림은 화면 폭의 ±7%
+  R.setProperty('--ly', (28 - 2*Math.abs(Math.sin(ph))).toFixed(2) + '%');  // 끝에서 살짝 올라감
+  const level = Math.min(1, Math.max(0, .78 + .12*Math.sin(s*2.3) + .1*LAMP.n)) * (1 - .45*LAMP.dip);
+  $('lampGlow').style.opacity = (.55 + .45*level).toFixed(3);
+  $('lampDim').style.opacity = (.55 + .45*(1-level)).toFixed(3);
+  if (typeof HUM !== 'undefined' && HUM.g && HUM.src){                 // 서서히 들어오고, 흐려질 때 지지직이 잠깐 커짐
+    const fade = Math.min(1, (AC.currentTime - HUM.t0) / 6), f2 = fade*fade*(3 - 2*fade);
+    HUM.g.gain.value = humLevel() * f2 * (1 + .4*LAMP.dip);
+  }
+  raf(lampTick);
+}
+function setLamp(){ try { localStorage.setItem('vote-lamp', LAMP.on ? '1' : '0'); } catch(e) {} lampUI(); humSync(); if (LAMP.on) raf(lampTick); else lampTick(0); }
+$('lampOn').addEventListener('click', ()=>{ LAMP.on = !LAMP.on; setLamp(); });
+lampUI(); if (LAMP.on) raf(lampTick); else lampTick(0);
+function sfxUI(){ $('sfxOn').setAttribute('aria-pressed', String(SFX.on)); $('sfxOn').setAttribute('aria-label', SFX.on ? '효과음 끄기' : '효과음 켜기'); $('sfxVol').value = Math.round(SFX.vol*100); $('bgm').classList.toggle('sfxoff', !SFX.on); }
+function setSfx(){
+  muted = !SFX.on; try { localStorage.setItem('vote-sfx', JSON.stringify({on:SFX.on, vol:SFX.vol})); } catch(e) {}
+  sfxUI(); if (SFX.g) SFX.g.gain.setTargetAtTime(sfxLevel(), AC.currentTime, .05); humSync();
+}
+$('sfxOn').addEventListener('click', ()=>{ SFX.on = !SFX.on; setSfx(); });
+$('sfxVol').addEventListener('input', (e)=>{ SFX.vol = e.target.value/100; if (!SFX.on && SFX.vol > 0) SFX.on = true; setSfx(); });
+sfxUI();
+// 전구 웅웅·지지직: 조명 효과가 켜져 있을 때만, 효과음 갈래로. 전압이 떨어질 때 잠깐 커짐
+const HUM = {buf:null, src:null, g:null, loading:false, t0:0, err:'', on:true, vol:.6};
+try { const sv = JSON.parse(localStorage.getItem('vote-hum') || 'null'); if (sv){ HUM.on = !!sv.on; HUM.vol = +sv.vol; } } catch(e) {}
+const humLevel = () => HUM.on ? Math.pow(HUM.vol, 2) * 1.1 : 0;          // 기본값 60에서 약 0.4
+function humUI(){ $('humOn').setAttribute('aria-pressed', String(HUM.on)); $('humOn').setAttribute('aria-label', HUM.on ? '전구 소리 끄기' : '전구 소리 켜기'); $('humVol').value = Math.round(HUM.vol*100); $('bgm').classList.toggle('humoff', !HUM.on); }
+function setHum(){ try { localStorage.setItem('vote-hum', JSON.stringify({on:HUM.on, vol:HUM.vol})); } catch(e) {} humUI(); humSync(); }
+$('humOn').addEventListener('click', ()=>{ HUM.on = !HUM.on; setHum(); });
+$('humVol').addEventListener('input', (e)=>{ HUM.vol = e.target.value/100; if (!HUM.on && HUM.vol > 0) HUM.on = true; setHum(); });
+humUI();
+   // 전구 소리는 아주 작게 깔기
+function humSync(){
+  if (!AC) return;
+  const want = LAMP.on && HUM.on;
+  if (want && !HUM.src){
+    if (!HUM.buf){ if (HUM.loading) return; HUM.loading = true;
+      fetch('sfx/hum4.mp3').then((r)=>{ if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b)=>AC.decodeAudioData(b)).then((buf)=>{ HUM.buf = buf; HUM.loading = false; HUM.err = ''; humSync(); }).catch((e)=>{ HUM.loading = false; HUM.err = String(e && (e.message || e.name) || e).slice(0,60); }); return; }
+    HUM.g = AC.createGain(); HUM.g.gain.value = 0; HUM.g.connect(AC.destination);   // 효과음과 따로
+    HUM.src = AC.createBufferSource(); HUM.src.buffer = HUM.buf; HUM.src.loop = true; HUM.src.loopStart = 0; HUM.src.loopEnd = Math.min(HUM.buf.duration, 2648113/44100);
+    HUM.src.connect(HUM.g); HUM.src.start();                             // 반복 구간을 샘플 단위로 고정해 두고 재생
+    HUM.t0 = AC.currentTime;                                              // 여기서부터 6초에 걸쳐 서서히 들어옴
+  } else if (!want && HUM.src){ const s0 = HUM.src; HUM.g.gain.setTargetAtTime(0, AC.currentTime, .3); setTimeout(()=>{ try { s0.stop(); } catch(e) {} }, 1500); HUM.src = null; }
+}
+function unlockAudio(){
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch(e) { return; }
+  loadSfx(); startBgm(); humSync();
+}
+['pointerdown','click','keydown','touchend'].forEach((ev)=>addEventListener(ev, unlockAudio, true));
+function stampSfx(ok){                         // 도장: 둔탁한 쿵 + 종이에 찍히는 짧은 잡음
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + .02;
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(ok ? 150 : 110, t); o.frequency.exponentialRampToValueAtTime(45, t+.12);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.55, t+.006); g.gain.exponentialRampToValueAtTime(.0001, t+.16);
+    o.connect(g).connect(sfxOut()); o.start(t); o.stop(t+.18);
+    const len = Math.floor(AC.sampleRate*.09), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/len, 3);
+    const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain();
+    n.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1400; f.Q.value = .7; ng.gain.value = .35;
+    n.connect(f).connect(ng).connect(sfxOut()); n.start(t);
+  } catch(e) {}
+}
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function cutHTML(html, n){                    // 앞 n글자는 보이고 나머지는 자리만 차지
+  let i = 0, cnt = 0, open = false, shown = '';
+  while (i < html.length && cnt < n){
+    if (html[i] === '<'){ const j = html.indexOf('>', i); const tag = html.slice(i, j+1); shown += tag; open = tag === '<b>' ? true : tag === '</b>' ? false : open; i = j+1; continue; }
+    shown += html[i]; i++; cnt++;
+  }
+  let rest = html.slice(i);
+  if (open){ shown += '</b>'; rest = '<b>' + rest; }
+  return shown + (rest ? `<span class="ghost">${rest}</span>` : '');
+}
+let waitNews = false;
+function typeBeat(instant){
+  clearInterval(typer);
+  if (!$('news').hidden){ waitNews = true; typing = false; $('body').innerHTML = ''; return; }   // 조간 화면을 닫은 뒤에 첫 대사를 시작
+  rv = -1; logBeat();
+  const html = S.beats[S.bi], total = html.replace(/<[^>]+>/g,'').length;
+  const box = $('body'), more = S.bi < S.beats.length-1;
+  box.innerHTML = `<div class="bubble" id="bubble"><div class="tx"></div><i class="more" hidden>▼</i></div><div class="beats">${S.beats.length>1 ? S.beats.map((_,k)=>`<i class="${k<=S.bi?'on':''}"></i>`).join('') : ''}</div>`;
+  const tx = box.querySelector('.tx'), mk = box.querySelector('.more');
+  const done = () => { clearInterval(typer); typing = false; tx.innerHTML = html; mk.hidden = !(more || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); };
+  box.querySelector('.bubble').onclick = advance;
+  if (RM || instant){ done(); return; }
+  let n = 0; typing = true; tx.innerHTML = cutHTML(html, 0);
+  const plain = html.replace(/<[^>]+>/g,'');
+  typer = setInterval(()=>{ n += 1; if (n >= total) done(); else { tx.innerHTML = cutHTML(html, n); if (n % 2 === 0 && plain[n] !== ' ') blip(); } }, 26);
+  box.querySelector('.bubble').onclick = advance;
+  updateButtons();
+}
+function lessonEnd(){}                        // 요약 상자는 교훈 마지막 말 다음에 '다음'을 눌러야 나옴
+const insPending = () => !!(S.lessonMode && S.beats && S.bi === S.beats.length-1 && !$('insight').classList.contains('show'));
+function markCleared(){                       // 초록 정리 상자가 뜨는 순간: 단계 고르기·다음 장·더 자세히가 함께 열림
+  if (!doneSet.has(cur)){ doneSet.add(cur); saveProg(); }
+  if (CH[cur].more) $('more').hidden = false;
+  renderDots();
+}
+function showInsight(){                        // 요약 = 마지막 말풍선: 대화 자리를 통째로 씀
+  $('insight').classList.add('show'); markCleared(); $('body').hidden = true; slots(); updateButtons();
+}
+function showReview(){                         // 지난 대사를 타자 없이 바로 보여 줌
+  const e = LOG[rv], box = $('body');
+  const tag = e.ch === cur ? '지난 대사' : `지난 대사 · ${CH[e.ch].kicker}`;
+  box.innerHTML = `<div class="bubble" id="bubble"><span class="rvtag">${tag}</span><div class="tx">${e.html}</div><i class="more">▼</i></div><div class="beats"></div>`;
+  box.querySelector('.bubble').onclick = advance;
+  updateButtons();
+}
+function goBack(){
+  if (typing) advance();
+  if ($('insight').classList.contains('show') && S.lessonMode){ $('insight').classList.remove('show'); $('body').hidden = false; slots(); }
+  if (LOG.length < 2) return;
+  rv = rv < 0 ? LOG.length-2 : Math.max(0, rv-1);
+  showReview();
+}
+function advance(){                           // 말풍선을 누르면: 타자 중이면 끝까지, 아니면 다음 덩어리
+  if (rv >= 0){ rv++; if (rv >= LOG.length-1){ typeBeat(true); } else showReview(); return true; }
+  if (typing){ clearInterval(typer); typing = false; const html = S.beats[S.bi]; $('body').querySelector('.tx').innerHTML = html; $('body').querySelector('.more').hidden = !(S.bi < S.beats.length-1 || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); return true; }
+  if (S.bi < S.beats.length-1){ S.bi++; typeBeat(); return true; }
+  if (insPending()){ showInsight(); return true; }
+  return false;
+}
+function showStep(){
+  if (step().wait === 'free') S.tried = false;   // '다 해봤어요'는 이 단계에서 한 번이라도 놓아 본 뒤에 켜짐
+  const c = CH[cur], st = step();
+  const t = typeof st.t === 'function' ? st.t() : `<p>${st.t}</p>`;
+  S.lessonMode = false;
+  S.beats = beatsOf(t.startsWith('<') ? t : `<p>${t}</p>`); S.bi = 0;
+  typeBeat();
+  slots();
+  if (st.wait === 'end') complete();
+}
+const SNAP = {};                               // 장마다 단계 시작 때의 판 상태 (단계 고르기용)
+function snap(){ (SNAP[cur] ||= {})[S.step] = JSON.stringify(S); }
+const stageStarts = (n) => [...new Set([0,1,2,3,4].map((k)=>Math.round(k*(n-1)/4)))];   // 단계가 5개보다 적은 장은 그 수만큼
+function jumpStage(k){
+  const c = CH[cur], j = stageStarts(c.steps.length)[k];
+  clearInterval(typer); typing = false; GEN++;
+  if (SNAP[cur] && SNAP[cur][j]) S = JSON.parse(SNAP[cur][j]);
+  else { enter(cur); while (S.step < j){ S.step++; if (step().reset) freshBoard(); } }
+  S.done = false; S.lessonDone = false; S.lessonMode = false; S.note = null; S.why = S.why || 4;
+  $('insight').classList.remove('show'); $('body').hidden = false; STATUS.text = '';
+  showStep(); render(); updateButtons(); renderDots();
+}
+function nextStep(){
+  const c = CH[cur];
+  if (S.step >= c.steps.length-1) return;
+  S.step++;
+  if (typeof step().t !== 'function') S.ballots = null;
+  if (step().reset){ freshBoard(); say(''); }
+  if (step().wait === 'play') say('');
+  snap(); showStep(); render(); updateButtons(); renderDots();
+}
+function complete(quiet){                     // quiet: 장은 끝났지만 결론은 아직 안 보임 (자유 연습)
+  if (!S.done) S.done = true;                  // 장을 깼다는 표시(단계 고르기·다음 장)는 초록 정리 상자가 뜰 때 붙음
+  const c = CH[cur];
+  if (c.insight && !quiet && !S.lessonDone){
+    S.lessonDone = true;
+    $('insight').innerHTML = glue(c.insight) + (S.note ? `<span class="nt"><br><b>${S.note}</b></span>` : '');
+    if (c.lesson){ S.lessonMode = true; $('insight').classList.remove('show'); S.beats = beatsOf(`<p>${c.lesson}</p>`); S.bi = 0; typeBeat(); }
+    else { $('insight').classList.add('show'); markCleared(); }
+    slots();
+  }
+  renderDots(); updateButtons();
+}
+function stamp(ok, word){                    // 결재 도장
+  stampSfx(ok);
+  const el = $('stamp'); el.className = ''; el.textContent = word || (ok ? '통과' : '반려');
+  void el.offsetWidth; el.className = (ok ? 'ok' : 'no') + ' go';
+}
+function showNews(i){                         // 장 사이 조간 화면
+  const o = $('news'); let h = '';
+  if (typing || S.beats){ clearInterval(typer); typing = false; waitNews = true; $('body').innerHTML = ''; }   // 뒤에서 대사가 먼저 나오지 않게, 화면을 닫은 뒤 처음부터
+  if (i === 0) h = `<p class="nk">${OPENING.k}</p>` + OPENING.p.map((x)=>`<p class="np">${x}</p>`).join('') + `<button>${OPENING.b} →</button>`;
+  else {
+    const n = NEWS[i], up = RANK[i] !== RANK[i-1] ? `<p class="rk">직함 변경 · ${RANK[i-1]} → <b>${RANK[i]}</b></p>` : '';
+    h = `<div class="paper"><p class="mast"><span>동네일보</span><span>오전 6시 조간</span></p><h2>${n.h}</h2><p class="sub">${n.s}</p></div>${up}<p class="nx">오늘의 업무 · ${CH[i].kicker} ${CH[i].title}</p><button>출근하기 →</button>`;
+  }
+  o.innerHTML = `<div class="nw">${h}</div>`; o.hidden = false;
+  const b = o.querySelector('button'); b.onclick = ()=>{ o.hidden = true; if (waitNews){ waitNews = false; typeBeat(); } }; setTimeout(()=>b.focus(), 50);
+}
+function renderDots(){
+  $('rank').textContent = doneSet.has(CH.length-1) ? '실세' : RANK[cur];
+  $('dots').innerHTML = CH.map((c,i)=>{
+    const on = doneSet.has(i) ? 5 : i===cur ? Math.max(1, Math.round(5*(S.step+1)/c.steps.length)) : 0;
+    const pick = i===cur && doneSet.has(i), ss = stageStarts(c.steps.length), here = ss.filter((x)=>x <= S.step).length - 1;
+    const dots = Array.from({length: pick ? ss.length : 5},(_,k)=> pick
+      ? `<button class="st${k===here?' here':''}" data-st="${k}" aria-label="${c.kicker} ${k+1}단계로" title="${k+1}단계로"><i class="on"></i></button>`
+      : `<i class="${k<on?'on':''}"></i>`).join('');
+    return `<div class="nv${doneSet.has(i)?' done':''}${i===cur?' cur':''}"><button data-i="${i}" aria-label="${c.kicker} ${c.title}" aria-current="${i===cur}" class="${doneSet.has(i)?'done':''}">${i===0?'0장':i}</button><u class="${pick?'pick':''}">${dots}</u></div>`;
+  }).join('');
+}
+function say(m){                              // 상태 카드: 첫 줄은 굵게, 나머지는 작게
+  const el = $('status');
+  if (!m){ el.innerHTML = ''; slots(); return; }
+  const [h, ...rest] = glue(String(m)).split('\n');
+  const tone = /부결|끝입니다|못했습니다|찾지 못/.test(h) ? 'no' : /통과|도착/.test(h) ? 'yes' : '';
+  el.className = 'note-card ' + tone;
+  el.innerHTML = `<b>${h}</b>` + (rest.length ? `<span>${rest.join('<br>')}</span>` : '');
+  slots();
+}
+const STATUS = { set text(m){ say(m); } };
+function slots(){                             // 대화 카드에는 카드 하나만: 결론 > 결과 > 과제
+  const st = step(), ins = $('insight').classList.contains('show'), hasStatus = !!$('status').innerHTML;
+  $('status').hidden = ins || S.lessonMode || !hasStatus;
+  $('task').hidden = ins || S.lessonMode || hasStatus || !(st.wait === 'play' && CH[cur].task);
+  $('body').hidden = ins;                                                // 요약이 나오면 대화 자리를 통째로 씀
+  fit();
+}
+function fit(){                               // 넘치면 글자를 조금씩 줄이고, 그래도 넘치면 덜 중요한 카드부터 숨김
+  const sc = $('scroll'), over = () => sc.scrollHeight > sc.clientHeight + 1;
+  sc.style.lineHeight = ''; sc.style.removeProperty('--lh');
+  const shrink = (min) => { let f = 16; sc.style.fontSize = f+'px'; while (over() && f > min){ f -= 1; sc.style.fontSize = f+'px'; } };
+  shrink(14);
+  if (over() && !$('task').hidden){ $('task').hidden = true; shrink(14); }        // 과제는 말풍선 마지막 줄과 겹치므로 먼저 숨김
+  if (over() && !$('status').hidden && !$('body').hidden){ $('body').hidden = true; shrink(14); }   // 결과가 나오면 말풍선을 접음
+  if (over()){ const bb = $('body').querySelector('.bubble'), bt = $('body').querySelector('.beats'); if (bt) bt.style.display = 'none'; if (bb) bb.style.minHeight = '0'; shrink(14); }
+  if (over() && $('insight').classList.contains('show')){ const nt = $('insight').querySelector('.nt'); if (nt){ nt.hidden = true; shrink(14); } }   // 요약이 넘치면 덧붙인 숫자 줄부터 접음
+  if (over()) shrink(12);
+  if (over()){ sc.style.lineHeight = '1.5'; sc.style.setProperty('--lh','1.5'); }                                  // 마지막 수단: 줄 간격을 조금 좁힘
+  if (over() && $('insight').classList.contains('show') && !$('body').hidden){ $('body').hidden = true; shrink(14); }   // 끝까지 넘치면 요약만 남김
+}
+addEventListener('resize', ()=>fit());
+function counterHTML(){
+  const c = CH[cur], st = step();
+  const dots = (n, k) => Array.from({length:n}, (_,i)=>`<i class="${i<k?'on':''}"></i>`).join('');
+  if (st.wait !== 'play') return `안내 <b>${S.step+1}/${c.steps.length}</b>`;
+  if (c.kind==='challenge') return `기회 ${dots(c.tries, c.tries-S.tries)}<b>${c.tries-S.tries}/${c.tries}</b>`;
+  if (c.weeks) return `남은 기간 ${dots(c.turns, c.turns-S.votes)}<b>${c.turns-S.votes}주</b>`;
+  if (c.turns) return `남은 표결 ${dots(c.turns, c.turns-S.votes)}<b>${c.turns-S.votes}/${c.turns}</b>`;
+  if (c.goal==='streak3') return `연속 통과 ${dots(3, S.streak)}<b>${S.streak}/3</b>`;
+  if (c.smear) return `흠집 ${dots(c.smear.max, S.smear)}<b>${S.smear}/${c.smear.max}</b>`;
+  if (c.kind==='setter') return `라운드 ${dots(c.R.length, S.results.length)}<b>${S.results.length}/${c.R.length}</b>`;
+  return `목표 <b>통과 1번</b>`;
+}
+function cueBtn(b){ const loop = cur === 0; b.classList.remove('hot','loop'); void b.offsetWidth; b.classList.add('hot'); b.classList.toggle('loop', loop); }   // 0장은 누를 때까지 계속
+function cueBoard(){
+  const loop = cur === 0; svg.classList.remove('cue','loop'); void svg.getBoundingClientRect(); svg.classList.add('cue'); svg.classList.toggle('loop', loop);
+  if (!loop) setTimeout(()=>svg.classList.remove('cue'), 1800);
+}
+function cueScreen(){
+  const sc = document.querySelector('#stage .screen'); if (!sc) return;
+  sc.classList.remove('cue'); void sc.offsetWidth; sc.classList.add('cue');
+}
+function updateButtons(){
+  const c = CH[cur], st = step(), w = st.wait;
+  const v = $('vote'), pk = $('peek'), rs = $('reset'), nx = $('next'), sp = $('step');
+  const talk = typing || rv >= 0 || (S.beats && S.bi < S.beats.length-1) || insPending();
+  $('prev').disabled = rv === 0 || LOG.length < 2;
+  sp.style.display = (w === 'next' || talk) ? '' : 'none';
+  v.style.display = ['vote','play','free'].includes(w) && !talk ? '' : 'none';
+  rs.style.display = w === 'play' ? '' : 'none';
+  pk.style.display = c.peek && w === 'play' ? '' : 'none';
+  const sm = $('smear'); sm.style.display = c.smear && w === 'play' && !talk ? '' : 'none';
+  if ($('insight').classList.contains('show')){ v.style.display = 'none'; pk.style.display = 'none'; sm.style.display = 'none'; }   // 요약이 뜨면 다시 하기·다음 장만
+  const open = !talk && ['vote','play','free','click'].includes(w) && !$('insight').classList.contains('show') && !S.over;
+  const justOpened = open && !boardOpen;
+  boardOpen = open; svg.classList.toggle('locked', !open);
+  if (c.smear){ sm.textContent = `흠집 내기 ${S.smear}/${c.smear.max}`; sm.disabled = S.done || S.smear >= c.smear.max; }
+  pk.textContent = c.peek==='paid' ? '여론조사 (한 주 소요)' : (S.peek ? '꽃잎 숨기기' : '꽃잎 보기');
+  v.textContent = w === 'free' ? '다 해봤어요' : c.kind==='challenge' ? '도전받기' : (c.kind==='setter' && S.waiting ? '다음 라운드' : '표결');
+  const finished = w === 'play' && S.done && c.goal !== 'pass1' && c.goal !== 'streak3';
+  v.disabled = !!S.over || finished || (w === 'free' ? !S.tried || S.done : (!S.waiting && !S.P));
+  if (c.kind==='setter' && S.waiting) v.disabled = S.round >= c.R.length - 1 && S.done;
+  const voteReady = v.style.display !== 'none' && !v.disabled;
+  if (!open) svg.classList.remove('cue','loop');
+  if (v.style.display === 'none' || v.disabled) v.classList.remove('hot','loop');
+  if (justOpened){ if (w === 'vote' && S.P) cueBtn(v); else cueBoard(); }   // 할 일이 '표결 누르기'면 표결 버튼을, 아니면 모니터 테두리를 밝힘
+  else if (cur === 0 && open && voteReady && !lastVoteReady && w !== 'free') cueBtn(v);   // '다 해봤어요'는 재촉하지 않음     // 0장: 말을 놓아 표결이 켜지는 순간 표결 버튼을 밝힘
+  lastVoteReady = voteReady;
+  pk.disabled = !!S.over || S.done || (c.peek==='paid' && (S.peek || c.turns - S.votes <= 1));
+  nx.disabled = !doneSet.has(cur) || cur === CH.length-1;
+  nx.classList.toggle('main', !nx.disabled);                             // 열리면 빨간 주 버튼으로
+  const hot = !nx.disabled && $('insight').classList.contains('show');
+  if (hot && !nx.classList.contains('hot')){ nx.classList.add('hot'); nx.classList.toggle('loop', cur === 0); }   // 정리 상자와 함께 열릴 때 금테가 번쩍 (0장은 누를 때까지)
+  if (!hot) nx.classList.remove('hot','loop');   // 한 번 깬 장은 다시 하기·단계 고르기 뒤에도 다음 장이 열려 있음
+  nx.textContent = cur===0 ? '1장으로 →' : '다음 장 →';
+  $('counter').innerHTML = counterHTML();
+  const showWhy = c.kind==='challenge' && S.done && !!S.counter;
+  $('why').hidden = !showWhy;
+  document.querySelectorAll('#why button').forEach((b)=>b.setAttribute('aria-pressed', String(+b.dataset.w === S.why)));
+  if (c.approval){ $('appr').textContent = Math.max(0,S.appr); $('bar').style.width = Math.max(0,S.appr)+'%'; }
+  fit();
+}
+
+// ---------- 그리기 ----------
+const MONO = 'font-family="Galmuri11, JetBrains Mono, ui-monospace, monospace"';
+let PILL = null, LEG = [];
+const pill = (t, tone='') => { PILL = {t, tone}; };
+const leg = (k, t, col) => { if (!LEG.some((l)=>l.t===t)) LEG.push({k, t, col}); };
+const nameOf = (i) => CH[cur].names ? CH[cur].names[i] : NAMES[i];
+
+const SPR = (n) => `sprites/${n}.png`;
+function pawn(x, y, mood, label, num, hue, ballot){
+  let s = `<g transform="translate(${x},${y})">`;
+  s += `<ellipse cy=".3" rx=".3" ry=".085" fill="#000" opacity=".45"/>`;
+  s += `<ellipse cy=".29" rx=".27" ry=".07" fill="none" stroke="${hue}" stroke-width=".04" opacity=".9"/>`;
+  s += `<image href="${SPR('pawn_w')}" x="-.29" y="-.64" width=".58" height=".95" preserveAspectRatio="xMidYMax meet"/>`;
+  if (mood) s += `<image href="${SPR(mood>0?'smile':'sad')}" x=".14" y="-.66" width=".28" height=".28"/>`;
+  const w = label.length>1 ? .46 : .24;
+  s += `<rect x="${-w/2}" y=".38" width="${w}" height=".22" rx=".11" fill="${hue}"/><text y=".535" text-anchor="middle" font-size=".14" font-weight="800" fill="#15130f">${label}</text>`;
+  if (num!=null){ const tw = .1*String(num).length+.16; s += `<rect x="${-tw/2}" y="-.92" width="${tw}" height=".24" rx=".05" fill="rgba(12,14,10,.82)" stroke="#6b7050" stroke-width=".015"/><text y="-.75" text-anchor="middle" font-size=".155" ${MONO} font-weight="700" fill="#e9e6b8">${num}</text>`; }
+  if (ballot!=null){
+    const col = ballot ? 'var(--yes)' : 'var(--no)', t = `${label} · ${ballot?'찬성':'반대'}`, bw = .125*t.length+.18;
+    s += `<g transform="translate(0,-1.1)"><rect x="${-bw/2}" y="-.13" width="${bw}" height=".25" rx=".04" fill="${col}" stroke="#0d0c0a" stroke-width=".025"/><text y=".045" text-anchor="middle" font-size=".14" font-weight="800" fill="#15130f">${t}</text></g>`;
+  }
+  return s + '</g>';
+}
+function king(x, y, o={}){
+  const sp = o.col === 'var(--yes)' ? 'king_b' : 'king_r';
+  let s = `<g transform="translate(${x},${y})" opacity="${o.ghost ? .55 : 1}">`;
+  if (o.ring) s += `<circle cy="-.12" r=".42" fill="${o.col||'var(--acc)'}" fill-opacity=".1" stroke="${o.col||'var(--acc)'}" stroke-width=".03"/>`;
+  s += `<ellipse cy=".3" rx=".26" ry=".075" fill="#000" opacity=".45"/>`;
+  s += `<image href="${SPR(sp)}" x="-.24" y="-.72" width=".48" height="1.03" preserveAspectRatio="xMidYMax meet"${o.gray?' style="filter:grayscale(1) brightness(.85)"':''}/>`;
+  if (o.label){ const w = .125*o.label.length+.2; s += `<rect x="${-w/2}" y=".36" width="${w}" height=".21" rx=".04" fill="${o.lcol||'#ede5d5'}"/><text y=".505" text-anchor="middle" font-size=".13" font-weight="800" fill="#15130f">${o.label}</text>`; }
+  return s + '</g>';
+}
+function flag(x, y, r){
+  let s = r ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#e3b44a" fill-opacity=".08" stroke="#e3b44a" stroke-width=".035" stroke-dasharray=".08 .06"/>` : '';
+  s += `<image href="${SPR('star')}" x="${x-.22}" y="${y-.62}" width=".44" height=".84" preserveAspectRatio="xMidYMax meet"/>`;
+  return s + `<g transform="translate(${x},${y-.8})"><rect x="-.4" y="-.12" width=".8" height=".22" rx=".05" fill="#e3b44a" stroke="#0d0c0a" stroke-width=".02"/><text y=".04" text-anchor="middle" font-size=".13" font-weight="800" fill="#15130f">목표 정책</text></g>`;
+}
+function petals(V, Q){
+  const R = (i) => Array.isArray(Q[0]) ? Q[i] : Q;
+  let s = '<defs>' + V.map((v,i)=>`<clipPath id="k${i}"><circle cx="${v[0]}" cy="${v[1]}" r="${dist(v,R(i))}"/></clipPath>`).join('')
+    + '<pattern id="hatch" width=".16" height=".16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2=".16" stroke="var(--yes)" stroke-width=".028"/></pattern></defs><g>';
+  for (let i=0;i<V.length;i++) for (let j=i+1;j<V.length;j++){
+    const cir = `<circle cx="${V[i][0]}" cy="${V[i][1]}" r="${dist(V[i],R(i))}" clip-path="url(#k${j})"`;
+    s += `${cir} fill="var(--yes)" fill-opacity=".26"/>${cir} fill="url(#hatch)" opacity=".55"/>`;
+  }
+  leg('hatch','꽃잎: 과반 찬성 영역','var(--yes)');
+  return s + '</g>';
+}
+function rings(V, Q, which=[0,1,2], fillIdx=[]){
+  leg('dash','주민의 원: 지금 정책과 같은 거리','var(--mute)');
+  return which.map((i)=>{ const v = V[i], q = Array.isArray(Q[0]) ? Q[i] : Q;
+    return `<circle cx="${v[0]}" cy="${v[1]}" r="${dist(v,q)}" fill="${fillIdx.includes(i)?HUE[i]:'none'}" fill-opacity=".1" stroke="${HUE[i]}" stroke-width=".03" stroke-dasharray=".09 .07"/>`; }).join('');
+}
+function mood(i){
+  const c = CH[cur];
+  if (!S.start || !S.Q) return 0;
+  const d = dist(P2(c,c.V[i]), P2(c,S.Q)), d0 = S.start[i];
+  return d < d0 - .3 ? 1 : d > d0 + .8 ? -1 : 0;
+}
+const tx = (x,y,t,o={}) => `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.fs||.19}" font-weight="${o.w||600}" fill="${o.c||'var(--ink)'}"${o.mono?' '+MONO:''}${o.rot!=null?` transform="rotate(${o.rot} ${x} ${y})"`:''}>${t}</text>`;
+const seg = (x1,y1,x2,y2,col,o={}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${o.sw||.03}"${o.dash?' stroke-dasharray=".08 .06"':''}/>`;
+const dimH = (x1,x2,y,label,col) => seg(x1,y,x2,y,col)+seg(x1,y-.08,x1,y+.08,col)+seg(x2,y-.08,x2,y+.08,col)+tx((x1+x2)/2,y-.1,label,{c:col});
+const arrowH = (x1,x2,y,col) => seg(x1,y,x2,y,col) + `<path d="M${x1+.15} ${y-.08} L${x1} ${y} L${x1+.15} ${y+.08}M${x2-.15} ${y-.08} L${x2} ${y} L${x2-.15} ${y+.08}" fill="none" stroke="${col}" stroke-width=".03"/>`;
+const arrowV = (x,y1,y2,col) => seg(x,y1,x,y2,col) + `<path d="M${x-.08} ${y1+.15} L${x} ${y1} L${x+.08} ${y1+.15}M${x-.08} ${y2-.15} L${x} ${y2} L${x+.08} ${y2-.15}" fill="none" stroke="${col}" stroke-width=".03"/>`;
+const clampX = (x,w) => Math.min(8-w/2, Math.max(w/2, x));
+
+function annLine(c, V){                     // 한 줄 판 위의 설명
+  const A = step().ann || []; if (!A.length) return '';
+  const k = step().annFor ?? c.bandOf ?? 0, pv = V[k][0], q = S.Q ? S.Q[0] : null;
+  const pre = c.names ? '' : NAMES[k]+'에게 ';
+  let s = '';
+  for (const a of A){
+    if (a==='spectrum'){
+      pill('이념 스펙트럼: 왼쪽 끝과 오른쪽 끝은 정반대인 생각');
+      s += arrowH(.05,7.95,1.38,'var(--mute)');
+      s += tx(.05,1.7,'한쪽 끝의 생각',{a:'start',c:'var(--mute)'}) + tx(4,1.7,'두 생각을 섞은 입장',{c:'var(--mute)'}) + tx(7.95,1.7,'반대쪽 끝의 생각',{a:'end',c:'var(--mute)'});
+    }
+    if (a==='king' && q!=null) s += tx(q,-1.45,'지금 시행 중인 정책',{c:'var(--acc)',fs:.22,w:700}) + seg(q,-1.35,q,-.35,'var(--acc)',{dash:1});
+    if (a==='pawn') s += tx(pv,-1.72,'이 주민의 이념이자',{c:HUE[k],fs:.21,w:700}) + tx(pv,-1.47,'가장 바라는 정책',{c:HUE[k],fs:.21,w:700}) + seg(pv,-1.37,pv,-.5,HUE[k],{dash:1});
+    if (a==='dist' && q!=null){
+      s += dimH(Math.min(pv,q),Math.max(pv,q),-.95,'거리 '+fmt(Math.abs(pv-q)),'var(--ink)');
+      pill('거리가 짧을수록 주민이 좋아하는 정책');
+    }
+    if (a==='click' && !S.P) pill('줄 위의 아무 곳이나 눌러 보십시오','acc');
+    if (a==='compare'){
+      const P = S.P ? S.P[0] : (S.lastP ? S.lastP[0] : null), ref = S.P ? q : (S.last ? S.last[0] : q);
+      if (P==null || ref==null) continue;
+      const dn = Math.abs(pv-ref), dp = Math.abs(pv-P), yes = dp < dn - 1e-9;
+      s += dimH(Math.min(pv,ref),Math.max(pv,ref),-1.05,'지금 정책까지 '+fmt(dn),'#b9b394');
+      s += dimH(Math.min(pv,P),Math.max(pv,P),-1.45,'새 정책까지 '+fmt(dp),'var(--acc)');
+      pill(yes ? `${pre}새 정책이 더 가깝다 → 찬성` : `${pre}새 정책이 더 가깝지 않다 → 반대`, yes?'yes':'no');
+    }
+    if (a==='band'){
+      const ref = c.kind==='setter' ? c.R[Math.min(S.round, c.R.length-1)] : q;
+      if (ref==null) continue;
+      const r = Math.abs(pv-ref), x0 = Math.max(0,pv-r), x1 = Math.min(8,pv+r), col = '#b8860b';
+      s += seg(x0,1.25,x1,1.25,col,{sw:.04}) + seg(x0,1.15,x0,1.25,col,{sw:.04}) + seg(x1,1.15,x1,1.25,col,{sw:.04});
+      s += tx(clampX((x0+x1)/2,2.6),1.53,(c.names?'주민이':NAMES[k]+'가')+' 찬성하는 범위',{c:col,fs:.21,w:800});
+      s += tx(clampX(ref,2), 1.82, c.kind==='setter' ? '띠의 끝 = 기준안' : '띠의 끝 = 지금 정책', {c:'var(--mute)'});
+      if (!A.includes('compare')){
+        if (pv-r >= 0) s += dimH(pv-r,pv,-1.05,fmt(r),col);
+        if (pv+r <= 8) s += dimH(pv,pv+r,-1.05,fmt(r),col);
+      }
+    }
+    if (a==='majority') pill('세 명 중 두 명 이상이 찬성하면 통과');
+    if (a==='flag') s += tx(7.95,-1.75,'목표 정책',{a:'end',c:'#e3b44a',fs:.22,w:800}) + seg(c.T[0],-1.65,c.T[0],-.2,'var(--acc)',{dash:1});
+    if (a==='pawns3'){
+      pill('세 주민, 세 가지 이념');
+      vis().forEach((i)=>{ s += tx(V[i][0],-1.35,NAMES[i]+'의 이념',{c:HUE[i],w:700}) + seg(V[i][0],-1.27,V[i][0],-.5,HUE[i],{dash:1}); });
+    }
+  }
+  return s;
+}
+function annPlane(c, V){                    // 평면 판 위의 설명
+  const A = step().ann || []; if (!A.length || !S.Q) return '';
+  const k = step().annFor ?? 0, v = V[k], Q = S.Q, r = dist(v,Q);
+  let s = '';
+  for (const a of A){
+    if (a==='axes'){
+      s += arrowH(.05,7.95,8.3,'var(--mute)') + tx(4,8.7,'가로: 첫째 이념 문제에서의 입장',{c:'var(--mute)',fs:.24});
+      s += arrowV(-.3,.05,7.95,'var(--mute)') + tx(-.58,4,'세로: 둘째 이념 문제에서의 입장',{c:'var(--mute)',fs:.24,rot:-90});
+      pill('판 위의 점 하나 = 두 이념 문제에 대한 입장');
+    }
+    if (a==='segment'){
+      s += seg(v[0],v[1],Q[0],v[1],'var(--mute)',{dash:1}) + seg(Q[0],v[1],Q[0],Q[1],'var(--mute)',{dash:1});
+      s += tx((v[0]+Q[0])/2, v[1]-.12, '가로 '+fmt(Math.abs(Q[0]-v[0])), {c:'var(--mute)',fs:.22});
+      s += tx(Q[0]+.12, (v[1]+Q[1])/2, '세로 '+fmt(Math.abs(Q[1]-v[1])), {a:'start',c:'var(--mute)',fs:.22});
+      s += tx((v[0]+Q[0])/2-.35, (v[1]+Q[1])/2+.35, '거리 '+fmt(r), {c:HUE[k],fs:.26,w:800});
+      pill('거리 = 주민에서 정책까지 그은 선분의 길이');
+    }
+    if (a==='ringlabel'){
+      let best = null, bd = -1;
+      for (let t=0; t<360; t+=5){ const p = [v[0]+r*Math.cos(t*Math.PI/180), v[1]+r*Math.sin(t*Math.PI/180)];
+        if (p[0]<.4||p[0]>7.6||p[1]<.4||p[1]>7.6) continue; const d = dist(p,Q); if (d>bd){ bd=d; best=p; } }
+      if (best) s += `<circle cx="${best[0]}" cy="${best[1]}" r=".07" fill="${HUE[k]}"/>` + tx(clampX(best[0],4.6), best[1]-.2, '원 위의 점: A에게 지금 정책과 같은 거리', {c:HUE[k],fs:.22,w:800});
+      pill('원 위의 모든 점은 A에게서 거리 '+fmt(r));
+    }
+    if (a==='inout'){
+      s += tx(v[0], v[1]-.85, '원 안: A가 찬성', {c:'var(--yes)',fs:.26,w:800});
+      let best = null, bd = -1;
+      for (let x=.6; x<7.5; x+=.2) for (let y=.6; y<7.5; y+=.2){ const d = dist([x,y],v)-r; if (d>.4 && dist([x,y],Q)>1 && d>bd){ bd=d; best=[x,y]; } }
+      if (best) s += tx(clampX(best[0],2.2), best[1], '원 밖: A가 반대', {c:'var(--no)',fs:.26,w:800});
+      pill('원 안에 놓인 정책에만 A가 찬성합니다');
+    }
+    if (a==='compare'){
+      const P = S.P || S.lastP, ref = S.P ? Q : (S.last || Q);
+      if (!P) continue;
+      const dn = dist(v,ref), dp = dist(v,P), yes = dp < dn - 1e-9;
+      s += seg(v[0],v[1],P[0],P[1],'var(--acc)',{sw:.04}) + tx((v[0]+P[0])/2+.15,(v[1]+P[1])/2-.12,'새 정책까지 '+fmt(dp),{a:'start',c:'var(--acc)',fs:.22,w:700});
+      pill(yes ? `새 정책이 원 안: 지금 정책(${fmt(dn)})보다 가까움 → 찬성` : `새 정책이 원 안이 아님: 지금 정책(${fmt(dn)})보다 가깝지 않음 → 반대`, yes?'yes':'no');
+    }
+    if (a==='petallegend') pill('칠해진 꽃잎 = 두 명 이상이 찬성하는 곳 = 통과','yes');
+  }
+  return s;
+}
+function whyLines(c){                      // 주민에서 두 정책까지의 선 (말보다 아래에 그림)
+  const M = S.cand, K = S.counter; let s = '';
+  c.V.forEach((v)=>{
+    const yes = dist(v,K) < dist(v,M) - 1e-9;
+    s += seg(v[0],v[1],M[0],M[1],'var(--acc)',{dash:1,sw:.035});
+    s += seg(v[0],v[1],K[0],K[1],yes?'var(--yes)':'var(--no)',{sw:.055});
+  });
+  leg('dash','주민에서 내 정책까지','var(--acc)'); leg('line','주민에서 도전안까지','var(--yes)');
+  return s;
+}
+function whyPill(c){
+  const ys = c.V.map((v,i)=>i).filter((i)=>dist(c.V[i],S.counter) < dist(c.V[i],S.cand) - 1e-9);
+  pill(`${ys.map((i)=>NAMES[i]).join('·')}에게 도전안이 더 가깝다 → ${ys.length}:${3-ys.length} 도전안 승리`, 'yes');
+}
+const WHY = ['', '실장님 정책을 지나는 세 분의 원: 원 안은 그분이 실장님 정책보다 좋아하는 곳',
+  '두 원이 겹친 꽃잎: 두 분이 실장님 정책보다 좋아하는 곳 = 과반', '도전안은 꽃잎 안에 있습니다 → 그래서 2:1로 이겼습니다',
+  '칠해진 꽃잎 어디에 놓인 도전안이든 실장님 정책을 이깁니다'];
+
+const cmpMode = () => { const c = CH[cur]; return c.goal==='reach' && S.done && S.lessonDone && S.path.length > 1; };   // 목표 정책 도착 뒤: 처음 정책과 지금 정책 비교
+function renderPill(){
+  const c = CH[cur], w = step().wait; let p = PILL;
+  if (!p && S.over) p = {t:S.over.split('.')[0], tone:'no'};
+  if (!p && ['click','vote','play','free'].includes(w)){
+    if (c.kind==='challenge') p = {t: S.cand ? '도전받기를 누르십시오' : '실장님 정책(붉은 왕관)을 판 위에 놓으십시오', tone:'acc'};
+    else if (c.kind==='setter' && S.waiting){ const r = S.results.at(-1); p = {t: r.pass ? '통과: 실장님 정책이 시행됩니다' : '부결: 기준안이 시행됩니다', tone: r.pass?'yes':'no'}; }
+    else if (S.P) p = {t:'표결을 누르십시오. 왕관은 끌어서 옮길 수도 있습니다', tone:'acc'};
+    else if (S.ballots){
+      const ids = vis(), ys = ids.filter((i)=>S.ballots[i]);
+      p = {t:`${ys.length ? ys.map(nameOf).join('·')+' 찬성' : '찬성 없음'} → ${ys.length}:${ids.length-ys.length} ${S.lastPass?'통과':'부결'}`, tone: S.lastPass?'yes':'no'};
+    }
+    else if (c.smear) p = {t:'흠집 내기로 꽃잎을 키우거나, 판을 눌러 실장님 정책을 놓으십시오', tone:'acc'};
+    else p = {t:'판을 눌러 새 정책(반투명 왕관)을 놓으십시오', tone:'acc'};
+  }
+  const el = $('pill'); el.hidden = !p;
+  el.innerHTML = p ? `<span class="${p.tone}"><i></i>${p.t}</span>` : '';
+}
+function renderLegend(){
+  $('legend').innerHTML = LEG.map((l)=>`<span><i class="sw ${l.k}" style="--c:${l.col}"></i>${l.t}</span>`).join('');
+}
+function renderTable(){                     // 주민별 거리 비교표
+  const c = CH[cur], st = step(), w = st.wait, el = $('table');
+  const showNow = ['click','vote','play','free'].includes(w) || typeof st.t === 'function' || (st.ann||[]).some((a)=>a==='dist'||a==='compare');
+  let ref = null, cand = null, refL = '지금 정책', candL = '새 정책';
+  if (cmpMode()){ ref = S.path[0]; cand = S.Q; refL = '처음 정책'; candL = '지금 정책'; }
+  else if (c.kind==='challenge'){ ref = S.cand; cand = S.counter; refL = '내 정책'; candL = '도전안'; }
+  else if (c.kind==='setter'){ ref = [c.R[Math.min(S.round, c.R.length-1)]]; refL = '기준안'; cand = S.P || (S.waiting ? S.lastP : null); }
+  else if (c.smear){ ref = S.Q ? (S.ballots && !S.P ? S.last : refsOf()) : null; refL = '상대 정책'; candL = '실장님 정책'; cand = S.P || (S.ballots ? S.lastP : null); }
+  else { ref = S.P ? S.Q : (S.ballots ? S.last : S.Q); cand = S.P || (S.ballots ? S.lastP : null); }
+  if (!showNow || !ref){ el.innerHTML = `<div class="th"><b>주민별 거리 비교표</b></div><div class="empty">판에 새 정책을 놓으면 주민마다 지금 정책과 새 정책까지의 거리를 비교해 보여 줍니다.</div>`; return; }
+  const ids = vis(), rows = ids.map((i)=>{ const v = P2(c,c.V[i]); const dr = dist(v,P2(c, Array.isArray(ref[0]) ? ref[i] : ref)), dc = cand ? dist(v,P2(c,cand)) : null; return {i, dr, dc}; });
+  const mx = Math.max(4, ...rows.flatMap((r)=>[r.dr, r.dc ?? 0]));
+  const bar = (lab, d, col) => `<div class="bar"><span>${lab}</span><div><i style="width:${(100*d/mx).toFixed(1)}%;background:${col}"></i></div><b>${fmt(d)}</b></div>`;
+  const c1 = cmpMode() ? '#a39b8c' : 'var(--acc)', c2 = cmpMode() ? 'var(--acc)' : 'var(--yes)';
+  el.innerHTML = `<div class="th"><b>주민별 거리 비교표</b><span><i style="background:${c1}"></i>${refL}${cand?`<i style="background:${c2}"></i>${candL}`:''}</span></div>` +
+    rows.map((r)=>{
+      const yes = r.dc!=null ? r.dc < r.dr - 1e-9 : null;
+      const vt = yes==null ? '' : cmpMode() ? (yes?'처음보다 가까워짐':'처음보다 멀어짐') : c.kind==='challenge' ? (yes?'도전안 찬성':'내 정책 유지') : (yes?'찬성':'반대');
+      return `<div class="res"><div class="rh"><span class="av" style="background:${HUE[r.i]}">${nameOf(r.i)}</span><b>${c.names?'주민':'주민 '+NAMES[r.i]}</b>${c.smear && doubters().includes(r.i) ? '<em class="no">기사 안 믿음</em>' : ''}${vt?`<em class="${yes?'yes':'no'}">${vt}</em>`:''}</div>` +
+        '<div>' + bar(refL, r.dr, c1) + (r.dc!=null ? bar(candL, r.dc, c2) : '') + '</div></div>';
+    }).join('');
+}
+
+function render(){
+  const c = CH[cur], vw = view(), hl = step().hl;
+  PILL = null; LEG = [];
+  let s = '';
+  if (isLine(c)){
+    svg.setAttribute('viewBox','-.4 -1.95 8.8 3.95');
+    s += `<rect x="-.05" y="-.05" width="8.1" height="1.1" rx=".09" fill="var(--line)"/>`;
+    for (let x=0;x<8;x++) s += `<rect x="${x}" y="0" width="1" height="1" fill="${x%2?'var(--sqD)':'var(--sqL)'}"/>`;
+    for (let x=1;x<8;x++) s += seg(x,0,x,1,'var(--grid)',{sw:.02});
+    const V = c.V.map((v)=>[v[0],.5]), ids = vis(), bo = c.bandOf ?? 1;
+    if (hl==='line') s += `<rect class="hl" x="-.08" y="-.08" width="8.16" height="1.16" rx=".12" fill="none" stroke="var(--acc)" stroke-width=".06"/>`;
+    const R = c.kind==='setter' ? c.R[Math.min(S.round, c.R.length-1)] : null;
+    const ref = c.kind==='setter' ? [R,.5] : (S.Q ? [S.Q[0],.5] : null);
+    if (vw.band && ref){                                  // 노란 띠
+      const r = dist(V[bo], ref), x0 = Math.max(0,V[bo][0]-r), x1 = Math.min(8,V[bo][0]+r);
+      s += `<rect ${hl==='band'?'class="hl"':''} x="${x0}" y=".05" width="${x1-x0}" height=".9" fill="var(--band)" opacity=".45"/>`;
+      leg('box', `노란 띠: ${c.names?'주민이':NAMES[bo]+'가'} 찬성하는 범위`, 'var(--band)');
+    }
+    if (c.kind==='setter') s += king(R, .5, {gray:true, label:'기준안', lcol:'#a39b8c'});
+    if (c.T){ s += flag(c.T[0], .5, 0); leg('flag','목표 정책','var(--acc)'); }
+    if (hl==='flag' && c.T) s += `<circle class="hl" cx="${c.T[0]}" cy=".45" r=".45" fill="none" stroke="var(--acc)" stroke-width=".05"/>`;
+    ids.forEach((i)=>{ const v = V[i];
+      const shownRef = c.kind==='setter' && S.waiting ? [S.results.at(-1).out,.5] : ref;
+      let num = shownRef ? fmt(dist(v,shownRef)) : null;
+      if ((c.preview || c.kind==='setter') && S.P && shownRef) num = `${fmt(dist(v,shownRef))} → ${fmt(dist(v,[S.P[0],.5]))}`;
+      s += pawn(v[0], v[1], c.kind==='setter' ? 0 : mood(i), nameOf(i), num, HUE[i], S.ballots ? S.ballots[i] : null);
+    });
+    if (c.kind==='line' && S.Q) s += king(S.Q[0], .5, {label:'정책'});
+    if (c.kind==='setter' && S.waiting){ const r = S.results.at(-1); s += king(r.out, .5, {label: r.pass ? '통과' : '기준안 시행'}); }
+    if (S.P) s += king(S.P[0], .5, {ghost:true, label:'새 정책', lcol:'var(--acc)'});
+    if (hl==='pawns') ids.forEach((i)=>{ const v = V[i]; s += `<circle class="hl" cx="${v[0]}" cy=".4" r=".48" fill="none" stroke="var(--acc)" stroke-width=".05"/>`; });
+    if (hl==='king') s += `<circle class="hl" cx="${c.kind==='setter'?R:S.Q[0]}" cy=".5" r=".45" fill="none" stroke="var(--acc)" stroke-width=".05"/>`;
+    s += annLine(c, V);
+    if (hl==='nums') ids.forEach((i)=>{ const v = V[i]; s += `<rect class="hl" x="${v[0]-.55}" y="-.46" width="1.1" height=".32" rx=".06" fill="none" stroke="var(--acc)" stroke-width=".04"/>`; });
+  } else {
+    svg.setAttribute('viewBox', (step().ann||[]).includes('axes') ? '-.95 -.45 9.35 9.4' : '-.2 -.45 8.4 8.65');
+    s += `<rect x="-.06" y="-.06" width="8.12" height="8.12" rx=".14" fill="var(--line)"/>`;
+    for (let y=0;y<8;y++) for (let x=0;x<8;x++) s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${(x+y)%2?'var(--sqD)':'var(--sqL)'}"/>`;
+    for (let k=1;k<8;k++) s += seg(k,0,k,8,'var(--grid)',{sw:.02}) + seg(0,k,8,k,'var(--grid)',{sw:.02});
+    for (let a=1;a<8;a++) for (let b2=1;b2<8;b2++) s += `<circle cx="${a}" cy="${b2}" r=".035" fill="var(--grid)"/>`;
+    for (let k=1;k<8;k++) s += tx(k, 7.92, k, {fs:.13, c:'var(--mute)', w:500, mono:1}) + tx(.1, 8-k+.04, k, {fs:.13, c:'var(--mute)', w:500, mono:1});
+    const V = c.V, ids = vis();
+    const showWhy = c.kind==='challenge' && S.done && !!S.counter, ws = S.why || 4;
+    const base = c.kind==='challenge' ? (showWhy ? S.cand : null) : c.smear && S.Q ? refsOf() : S.Q;
+    s += '<clipPath id="bd"><rect x="0" y="0" width="8" height="8"/></clipPath><g clip-path="url(#bd)">';
+    if (base){
+      if (vw.petals || S.peek || ((c.petalsAlways || c.smear) && step().wait === 'play') || (showWhy && ws>=2)) s += `<g ${hl==='petals'?'class="hl"':''}>${petals(V, base)}</g>`;
+      if (vw.rings) s += rings(V, base, vw.rings, vw.fill || []);
+      else if (showWhy && ws!==3) s += rings(V, base);
+      else if (c.petalsAlways && step().wait === 'play' && !cmpMode()) s += rings(V, base);          // 꽃잎과 같은 기준(지금 정책)의 원
+      else if (S.last && c.kind==='plane' && !cmpMode() && !c.smear && !c.noRings) s += rings(V, S.last);        // 표결이 끝난 뒤에는 그 표결의 원
+      if (vw.lines) s += ids.map((i)=>{ const v = V[i]; return `<line x1="${v[0]}" y1="${v[1]}" x2="${base[0]}" y2="${base[1]}" stroke="${HUE[i]}" stroke-width=".04"/>`; }).join('');
+    }
+    s += '</g>';
+    if (S.path.length>1){ s += `<polyline points="${S.path.map((p)=>p.join(',')).join(' ')}" fill="none" stroke="${cmpMode()?'#d9a441':'var(--acc)'}" stroke-width=".04" stroke-linejoin="round" stroke-dasharray="${cmpMode()?'.12 .08':'none'}" opacity=".6"/>`; leg(cmpMode()?'dash':'line','지나온 길', cmpMode()?'#d9a441':'var(--acc)'); }
+    if (c.T){ s += flag(c.T[0], c.T[1], c.r); leg('flag','목표 정책','var(--acc)'); }
+    if (hl==='flag' && c.T) s += `<circle class="hl" cx="${c.T[0]}" cy="${c.T[1]}" r=".7" fill="none" stroke="var(--acc)" stroke-width=".06"/>`;
+    const showCounter = c.kind==='challenge' && S.counter && (!S.done || ws>=3);
+    if (showCounter) s += whyLines(c);
+    const cmp = cmpMode();
+    if (cmp){
+      const P0 = S.path[0];
+      V.forEach((v,i)=>{
+        const worse = dist(v,S.Q) > dist(v,P0) + 1e-9;
+        s += seg(v[0],v[1],P0[0],P0[1],'#a39b8c',{dash:1,sw:.035});
+        s += seg(v[0],v[1],S.Q[0],S.Q[1],worse?'var(--no)':'var(--yes)',{sw:.055});
+      });
+      s += king(P0[0], P0[1], {gray:true, label:'처음 정책', lcol:'#a39b8c'});
+      leg('dash','주민에서 처음 정책까지','#a39b8c'); leg('line','주민에서 지금 정책까지','var(--no)');
+    }
+    if (c.smear && S.Q && S.smear > 0){            // 실제 상대 정책 → 주민 머릿속 상대 안
+      const qp = smearPos();
+      s += `<line x1="${S.Q[0]}" y1="${S.Q[1]}" x2="${qp[0]}" y2="${qp[1]}" stroke="#a39b8c" stroke-width=".04" stroke-dasharray=".1 .07"/>`;
+      s += king(qp[0], qp[1], {gray:true, ghost:true, label:'주민 머릿속 상대 정책', lcol:'#c9a3a3'});
+      leg('dash','흠집 난 상대 정책: 주민 눈에 보이는 자리','#c9a3a3');
+    }
+    const refs = c.smear && S.Q ? refsOf() : null, dz = doubters();
+    ids.forEach((i)=>{ const v = V[i];
+      const ref = c.kind==='challenge' ? S.cand : refs ? refs[i] : S.Q;
+      const ballot = S.ballots && !cmp && (c.kind!=='challenge' || showCounter) ? S.ballots[i] : null;
+      s += pawn(v[0], v[1], dz.includes(i) ? -1 : c.kind==='plane' && !c.smear ? mood(i) : 0, NAMES[i], ref ? fmt(dist(v,ref)) : null, HUE[i], ballot);
+      if (dz.includes(i)) s += `<g transform="translate(${v[0]},${v[1]+.78})"><rect x="-.42" y="-.13" width=".84" height=".24" rx=".05" fill="#2a2620" stroke="var(--amber)" stroke-width=".02"/><text y=".045" text-anchor="middle" font-size=".13" font-weight="800" fill="var(--amber)">기사 안 믿음</text></g>`;
+    });
+    if (c.smear && S.Q) s += king(S.Q[0], S.Q[1], {gray:true, label: S.smear ? '실제 상대 정책' : '상대 정책', lcol:'#a39b8c'});
+    else if (c.kind!=='challenge' && S.Q) s += king(S.Q[0], S.Q[1], {label: cmp ? '지금 정책' : '정책'});
+    if (c.kind==='challenge'){
+      if (S.cand) s += king(S.cand[0], S.cand[1], {label:'내 정책', ring: !S.counter});
+      if (showCounter) s += king(S.counter[0], S.counter[1], {col:'var(--yes)', label:'도전안', lcol:'var(--yes)', ring:true});
+    } else if (S.P) s += king(S.P[0], S.P[1], {ghost:true, label:'새 정책', lcol:'var(--acc)'});
+    if (hl==='pawns') ids.forEach((i)=>{ const v = V[i]; s += `<circle class="hl" cx="${v[0]}" cy="${v[1]-.05}" r=".5" fill="none" stroke="var(--acc)" stroke-width=".05"/>`; });
+    if (hl==='king' && S.Q) s += `<circle class="hl" cx="${S.Q[0]}" cy="${S.Q[1]}" r=".45" fill="none" stroke="var(--acc)" stroke-width=".05"/>`;
+    s += annPlane(c, V);
+    if (c.kind==='challenge' && S.counter && !S.done) whyPill(c);
+    if (showWhy) pill(WHY[ws], ws===4 ? 'acc' : 'yes');
+    if (cmp){ const w = V.filter((v)=>dist(v,S.Q) > dist(v,S.path[0]) + 1e-9).length; pill(w === V.length ? '세 분 모두 처음 정책보다 지금 정책에서 더 멀어졌습니다' : `세 분 중 ${w}분이 처음 정책보다 멀어졌습니다`, 'no'); }
+    if (hl==='nums') ids.forEach((i)=>{ const v = V[i]; s += `<rect class="hl" x="${v[0]-.36}" y="${v[1]-.96}" width=".72" height=".32" rx=".06" fill="none" stroke="var(--acc)" stroke-width=".04"/>`; });
+  }
+  s += isLine(c) ? `<rect class="cueframe" x="-.12" y="-.12" width="8.24" height="1.24" rx=".14"/>` : `<rect class="cueframe" x="-.12" y="-.12" width="8.24" height="8.24" rx=".18"/>`;   // 판을 누를 차례에 깜빡이는 테두리
+  svg.innerHTML = s;
+  renderPill(); renderLegend(); renderTable();
+}
+
+// ---------- 조작 ----------
+function boardPoint(e){
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const cl = (v) => Math.min(7.95, Math.max(.05, v));
+  return [cl(p.x), cl(p.y)];
+}
+let dragging = false;
+function placeAt(e, fromDrag){
+  const c = CH[cur], w = step().wait;
+  if (S.over || !['click','vote','play','free'].includes(w)) return false;
+  if (fromDrag && w==='click') return false;
+  const finished = w==='play' && S.done && c.goal!=='pass1' && c.goal!=='streak3';
+  if (finished) return false;
+  const [x,y] = boardPoint(e);
+  if (c.kind==='line') S.P = [x];
+  else if (c.kind==='setter'){ if (S.waiting) return false; S.P = [x]; }
+  else if (c.kind==='challenge'){ S.cand = [x,y]; S.counter = null; S.P = [x,y]; }
+  else S.P = [x,y];
+  S.ballots = null;
+  return true;
+}
+svg.addEventListener('pointerdown', (e)=>{
+  if (!boardOpen) return;
+  if (!placeAt(e, false)) return;
+  dragging = true; try { svg.setPointerCapture(e.pointerId); } catch(err) {}
+  thud(.32); S.tried = true; svg.classList.remove('cue','loop');
+  if (step().wait === 'click'){ nextStep(); return; }
+  render(); updateButtons();
+});
+svg.addEventListener('pointermove', (e)=>{ if (dragging && boardOpen && placeAt(e, true)){ render(); updateButtons(); } });
+['pointerup','pointercancel','lostpointercapture'].forEach((t)=>svg.addEventListener(t, ()=>{ dragging = false; }));
+
+function vote(){
+  const c = CH[cur], st = step();
+  if (st.wait === 'free'){ STATUS.text = ''; S.P = null; complete(); render(); updateButtons(); return; }   // '다 해봤어요': 연습을 마치고 결론으로
+  if (c.kind==='setter') return setterVote();
+  if (c.kind==='challenge') return challenge();
+  if (!S.P) return;
+  if (c.smear){
+    const refs = refsOf(), P = [...S.P];
+    const b = c.V.map((v,i)=> dist(P,v) < dist(refs[i],v) - 1e-9), ok = majority(b), inF = dist(P,c.T) <= c.r;
+    Object.assign(S, {ballots:b, last:refs, lastP:P, lastPass:ok}); S.P = null;
+    const yes = b.filter(Boolean).length;
+    let msg;
+    if (!ok){ stamp(false); const dz = doubters(); msg = `${yes}:${3-yes}로 부결되어 상대 정책이 시행되었습니다.\n` + (dz.length ? `${dz.map((i)=>NAMES[i]).join('·')} 선생님이 기사를 안 믿으시니 꽃잎이 다시 줄었습니다. 흠집을 너무 많이 내셨네요.` : '꽃잎 밖에 내셨거든요.'); }
+    else if (!inF){ stamp(false, '반려'); msg = `${yes}:${3-yes}로 통과는 했습니다.\n그런데 목표 원 밖이라 위에서 반려했습니다.`; }
+    else { stamp(true); msg = `${yes}:${3-yes}로 통과되었습니다.`; S.note = `흠집 내기 ${S.smear}번. 실제 상대 정책은 한 칸도 움직이지 않았습니다.`; complete(); }
+    STATUS.text = msg; render(); updateButtons(); return;
+  }
+  if (st.need && !st.need(S.P)){ STATUS.text = st.needMsg; return; }
+  const ids = vis(), P = P2(c,S.P), Q = P2(c,S.Q);
+  const b = c.V.map((v,i)=> ids.includes(i) ? dist(P,P2(c,v)) < dist(Q,P2(c,v)) - 1e-9 : null);
+  const ok = majority(b.filter((x)=>x!==null));
+  Object.assign(S, {ballots:b, last:Q, lastP:P, lastPass:ok});
+  stamp(ok);
+  const yes = b.filter(Boolean).length;
+  let msg = `${yes}:${ids.length-yes}로 ${ok?'통과':'부결'}되었습니다.`;
+  const sandbox = st.sandbox || st.wait==='free';          // 연습 표결은 정책을 옮기지 않음
+  if (!sandbox){
+    if (ok){ S.Q = [...S.P]; S.path.push([...S.P]); S.streak++; S.failStreak = 0; }
+    else { S.streak = 0; S.failStreak++; }
+  }
+  S.P = null; S.peek = false;
+  if (st.wait==='free'){ STATUS.text = result() + ' 연습이라 정책은 그대로입니다.'; complete(); render(); updateButtons(); return; }
+  if (inTut()){                                   // 안내 단계의 표결은 횟수에 넣지 않음
+    if ((st.until==='pass' && !ok) || (st.until==='fail' && ok)){ STATUS.text = st.retryMsg; render(); updateButtons(); return; }
+    STATUS.text = ''; nextStep(); return;
+  }
+  S.votes++;
+  if (!ok && c.approval){ const loss = 15 + 10*(S.failStreak-1); S.appr -= loss; msg += ` 지지율 −${loss}.`; }
+  if (c.kind==='line'){
+    msg += ` 남은 표결 ${c.turns - S.votes}번.`;
+    if (S.votes >= c.turns){ msg += '\n목표 정책에는 닿지 못했습니다. 위에는 제가 잘 말씀드려 보겠습니다.'; complete(); }
+  } else if (c.goal==='pass1'){ if (ok) complete(); }
+  else if (c.goal==='streak3'){ msg += ` 연속 통과 ${S.streak}/3.`; if (S.streak>=3) complete(); }
+  else if (c.goal==='reach'){
+    if (dist(S.Q, c.T) <= c.r){
+      S.note = '주민과 정책 사이의 거리, 출발 → 도착: ' + c.V.map((v,i)=>`${NAMES[i]} ${fmt(S.start[i])} → ${fmt(dist(v,S.Q))}`).join(', ');
+      complete();
+    } else if (c.approval && S.appr <= 0){ S.over = '지지율 0입니다. 사직서는 제가 써 두었습니다. 다시 하기를 누르십시오.'; msg += '\n' + S.over; }
+    else if (S.votes >= c.turns){ S.over = '기한을 넘겼습니다. 위에서 전화 왔습니다. 다시 하기를 누르십시오.'; msg += '\n' + S.over; }
+    else msg += c.weeks ? ` 남은 기간 ${c.turns - S.votes}주.` : ` 남은 표결 ${c.turns - S.votes}번.`;
+  }
+  STATUS.text = msg;
+  render(); updateButtons();
+}
+function challenge(){
+  const c = CH[cur];
+  if (!S.cand || !S.P) return;
+  let best = null, bestM = -1;                     // 이길 수 있는 점 중 가장 여유 있게 이기는 점
+  const pts = [];
+  for (let x=.25; x<8; x+=.25) for (let y=.25; y<8; y+=.25) pts.push([x,y]);
+  for (let r=.05; r<3; r*=1.3) for (let a=0; a<360; a+=3) pts.push([S.cand[0]+r*Math.cos(a*Math.PI/180), S.cand[1]+r*Math.sin(a*Math.PI/180)]);
+  for (const P of pts){
+    if (P[0]<.05||P[0]>7.95||P[1]<.05||P[1]>7.95) continue;
+    const b = yesFor(P, S.cand, c.V);
+    if (!majority(b)) continue;
+    const m = Math.min(...c.V.filter((v,i)=>b[i]).map((v)=>dist(S.cand,v)-dist(P,v)));
+    if (m > bestM){ bestM = m; best = P; }
+  }
+  if (!best){ STATUS.text = '반대편 사무실이 이 정책을 이길 정책을 못 찾았습니다.\n다른 곳에 놓아 보십시오.'; return; }
+  S.counter = best; S.P = null;
+  stamp(false);
+  Object.assign(S, {ballots: yesFor(best, S.cand, c.V), last: S.cand, lastP: best, lastPass: true});
+  if (inTut()){ STATUS.text = ''; nextStep(); return; }
+  S.tries++;
+  const yes = S.ballots.filter(Boolean).length;
+  let msg = `도전안이 ${yes}:${3-yes}로 이겼습니다 (${S.tries}/${c.tries})\n이유는 판과 비교표에 있습니다. 다른 자리에도 놓아 보십시오.`;
+  if (S.tries >= c.tries){
+    msg = `세 번 모두 도전안이 이겼습니다 (${S.tries}/${c.tries})\n판에 칠해진 꽃잎을 보십시오. 실장님 정책을 지나는 세 원 가운데 두 원이 겹친 곳이고, 이 꽃잎 안 어디에 도전안을 놓아도 실장님 정책을 이깁니다. 판 아래 단계별 보기로 하나씩 확인하실 수 있습니다.`;
+    complete();
+  }
+  STATUS.text = msg;
+  render(); updateButtons();
+}
+function setterVote(){
+  const c = CH[cur];
+  if (S.waiting){ if (S.round < c.R.length-1){ S.round++; S.waiting = false; S.ballots = null; } render(); updateButtons(); return; }
+  if (!S.P) return;
+  const R = c.R[S.round], V = c.V.map((v)=>[v[0],.5]);
+  const b = yesFor([S.P[0],.5], [R,.5], V), ok = majority(b);
+  const out = ok ? S.P[0] : R;
+  S.results.push({R, pass:ok, out});
+  stamp(ok);
+  S.lastP = [S.P[0], .5]; S.ballots = b; S.P = null; S.waiting = true;
+  const rows = S.results.map((r,i)=>`라운드 ${i+1}: 기준안 ${fmt(r.R)} → 시행된 정책 ${fmt(r.out)} (목표 정책까지 ${fmt(Math.abs(c.T[0]-r.out))})`).join('\n');
+  STATUS.text = `${ok?'통과되었습니다.':'부결되어 기준안이 시행되었습니다. 제가 만든 그 기준안입니다.'}\n` + rows;
+  if (S.results.length >= c.R.length) complete();
+  render(); updateButtons();
+}
+$('vote').addEventListener('click', vote);
+$('prev').addEventListener('click', goBack);
+document.addEventListener('click', (e)=>{ const b = e.target.closest('.ctl button'); if (b) b.classList.remove('hot','loop'); }, true);   // 누르면 깜빡임 멈춤
+$('smear').addEventListener('click', ()=>{
+  const c = CH[cur]; if (!c.smear || S.done || S.smear >= c.smear.max) return;
+  S.smear++; S.ballots = null; stamp(false, '보도');
+  const nd = c.smear.doubt.find(([k])=>k === S.smear);
+  let msg = `${SMEAR_NEWS[S.smear-1]}\n기사가 나갔습니다. 주민 머릿속의 상대 정책이 주민들에게서 조금 더 멀어졌습니다.`;
+  if (nd) msg = `${SMEAR_NEWS[S.smear-1]}\n${NAMES[nd[1]]} 선생님이 "요즘 정책실은 저쪽 욕만 하고, 정작 자기 정책 얘기는 하나도 없네" 하십니다. 이제 ${NAMES[nd[1]]} 선생님은 기사를 믿지 않고 실제 상대 정책과 비교하십니다.`;
+  STATUS.text = msg; render(); updateButtons();
+});
+function openLog(){
+  let h = '', last = -1;
+  const curIdx = rv >= 0 ? rv : LOG.length-1;
+  LOG.forEach((e, k)=>{ if (e.ch !== last){ h += `<h4>${CH[e.ch].kicker} · ${CH[e.ch].title}</h4>`; last = e.ch; } h += `<p class="${k===curIdx?'cur':''}">${e.html}</p>`; });
+  $('logbody').innerHTML = h || '<p>아직 나눈 대화가 없습니다.</p>';
+  $('log').hidden = false; $('logx').focus();
+  const c = $('logbody').querySelector('.cur'); if (c) c.scrollIntoView({block:'center'});
+}
+const closeLog = () => { $('log').hidden = true; $('logbtn').focus(); };
+$('logbtn').addEventListener('click', openLog);
+$('logx').addEventListener('click', closeLog);
+$('log').addEventListener('click', (e)=>{ if (e.target === $('log')) closeLog(); });
+$('step').addEventListener('click', ()=>{ if (!advance()) nextStep(); });
+addEventListener('keydown', (e)=>{                // 스페이스·엔터로도 넘김
+  if (!$('log').hidden){ if (e.key === 'Escape') closeLog(); return; }
+  if (!$('news').hidden || e.target.closest('button,a,input')) return;
+  if (['ArrowRight',' ','Enter'].includes(e.key) && $('insight').classList.contains('show') && !$('next').disabled && $('step').style.display === 'none'){ e.preventDefault(); $('next').click(); return; }   // 정리 상자에서는 그대로 다음 장으로
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); goBack(); return; }
+  if (e.key === 'ArrowRight' && $('step').style.display !== 'none'){ e.preventDefault(); $('step').click(); return; }
+  if ((e.key === ' ' || e.key === 'Enter') && $('step').style.display !== 'none'){ e.preventDefault(); $('step').click(); }
+});
+$('reset').addEventListener('click', ()=>{ GEN++; freshBoard(); S.done = false; S.lessonDone = false; S.why = 4; S.note = null; $('insight').classList.remove('show'); STATUS.text = ''; showStep(); render(); updateButtons(); });
+$('why').addEventListener('click', (e)=>{ const b = e.target.closest('button'); if (b){ S.why = +b.dataset.w; render(); updateButtons(); } });
+$('next').addEventListener('click', ()=>{ if (cur < CH.length-1){ enter(cur+1); showNews(cur); } });
+$('peek').addEventListener('click', ()=>{
+  const c = CH[cur];
+  if (c.peek==='paid'){
+    if (S.peek) return;
+    S.polls = (S.polls||0) + 1; S.votes++; S.peek = true;
+    STATUS.text = `여론조사 결과가 나왔습니다. 한 주가 지났습니다. 남은 기간 ${c.turns - S.votes}주.\n통과할 수 있는 꽃잎이 판에 칠해졌습니다.`;
+  } else S.peek = !S.peek;
+  render(); updateButtons();
+});
+$('dots').addEventListener('click', (e)=>{ const st = e.target.closest('.st'); if (st){ jumpStage(+st.dataset.st); return; } const b = e.target.closest('button[data-i]'); if (b) enter(+b.dataset.i); });
+
+// ---------- 진행 저장: 깬 장과 마지막으로 하던 장 ----------
+const PROG_KEY = 'vote-progress';
+function saveProg(){ try { localStorage.setItem(PROG_KEY, JSON.stringify({done:[...doneSet], ch:cur})); } catch(e) {} }
+function loadProg(){ try { return JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch(e) { return null; } }
+$('wipe').addEventListener('click', (e)=>{                // 다음 테스터를 위해: 두 번 눌러야 지워짐
+  const b = e.currentTarget;
+  if (!b.classList.contains('ask')){ b.classList.add('ask'); b.textContent = '한 번 더 누르면 기록이 지워집니다'; setTimeout(()=>{ b.classList.remove('ask'); b.textContent = '처음부터 하기'; }, 4000); return; }
+  try { localStorage.removeItem(PROG_KEY); localStorage.removeItem('vote-gate'); } catch(err) {}
+  location.reload();
+});
+// ---------- 출입증(베타 테스트용): 내 사이트에 올렸을 때만 묻고, 정답은 해시로만 보관 ----------
+const GATED = /(^|\.)artebang\.com$|github\.io$/.test(location.hostname);
+const GATE_HASHES = ['8901e5df06abf35b898199e4b78a8376b724832f2206616315f5115b03896378'];   // 번호를 바꾸려면 이 목록만 바꾸면 됨
+async function sha(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x)=>x.toString(16).padStart(2,'0')).join(''); }
+function gateThen(go){
+  let ok = false; try { ok = GATE_HASHES.includes(localStorage.getItem('vote-gate')); } catch(e) {}
+  if (!GATED || ok) return go();
+  const g = $('gate'); g.hidden = false; setTimeout(()=>$('gateIn').focus(), 50);
+  g.querySelector('form').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const h = await sha($('gateIn').value.trim());
+    if (GATE_HASHES.includes(h)){ try { localStorage.setItem('vote-gate', h); } catch(err) {} g.hidden = true; go(); }
+    else { $('gateErr').textContent = '번호가 맞지 않습니다. 받으신 번호를 다시 확인해 주십시오.'; $('gateIn').select(); }
+  });
+}
+const start = (d) => {
+  const pr = loadProg();
+  if (pr && Array.isArray(pr.done)) pr.done.forEach((k)=>doneSet.add(k));
+  const fresh = !d || d.ch == null, saved = pr ? pr.ch|0 : 0;
+  const i = Math.min(CH.length-1, Math.max(0, fresh ? saved : d.ch|0));
+  enter(i); if (fresh) showNews(i);                     // 이어서 할 때는 그 장의 조간부터
+};
+window.claude?.hot?.ready ? window.claude.hot.ready((d)=>gateThen(()=>start(d))) : gateThen(()=>start(window.claude?.hot?.data ?? {}));
+}
+</script>
+</body>
+</html>
