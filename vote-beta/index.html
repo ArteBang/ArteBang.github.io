@@ -369,9 +369,9 @@ nav#dots u i.on{background:var(--amber);box-shadow:0 0 5px rgba(217,164,65,.8)}
 </div>
 <article id="more" hidden></article>
 <div id="bgm" aria-label="배경음">
-  <div class="row"><button id="bgmOn" aria-pressed="true" aria-label="배경음 끄기">♪</button><span class="lb">배경음</span><input id="bgmVol" type="range" min="0" max="100" value="35" aria-label="배경음 크기"></div>
+  <div class="row"><button id="bgmOn" aria-pressed="true" aria-label="배경음 끄기">♪</button><span class="lb">배경음</span><input id="bgmVol" type="range" min="0" max="100" value="75" aria-label="배경음 크기"></div>
   <div class="row"><button id="sfxOn" aria-pressed="true" aria-label="효과음 끄기">◉</button><span class="lb">효과음</span><input id="sfxVol" type="range" min="0" max="100" value="80" aria-label="효과음 크기"></div>
-  <div class="row"><button id="humOn" aria-pressed="true" aria-label="전구 소리 끄기">☼</button><span class="lb">전구</span><input id="humVol" type="range" min="0" max="100" value="60" aria-label="전구 소리 크기"></div>
+  <div class="row"><button id="humOn" aria-pressed="true" aria-label="전구 소리 끄기">☼</button><span class="lb">전구</span><input id="humVol" type="range" min="0" max="100" value="35" aria-label="전구 소리 크기"></div>
   <span class="cr"><b>Discovery</b><span>Arte Reverie</span><span class="rl">(작곡 ◦ 연주)</span></span>
   <button id="lampOn" class="lamp" aria-pressed="true">조명 울렁임 켬</button>
   <button id="wipe" class="lamp wipe">처음부터 하기</button>
@@ -821,28 +821,28 @@ function sfxOut(){                             // 모든 효과음은 이 한 �
   if (!SFX.g){ SFX.g = AC.createGain(); SFX.g.gain.value = sfxLevel(); SFX.g.connect(AC.destination); }
   return SFX.g;
 }
-let BLIPS = null, lastBlip = 0;                // 글자 소리는 처음에 세 가지 음높이로 미리 만들어 두고 재생만 (사파리에서 늦게 나지 않게)
-function makeBlips(){
-  const sr = AC.sampleRate, len = Math.floor(sr*.06);
-  return [380, 450, 520].map((f)=>{
-    const b = AC.createBuffer(1, len, sr), d = b.getChannelData(0);
-    let lp = 0;
-    for (let i=0;i<len;i++){
-      const t = i/sr, a = t < .004 ? t/.004 : Math.exp(-(t-.004)/.012);       // 0.004초에 올라 빠르게 줄어듦
-      lp += ((Math.random()*2-1) - lp) * .35;                                 // 거친 잡음을 살짝 누그러뜨림
-      d[i] = (Math.sin(2*Math.PI*f*t) > 0 ? 1 : -1) * .035 * a + lp * .03 * Math.max(0, 1 - t/.035);
-    }
-    return b;
-  });
+let BLIPQ = [], NOISE = null;                  // 이번 말풍선에 미리 예약해 둔 글자 소리
+function blipAt(t){                            // 글자 찍히는 소리(짧은 사각파 + 약한 잡음)를 소리 장치 시계로 t초에 울리게 예약
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'square'; o.frequency.value = 380 + Math.random()*140;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t+0.004); g.gain.exponentialRampToValueAtTime(0.0001, t+0.055);
+  o.connect(g).connect(sfxOut()); o.start(t); o.stop(t+0.06);
+  if (!NOISE){ const len = Math.floor(AC.sampleRate*0.035); NOISE = AC.createBuffer(1, len, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*(1-i/len); }
+  const n = AC.createBufferSource(), f = AC.createBiquadFilter(), ng = AC.createGain();
+  n.buffer = NOISE; f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = .8; ng.gain.value = 0.02;
+  n.connect(f).connect(ng).connect(sfxOut()); n.start(t);
+  BLIPQ.push({t, o, n});
 }
-function blip(){
-  if (muted || !AC || AC.state !== 'running') return;
-  const now = performance.now(); if (now - lastBlip < 70) return; lastBlip = now;   // 1초에 많아야 14번
+function stopBlips(){                          // 글자를 건너뛰면 아직 울리지 않은 소리만 취소
+  if (AC){ const now = AC.currentTime + .005; for (const b of BLIPQ) if (b.t > now){ try { b.o.stop(); b.n.stop(); } catch(e) {} } }
+  BLIPQ = [];
+}
+function heardTime(){                          // 지금 스피커에서 나오는 소리가 소리 장치 시계로 몇 초 지점인지
   try {
-    BLIPS = BLIPS || makeBlips();
-    const src = AC.createBufferSource(); src.buffer = BLIPS[Math.floor(Math.random()*3)];
-    src.connect(sfxOut()); src.start();
+    const ts = AC.getOutputTimestamp && AC.getOutputTimestamp();
+    if (ts && ts.contextTime > 0 && ts.performanceTime > 0) return ts.contextTime + (performance.now() - ts.performanceTime)/1000;
   } catch(e) {}
+  return AC.currentTime - (AC.outputLatency || 0) - (AC.baseLatency || 0);
 }
 let PLACE = null, placeLoading = false;      // 체스 말 놓는 소리
 function loadSfx(){
@@ -861,7 +861,7 @@ function thud(vol=.6){
   } catch(e) {}
 }
 // ---------- 배경음: Discovery (Arte Reverie 자작곡). 0~4초 도입 뒤 4~132초(120BPM, 64마디)를 끊김 없이 반복 ----------
-const BGM = {buf:null, src:null, gain:null, loading:false, on:true, vol:.35};
+const BGM = {buf:null, src:null, gain:null, loading:false, on:true, vol:.75};
 try { const sv = JSON.parse(localStorage.getItem('vote-bgm') || 'null'); if (sv){ BGM.on = !!sv.on; BGM.vol = +sv.vol; } } catch(e) {}
 function saveBgm(){ try { localStorage.setItem('vote-bgm', JSON.stringify({on:BGM.on, vol:BGM.vol})); } catch(e) {} }
 function bgmUI(){
@@ -936,9 +936,9 @@ $('sfxOn').addEventListener('click', ()=>{ SFX.on = !SFX.on; setSfx(); });
 $('sfxVol').addEventListener('input', (e)=>{ SFX.vol = e.target.value/100; if (!SFX.on && SFX.vol > 0) SFX.on = true; setSfx(); });
 sfxUI();
 // 전구 웅웅·지지직: 조명 효과가 켜져 있을 때만, 효과음 갈래로. 전압이 떨어질 때 잠깐 커짐
-const HUM = {buf:null, src:null, g:null, loading:false, t0:0, err:'', on:true, vol:.6};
+const HUM = {buf:null, src:null, g:null, loading:false, t0:0, err:'', on:true, vol:.35};
 try { const sv = JSON.parse(localStorage.getItem('vote-hum') || 'null'); if (sv){ HUM.on = !!sv.on; HUM.vol = +sv.vol; } } catch(e) {}
-const humLevel = () => HUM.on ? Math.pow(HUM.vol, 2) * 1.1 : 0;          // 기본값 60에서 약 0.4
+const humLevel = () => HUM.on ? Math.pow(HUM.vol, 2) * 1.1 : 0;          // 기본값 35에서 약 0.13
 function humUI(){ $('humOn').setAttribute('aria-pressed', String(HUM.on)); $('humOn').setAttribute('aria-label', HUM.on ? '전구 소리 끄기' : '전구 소리 켜기'); $('humVol').value = Math.round(HUM.vol*100); $('bgm').classList.toggle('humoff', !HUM.on); }
 function setHum(){ try { localStorage.setItem('vote-hum', JSON.stringify({on:HUM.on, vol:HUM.vol})); } catch(e) {} humUI(); humSync(); }
 $('humOn').addEventListener('click', ()=>{ HUM.on = !HUM.on; setHum(); });
@@ -992,23 +992,31 @@ function cutHTML(html, n){                    // 앞 n글자는 보이고 나머
 }
 let waitNews = false;
 function typeBeat(instant){
-  clearInterval(typer);
+  clearInterval(typer); stopBlips();
   if (!$('news').hidden){ waitNews = true; typing = false; $('body').innerHTML = ''; return; }   // 조간 화면을 닫은 뒤에 첫 대사를 시작
   rv = -1; logBeat();
   const html = S.beats[S.bi], total = html.replace(/<[^>]+>/g,'').length;
   const box = $('body'), more = S.bi < S.beats.length-1;
   box.innerHTML = `<div class="bubble" id="bubble"><div class="tx"></div><i class="more" hidden>▼</i></div><div class="beats">${S.beats.length>1 ? S.beats.map((_,k)=>`<i class="${k<=S.bi?'on':''}"></i>`).join('') : ''}</div>`;
   const tx = box.querySelector('.tx'), mk = box.querySelector('.more');
-  const done = () => { clearInterval(typer); typing = false; tx.innerHTML = html; mk.hidden = !(more || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); };
+  const done = () => { clearInterval(typer); stopBlips(); typing = false; tx.innerHTML = html; mk.hidden = !(more || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); };
   box.querySelector('.bubble').onclick = advance;
   if (RM || instant){ done(); return; }
   let shown = 0; typing = true; tx.innerHTML = cutHTML(html, 0);
-  const plain = html.replace(/<[^>]+>/g,''), t0 = performance.now();
-  const lat = AC ? Math.min(200, ((AC.outputLatency || 0) + (AC.baseLatency || 0)) * 1000) : 0;   // 소리가 실제로 들리기까지 걸리는 시간
-  typer = setInterval(()=>{                                  // 타이머가 늦게 돌아도 '흐른 시간 ÷ 26ms'로 글자 수를 정해 속도가 고름
-    const n = Math.floor((performance.now() - t0) / 26);
+  const plain = html.replace(/<[^>]+>/g,''), w0 = performance.now();
+  const aud = !muted && AC && AC.state === 'running';
+  let a0 = 0;
+  if (aud){                                                  // 이 말풍선의 글자 소리를 한꺼번에 예약: 글자 n은 a0 + n×0.026초에 울림
+    a0 = AC.currentTime + .05;
+    try { for (let n=0;n<total;n++) if (plain[n] !== ' ' && n % 2 === 0) blipAt(a0 + n*.026); } catch(e) {}
+  }
+  typer = setInterval(()=>{
+    const wn = (performance.now() - w0) / 26;                // 벽시계 기준 글자 수
+    let n = wn;
+    if (aud) n = Math.min(wn, Math.max((heardTime() - a0) / .026, wn - 16));   // 실제로 들린 소리까지만 글자를 찍음(소리 장치가 이상해도 0.4초 넘게 늦지는 않게)
+    n = Math.floor(n);
     if (n >= total) return done();
-    if (n > shown){ if (plain[n] !== ' ' && n % 2 === 0) blip(); shown = n; setTimeout(()=>{ if (typing && tx.isConnected) tx.innerHTML = cutHTML(html, Math.max(shown, 0)); }, lat); }
+    if (n > shown){ shown = n; tx.innerHTML = cutHTML(html, n); }
   }, 16);
   box.querySelector('.bubble').onclick = advance;
   updateButtons();
@@ -1039,7 +1047,7 @@ function goBack(){
 }
 function advance(){                           // 말풍선을 누르면: 타자 중이면 끝까지, 아니면 다음 덩어리
   if (rv >= 0){ rv++; if (rv >= LOG.length-1){ typeBeat(true); } else showReview(); return true; }
-  if (typing){ clearInterval(typer); typing = false; const html = S.beats[S.bi]; $('body').querySelector('.tx').innerHTML = html; $('body').querySelector('.more').hidden = !(S.bi < S.beats.length-1 || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); return true; }
+  if (typing){ clearInterval(typer); stopBlips(); typing = false; const html = S.beats[S.bi]; $('body').querySelector('.tx').innerHTML = html; $('body').querySelector('.more').hidden = !(S.bi < S.beats.length-1 || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); return true; }
   if (S.bi < S.beats.length-1){ S.bi++; typeBeat(); return true; }
   if (insPending()){ showInsight(); return true; }
   return false;
@@ -1059,7 +1067,7 @@ function snap(){ (SNAP[cur] ||= {})[S.step] = JSON.stringify(S); }
 const stageStarts = (n) => [...new Set([0,1,2,3,4].map((k)=>Math.round(k*(n-1)/4)))];   // 단계가 5개보다 적은 장은 그 수만큼
 function jumpStage(k){
   const c = CH[cur], j = stageStarts(c.steps.length)[k];
-  clearInterval(typer); typing = false; GEN++;
+  clearInterval(typer); stopBlips(); typing = false; GEN++;
   if (SNAP[cur] && SNAP[cur][j]) S = JSON.parse(SNAP[cur][j]);
   else { enter(cur); while (S.step < j){ S.step++; if (step().reset) freshBoard(); } }
   S.done = false; S.lessonDone = false; S.lessonMode = false; S.note = null; S.why = S.why || 4;
@@ -1094,7 +1102,7 @@ function stamp(ok, word){                    // 결재 도장
 }
 function showNews(i){                         // 장 사이 조간 화면
   const o = $('news'); let h = '';
-  if (typing || S.beats){ clearInterval(typer); typing = false; waitNews = true; $('body').innerHTML = ''; }   // 뒤에서 대사가 먼저 나오지 않게, 화면을 닫은 뒤 처음부터
+  if (typing || S.beats){ clearInterval(typer); stopBlips(); typing = false; waitNews = true; $('body').innerHTML = ''; }   // 뒤에서 대사가 먼저 나오지 않게, 화면을 닫은 뒤 처음부터
   if (i === 0) h = `<p class="nk">${OPENING.k}</p>` + OPENING.p.map((x)=>`<p class="np">${x}</p>`).join('') + `<button>${OPENING.b} →</button>`;
   else {
     const n = NEWS[i], up = RANK[i] !== RANK[i-1] ? `<p class="rk">직함 변경 · ${RANK[i-1]} → <b>${RANK[i]}</b></p>` : '';
