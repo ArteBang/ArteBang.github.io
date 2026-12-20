@@ -95,6 +95,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1440px;
 .th b{color:var(--ink);font-size:14.5px}
 .th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 10px}
 .th .rule{font-size:12px;color:var(--amber);white-space:nowrap}
+.ctl.five{gap:4px}
+.ctl.five button{padding:0 6px;font-size:13px}
 .res{display:grid;grid-template-columns:6.4rem minmax(0,1fr);align-items:center;gap:0 12px;border:1px solid var(--line);border-radius:11px;padding:6px 12px;margin-bottom:6px;background:var(--panel)}
 .rh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}
 .av{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;color:#15130f;font:700 12px var(--mono)}
@@ -385,6 +387,7 @@ nav#dots u i.on{background:var(--amber);box-shadow:0 0 5px rgba(217,164,65,.8)}
   .note-card{margin-top:6px;padding:7px 10px}
   .ctl{margin-top:4px!important;padding-top:6px!important;gap:5px}
   .ctl button{min-height:34px!important;padding:0 9px;font-size:13px}
+  .ctl.five button{padding:0 7px;font-size:12.5px}
   #help{display:none;position:fixed;z-index:66;left:8px;top:8px;width:min(400px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:4px 0 10px;border-radius:12px;background:#1a1916;border:1px solid #3a3731;box-shadow:0 10px 30px rgba(0,0,0,.6)}
   body.tblopen #help{display:block}
   #help #table{height:auto!important;overflow:visible!important;border:0;background:none;box-shadow:none}
@@ -833,7 +836,12 @@ let cur = 0;
 const doneSet = new Set();
 const step = () => CH[cur].steps[S.step];
 const inTut = () => step().wait !== 'play';
-const SMEAR_NEWS = ['[단독] 상대 정책, 예산 추계 "부실" 의혹', '[사설] 상대 정책, 이대로 괜찮은가', '[칼럼] 저쪽은 최악이다', '[여론] "그래서 당신네 정책은 뭔데"'];
+const SMEAR_NEWS = ['[단독] 상대 정책, 예산 추계 "부실" 의혹', '[단독] "담당자도 내용 몰라"… 상대 정책 졸속 추진 정황', '[속보] "시행되면 동네 망한다"… 전문가 우려', '[기획] 상대 정책 지지자들, 알고 보니…'];   // 갈수록 근거는 얇아지고 제목은 세짐
+const SMEAR_SAY = [
+  '기사가 나갔습니다. 주민 머릿속의 상대 정책이 주민들에게서 조금 더 멀어졌습니다.',
+  '출처는 "복수의 관계자"입니다. 누군지는 저도 모릅니다. 그래도 주민 머릿속의 상대 정책은 또 한 걸음 멀어졌습니다.',
+  '전문가가 누구냐고요? 이 기사를 쓴 사람이 전문가죠. 그런데 C 선생님이 "요즘 정책실은 저쪽 욕만 하고, 정작 자기 정책 얘기는 하나도 없네" 하십니다. C 선생님은 이제 기사를 믿지 않고 실제 상대 정책과 비교하십니다.',
+  '제목이 말줄임표로 끝나면 끝물입니다. B 선생님마저 "그래서 당신네 정책은 뭔데요?" 하십니다. B 선생님도 이제 기사를 믿지 않고 실제 상대 정책과 비교하십니다.'];
 const doubters = () => { const c = CH[cur]; return c.smear ? c.smear.doubt.filter(([k])=>S.smear >= k).map(([,i])=>i) : []; };
 function smearPos(){                                   // 주민 머릿속의 상대 안: 주민들 한가운데에서 멀어지는 쪽으로 밀림
   const c = CH[cur], cen = [0,1].map((a)=>c.V.reduce((t,v)=>t+v[a],0)/c.V.length);
@@ -1288,8 +1296,10 @@ function updateButtons(){
   const open = !talk && ['vote','play','free','click'].includes(w) && !$('insight').classList.contains('show') && !S.over;
   const justOpened = open && !boardOpen;
   boardOpen = open; svg.classList.toggle('locked', !open);
-  if (c.smear){ sm.textContent = `흠집 내기 ${S.smear}/${c.smear.max}`; sm.disabled = S.done || S.smear >= c.smear.max; }
-  pk.textContent = c.peek==='paid' ? '여론조사 (한 주 소요)' : (S.peek ? '꽃잎 숨기기' : '꽃잎 보기');
+  if (c.smear){ sm.textContent = '흠집 내기';   // 횟수는 위쪽 표시에 있음
+    sm.disabled = S.done || S.smear >= c.smear.max; }
+  $('step').closest('.ctl').classList.toggle('five', !!(c.smear || c.peek));   // 버튼이 다섯 개인 장은 한 줄에 들어가게 촘촘히
+  pk.textContent = c.peek==='paid' ? '여론조사 1주' : (S.peek ? '꽃잎 숨기기' : '꽃잎 보기');
   v.textContent = w === 'free' ? '다 해봤어요' : c.kind==='challenge' ? '도전받기' : (c.kind==='setter' && S.waiting ? '다음 라운드' : '표결');
   const finished = w === 'play' && S.done && c.goal !== 'pass1' && c.goal !== 'streak3';
   v.disabled = !!S.over || finished || (w === 'free' ? !S.tried || S.done : (!S.waiting && !S.P));
@@ -1782,8 +1792,7 @@ $('smear').addEventListener('click', ()=>{
   const c = CH[cur]; if (!c.smear || S.done || S.smear >= c.smear.max) return;
   S.smear++; S.ballots = null; stamp(false, '보도');
   const nd = c.smear.doubt.find(([k])=>k === S.smear);
-  let msg = `${SMEAR_NEWS[S.smear-1]}\n기사가 나갔습니다. 주민 머릿속의 상대 정책이 주민들에게서 조금 더 멀어졌습니다.`;
-  if (nd) msg = `${SMEAR_NEWS[S.smear-1]}\n${NAMES[nd[1]]} 선생님이 "요즘 정책실은 저쪽 욕만 하고, 정작 자기 정책 얘기는 하나도 없네" 하십니다. 이제 ${NAMES[nd[1]]} 선생님은 기사를 믿지 않고 실제 상대 정책과 비교하십니다.`;
+  const msg = `${SMEAR_NEWS[S.smear-1]}\n${SMEAR_SAY[S.smear-1]}`;   // 의심하는 주민(3번째 C, 4번째 B)은 대사 안에 들어 있음
   STATUS.text = msg; render(); updateButtons();
 });
 function openLog(){
