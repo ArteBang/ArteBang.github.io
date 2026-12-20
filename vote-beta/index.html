@@ -96,7 +96,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1440px;
 .th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 10px}
 .th .rule{font-size:12px;color:var(--amber);white-space:nowrap}
 .ctl.five{gap:4px}
-.ctl.five button{padding:0 6px;font-size:13px}
+.ctl.five button{padding:0 5px;font-size:13px}
+.ctl button small{font-size:10.5px;opacity:.75;letter-spacing:-.02em}
 .res{display:grid;grid-template-columns:6.4rem minmax(0,1fr);align-items:center;gap:0 12px;border:1px solid var(--line);border-radius:11px;padding:6px 12px;margin-bottom:6px;background:var(--panel)}
 .rh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}
 .av{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;color:#15130f;font:700 12px var(--mono)}
@@ -1296,7 +1297,7 @@ function updateButtons(){
   const open = !talk && ['vote','play','free','click'].includes(w) && !$('insight').classList.contains('show') && !S.over;
   const justOpened = open && !boardOpen;
   boardOpen = open; svg.classList.toggle('locked', !open);
-  if (c.smear){ sm.textContent = '흠집 내기';   // 횟수는 위쪽 표시에 있음
+  if (c.smear){ sm.innerHTML = `흠집 내기 <small>${S.smear}/${c.smear.max}</small>`;   // 횟수는 작게 붙여 한 줄에 들어가게
     sm.disabled = S.done || S.smear >= c.smear.max; }
   $('step').closest('.ctl').classList.toggle('five', !!(c.smear || c.peek));   // 버튼이 다섯 개인 장은 한 줄에 들어가게 촘촘히
   pk.textContent = c.peek==='paid' ? '여론조사 1주' : (S.peek ? '꽃잎 숨기기' : '꽃잎 보기');
