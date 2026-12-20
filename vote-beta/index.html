@@ -1339,11 +1339,11 @@ function pawn(x, y, mood, label, num, hue, ballot, ncol){
   return s + '</g>';
 }
 function king(x, y, o={}){
-  const sp = o.col === 'var(--yes)' ? 'king_b' : 'king_r';
+  const sp = o.gray ? 'king_g' : o.col === 'var(--yes)' ? 'king_b' : 'king_r';   // 회색 왕관은 따로 그린 그림 (사파리는 판 안 그림에 필터를 안 먹임)
   let s = `<g transform="translate(${x},${y})" opacity="${o.ghost ? .55 : 1}">`;
   if (o.ring) s += `<circle cy="-.12" r=".42" fill="${o.col||'var(--acc)'}" fill-opacity=".1" stroke="${o.col||'var(--acc)'}" stroke-width=".03"/>`;
   s += `<ellipse cy=".3" rx=".26" ry=".075" fill="#000" opacity=".45"/>`;
-  s += `<image href="${SPR(sp)}" x="-.24" y="-.72" width=".48" height="1.03" preserveAspectRatio="xMidYMax meet"${o.gray?' style="filter:grayscale(1) brightness(.85)"':''}/>` + PT;
+  s += `<image href="${SPR(sp)}" x="-.24" y="-.72" width=".48" height="1.03" preserveAspectRatio="xMidYMax meet"/>` + PT;
   if (o.label){ const w = .125*o.label.length+.2; s += `<rect x="${-w/2}" y=".36" width="${w}" height=".21" rx=".04" fill="${o.lcol||'#ede5d5'}"/><text y=".505" text-anchor="middle" font-size=".13" font-weight="800" fill="#15130f">${o.label}</text>`; }
   return s + '</g>';
 }
@@ -1805,7 +1805,9 @@ addEventListener('keydown', (e)=>{                // 스페이스·엔터로도 
   if (e.key === 'ArrowRight' && !$('step').disabled){ e.preventDefault(); $('step').click(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && !$('step').disabled){ e.preventDefault(); $('step').click(); }
 });
-$('reset').addEventListener('click', ()=>{ GEN++; freshBoard(); S.done = false; S.lessonDone = false; S.why = 4; S.note = null; $('insight').classList.remove('show'); STATUS.text = ''; showStep(); render(); updateButtons(); });
+$('reset').addEventListener('click', ()=>{ GEN++; freshBoard(); S.done = false; S.lessonDone = false; S.why = 4; S.note = null; $('insight').classList.remove('show'); STATUS.text = '';
+  showStep(); if (S.beats && S.beats.length > 1){ S.bi = S.beats.length-1; typeBeat(true); }   // 다시 하기는 대사를 다시 치지 않고 마지막 말풍선으로 바로
+  slots(); render(); updateButtons(); });
 $('why').addEventListener('click', (e)=>{ const b = e.target.closest('button'); if (b){ S.why = +b.dataset.w; render(); updateButtons(); } });
 $('next').addEventListener('click', ()=>{ if (cur < CH.length-1){ enter(cur+1); showNews(cur); } });
 $('peek').addEventListener('click', ()=>{
