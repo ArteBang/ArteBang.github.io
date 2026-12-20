@@ -94,6 +94,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1440px;
 .th{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--mute)}
 .th b{color:var(--ink);font-size:14.5px}
 .th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 10px}
+.th .rule{font-size:12px;color:var(--amber);white-space:nowrap}
 .res{display:grid;grid-template-columns:6.4rem minmax(0,1fr);align-items:center;gap:0 12px;border:1px solid var(--line);border-radius:11px;padding:6px 12px;margin-bottom:6px;background:var(--panel)}
 .rh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}
 .av{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;color:#15130f;font:700 12px var(--mono)}
@@ -627,7 +628,7 @@ const CH = [
      {t:'이제 주민 한 분을 모셨습니다. 이분이 서 계신 칸이 이분의 이념입니다. 즉, 이분이 가장 바라는 정책은 정확히 이 자리에 놓인 정책이죠. 그리고 이분 자리는 웬만해선 안 움직입니다. 움직이는 건 늘 저희 쪽이거든요.', hl:'pawns'},
      {t:'그럼 이분은 지금 정책을 얼마나 마음에 들어 하실까요? 그걸 보여 주는 게 머리 위의 숫자입니다. 이 숫자는 이분과 지금 정책 사이의 거리인데, 지금은 2.5칸 떨어져 있네요. 거리가 짧을수록 정책이 이분 생각에 가깝다는 뜻이고, 그래서 이분은 그 정책을 더 좋아하십니다. 반대로 숫자가 클수록 서운해하시죠. 저희끼리는 이 숫자를 아예 서운함이라고 부릅니다.', hl:'nums'},
      {t:'이제 실장님이 새 정책을 내 보실 차례입니다. 판을 누르면 반투명한 왕관이 하나 놓이는데, 이게 실장님의 새 정책이죠. 위치가 마음에 안 드시면 다시 누르거나 끌어서 옮기시면 됩니다. 발표 전까지는 몇 번을 바꿔도 아무도 모르거든요. 판 위 아무 곳이나 눌러 보십시오.', wait:'click'},
-     {t:'보시면 머리 위 숫자가 "지금 → 새 정책" 두 개로 늘었습니다. 앞의 숫자는 지금 정책까지의 거리, 뒤의 숫자는 새 정책까지의 거리죠. 주민은 이 두 숫자만 비교하십니다. 그래서 뒤의 숫자가 더 작으면 찬성, 같거나 더 크면 반대입니다. 예를 들어 "2.5 → 1.0"이면 찬성이고, "2.5 → 3.0"이면 반대인 거죠. 지금 것과 새것, 딱 두 개만 놓고 고르시는 겁니다. 세 번째를 보여 드리지 않는 게 저희 일이고요. 표결을 눌러 보십시오.', wait:'vote', hl:'nums'},
+     {t:'<p>머리 위 숫자가 두 개로 늘었습니다. 앞은 지금 정책까지, 뒤는 새 정책까지의 거리입니다.</p><p>주민은 이 둘만 비교하십니다.<br>**새 정책이 더 가까우면 찬성.**<br>**같거나 더 멀면 반대.**</p><p>거리가 같아도 반대하시는 건, 바꿔 봐야 나아질 게 없어서입니다. 서류만 늘거든요.</p><p>딱 두 개만 놓고 고르시는 거죠. 세 번째는 저희가 안 보여 드리죠. 표결을 눌러 보십시오.</p>', wait:'vote', hl:'nums'},
      {t:()=>`<p>${result()}</p><p>주민이 찬성하시면 정책이 통과되고, 왕관은 새 정책 자리로 옮겨 갑니다. 반대로 주민이 반대하시면 부결이라서 왕관이 제자리에 남죠. 규칙은 사실 이게 전부입니다. 나머지는 전부 기술이거든요.</p>`},
      {t:'이번엔 연습을 해 보겠습니다. 정책은 처음 자리로 돌려놓았고, 지금부터는 통과돼도 왕관이 움직이지 않습니다. 첫 연습은 반대를 받아 보는 겁니다. 의외로 쓸모 있는 기술이거든요. 머리 위 뒤쪽 숫자가 2.5보다 커지는 곳을 찾으면 됩니다. 이번에는 일부러 주민이 반대하실 정책을 내 보십시오.', wait:'vote', reset:true, sandbox:true, until:'fail', retryMsg:'찬성이 나와 버렸네요. 반대받기도 생각보다 어렵죠.\n머리 위 뒤쪽 숫자가 2.5보다 커지는 곳에 놓아 보십시오.'},
      {t:()=>`<p>주민이 반대하셨습니다. 새 정책이 지금 정책보다 이분 자리에서 더 멀기 때문이죠. 이분 입장에서는 정책이 오히려 나빠지는 셈이니까요.</p>`},
@@ -638,7 +639,7 @@ const CH = [
    ]},
 
   {kind:'line', kicker:'1장', title:'한 줄 마을', V:[[1.5],[4.5],[6.5]], Q:[2], T:[7.75], turns:3, preview:true, bandOf:1,
-   task:'남은 표결 3번으로 정책을 목표 정책까지 옮겨 보십시오.',
+   task:'남은 표결 3번으로 정책을 목표 정책까지 옮길 수 있는지 확인해 보십시오.',
    insight:'줄이 하나뿐이면 가운데 사람이 결과를 정합니다. 실장님 말고요.', lesson:'목표 정책까지는 못 가셨죠? 실장님 탓이 아닙니다. 줄이 하나뿐인 동네에서 과반을 얻으려면 가운데 계신 B 선생님의 표가 반드시 필요하거든요. A 선생님과 C 선생님은 서로 반대쪽 끝에 계셔서, 정책이 어느 쪽으로 움직이든 두 분 중 한 분은 등을 돌리시니까요. 그런데 B 선생님은 지금보다 자기 자리에 가까운 정책에만 찬성하십니다. 그래서 정책은 결국 B 선생님 쪽으로 끌려오고, 거기서 멈추죠. 정치학에서는 이걸 중위 투표자 정리라고 부릅니다. 가운데 선 한 사람이 동네 전체의 정책을 정한다는 뜻이죠. 선거철마다 다들 중도를 찾아 헤매는 데는 이유가 있는 겁니다. 다만 이 깔끔한 이야기는 줄이 하나일 때만 통합니다. 다음 장에서 줄이 하나 더 생기거든요.',
    steps:[
      {t:'이번 동네에는 주민이 세 분 계십니다. 왼쪽부터 A, B, C 선생님이죠. 세 분 다 같은 줄 위에 서 계시지만, 서 계신 칸이 다르니 생각도 다릅니다. 표를 던지는 방식은 0장의 주민과 똑같습니다. 각자 지금 정책과 새 정책 중에서 자기 자리에 더 가까운 쪽을 고르시는 거죠.', hl:'pawns'},
@@ -649,7 +650,7 @@ const CH = [
      {t:'그래서 B 선생님이 이 줄의 킹메이커입니다. B 선생님이 찬성하시는 범위를 노란 띠로 칠해 두었습니다. 0장에서 본 띠와 같은 원리죠. B 선생님을 가운데 두고, B 선생님과 지금 정책 사이의 거리 2.5만큼 양쪽으로 펼쳐집니다.', show:{band:true}, hl:'band'},
      {t:'C 선생님은 오른쪽 끝에 계시니, B 선생님 오른쪽 띠 안이라면 C 선생님도 함께 찬성하십니다. 즉, 띠 안 오른쪽에 놓으면 두 표가 확보되는 거죠. B 선생님 오른쪽, 노란 띠 안에서 목표 정책 쪽으로 최대한 멀리 정책을 내 보십시오.', wait:'vote', show:{band:true}, need:(P)=>P[0]>4.5, needMsg:'B 선생님 오른쪽, 목표 정책 쪽을 눌러 정책을 놓아 보십시오.', until:'pass', retryMsg:'반려됐습니다.\n노란 띠 안쪽에 놓아 보십시오. 띠 끝에 딱 걸치면 B 선생님께는 지금 정책과 거리가 같아서 반대하시거든요.'},
      {t:()=>`<p>${result()} 목표 정책 쪽으로 꽤 왔네요.</p><p>그런데 노란 띠를 다시 보시죠. 정책이 옮겨 갔으니 띠도 B 선생님과 새 정책 사이의 거리로 다시 그려졌습니다. 이제 정책이 B 선생님 오른쪽에 있으니, 띠의 오른쪽 끝이 바로 지금 정책이 됩니다. 그러니까 지금 정책보다 더 오른쪽에 있는 정책은 B 선생님께 지금보다 멀고, 그래서 찬성을 받을 수 없는 거죠.</p>`, show:{band:true}, hl:'band'},
-     {t:'직접 확인해 보시는 게 제일 빠릅니다. 띠는 계속 띄워 두겠습니다. 남은 세 번으로 목표 정책까지 가 보십시오.', wait:'play', show:{band:true}},
+     {t:'띠는 계속 띄워 두겠습니다. 남은 세 번으로 목표 정책까지 갈 수 있는지, 직접 확인해 보십시오.', wait:'play', show:{band:true}},
    ]},
 
   {kind:'plane', kicker:'2장', title:'축이 하나 더', V:PL, Q:[6.2,6.2], goal:'pass1',
@@ -763,7 +764,7 @@ const view = () => step().show || {};
 function freshBoard(){
   const c = CH[cur];
   Object.assign(S, {Q: c.Q ? [...c.Q] : null, P:null, path: c.Q ? [[...c.Q]] : [], votes:0, last:null, lastP:null,
-    ballots:null, lastPass:null, streak:0, failStreak:0, over:null, peek:false, appr:100, smear:0, polls:0, tried:false,
+    ballots:null, lastPass:null, streak:0, failStreak:0, hinted:false, over:null, peek:false, appr:100, smear:0, polls:0, tried:false,
     start: c.Q ? c.V.map((v)=>dist(P2(c,v), P2(c,c.Q))) : null,
     tries:0, cand:null, counter:null, round:0, results:[], waiting:false});
 }
@@ -998,7 +999,7 @@ function typeBeat(instant){
   const box = $('body');
   box.innerHTML = `<div class="bubble" id="bubble"><div class="tx"></div></div><div class="beats">${S.beats.length>1 ? S.beats.map((_,k)=>`<i class="${k<=S.bi?'on':''}"></i>`).join('') : ''}</div>`;
   const tx = box.querySelector('.tx');
-  const done = () => { clearInterval(typer); stopBlips(); typing = false; tx.innerHTML = html; lessonEnd(); updateButtons(); };
+  const done = () => { clearInterval(typer); stopBlips(); typing = false; tx.innerHTML = html; lessonEnd(); updateButtons(); slots(); };
   if (RM || instant){ done(); return; }
   let shown = 0; typing = true; tx.innerHTML = cutHTML(html, 0);
   const plain = html.replace(/<[^>]+>/g,''), w0 = performance.now();
@@ -1032,7 +1033,7 @@ function showReview(){                         // 지난 대사를 타자 없이
   const e = LOG[rv], box = $('body');
   const tag = e.ch === cur ? '지난 대사' : `지난 대사 · ${CH[e.ch].kicker}`;
   box.innerHTML = `<div class="bubble" id="bubble"><span class="rvtag">${tag}</span><div class="tx">${e.html}</div></div><div class="beats"></div>`;
-  updateButtons();
+  updateButtons(); slots();
 }
 function goBack(){
   if (typing) advance();
@@ -1043,7 +1044,7 @@ function goBack(){
 }
 function advance(){                           // 말풍선을 누르면: 타자 중이면 끝까지, 아니면 다음 덩어리
   if (rv >= 0){ rv++; if (rv >= LOG.length-1){ typeBeat(true); } else showReview(); return true; }
-  if (typing){ clearInterval(typer); stopBlips(); typing = false; const html = S.beats[S.bi]; $('body').querySelector('.tx').innerHTML = html; lessonEnd(); updateButtons(); return true; }
+  if (typing){ clearInterval(typer); stopBlips(); typing = false; const html = S.beats[S.bi]; $('body').querySelector('.tx').innerHTML = html; lessonEnd(); updateButtons(); slots(); return true; }
   if (S.bi < S.beats.length-1){ S.bi++; typeBeat(); return true; }
   if (insPending()){ showInsight(); return true; }
   return false;
@@ -1051,7 +1052,7 @@ function advance(){                           // 말풍선을 누르면: 타자 
 function showStep(){
   if (step().wait === 'free') S.tried = false;   // '다 해봤어요'는 이 단계에서 한 번이라도 놓아 본 뒤에 켜짐
   const c = CH[cur], st = step();
-  const t = typeof st.t === 'function' ? st.t() : `<p>${st.t}</p>`;
+  const t = typeof st.t === 'function' ? st.t() : st.t.startsWith('<p>') ? st.t : `<p>${st.t}</p>`;   // <p>로 나눈 대사는 문단마다 말풍선을 따로 씀
   S.lessonMode = false;
   S.beats = beatsOf(t.startsWith('<') ? t : `<p>${t}</p>`); S.bi = 0;
   typeBeat();
@@ -1131,7 +1132,8 @@ const STATUS = { set text(m){ say(m); } };
 function slots(){                             // 대화 카드에는 카드 하나만: 결론 > 결과 > 과제
   const st = step(), ins = $('insight').classList.contains('show'), hasStatus = !!$('status').innerHTML;
   $('status').hidden = ins || S.lessonMode || !hasStatus;
-  $('task').hidden = ins || S.lessonMode || hasStatus || !(st.wait === 'play' && CH[cur].task);
+  const talk = typing || rv >= 0 || (S.beats && S.bi < S.beats.length-1);
+  $('task').hidden = ins || S.lessonMode || hasStatus || talk || !(st.wait === 'play' && CH[cur].task);   // 과제는 대화가 다 끝난 뒤에
   $('body').hidden = ins;                                                // 요약이 나오면 대화 자리를 통째로 씀
   fit();
 }
@@ -1220,7 +1222,7 @@ const nameOf = (i) => CH[cur].names ? CH[cur].names[i] : NAMES[i];
 
 const SPR = (n) => `sprites/${n}.png`;
 const PT = '<circle r=".07" fill="#fff" stroke="#111" stroke-width=".03"/>';   // 말 그림 위에 찍는 점: 거리 계산은 이 점 기준
-function pawn(x, y, mood, label, num, hue, ballot){
+function pawn(x, y, mood, label, num, hue, ballot, ncol){
   let s = `<g transform="translate(${x},${y})">`;
   s += `<ellipse cy=".3" rx=".3" ry=".085" fill="#000" opacity=".45"/>`;
   s += `<ellipse cy=".29" rx=".27" ry=".07" fill="none" stroke="${hue}" stroke-width=".04" opacity=".9"/>`;
@@ -1229,7 +1231,7 @@ function pawn(x, y, mood, label, num, hue, ballot){
   s += PT;                                     // 실제 계산에 쓰이는 자리
   const w = label.length>1 ? .46 : .24;
   s += `<rect x="${-w/2}" y=".38" width="${w}" height=".22" rx=".11" fill="${hue}"/><text y=".535" text-anchor="middle" font-size=".14" font-weight="800" fill="#15130f">${label}</text>`;
-  if (num!=null){ const tw = .1*String(num).length+.16; s += `<rect x="${-tw/2}" y="-.92" width="${tw}" height=".24" rx=".05" fill="rgba(12,14,10,.82)" stroke="#6b7050" stroke-width=".015"/><text y="-.75" text-anchor="middle" font-size=".155" ${MONO} font-weight="700" fill="#e9e6b8">${num}</text>`; }
+  if (num!=null){ const t = String(num), kr = (t.match(/[가-힣]/g)||[]).length, tw = .1*(t.length-kr)+.16*kr+.16; s += `<rect x="${-tw/2}" y="-.92" width="${tw}" height=".24" rx=".05" fill="rgba(12,14,10,.82)" stroke="${ncol||'#6b7050'}" stroke-width="${ncol?.025:.015}"/><text y="-.75" text-anchor="middle" font-size=".155" ${MONO} font-weight="700" fill="${ncol||'#e9e6b8'}">${t}</text>`; }
   if (ballot!=null){
     const col = ballot ? 'var(--yes)' : 'var(--no)', t = `${label} · ${ballot?'찬성':'반대'}`, bw = .125*t.length+.18;
     s += `<g transform="translate(0,-1.1)"><rect x="${-bw/2}" y="-.13" width="${bw}" height=".25" rx=".04" fill="${col}" stroke="#0d0c0a" stroke-width=".025"/><text y=".045" text-anchor="middle" font-size=".14" font-weight="800" fill="#15130f">${t}</text></g>`;
@@ -1421,7 +1423,8 @@ function renderTable(){                     // 주민별 거리 비교표
   const mx = Math.max(4, ...rows.flatMap((r)=>[r.dr, r.dc ?? 0]));
   const bar = (lab, d, col) => `<div class="bar"><span>${lab}</span><div><i style="width:${(100*d/mx).toFixed(1)}%;background:${col}"></i></div><b>${fmt(d)}</b></div>`;
   const c1 = cmpMode() ? '#a39b8c' : 'var(--acc)', c2 = cmpMode() ? 'var(--acc)' : 'var(--yes)';
-  el.innerHTML = `<div class="th"><b>주민별 거리 비교표</b><span><i style="background:${c1}"></i>${refL}${cand?`<i style="background:${c2}"></i>${candL}`:''}</span></div>` +
+  const rule = cmpMode() ? '' : c.kind==='challenge' ? '도전안 막대가 더 짧으면 도전안 찬성' : `${candL} 막대가 더 짧아야 찬성`;   // 범례 자리에 규칙을 늘 띄움 (막대 이름은 줄마다 있음)
+  el.innerHTML = `<div class="th"><b>주민별 거리 비교표</b>${rule ? `<span class="rule">${rule}</span>` : `<span><i style="background:${c1}"></i>${refL}${cand?`<i style="background:${c2}"></i>${candL}`:''}</span>`}</div>` +
     rows.map((r)=>{
       const yes = r.dc!=null ? r.dc < r.dr - 1e-9 : null;
       const vt = yes==null ? '' : cmpMode() ? (yes?'처음보다 가까워짐':'처음보다 멀어짐') : c.kind==='challenge' ? (yes?'도전안 찬성':'내 정책 유지') : (yes?'찬성':'반대');
@@ -1454,8 +1457,14 @@ function render(){
     ids.forEach((i)=>{ const v = V[i];
       const shownRef = c.kind==='setter' && S.waiting ? [S.results.at(-1).out,.5] : ref;
       let num = shownRef ? fmt(dist(v,shownRef)) : null;
-      if ((c.preview || c.kind==='setter') && S.P && shownRef) num = `${fmt(dist(v,shownRef))} → ${fmt(dist(v,[S.P[0],.5]))}`;
-      s += pawn(v[0], v[1], c.kind==='setter' ? 0 : mood(i), nameOf(i), num, HUE[i], S.ballots ? S.ballots[i] : null);
+      let ncol = null;
+      if (c.preview && S.P && shownRef){                  // 0장·1장: "지금 > 새 → 찬성"처럼 비교와 결과를 한 덩어리로
+        const a = dist(v,shownRef), b = dist(v,[S.P[0],.5]), yes = b < a - 1e-9;
+        let fa = fmt(a), fb = fmt(b);
+        if (fa === fb && Math.abs(a-b) >= 1e-9){ fa = a.toFixed(2); fb = b.toFixed(2); }   // 반올림하면 같아 보이는데 실제로는 다를 때
+        num = `${fa} ${yes ? '>' : Math.abs(a-b) < 1e-9 ? '=' : '<'} ${fb} → ${yes ? '찬성' : '반대'}`; ncol = yes ? 'var(--yes)' : 'var(--no)';
+      } else if (c.kind==='setter' && S.P && shownRef) num = `${fmt(dist(v,shownRef))} → ${fmt(dist(v,[S.P[0],.5]))}`;
+      s += pawn(v[0], v[1], c.kind==='setter' ? 0 : mood(i), nameOf(i), num, HUE[i], S.ballots ? S.ballots[i] : null, ncol);
     });
     if (c.kind==='line' && S.Q) s += king(S.Q[0], .5, {label:'정책'});
     if (c.kind==='setter' && S.waiting){ const r = S.results.at(-1); s += king(r.out, .5, {label: r.pass ? '통과' : '기준안 시행'}); }
@@ -1463,7 +1472,7 @@ function render(){
     if (hl==='pawns') ids.forEach((i)=>{ const v = V[i]; s += `<circle class="hl" cx="${v[0]}" cy=".4" r=".48" fill="none" stroke="var(--acc)" stroke-width=".05"/>`; });
     if (hl==='king') s += `<circle class="hl" cx="${c.kind==='setter'?R:S.Q[0]}" cy=".5" r=".45" fill="none" stroke="var(--acc)" stroke-width=".05"/>`;
     s += annLine(c, V);
-    if (hl==='nums') ids.forEach((i)=>{ const v = V[i]; s += `<rect class="hl" x="${v[0]-.55}" y="-.46" width="1.1" height=".32" rx=".06" fill="none" stroke="var(--acc)" stroke-width=".04"/>`; });
+    if (hl==='nums') ids.forEach((i)=>{ const v = V[i], hw = c.preview && S.P ? 1 : .55; s += `<rect class="hl" x="${v[0]-hw}" y="-.46" width="${2*hw}" height=".32" rx=".06" fill="none" stroke="var(--acc)" stroke-width=".04"/>`; });
   } else {
     svg.setAttribute('viewBox', (step().ann||[]).includes('axes') ? '-.95 -.45 9.35 9.4' : '-.2 -.45 8.4 8.65');
     s += `<rect x="-.06" y="-.06" width="8.12" height="8.12" rx=".14" fill="var(--line)"/>`;
@@ -1605,6 +1614,7 @@ function vote(){
   if (!ok && c.approval){ const loss = 15 + 10*(S.failStreak-1); S.appr -= loss; msg += ` 지지율 −${loss}.`; }
   if (c.kind==='line'){
     msg += ` 남은 표결 ${c.turns - S.votes}번.`;
+    if (!ok && !S.hinted && S.votes < c.turns){ S.hinted = true; msg += `\n${nameOf(c.bandOf ?? 1)} 선생님 띠의 끝이 어디에 걸려 있는지 보십시오.`; }   // 첫 부결 때 한 번만 짚어 줌
     if (S.votes >= c.turns){ msg += '\n목표 정책에는 닿지 못했습니다. 위에는 제가 잘 말씀드려 보겠습니다.'; complete(); }
   } else if (c.goal==='pass1'){ if (ok) complete(); }
   else if (c.goal==='streak3'){ msg += ` 연속 통과 ${S.streak}/3.`; if (S.streak>=3) complete(); }
