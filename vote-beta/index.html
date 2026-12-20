@@ -188,7 +188,21 @@ nav#dots button.done[aria-current=true]{color:var(--amber);background:none}
 #bgm.off .cr,#bgm.off #bgmVol{opacity:.45}
 #bgm.sfxoff #sfxVol{opacity:.45}
 #bgm.humoff #humVol{opacity:.45}
-#bgm.tight .cr{display:none}
+#bgm #bgmFold{display:none}
+#bgm.tight{top:auto;right:8px;bottom:8px;padding:6px}                       /* 옆 여백이 없으면(휴대폰 등) 동그란 버튼 하나로 접어 둠 */
+#bgm.tight #bgmFold{display:grid;width:34px;height:34px;font-size:16px}
+#bgm.tight:not(.open)>:not(#bgmFold){display:none}
+#bgm.tight.open{width:min(250px,calc(100vw - 16px));padding:8px 10px}
+#bgm.tight.open #bgmFold{margin-left:auto;order:-1;width:28px;height:28px;font-size:13px}
+#rotate{display:none}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:600px){    /* 휴대폰 세로 화면: 가로로 돌리라는 안내로 전부 덮음 */
+  #rotate{display:flex;position:fixed;inset:0;z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:#0d0c0a;color:#ede5d5;font-family:var(--px)}
+  #rotate b{font-size:18px;color:var(--amber)}
+  #rotate span{font-size:13px;color:#a39b8c}
+  #rotate .ph{width:34px;height:58px;border:3px solid #ede5d5;border-radius:7px;margin-bottom:14px;animation:turn 2.4s ease-in-out infinite}
+  @keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+  #bgm{display:none}
+}
 #bgm button.wipe{color:#a39b8c;font-weight:500}
 #bgm button.wipe.ask{color:#e3b44a}
 #gate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#281e12,#060504)}
@@ -368,7 +382,8 @@ nav#dots u i.on{background:var(--amber);box-shadow:0 0 5px rgba(217,164,65,.8)}
 </main>
 </div>
 <article id="more" hidden></article>
-<div id="bgm" aria-label="배경음">
+<div id="bgm" aria-label="소리 설정">
+  <button id="bgmFold" aria-expanded="false" aria-label="소리 설정 열기">♪</button>
   <div class="row"><button id="bgmOn" aria-pressed="true" aria-label="배경음 끄기">♪</button><span class="lb">배경음</span><input id="bgmVol" type="range" min="0" max="100" value="75" aria-label="배경음 크기"></div>
   <div class="row"><button id="sfxOn" aria-pressed="true" aria-label="효과음 끄기">◉</button><span class="lb">효과음</span><input id="sfxVol" type="range" min="0" max="100" value="80" aria-label="효과음 크기"></div>
   <div class="row"><button id="humOn" aria-pressed="true" aria-label="전구 소리 끄기">☼</button><span class="lb">전구</span><input id="humVol" type="range" min="0" max="100" value="35" aria-label="전구 소리 크기"></div>
@@ -376,6 +391,7 @@ nav#dots u i.on{background:var(--amber);box-shadow:0 0 5px rgba(217,164,65,.8)}
   <button id="lampOn" class="lamp" aria-pressed="true">조명 울렁임 켬</button>
   <button id="wipe" class="lamp wipe">처음부터 하기</button>
 </div>
+<div id="rotate" role="alert"><i class="ph" aria-hidden="true"></i><b>휴대폰을 가로로 돌려 주십시오</b><span>이 게임은 가로 화면에서만 할 수 있습니다.</span></div>
 <div id="lampGlow" aria-hidden="true"></div><div id="lampDim" aria-hidden="true"></div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT" hidden>
   <form class="gw" autocomplete="off">
@@ -898,9 +914,12 @@ bgmUI();
 function placeBgm(){                           // 화면을 가리지 않게 모니터 오른쪽 여백에 세움
   const el = $('bgm'), r = $('stage').getBoundingClientRect(), room = innerWidth - r.right - 24;
   if (room >= 84){ Object.assign(el.style, {left:(r.right + 12) + 'px', right:'auto', bottom:'auto', top:Math.max(12, r.top) + 'px', width:Math.min(220, room) + 'px'}); el.classList.remove('tight'); el.classList.toggle('narrow', room < 150); }
-  else { Object.assign(el.style, {left:'auto', right:'12px', top:'auto', bottom:'12px', width:'auto'}); el.classList.add('tight'); }
+  else { Object.assign(el.style, {left:'', right:'', top:'', bottom:'', width:''}); el.classList.add('tight'); el.classList.remove('narrow'); }
 }
 addEventListener('resize', placeBgm); placeBgm(); setTimeout(placeBgm, 300);
+function foldBgm(open){ const el = $('bgm'); el.classList.toggle('open', open); $('bgmFold').setAttribute('aria-expanded', String(open)); $('bgmFold').textContent = open ? '✕' : '♪'; $('bgmFold').setAttribute('aria-label', open ? '소리 설정 닫기' : '소리 설정 열기'); }
+$('bgmFold').addEventListener('click', ()=>foldBgm(!$('bgm').classList.contains('open')));
+addEventListener('pointerdown', (e)=>{ if ($('bgm').classList.contains('open') && !$('bgm').contains(e.target)) foldBgm(false); });   // 바깥을 누르면 접힘
 // ---------- 백열전구 울렁임: 위치는 그대로, 밝기만 천천히 흔들림 (멀미 나지 않게 폭을 작게) ----------
 const raf = window.requestAnimationFrame ? (f)=>window.requestAnimationFrame(f) : (f)=>setTimeout(()=>f(Date.now()), 33);
 const LAMP = {on: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), n:0, dip:0, nextDip:0};
