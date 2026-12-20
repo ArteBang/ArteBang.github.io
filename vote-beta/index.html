@@ -58,11 +58,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1440px;
 #counter b{font:700 13px var(--mono);color:var(--ink);margin-left:2px}
 #title{font-size:clamp(24px,2.4vw,32px);line-height:1.15;margin:6px 0 8px;font-weight:800;letter-spacing:-.035em}
 #body p{margin:0 0 .6em;font-size:1em;color:var(--ink2)}
-.bubble{position:relative;padding:12px 18px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:1.06em;line-height:var(--lh,1.75);color:var(--ink);cursor:pointer;min-height:4.4em;user-select:none}
+.bubble{position:relative;padding:12px 18px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:1.06em;line-height:var(--lh,1.75);color:var(--ink);min-height:4.4em;user-select:none}
 .bubble::before{content:"";position:absolute;left:22px;top:-8px;width:14px;height:14px;background:var(--card2);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
 .bubble b{color:var(--amber);font-weight:700}
 .bubble .ghost,.bubble .ghost *{color:transparent!important}
-.bubble .more{position:absolute;right:14px;bottom:8px;color:var(--amber);font-size:12px;font-style:normal;animation:bob .9s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(3px)}}
 .beats{display:flex;gap:4px;justify-content:flex-end;margin:6px 2px 0}
 .beats i{width:6px;height:6px;border-radius:50%;background:var(--line)}
@@ -996,11 +995,10 @@ function typeBeat(instant){
   if (!$('news').hidden){ waitNews = true; typing = false; $('body').innerHTML = ''; return; }   // 조간 화면을 닫은 뒤에 첫 대사를 시작
   rv = -1; logBeat();
   const html = S.beats[S.bi], total = html.replace(/<[^>]+>/g,'').length;
-  const box = $('body'), more = S.bi < S.beats.length-1;
-  box.innerHTML = `<div class="bubble" id="bubble"><div class="tx"></div><i class="more" hidden>▼</i></div><div class="beats">${S.beats.length>1 ? S.beats.map((_,k)=>`<i class="${k<=S.bi?'on':''}"></i>`).join('') : ''}</div>`;
-  const tx = box.querySelector('.tx'), mk = box.querySelector('.more');
-  const done = () => { clearInterval(typer); stopBlips(); typing = false; tx.innerHTML = html; mk.hidden = !(more || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); };
-  box.querySelector('.bubble').onclick = advance;
+  const box = $('body');
+  box.innerHTML = `<div class="bubble" id="bubble"><div class="tx"></div></div><div class="beats">${S.beats.length>1 ? S.beats.map((_,k)=>`<i class="${k<=S.bi?'on':''}"></i>`).join('') : ''}</div>`;
+  const tx = box.querySelector('.tx');
+  const done = () => { clearInterval(typer); stopBlips(); typing = false; tx.innerHTML = html; lessonEnd(); updateButtons(); };
   if (RM || instant){ done(); return; }
   let shown = 0; typing = true; tx.innerHTML = cutHTML(html, 0);
   const plain = html.replace(/<[^>]+>/g,''), w0 = performance.now();
@@ -1018,7 +1016,6 @@ function typeBeat(instant){
     if (n >= total) return done();
     if (n > shown){ shown = n; tx.innerHTML = cutHTML(html, n); }
   }, 16);
-  box.querySelector('.bubble').onclick = advance;
   updateButtons();
 }
 function lessonEnd(){}                        // 요약 상자는 교훈 마지막 말 다음에 '다음'을 눌러야 나옴
@@ -1034,8 +1031,7 @@ function showInsight(){                        // 요약 = 마지막 말풍선: 
 function showReview(){                         // 지난 대사를 타자 없이 바로 보여 줌
   const e = LOG[rv], box = $('body');
   const tag = e.ch === cur ? '지난 대사' : `지난 대사 · ${CH[e.ch].kicker}`;
-  box.innerHTML = `<div class="bubble" id="bubble"><span class="rvtag">${tag}</span><div class="tx">${e.html}</div><i class="more">▼</i></div><div class="beats"></div>`;
-  box.querySelector('.bubble').onclick = advance;
+  box.innerHTML = `<div class="bubble" id="bubble"><span class="rvtag">${tag}</span><div class="tx">${e.html}</div></div><div class="beats"></div>`;
   updateButtons();
 }
 function goBack(){
@@ -1047,7 +1043,7 @@ function goBack(){
 }
 function advance(){                           // 말풍선을 누르면: 타자 중이면 끝까지, 아니면 다음 덩어리
   if (rv >= 0){ rv++; if (rv >= LOG.length-1){ typeBeat(true); } else showReview(); return true; }
-  if (typing){ clearInterval(typer); stopBlips(); typing = false; const html = S.beats[S.bi]; $('body').querySelector('.tx').innerHTML = html; $('body').querySelector('.more').hidden = !(S.bi < S.beats.length-1 || step().wait === 'next' || insPending()); lessonEnd(); updateButtons(); return true; }
+  if (typing){ clearInterval(typer); stopBlips(); typing = false; const html = S.beats[S.bi]; $('body').querySelector('.tx').innerHTML = html; lessonEnd(); updateButtons(); return true; }
   if (S.bi < S.beats.length-1){ S.bi++; typeBeat(); return true; }
   if (insPending()){ showInsight(); return true; }
   return false;
@@ -1223,12 +1219,14 @@ const leg = (k, t, col) => { if (!LEG.some((l)=>l.t===t)) LEG.push({k, t, col});
 const nameOf = (i) => CH[cur].names ? CH[cur].names[i] : NAMES[i];
 
 const SPR = (n) => `sprites/${n}.png`;
+const PT = '<circle r=".07" fill="#fff" stroke="#111" stroke-width=".03"/>';   // 말 그림 위에 찍는 점: 거리 계산은 이 점 기준
 function pawn(x, y, mood, label, num, hue, ballot){
   let s = `<g transform="translate(${x},${y})">`;
   s += `<ellipse cy=".3" rx=".3" ry=".085" fill="#000" opacity=".45"/>`;
   s += `<ellipse cy=".29" rx=".27" ry=".07" fill="none" stroke="${hue}" stroke-width=".04" opacity=".9"/>`;
   s += `<image href="${SPR('pawn_w')}" x="-.29" y="-.64" width=".58" height=".95" preserveAspectRatio="xMidYMax meet"/>`;
   if (mood) s += `<image href="${SPR(mood>0?'smile':'sad')}" x=".14" y="-.66" width=".28" height=".28"/>`;
+  s += PT;                                     // 실제 계산에 쓰이는 자리
   const w = label.length>1 ? .46 : .24;
   s += `<rect x="${-w/2}" y=".38" width="${w}" height=".22" rx=".11" fill="${hue}"/><text y=".535" text-anchor="middle" font-size=".14" font-weight="800" fill="#15130f">${label}</text>`;
   if (num!=null){ const tw = .1*String(num).length+.16; s += `<rect x="${-tw/2}" y="-.92" width="${tw}" height=".24" rx=".05" fill="rgba(12,14,10,.82)" stroke="#6b7050" stroke-width=".015"/><text y="-.75" text-anchor="middle" font-size=".155" ${MONO} font-weight="700" fill="#e9e6b8">${num}</text>`; }
@@ -1243,13 +1241,13 @@ function king(x, y, o={}){
   let s = `<g transform="translate(${x},${y})" opacity="${o.ghost ? .55 : 1}">`;
   if (o.ring) s += `<circle cy="-.12" r=".42" fill="${o.col||'var(--acc)'}" fill-opacity=".1" stroke="${o.col||'var(--acc)'}" stroke-width=".03"/>`;
   s += `<ellipse cy=".3" rx=".26" ry=".075" fill="#000" opacity=".45"/>`;
-  s += `<image href="${SPR(sp)}" x="-.24" y="-.72" width=".48" height="1.03" preserveAspectRatio="xMidYMax meet"${o.gray?' style="filter:grayscale(1) brightness(.85)"':''}/>`;
+  s += `<image href="${SPR(sp)}" x="-.24" y="-.72" width=".48" height="1.03" preserveAspectRatio="xMidYMax meet"${o.gray?' style="filter:grayscale(1) brightness(.85)"':''}/>` + PT;
   if (o.label){ const w = .125*o.label.length+.2; s += `<rect x="${-w/2}" y=".36" width="${w}" height=".21" rx=".04" fill="${o.lcol||'#ede5d5'}"/><text y=".505" text-anchor="middle" font-size=".13" font-weight="800" fill="#15130f">${o.label}</text>`; }
   return s + '</g>';
 }
 function flag(x, y, r){
   let s = r ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#e3b44a" fill-opacity=".08" stroke="#e3b44a" stroke-width=".035" stroke-dasharray=".08 .06"/>` : '';
-  s += `<image href="${SPR('star')}" x="${x-.22}" y="${y-.62}" width=".44" height=".84" preserveAspectRatio="xMidYMax meet"/>`;
+  s += `<image href="${SPR('star')}" x="${x-.22}" y="${y-.62}" width=".44" height=".84" preserveAspectRatio="xMidYMax meet"/><g transform="translate(${x},${y})">${PT}</g>`;
   return s + `<g transform="translate(${x},${y-.8})"><rect x="-.4" y="-.12" width=".8" height=".22" rx=".05" fill="#e3b44a" stroke="#0d0c0a" stroke-width=".02"/><text y=".04" text-anchor="middle" font-size=".13" font-weight="800" fill="#15130f">목표 정책</text></g>`;
 }
 function petals(V, Q){
