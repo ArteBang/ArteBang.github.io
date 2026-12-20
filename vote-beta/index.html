@@ -860,6 +860,9 @@ function bgmUI(){
   $('bgmVol').value = Math.round(BGM.vol*100); $('bgm').classList.toggle('off', !BGM.on);
 }
 const bgmLevel = () => BGM.on ? Math.pow(BGM.vol, 2) * .9 : 0;     // 귀에 고르게 들리도록 제곱
+function setNow(p, v){                         // 슬라이더는 바로 반영 (딸깍 소리만 안 나게 0.03초로 이음)
+  const t = AC.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + .03);
+}
 function startBgm(){
   if (BGM.src || !BGM.on) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch(e) { return; }
@@ -873,12 +876,12 @@ function startBgm(){
   BGM.src = AC.createBufferSource(); BGM.src.buffer = BGM.buf; BGM.src.loop = true;
   BGM.src.loopStart = 4 + lead; BGM.src.loopEnd = 132 + lead;
   BGM.src.connect(BGM.gain); BGM.src.start();
-  BGM.gain.gain.setTargetAtTime(bgmLevel(), AC.currentTime, .8);     // 천천히 들어옴
+  BGM.gain.gain.setTargetAtTime(bgmLevel(), AC.currentTime, .25);    // 1초 남짓에 걸쳐 들어옴
 }
 function setBgm(){
   saveBgm(); bgmUI();
   if (BGM.on && !BGM.src) return startBgm();
-  if (BGM.gain) BGM.gain.gain.setTargetAtTime(bgmLevel(), AC.currentTime, .15);
+  if (BGM.gain) setNow(BGM.gain.gain, bgmLevel());
 }
 $('bgmOn').addEventListener('click', ()=>{ BGM.on = !BGM.on; setBgm(); });
 $('bgmVol').addEventListener('input', (e)=>{ BGM.vol = e.target.value/100; if (!BGM.on && BGM.vol > 0) BGM.on = true; setBgm(); });
@@ -907,7 +910,7 @@ function lampTick(t){                          // 책상 위에 매달린 백열
   $('lampGlow').style.opacity = (.55 + .45*level).toFixed(3);
   $('lampDim').style.opacity = (.55 + .45*(1-level)).toFixed(3);
   if (typeof HUM !== 'undefined' && HUM.g && HUM.src){                 // 서서히 들어오고, 흐려질 때 지지직이 잠깐 커짐
-    const fade = Math.min(1, (AC.currentTime - HUM.t0) / 6), f2 = fade*fade*(3 - 2*fade);
+    const fade = Math.min(1, (AC.currentTime - HUM.t0) / 1.5), f2 = fade*fade*(3 - 2*fade);
     HUM.g.gain.value = humLevel() * f2 * (1 + .4*LAMP.dip);
   }
   raf(lampTick);
@@ -918,7 +921,7 @@ lampUI(); if (LAMP.on) raf(lampTick); else lampTick(0);
 function sfxUI(){ $('sfxOn').setAttribute('aria-pressed', String(SFX.on)); $('sfxOn').setAttribute('aria-label', SFX.on ? '효과음 끄기' : '효과음 켜기'); $('sfxVol').value = Math.round(SFX.vol*100); $('bgm').classList.toggle('sfxoff', !SFX.on); }
 function setSfx(){
   muted = !SFX.on; try { localStorage.setItem('vote-sfx', JSON.stringify({on:SFX.on, vol:SFX.vol})); } catch(e) {}
-  sfxUI(); if (SFX.g) SFX.g.gain.setTargetAtTime(sfxLevel(), AC.currentTime, .05); humSync();
+  sfxUI(); if (SFX.g) setNow(SFX.g.gain, sfxLevel()); humSync();
 }
 $('sfxOn').addEventListener('click', ()=>{ SFX.on = !SFX.on; setSfx(); });
 $('sfxVol').addEventListener('input', (e)=>{ SFX.vol = e.target.value/100; if (!SFX.on && SFX.vol > 0) SFX.on = true; setSfx(); });
@@ -942,7 +945,7 @@ function humSync(){
     HUM.g = AC.createGain(); HUM.g.gain.value = 0; HUM.g.connect(AC.destination);   // 효과음과 따로
     HUM.src = AC.createBufferSource(); HUM.src.buffer = HUM.buf; HUM.src.loop = true; HUM.src.loopStart = 0; HUM.src.loopEnd = Math.min(HUM.buf.duration, 2648113/44100);
     HUM.src.connect(HUM.g); HUM.src.start();                             // 반복 구간을 샘플 단위로 고정해 두고 재생
-    HUM.t0 = AC.currentTime;                                              // 여기서부터 6초에 걸쳐 서서히 들어옴
+    HUM.t0 = AC.currentTime;                                              // 여기서부터 1.5초에 걸쳐 들어옴
   } else if (!want && HUM.src){ const s0 = HUM.src; HUM.g.gain.setTargetAtTime(0, AC.currentTime, .3); setTimeout(()=>{ try { s0.stop(); } catch(e) {} }, 1500); HUM.src = null; }
 }
 function unlockAudio(){
