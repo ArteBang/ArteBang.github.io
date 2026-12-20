@@ -82,6 +82,11 @@
   .lang button[aria-pressed="true"] { background: var(--mag); color: #05040a; box-shadow: 0 -2px 0 0 var(--mag), 0 2px 0 0 var(--mag), -2px 0 0 0 var(--mag), 2px 0 0 0 var(--mag); }
 
   canvas#board { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; image-rendering: pixelated; }
+  .boardbox { position: relative; }
+  /* touch cursor: translucent pixel arrow at the finger in hover mode (tip = touch point) */
+  #tcur { position: absolute; left: 0; top: 0; width: 18px; height: 26px; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .15s; will-change: transform; }
+  #tcur.down { opacity: .6; }
+  #tcur.up { opacity: .3; }
   canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; display: none; image-rendering: pixelated; }
   .shake { animation: shake .34s steps(1, end) 1; }
   @keyframes shake {
@@ -170,6 +175,10 @@
 
       <div class="boardbox">
         <canvas id="board"></canvas>
+        <svg id="tcur" viewBox="0 0 12 17" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#0b0910" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM0 10h1v1h-1zM6 10h5v1h-5zM0 11h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM0 13h2v1h-2zM4 13h1v1h-1zM7 13h1v1h-1zM0 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM6 16h2v1h-2z"/>
+          <path fill="#fff" d="M1 2h1v1h-1zM1 3h2v1h-2zM1 4h3v1h-3zM1 5h4v1h-4zM1 6h5v1h-5zM1 7h6v1h-6zM1 8h7v1h-7zM1 9h8v1h-8zM1 10h5v1h-5zM1 11h2v1h-2zM4 11h2v1h-2zM1 12h1v1h-1zM5 12h2v1h-2zM5 13h2v1h-2zM6 14h2v1h-2zM6 15h2v1h-2z"/>
+        </svg>
         <div class="hint" id="hint"></div>
       </div>
       <div class="rpbar" id="rpbar" hidden>
@@ -522,6 +531,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
 
   // ---------- puzzle ----------
   function scramble() {
+    hideCursor();
     stopRage(); cancelReplay();
     // abandon the unfinished scramble's solver; keep solvers of finished solves running
     if (!curSolved) dropJob(curId);
@@ -917,6 +927,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     rg = null; fx.style.display = "none";
   }
   function rage(fromTrap) {
+    hideCursor();
     if (!board || !n) return;
     if (phase === "rage" && !fromTrap) return;
     cancelReplay();
@@ -1191,8 +1202,25 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     if (r !== br && c !== blank % n) moved = slideTo(br, c, true);
     return slideTo(r, c, true) || moved;
   }
+  // ---------- touch cursor ----------
+  // On touch screens there is no mouse pointer, so a screen recording of hover mode shows tiles moving
+  // by themselves. In hover mode a translucent arrow follows the finger (60%), and stays where the
+  // finger lifted, dimmer (30%), like a real cursor would. Hidden on scramble, rage and click mode.
+  const tcur = $("tcur");
+  function touchCursor(ev, down) {
+    if (settings.mode !== "hover" || ev.pointerType === "mouse") return;
+    const r = cv.parentElement.getBoundingClientRect();
+    tcur.style.transform = `translate(${ev.clientX - r.left}px, ${ev.clientY - r.top}px)`;
+    tcur.setAttribute("class", down ? "down" : "up");
+  }
+  const hideCursor = () => tcur.setAttribute("class", "");
+  ["pointerup", "pointercancel"].forEach((t) => window.addEventListener(t, (ev) => {
+    if (ev.pointerType !== "mouse" && tcur.getAttribute("class") === "down") tcur.setAttribute("class", "up");
+  }));
+
   cv.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
+    touchCursor(ev, true);
     if (phase !== "ready" && phase !== "running") return;
     const rc = cellAt(ev);
     if (settings.mode === "hover") {
@@ -1202,6 +1230,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     } else if (rc) slideTo(rc[0], rc[1]);
   });
   cv.addEventListener("pointermove", (ev) => {
+    touchCursor(ev, ev.buttons !== 0);
     if (settings.mode !== "hover" || !armed) return;
     const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
     for (const e of evs.length ? evs : [ev]) follow(cellAt(e));
@@ -1245,7 +1274,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     saveSettings(); syncButtons(); scramble(); renderStats();
   }));
   document.querySelectorAll("#modes button").forEach((b) => b.addEventListener("click", () => {
-    settings.mode = b.dataset.mode; armed = false; saveSettings(); syncButtons(); updateHint(); b.blur();
+    settings.mode = b.dataset.mode; armed = false; if (settings.mode !== "hover") hideCursor(); saveSettings(); syncButtons(); updateHint(); b.blur();
   }));
   $("fringe").addEventListener("click", (e) => { settings.fringe = !settings.fringe; saveSettings(); syncButtons(); draw(); e.currentTarget.blur(); });
   $("mark").addEventListener("click", (e) => { settings.mark = !settings.mark; saveSettings(); syncButtons(); draw(); e.currentTarget.blur(); });
