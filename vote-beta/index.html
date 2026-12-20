@@ -1186,7 +1186,8 @@ function complete(quiet){                     // quiet: 장은 끝났지만 결�
   if (c.insight && !quiet && !S.lessonDone){
     S.lessonDone = true;
     $('insight').innerHTML = glue(c.insight) + (S.note ? `<span class="nt"><br><b>${S.note}</b></span>` : '');
-    if (c.lesson){ S.lessonMode = true; $('insight').classList.remove('show'); S.beats = beatsOf(`<p>${c.lesson}</p>`); S.bi = 0; typeBeat(); }
+    const bonus = c.peek === 'paid' && !S.polls ? '<p>여론조사 한 번 안 돌리고 오셨습니까? 이 바닥 20년에 감으로 꽃잎 보는 분은 두 분 봤습니다. 한 분은 지금 장관이시고, 한 분은 아직 재판 중이시죠.</p>' : '';   // 7장: 여론조사 없이 깼을 때
+    if (c.lesson){ S.lessonMode = true; $('insight').classList.remove('show'); S.beats = beatsOf(`${bonus}<p>${c.lesson}</p>`); S.bi = 0; typeBeat(); }
     else { $('insight').classList.add('show'); markCleared(); }
     slots();
   }
@@ -1280,6 +1281,7 @@ function updateButtons(){
   sp.style.display = ''; sp.disabled = !(w === 'next' || talk);         // 숨기지 않고 잠가서 버튼 자리가 바뀌지 않게
   v.style.display = ['vote','play','free'].includes(w) && !talk ? '' : 'none';
   rs.style.display = w === 'play' ? '' : 'none';
+  rs.disabled = !!S.lessonMode && !$('insight').classList.contains('show');   // 교훈 대사 중에는 잠가 두고, 정리 상자가 뜨면 풂
   pk.style.display = c.peek && w === 'play' ? '' : 'none';
   const sm = $('smear'); sm.style.display = c.smear && w === 'play' && !talk ? '' : 'none';
   if ($('insight').classList.contains('show')){ v.style.display = 'none'; pk.style.display = 'none'; sm.style.display = 'none'; }   // 요약이 뜨면 다시 하기·다음 장만
@@ -1715,7 +1717,7 @@ function vote(){
   if (c.kind==='line'){
     msg += ` 남은 표결 ${c.turns - S.votes}번.`;
     if (!ok && !S.hinted && S.votes < c.turns){ S.hinted = true; msg += `\n${nameOf(c.bandOf ?? 1)} 선생님 띠의 끝이 어디에 걸려 있는지 보십시오.`; }   // 첫 부결 때 한 번만 짚어 줌
-    if (S.votes >= c.turns){ msg += '\n목표 정책에는 닿지 못했습니다. 위에는 제가 잘 말씀드려 보겠습니다.'; complete(); }
+    if (S.votes >= c.turns){ msg += '\n세 번 다 쓰셨습니다. 왜 안 됐는지 말씀드리죠.'; complete(); }
   } else if (c.goal==='pass1'){ if (ok) complete(); }
   else if (c.goal==='streak3'){ msg += ` 연속 통과 ${S.streak}/3.`; if (S.streak>=3) complete(); }
   else if (c.goal==='reach'){
