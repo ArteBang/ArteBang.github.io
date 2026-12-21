@@ -845,13 +845,20 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   };
   // tile colors: [base, light, dark, ink]
   const PLAIN = ["#f2e6c9", "#fffaf0", "#b39c74", "#2a1f3d"];
+  // fringe groups follow the solving order: top row of what is left, then its left column, repeat.
+  // 3x3: 1-3 | 4,7 | 5,6 | 8.  4x4: 1-4 | 5,9,13 | 6-8 | 10,14 | 11,12 | 15.  5x5: 8 groups.
   const FRINGE = [
-    ["#ff3d6e", "#ff9db4", "#a3123a", "#2a0614"],
-    ["#ffa300", "#ffd27a", "#a85a00", "#2b1600"],
-    ["#29adff", "#a2dcff", "#1260a8", "#04172b"],
-    ["#00d64a", "#8af2a8", "#00792a", "#02200b"],
-    ["#a77dff", "#d6c2ff", "#5a3aa8", "#160b2b"],
+    ["#ff3d6e", "#ff9db4", "#a3123a", "#2a0614"],   // red
+    ["#ffe14a", "#fff3a6", "#a88a00", "#2a2000"],   // yellow
+    ["#2de0c0", "#a6f5e6", "#0f8a73", "#032620"],   // mint
+    ["#a77dff", "#d6c2ff", "#5a3aa8", "#160b2b"],   // purple
+    ["#29adff", "#a2dcff", "#1260a8", "#04172b"],   // blue
+    ["#ffa300", "#ffd27a", "#a85a00", "#2b1600"],   // orange
+    ["#00d64a", "#8af2a8", "#00792a", "#02200b"],   // green
+    ["#ff5ecf", "#ffb0ea", "#a3187f", "#2a0620"],   // pink
   ];
+  // goal row gr, goal column gc -> group: layer k = min(gr, gc); its row part is 2k, its column part 2k+1
+  const fringeGroup = (gr, gc) => { const k = Math.min(gr, gc); return gr === k ? 2 * k : 2 * k + 1; };
   const U = 20, G = 1, F = 3; // tile, gap, frame (in pixel units)
   const slotX = (i) => F + G + (i % n) * (U + G) + U / 2;          // cell centre, in pixel units
   const slotY = (i) => F + G + ((i / n) | 0) * (U + G) + U / 2;
@@ -901,7 +908,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     } else {
       // corners stay transparent so a tile flying over the page has notched corners too
       let pal = PLAIN;
-      if (settings.fringe) { const gr = ((t - 1) / n) | 0, gc = (t - 1) % n; pal = FRINGE[Math.min(gr, gc) % FRINGE.length]; }
+      if (settings.fringe) { const gr = ((t - 1) / n) | 0, gc = (t - 1) % n; pal = FRINGE[fringeGroup(gr, gc) % FRINGE.length]; }
       const [base, light, dark, ink] = pal;
       fill(1, 0, U - 2, U, base); fill(0, 1, U, U - 2, base);
       fill(1, 1, U - 3, 1, light); fill(1, 1, 1, U - 3, light);
