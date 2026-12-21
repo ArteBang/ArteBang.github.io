@@ -108,7 +108,18 @@
   .trace .tk { color: var(--dim); margin-bottom: 4px; }
   .trace .tn { color: var(--dim); margin-top: 4px; }
   canvas#tracecv { display: block; image-rendering: pixelated; }
-  .segwrap { display: flex; align-items: center; gap: 8px; }
+  .segwrap { display: flex; align-items: center; gap: 10px; }
+  .glabel { color: var(--dim); margin-right: 2px; }
+  .segwrap > .help { margin-left: -2px; }
+  #setToggle .caret { display: inline-block; transition: transform .15s; }
+  #setToggle[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  #setToggle .sum { color: #5a5478; margin-left: 8px; }
+  #setToggle[aria-expanded="true"] .sum { display: none; }
+  .settings {
+    flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px;
+    margin-top: 2px; padding: 12px 14px; background: var(--panel);
+    box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line), 0 6px 0 0 #000;
+  }
   .help {
     width: 22px; height: 22px; padding: 0; color: var(--dim); background: var(--panel); border: 0;
     font-family: var(--body); font-size: 11px; line-height: 1; cursor: help;
@@ -171,30 +182,41 @@
   <div class="layout">
     <div>
       <div class="controls">
-        <div class="seg" id="sizes" role="group">
-          <button type="button" data-size="3">3×3</button>
-          <button type="button" data-size="4">4×4</button>
-          <button type="button" data-size="5">5×5</button>
+        <div class="segwrap">
+          <span class="glabel" data-i18n="gSize">size</span>
+          <div class="seg" id="sizes" role="group">
+            <button type="button" data-size="3">3×3</button>
+            <button type="button" data-size="4">4×4</button>
+            <button type="button" data-size="5">5×5</button>
+          </div>
         </div>
         <div class="segwrap">
+          <span class="glabel" data-i18n="gGame">mode</span>
           <div class="seg" id="games" role="group">
             <button type="button" data-game="speed" data-i18n="gameSpeed">Speed</button>
             <button type="button" data-game="opt" data-i18n="gameOpt">Optimal</button>
           </div>
           <button type="button" class="help" data-help="helpGame" aria-expanded="false">?</button>
         </div>
-        <div class="segwrap">
-          <div class="seg" id="modes" role="group">
-            <button type="button" data-mode="click" data-i18n="modeClick">Click</button>
-            <button type="button" data-mode="hover" data-i18n="modeHover">Hover</button>
-          </div>
-          <button type="button" class="help" data-help="helpMode" aria-expanded="false">?</button>
-        </div>
-        <button type="button" class="btn" id="fringe" data-i18n="fringe">Fringe colors</button>
-        <button type="button" class="btn" id="mark" data-i18n="mark">Mark placed</button>
-        <button type="button" class="btn" id="sound" data-i18n="sound">Sound</button>
         <button type="button" class="btn go" id="scramble"><span data-i18n="scramble">Scramble</span> <kbd>Space</kbd></button>
         <button type="button" class="btn rage" id="rage" data-i18n="rage">Rage</button>
+        <button type="button" class="btn" id="setToggle" aria-expanded="false" aria-controls="settingsPanel"><span data-i18n="settings">Settings</span> <span class="caret">▾</span><span class="sum" id="setSum"></span></button>
+        <div class="settings" id="settingsPanel" hidden>
+          <div class="segwrap">
+            <span class="glabel" data-i18n="gInput">controls</span>
+            <div class="seg" id="modes" role="group">
+              <button type="button" data-mode="click" data-i18n="modeClick">Click</button>
+              <button type="button" data-mode="hover" data-i18n="modeHover">Hover</button>
+            </div>
+            <button type="button" class="help" data-help="helpMode" aria-expanded="false">?</button>
+          </div>
+          <div class="segwrap">
+            <span class="glabel" data-i18n="gView">view</span>
+            <button type="button" class="btn" id="fringe" data-i18n="fringe">Fringe colors</button>
+            <button type="button" class="btn" id="mark" data-i18n="mark">Mark placed</button>
+          </div>
+          <button type="button" class="btn" id="sound" data-i18n="sound">Sound</button>
+        </div>
       </div>
 
       <div class="boardbox">
@@ -399,6 +421,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       sub: "Put the tiles back in order. The timer starts on your first move.",
       subOpt: "Put the tiles back in order.",
       gameSpeed: "Speed", gameOpt: "Optimal",
+      gSize: "size", gGame: "mode", gInput: "controls", gView: "view", settings: "Settings", soundOff: "sound off", fringeShort: "fringe", markShort: "marks",
       modeClick: "Click", modeHover: "Hover", fringe: "Fringe colors", mark: "Mark placed", sound: "Sound", scramble: "Scramble", rage: "Rage",
       retry: "Restart", replay: "Show optimal", giveUp: "Show answer", mine: "Replay my solve", dist: "distance", play: "play", pause: "pause",
       traceTitle: "Remaining optimal distance after each move",
@@ -413,7 +436,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       solvedOpt: (m) => `Solved in <b>${m}</b> moves.`,
       tries: "try", help: "help",
       helpGame: "<p><b>Speed</b>: the timer starts on your first move. The optimal solution is shown after you finish.</p><p><b>Optimal</b>: no timer. Before you start, you see how many moves the optimal solution takes, and the goal is to solve the board in exactly that many. Press R or Restart to try the same board again. Available on 3×3 and 4×4 only.</p>",
-      helpMode: "<p><b>Click</b>: click a tile in the same row or column as the blank, and every tile from that one to the blank slides one cell toward the blank.</p><p><b>Hover</b>: click the board once to start. After that the blank follows the cell under your mouse, no clicking needed. On a touch screen it follows your finger as you drag.</p>",
+      helpMode: "<p><b>Click</b>: click a tile and it slides into the blank.</p><p><b>Hover</b>: click the board once, then just move the mouse and the blank follows. On a phone, drag your finger.</p>",
       optimal: (o, e, x) => `Optimal: <b>${o}</b> moves · Efficiency <b>${e}</b> (+${x})`,
       perfect: (o) => `<b class="pf">PERFECT</b> · exactly the optimal <b>${o}</b> moves. You and the optimal solution are one.`,
       computing: (bd) => `Optimal: computing… (at least ${bd} moves)`,
@@ -436,6 +459,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       sub: "타일을 순서대로 맞추세요. 첫 이동과 함께 타이머가 시작됩니다.",
       subOpt: "타일을 순서대로 맞추세요.",
       gameSpeed: "스피드", gameOpt: "최적해",
+      gSize: "크기", gGame: "모드", gInput: "조작", gView: "보기", settings: "설정", soundOff: "소리 끔", fringeShort: "프린지", markShort: "제자리",
       modeClick: "클릭", modeHover: "호버", fringe: "프린지 색", mark: "제자리 표시", sound: "소리", scramble: "섞기", rage: "빡침",
       retry: "처음부터", replay: "최적해 보기", giveUp: "정답 보기", mine: "내 풀이 보기", dist: "남은 거리", play: "재생", pause: "일시정지",
       traceTitle: "수마다 남은 최적 거리",
@@ -450,7 +474,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       solvedOpt: (m) => `<b>${m}</b>수 만에 완성.`,
       tries: "시도", help: "도움말",
       helpGame: "<p><b>스피드</b>: 첫 이동부터 시간을 잽니다. 최적해는 다 푼 뒤에 알려 줍니다.</p><p><b>최적해</b>: 시간은 재지 않습니다. 시작하기 전에 최적해가 몇 수인지 보여 주니, 그 수 그대로 푸는 것이 목표입니다. R 키나 '처음부터' 버튼으로 같은 판을 다시 풀 수 있습니다. 3×3과 4×4에서만 할 수 있습니다.</p>",
-      helpMode: "<p><b>클릭</b>: 빈칸과 같은 가로줄이나 세로줄에 있는 타일을 누르면, 누른 타일부터 빈칸 옆 타일까지 한꺼번에 빈칸 쪽으로 한 칸씩 밀립니다.</p><p><b>호버</b>: 판을 한 번 누르면 시작됩니다. 그다음부터는 누르지 않아도 마우스가 가는 칸으로 빈칸이 따라옵니다. 터치 화면에서는 손가락을 끄는 대로 따라옵니다.</p>",
+      helpMode: "<p><b>클릭</b>: 타일을 누르면 빈칸 쪽으로 밀립니다.</p><p><b>호버</b>: 판을 한 번 누른 뒤 마우스를 움직이면 빈칸이 따라옵니다. 폰에서는 손가락으로 끌면 됩니다.</p>",
       optimal: (o, e, x) => `최적해 <b>${o}</b>수 · Efficiency <b>${e}</b> (+${x})`,
       perfect: (o) => `<b class="pf">PERFECT</b> · 최적해 <b>${o}</b>수 그대로. 최적해와 한 몸이 되셨군요.`,
       computing: (bd) => `최적해 계산 중… (최소 ${bd}수 이상)`,
@@ -477,7 +501,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   // ---------- settings & records ----------
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const settings = Object.assign({ size: 4, mode: "click", game: "speed", fringe: false, mark: false, sound: true, rpSpeed: 1 }, load("sp-settings-v1", {}));
+  const settings = Object.assign({ size: 4, mode: "click", game: "speed", fringe: false, mark: false, sound: true, rpSpeed: 1, panel: false }, load("sp-settings-v1", {}));
   if (settings.game === "opt" && settings.size > 4) settings.size = 4;
   if (![0.5, 1, 2].includes(settings.rpSpeed)) settings.rpSpeed = 1;
   let records = load("sp-records-v1", []);              // {sid, size, time, moves, opt, ts, game, tries?}
@@ -1331,6 +1355,11 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
 
   // ---------- controls ----------
   function syncButtons() {
+    const t = T();
+    $("settingsPanel").hidden = !settings.panel;
+    $("setToggle").setAttribute("aria-expanded", String(settings.panel));
+    // collapsed: a short dim summary of what is set, e.g. "호버 · 프린지"
+    $("setSum").textContent = [settings.mode === "hover" ? t.modeHover : t.modeClick, settings.fringe && t.fringeShort, settings.mark && t.markShort, !settings.sound && t.soundOff].filter(Boolean).join(" · ");
     $("sub").textContent = settings.game === "opt" ? T().subOpt : T().sub;
     document.querySelectorAll("#sizes button").forEach((b) => {
       b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size));
@@ -1357,6 +1386,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   document.querySelectorAll("#modes button").forEach((b) => b.addEventListener("click", () => {
     settings.mode = b.dataset.mode; armed = false; if (settings.mode !== "hover") hideCursor(); saveSettings(); syncButtons(); updateHint(); b.blur();
   }));
+  $("setToggle").addEventListener("click", (e) => { settings.panel = !settings.panel; saveSettings(); syncButtons(); hideTip(); e.currentTarget.blur(); });
   $("fringe").addEventListener("click", (e) => { settings.fringe = !settings.fringe; saveSettings(); syncButtons(); draw(); e.currentTarget.blur(); });
   $("mark").addEventListener("click", (e) => { settings.mark = !settings.mark; saveSettings(); syncButtons(); draw(); e.currentTarget.blur(); });
   $("sound").addEventListener("click", (e) => { settings.sound = !settings.sound; saveSettings(); syncButtons(); if (settings.sound) blip(1); e.currentTarget.blur(); });
