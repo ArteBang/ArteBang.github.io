@@ -108,6 +108,23 @@
   .trace .tk { color: var(--dim); margin-bottom: 4px; }
   .trace .tn { color: var(--dim); margin-top: 4px; }
   canvas#tracecv { display: block; image-rendering: pixelated; }
+  .segwrap { display: flex; align-items: center; gap: 8px; }
+  .help {
+    width: 22px; height: 22px; padding: 0; color: var(--dim); background: var(--panel); border: 0;
+    font-family: var(--body); font-size: 11px; line-height: 1; cursor: help;
+    box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line);
+  }
+  .help:hover, .help[aria-expanded="true"] { color: #05040a; background: var(--cyan); box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan); }
+  .helptip {
+    position: absolute; z-index: 30; max-width: min(340px, calc(100vw - 24px)); padding: 8px 11px;
+    background: var(--cyan); color: #05040a; border: 2px solid #0b0910; box-shadow: 4px 4px 0 var(--mag);
+    font-size: 11px; line-height: 1.75; pointer-events: none;
+  }
+  .helptip b { color: #6b1d5c; font-weight: 400; }
+  .helptip p { margin: 0; }
+  .helptip p + p { margin-top: 6px; }
+  .optbar { display: flex; justify-content: center; margin: 2px 2px 18px; }
+  .optbar .btn:disabled { opacity: .35; cursor: default; top: 0; }
   .rpbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 14px; margin: 2px 2px 18px; }
   .rpbar .btn:disabled { opacity: .35; cursor: default; top: 0; }
   .rppos { color: var(--dim); min-width: 5em; }
@@ -148,7 +165,7 @@
 
 <main class="wrap">
   <h1 data-i18n="title">SLIDING PUZZLE</h1>
-  <p class="sub" data-i18n="sub"></p>
+  <p class="sub" id="sub"></p>
 
   <div class="layout">
     <div>
@@ -158,13 +175,19 @@
           <button type="button" data-size="4">4×4</button>
           <button type="button" data-size="5">5×5</button>
         </div>
-        <div class="seg" id="games" role="group">
-          <button type="button" data-game="speed" data-i18n="gameSpeed">Speed</button>
-          <button type="button" data-game="opt" data-i18n="gameOpt">Optimal</button>
+        <div class="segwrap">
+          <div class="seg" id="games" role="group">
+            <button type="button" data-game="speed" data-i18n="gameSpeed">Speed</button>
+            <button type="button" data-game="opt" data-i18n="gameOpt">Optimal</button>
+          </div>
+          <button type="button" class="help" data-help="helpGame" aria-expanded="false">?</button>
         </div>
-        <div class="seg" id="modes" role="group">
-          <button type="button" data-mode="click" data-i18n="modeClick">Click</button>
-          <button type="button" data-mode="hover" data-i18n="modeHover">Hover</button>
+        <div class="segwrap">
+          <div class="seg" id="modes" role="group">
+            <button type="button" data-mode="click" data-i18n="modeClick">Click</button>
+            <button type="button" data-mode="hover" data-i18n="modeHover">Hover</button>
+          </div>
+          <button type="button" class="help" data-help="helpMode" aria-expanded="false">?</button>
         </div>
         <button type="button" class="btn" id="fringe" data-i18n="fringe">Fringe colors</button>
         <button type="button" class="btn" id="mark" data-i18n="mark">Mark placed</button>
@@ -180,6 +203,9 @@
           <path fill="#fff" d="M1 2h1v1h-1zM1 3h2v1h-2zM1 4h3v1h-3zM1 5h4v1h-4zM1 6h5v1h-5zM1 7h6v1h-6zM1 8h7v1h-7zM1 9h8v1h-8zM1 10h5v1h-5zM1 11h2v1h-2zM4 11h2v1h-2zM1 12h1v1h-1zM5 12h2v1h-2zM5 13h2v1h-2zM6 14h2v1h-2zM6 15h2v1h-2z"/>
         </svg>
         <div class="hint" id="hint"></div>
+      </div>
+      <div class="optbar" id="optbar" hidden>
+        <button type="button" class="btn" id="retry"><span data-i18n="retry">Restart</span> <kbd>R</kbd></button>
       </div>
       <div class="rpbar" id="rpbar" hidden>
         <button type="button" class="btn" id="rpFirst" aria-label="first">|◀</button>
@@ -202,7 +228,6 @@
         <div class="tn" data-i18n="traceNote"></div>
       </div>
       <div class="actions">
-        <button type="button" class="btn" id="retry" hidden><span data-i18n="retry">Restart</span> <kbd>R</kbd></button>
         <button type="button" class="btn" id="replay" hidden></button>
         <button type="button" class="btn" id="mine" hidden data-i18n="mine">My solve</button>
       </div>
@@ -225,6 +250,7 @@
 
 <footer class="wrap" data-i18n="footer"></footer>
 <canvas id="fx"></canvas>
+<div class="helptip" id="helpTip" role="tooltip" hidden></div>
 
 <!-- Optimal solver: IDA* with Manhattan distance + linear conflict.
      solve(): recursive, runs to the end; used in a Web Worker.
@@ -370,6 +396,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     en: {
       title: "SLIDING PUZZLE",
       sub: "Put the tiles back in order. The timer starts on your first move.",
+      subOpt: "Put the tiles back in order.",
       gameSpeed: "Speed", gameOpt: "Optimal",
       modeClick: "Click", modeHover: "Hover", fringe: "Fringe colors", mark: "Mark placed", sound: "Sound", scramble: "Scramble", rage: "Rage",
       retry: "Restart", replay: "Show optimal", giveUp: "Show answer", mine: "Replay my solve", dist: "distance", play: "play", pause: "pause",
@@ -382,6 +409,10 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       findNext: (k) => `find tile ${k}`,
       trapHint: "unsolvable",
       solved: (t, m) => `Solved in <b>${t}</b> s with <b>${m}</b> moves.`,
+      solvedOpt: (m) => `Solved in <b>${m}</b> moves.`,
+      tries: "try", help: "help",
+      helpGame: "<p><b>Speed</b>: the timer starts on your first move. The optimal solution is shown after you finish.</p><p><b>Optimal</b>: no timer. Before you start, you see how many moves the optimal solution takes, and the goal is to solve the board in exactly that many. Press R or Restart to try the same board again. Available on 3×3 and 4×4 only.</p>",
+      helpMode: "<p><b>Click</b>: click a tile in the same row or column as the blank, and every tile from that one to the blank slides one cell toward the blank.</p><p><b>Hover</b>: click the board once to start. After that the blank follows the cell under your mouse, no clicking needed. On a touch screen it follows your finger as you drag.</p>",
       optimal: (o, e, x) => `Optimal: <b>${o}</b> moves · Efficiency <b>${e}</b> (+${x})`,
       perfect: (o) => `<b class="pf">PERFECT</b> · exactly the optimal <b>${o}</b> moves. You and the optimal solution are one.`,
       computing: (bd) => `Optimal: computing… (at least ${bd} moves)`,
@@ -395,13 +426,14 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       statsNote: "Every tile that moves one cell counts as one move, so sliding three tiles at once counts as 3. The optimal solution is counted the same way. The closer Efficiency is to 1, the closer you were to the optimal solution, and exactly 1.000 is a PERFECT. The closer it is to 0, the more you are saying: forget the optimal solution, I am the truth. ao5 and ao12 average your last 5 or 12 solves after dropping the fastest and the slowest. Optimal-mode solves and flipped boards are not counted in the speed records.",
       secSpeed: "speed", secOpt: "optimal mode", secRage: "rage",
       rows: { solves: "solves", best: "best time", ao5: "ao5", ao12: "ao12", bestAo5: "best ao5", bestAo12: "best ao12", mean: "mean time", bestMoves: "fewest moves", eff: "mean efficiency", bestEff: "best efficiency", perfect: "PERFECT", eff90: "best time (eff ≥ 0.9)", optSolved: "boards solved", flips: "flips", bestFix: "fastest put-back", traps: "fell for the swap" },
-      cols: { n: "#", time: "time", moves: "moves", opt: "optimal", eff: "eff.", tps: "TPS" },
+      cols: { n: "#", time: "time", moves: "moves", opt: "optimal", eff: "eff.", tps: "TPS", tries: "tries" },
       empty: "no solves yet",
       footer: "ideas and design: arte bang · code built with ai assistance",
     },
     ko: {
       title: "슬라이딩 퍼즐",
       sub: "타일을 순서대로 맞추세요. 첫 이동과 함께 타이머가 시작됩니다.",
+      subOpt: "타일을 순서대로 맞추세요.",
       gameSpeed: "스피드", gameOpt: "최적해",
       modeClick: "클릭", modeHover: "호버", fringe: "프린지 색", mark: "제자리 표시", sound: "소리", scramble: "섞기", rage: "빡침",
       retry: "처음부터", replay: "최적해 보기", giveUp: "정답 보기", mine: "내 풀이 보기", dist: "남은 거리", play: "재생", pause: "일시정지",
@@ -414,6 +446,10 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       findNext: (k) => `${k}번 타일을 찾아 누르세요`,
       trapHint: "풀 수 없는 배치",
       solved: (t, m) => `<b>${t}</b>초, <b>${m}</b>수 만에 완성.`,
+      solvedOpt: (m) => `<b>${m}</b>수 만에 완성.`,
+      tries: "시도", help: "도움말",
+      helpGame: "<p><b>스피드</b>: 첫 이동부터 시간을 잽니다. 최적해는 다 푼 뒤에 알려 줍니다.</p><p><b>최적해</b>: 시간은 재지 않습니다. 시작하기 전에 최적해가 몇 수인지 보여 주니, 그 수 그대로 푸는 것이 목표입니다. R 키나 '처음부터' 버튼으로 같은 판을 다시 풀 수 있습니다. 3×3과 4×4에서만 할 수 있습니다.</p>",
+      helpMode: "<p><b>클릭</b>: 빈칸과 같은 가로줄이나 세로줄에 있는 타일을 누르면, 누른 타일부터 빈칸 옆 타일까지 한꺼번에 빈칸 쪽으로 한 칸씩 밀립니다.</p><p><b>호버</b>: 판을 한 번 누르면 시작됩니다. 그다음부터는 누르지 않아도 마우스가 가는 칸으로 빈칸이 따라옵니다. 터치 화면에서는 손가락을 끄는 대로 따라옵니다.</p>",
       optimal: (o, e, x) => `최적해 <b>${o}</b>수 · Efficiency <b>${e}</b> (+${x})`,
       perfect: (o) => `<b class="pf">PERFECT</b> · 최적해 <b>${o}</b>수 그대로. 최적해와 한 몸이 되셨군요.`,
       computing: (bd) => `최적해 계산 중… (최소 ${bd}수 이상)`,
@@ -427,7 +463,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       statsNote: "이동 수는 타일이 한 칸 움직일 때마다 1씩 셉니다. 타일 세 개를 한 번에 밀면 3수로 치고, 최적해도 같은 방식으로 셉니다. Efficiency는 1에 가까울수록 최적해에 가깝고, 딱 1.000이면 PERFECT입니다. 0에 가까울수록 최적해고 뭐고 내가 곧 진리라는 뜻입니다. ao5와 ao12는 최근 5판, 12판에서 가장 빠른 기록과 가장 느린 기록을 하나씩 빼고 낸 평균입니다. 최적해 모드 기록과 엎은 판은 스피드 기록에 넣지 않습니다.",
       secSpeed: "스피드", secOpt: "최적해 모드", secRage: "빡침",
       rows: { solves: "완성 횟수", best: "최고 기록", ao5: "ao5", ao12: "ao12", bestAo5: "최고 ao5", bestAo12: "최고 ao12", mean: "평균 시간", bestMoves: "최소 이동", eff: "평균 Efficiency", bestEff: "최고 Efficiency", perfect: "PERFECT", eff90: "최고 기록 (Eff ≥ 0.9)", optSolved: "푼 판", flips: "엎은 횟수", bestFix: "다시 꽂기 최고", traps: "함정에 빠진 횟수" },
-      cols: { n: "#", time: "시간", moves: "이동", opt: "최적해", eff: "Eff.", tps: "TPS" },
+      cols: { n: "#", time: "시간", moves: "이동", opt: "최적해", eff: "Eff.", tps: "TPS", tries: "시도" },
       empty: "아직 기록이 없습니다",
       footer: "기획과 디자인: Arte Bang · 코드는 AI의 도움을 받아 제작",
     },
@@ -453,6 +489,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   let n, board, blank, moves, startT, endT, phase, armed, initial, curGame = "speed";
   let curId = 0, solveId = Date.now();                   // ids stay unique across visits
   let curSolved = false, lastSolve = null, givenUp = false, perfectShown = false, rstep = 0;
+  let tries = 1;                                         // optimal mode: which attempt at this board (Restart adds 1)
   let trail = [], analysis = null, replayMine = false;     // trail: cells the blank moved into, one tile at a time
   const jobs = new Map(); // scramble id -> {worker, opt, path, bound}
 
@@ -555,7 +592,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     } while (isSolvedArr(a));
     board = a; blank = a.indexOf(0); initial = a.slice();
     moves = 0; startT = 0; endT = 0; armed = false; trail = []; analysis = null;
-    curSolved = false; lastSolve = null; givenUp = false; perfectShown = false;
+    curSolved = false; lastSolve = null; givenUp = false; perfectShown = false; tries = 1;
     if (n === 3 && !T3) setTimeout(table3, 0);
     curId = ++solveId;
     const started = startSolver(curId, a.slice(), n);
@@ -595,8 +632,8 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     if (!givenUp) {
       const opt = j ? j.opt : null;
       const old = curGame === "opt" ? records.find((r) => r.sid === curId) : null;
-      if (old) { old.tries = (old.tries || 1) + 1; if (moves < old.moves) { old.moves = moves; old.time = time; } }
-      else records.push({ sid: curId, size: n, time, moves, opt, ts: Date.now(), game: curGame, ...(curGame === "opt" ? { tries: 1 } : {}) });
+      if (old) { old.tries = tries; if (moves < old.moves) { old.moves = moves; old.time = time; } }
+      else records.push({ sid: curId, size: n, time, moves, opt, ts: Date.now(), game: curGame, ...(curGame === "opt" ? { tries } : {}) });
       if (records.length > 2000) records = records.slice(-2000);
       save("sp-records-v1", records);
     }
@@ -673,7 +710,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     cancelReplay();
     board = initial.slice(); blank = board.indexOf(0);
     moves = 0; startT = 0; endT = 0; phase = "ready"; armed = false; lastSolve = null; perfectShown = false;
-    trail = []; analysis = null;
+    trail = []; analysis = null; tries++;
     updateHint(); draw(); hud(); showResult(); updateActions(); drawTrace();
   }
 
@@ -1083,7 +1120,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       const e = elapsed(), mv = String(phase === "replay" || phase === "shown" ? rstep : moves);
       if (curGame === "opt") {
         const j = jobs.get(curId);
-        a = [t.target, j && j.opt != null ? String(j.opt) : "…"]; b = [t.moves, mv]; c = [t.time, fmt(e)];
+        a = [t.target, j && j.opt != null ? String(j.opt) : "…"]; b = [t.moves, mv]; c = [t.tries, String(tries)];
       } else {
         a = [t.time, fmt(e)]; b = [t.moves, mv]; c = [t.tps, e >= 100 ? (moves / (e / 1000)).toFixed(2) : "0.00"];
       }
@@ -1097,7 +1134,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     const t = T(), j = jobs.get(curId);
     let html = "";
     if (lastSolve) {
-      html = t.solved(fmt(lastSolve.time), lastSolve.moves);
+      html = curGame === "opt" ? t.solvedOpt(lastSolve.moves) : t.solved(fmt(lastSolve.time), lastSolve.moves);
       if (n > 4) html += "<br>" + t.noOpt;
       else if (j && j.opt != null) html += "<br>" + (lastSolve.moves === j.opt ? t.perfect(j.opt) : t.optimal(j.opt, (j.opt / lastSolve.moves).toFixed(3), lastSolve.moves - j.opt));
       else if (j) html += "<br>" + t.computing(j.bound ?? "…");
@@ -1117,7 +1154,8 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   function updateActions() {
     const t = T(), j = jobs.get(curId), small = n <= 4;
     const done = phase === "solved" || phase === "shown" || phase === "replay";
-    $("retry").hidden = !(curGame === "opt" && small && (phase === "running" || done));
+    $("optbar").hidden = !(curGame === "opt" && small && phase !== "rage" && phase !== "fixed");
+    $("retry").disabled = !(phase === "running" || done);
     $("replay").hidden = !(small && j && j.path && (done || (curGame === "opt" && phase === "running")));
     $("replay").textContent = phase === "running" ? t.giveUp : t.replay;
     $("mine").hidden = !(analysis && done);
@@ -1177,6 +1215,14 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     $("recentSize").textContent = `${settings.size}×${settings.size} · ${settings.game === "opt" ? t.gameOpt : t.gameSpeed}`;
     if (!mine.length) { $("recent").innerHTML = `<tr><td class="na">${t.empty}</td></tr>`; return; }
     const start = mine.length;
+    const effCell = (r) => (r.opt != null && r.opt === r.moves ? `<td class="pf">1.000</td>` : cell(r.opt != null ? (r.opt / r.moves).toFixed(3) : null));
+    if (settings.game === "opt") {
+      $("recent").innerHTML =
+        `<tr><th>${C.n}</th><th>${C.moves}</th><th>${C.opt}</th><th>${C.eff}</th><th>${C.tries}</th></tr>` +
+        mine.slice(-10).reverse().map((r, i) =>
+          `<tr><td>${start - i}</td><td>${r.moves}</td>` + cell(r.opt) + effCell(r) + cell(r.tries ?? null) + `</tr>`).join("");
+      return;
+    }
     $("recent").innerHTML =
       `<tr><th>${C.n}</th><th>${C.time}</th><th>${C.moves}</th><th>${C.opt}</th><th>${C.eff}</th><th>${C.tps}</th></tr>` +
       mine.slice(-10).reverse().map((r, i) =>
@@ -1184,6 +1230,32 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
         cell(r.opt) + (r.opt != null && r.opt === r.moves ? `<td class="pf">1.000</td>` : cell(r.opt != null ? (r.opt / r.moves).toFixed(3) : null)) +
         cell(r.time > 0 ? (r.moves / (r.time / 1000)).toFixed(2) : null) + `</tr>`).join("");
   }
+
+  // ---------- help (?) tooltips ----------
+  // mouse: shows while hovering the ?. touch: tap ? to open, tap anywhere else to close.
+  const tip = $("helpTip");
+  let tipBtn = null, tipSticky = false;
+  function showTip(btn, sticky) {
+    if (tipBtn && tipBtn !== btn) tipBtn.setAttribute("aria-expanded", "false");
+    tipBtn = btn; tipSticky = sticky;
+    btn.setAttribute("aria-expanded", "true");
+    tip.innerHTML = T()[btn.dataset.help];
+    tip.hidden = false;
+    const r = btn.getBoundingClientRect(), w = tip.offsetWidth, vw = document.documentElement.clientWidth;
+    tip.style.left = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + vw - w - 12)) + "px";
+    tip.style.top = r.bottom + window.scrollY + 10 + "px";
+  }
+  function hideTip() {
+    if (tipBtn) tipBtn.setAttribute("aria-expanded", "false");
+    tipBtn = null; tipSticky = false; tip.hidden = true;
+  }
+  document.querySelectorAll(".help").forEach((b) => {
+    b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !tipSticky) showTip(b, false); });
+    b.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !tipSticky && tipBtn === b) hideTip(); });
+    b.addEventListener("click", () => { if (tipBtn === b && tipSticky) hideTip(); else showTip(b, true); b.blur(); });
+  });
+  document.addEventListener("pointerdown", (e) => { if (tipBtn && !e.target.closest(".help")) hideTip(); }, true);
+  window.addEventListener("resize", hideTip);
 
   // ---------- input ----------
   function cellAt(ev) {
@@ -1251,6 +1323,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
 
   // ---------- controls ----------
   function syncButtons() {
+    $("sub").textContent = settings.game === "opt" ? T().subOpt : T().sub;
     document.querySelectorAll("#sizes button").forEach((b) => {
       b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size));
       b.disabled = settings.game === "opt" && +b.dataset.size > 4;
@@ -1315,6 +1388,8 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     document.querySelectorAll("[data-i18n]").forEach((el) => { const v = T()[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
     document.title = (lang === "ko" ? "슬라이딩 퍼즐" : "Sliding Puzzle") + " · ARTE_BANG";
     syncButtons(); updateHint(); showResult(); renderStats(); hud(); updateActions(); rpUI();
+    document.querySelectorAll(".help").forEach((b) => b.setAttribute("aria-label", T().help));
+    if (tipBtn) showTip(tipBtn, tipSticky);
   }
   document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.lang)));
 
