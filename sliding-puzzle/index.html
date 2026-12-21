@@ -160,6 +160,7 @@
   tr.sec td::before { content: "· "; color: var(--mag); }
   td.na { color: #4a4470; }
   td.pf { color: var(--yel); }
+  td.dnf { color: var(--red); }
   .tablewrap { overflow-x: auto; }
   .note { margin-top: 10px; margin-bottom: 0; color: var(--dim); }
   .reset { margin-top: 14px; margin-bottom: 4px; }
@@ -195,6 +196,7 @@
           <div class="seg" id="games" role="group">
             <button type="button" data-game="speed" data-i18n="gameSpeed">Speed</button>
             <button type="button" data-game="opt" data-i18n="gameOpt">Optimal</button>
+            <button type="button" data-game="blind" data-i18n="gameBlind">Blind</button>
           </div>
           <button type="button" class="help" data-help="helpGame" aria-expanded="false">?</button>
         </div>
@@ -226,6 +228,9 @@
           <path fill="#fff" d="M1 2h1v1h-1zM1 3h2v1h-2zM1 4h3v1h-3zM1 5h4v1h-4zM1 6h5v1h-5zM1 7h6v1h-6zM1 8h7v1h-7zM1 9h8v1h-8zM1 10h5v1h-5zM1 11h2v1h-2zM4 11h2v1h-2zM1 12h1v1h-1zM5 12h2v1h-2zM5 13h2v1h-2zM6 14h2v1h-2zM6 15h2v1h-2z"/>
         </svg>
         <div class="hint" id="hint"></div>
+      </div>
+      <div class="optbar" id="blindbar" hidden>
+        <button type="button" class="btn go" id="submit"><span data-i18n="submit">Done</span> <kbd>Enter</kbd></button>
       </div>
       <div class="optbar" id="optbar" hidden>
         <button type="button" class="btn" id="retry"><span data-i18n="retry">Restart</span> <kbd>R</kbd></button>
@@ -420,7 +425,14 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       title: "SLIDING PUZZLE",
       sub: "Put the tiles back in order. The timer starts on your first move.",
       subOpt: "Put the tiles back in order.",
-      gameSpeed: "Speed", gameOpt: "Optimal",
+      gameSpeed: "Speed", gameOpt: "Optimal", gameBlind: "Blind",
+      submit: "Done", memo: "memo", exec: "solve",
+      blindMemoHint: "memorize the board, then make your first move. The numbers hide from then on.",
+      blindExecHint: "when you think it is solved, press Done (Enter)",
+      blindOk: (t, m, e, mv) => `<b class="pf">Success</b> in <b>${t}</b> s (memo ${m} s + solve ${e} s), <b>${mv}</b> moves.`,
+      blindDnf: (k, mv) => `<b class="bad">DNF</b>: <b>${k}</b> tile${k === 1 ? " is" : "s are"} in the wrong place after <b>${mv}</b> moves. They are marked in red.`,
+      secBlind: "blind", rowsBlind: { tries: "attempts", ok: "successes", rate: "success rate", best: "best time", memo: "mean memo", exec: "mean solve" },
+      colsBlind: { n: "#", result: "result", memo: "memo", exec: "solve", moves: "moves" },
       gSize: "size", gGame: "mode", gInput: "controls", gView: "view", settings: "Settings", soundOff: "sound off", fringeShort: "fringe", markShort: "marks",
       modeClick: "Click", modeHover: "Hover", fringe: "Fringe colors", mark: "Mark placed", sound: "Sound", scramble: "Scramble", rage: "Rage",
       retry: "Restart", replay: "Show optimal", giveUp: "Show answer", mine: "Replay my solve", dist: "distance", play: "play", pause: "pause",
@@ -435,7 +447,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       solved: (t, m) => `Solved in <b>${t}</b> s with <b>${m}</b> moves.`,
       solvedOpt: (m) => `Solved in <b>${m}</b> moves.`,
       tries: "try", help: "help",
-      helpGame: "<p><b>Speed</b>: the timer starts on your first move. The optimal solution is shown after you finish.</p><p><b>Optimal</b>: no timer. Before you start, you see how many moves the optimal solution takes, and the goal is to solve the board in exactly that many. Press R or Restart to try the same board again. Available on 3×3 and 4×4 only.</p>",
+      helpGame: "<p><b>Speed</b>: the timer starts on your first move. The optimal solution is shown after you finish.</p><p><b>Optimal</b>: no timer. Before you start, you see how many moves the optimal solution takes, and the goal is to solve the board in exactly that many. Press R or Restart to try the same board again. Available on 3×3 and 4×4 only.</p><p><b>Blind</b>: memorize the board; after your first move the numbers hide. Press Done when you think it is solved, and only then do you find out. 3×3 only.</p>",
       helpMode: "<p><b>Click</b>: click a tile and it slides into the blank.</p><p><b>Hover</b>: click the board once, then just move the mouse and the blank follows. On a phone, drag your finger.</p>",
       optimal: (o, e, x) => `Optimal: <b>${o}</b> moves · Efficiency <b>${e}</b> (+${x})`,
       perfect: (o) => `<b class="pf">PERFECT</b> · exactly the optimal <b>${o}</b> moves. You and the optimal solution are one.`,
@@ -447,7 +459,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       fixed: (t) => `Put back in <b>${t}</b> s. Flipped boards are not recorded.`,
       trap: (a, b) => `You swapped <b>${a}</b> and <b>${b}</b>. No amount of sliding can solve this. With the blank in its home cell and exactly two tiles swapped, the arrangement is an odd permutation. Every slide flips both the parity of the permutation and the parity of the blank's distance from home, so whenever the blank is back home the permutation is odd again, and the solved state (even) is never reached. Flipping it again.`,
       statsTitle: "stats", recentTitle: "recent solves", reset: "reset records", resetConfirm: "click again to delete all records",
-      statsNote: "Every tile that moves one cell counts as one move, so sliding three tiles at once counts as 3. The optimal solution is counted the same way. The closer Efficiency is to 1, the closer you were to the optimal solution, and exactly 1.000 is a PERFECT. The closer it is to 0, the more you are saying: forget the optimal solution, I am the truth. ao5 and ao12 average your last 5 or 12 solves after dropping the fastest and the slowest. Optimal-mode solves and flipped boards are not counted in the speed records.",
+      statsNote: "Every tile that moves one cell counts as one move, so sliding three tiles at once counts as 3. The optimal solution is counted the same way. The closer Efficiency is to 1, the closer you were to the optimal solution, and exactly 1.000 is a PERFECT. The closer it is to 0, the more you are saying: forget the optimal solution, I am the truth. ao5 and ao12 average your last 5 or 12 solves after dropping the fastest and the slowest. Optimal-mode and blind solves and flipped boards are not counted in the speed records.",
       secSpeed: "speed", secOpt: "optimal mode", secRage: "rage",
       rows: { solves: "solves", best: "best time", ao5: "ao5", ao12: "ao12", bestAo5: "best ao5", bestAo12: "best ao12", mean: "mean time", bestMoves: "fewest moves", eff: "mean efficiency", bestEff: "best efficiency", perfect: "PERFECT", eff90: "best time (eff ≥ 0.9)", optSolved: "boards solved", flips: "flips", bestFix: "fastest put-back", traps: "fell for the swap" },
       cols: { n: "#", time: "time", moves: "moves", opt: "optimal", eff: "eff.", tps: "TPS", tries: "tries" },
@@ -458,7 +470,14 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       title: "슬라이딩 퍼즐",
       sub: "타일을 순서대로 맞추세요. 첫 이동과 함께 타이머가 시작됩니다.",
       subOpt: "타일을 순서대로 맞추세요.",
-      gameSpeed: "스피드", gameOpt: "최적해",
+      gameSpeed: "스피드", gameOpt: "최적해", gameBlind: "블라인드",
+      submit: "완료", memo: "기억", exec: "풀이",
+      blindMemoHint: "판을 외운 뒤 첫 수를 두세요. 그때부터 숫자가 가려집니다.",
+      blindExecHint: "다 풀었다고 생각되면 완료(Enter)를 누르세요",
+      blindOk: (t, m, e, mv) => `<b class="pf">성공</b>. <b>${t}</b>초 (기억 ${m}초 + 풀이 ${e}초), <b>${mv}</b>수.`,
+      blindDnf: (k, mv) => `<b class="bad">DNF</b>. <b>${mv}</b>수를 둔 뒤 제자리가 아닌 타일이 <b>${k}</b>개 있습니다. 빨간 테두리로 표시했습니다.`,
+      secBlind: "블라인드", rowsBlind: { tries: "시도", ok: "성공", rate: "성공률", best: "최고 기록", memo: "평균 기억 시간", exec: "평균 풀이 시간" },
+      colsBlind: { n: "#", result: "결과", memo: "기억", exec: "풀이", moves: "이동" },
       gSize: "크기", gGame: "모드", gInput: "조작", gView: "보기", settings: "설정", soundOff: "소리 끔", fringeShort: "프린지", markShort: "제자리",
       modeClick: "클릭", modeHover: "호버", fringe: "프린지 색", mark: "제자리 표시", sound: "소리", scramble: "섞기", rage: "빡침",
       retry: "처음부터", replay: "최적해 보기", giveUp: "정답 보기", mine: "내 풀이 보기", dist: "남은 거리", play: "재생", pause: "일시정지",
@@ -473,7 +492,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       solved: (t, m) => `<b>${t}</b>초, <b>${m}</b>수 만에 완성.`,
       solvedOpt: (m) => `<b>${m}</b>수 만에 완성.`,
       tries: "시도", help: "도움말",
-      helpGame: "<p><b>스피드</b>: 첫 이동부터 시간을 잽니다. 최적해는 다 푼 뒤에 알려 줍니다.</p><p><b>최적해</b>: 시간은 재지 않습니다. 시작하기 전에 최적해가 몇 수인지 보여 주니, 그 수 그대로 푸는 것이 목표입니다. R 키나 '처음부터' 버튼으로 같은 판을 다시 풀 수 있습니다. 3×3과 4×4에서만 할 수 있습니다.</p>",
+      helpGame: "<p><b>스피드</b>: 첫 이동부터 시간을 잽니다. 최적해는 다 푼 뒤에 알려 줍니다.</p><p><b>최적해</b>: 시간은 재지 않습니다. 시작하기 전에 최적해가 몇 수인지 보여 주니, 그 수 그대로 푸는 것이 목표입니다. R 키나 '처음부터' 버튼으로 같은 판을 다시 풀 수 있습니다. 3×3과 4×4에서만 할 수 있습니다.</p><p><b>블라인드</b>: 판을 외운 뒤 첫 수를 두면 숫자가 가려집니다. 다 풀었다고 생각되면 완료를 누르세요. 맞았는지는 그때 알려 줍니다. 3×3에서만 할 수 있습니다.</p>",
       helpMode: "<p><b>클릭</b>: 타일을 누르면 빈칸 쪽으로 밀립니다.</p><p><b>호버</b>: 판을 한 번 누른 뒤 마우스를 움직이면 빈칸이 따라옵니다. 폰에서는 손가락으로 끌면 됩니다.</p>",
       optimal: (o, e, x) => `최적해 <b>${o}</b>수 · Efficiency <b>${e}</b> (+${x})`,
       perfect: (o) => `<b class="pf">PERFECT</b> · 최적해 <b>${o}</b>수 그대로. 최적해와 한 몸이 되셨군요.`,
@@ -485,7 +504,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       fixed: (t) => `<b>${t}</b>초 만에 다시 꽂았습니다. 엎은 판은 기록에 남지 않습니다.`,
       trap: (a, b) => `<b>${a}</b>와 <b>${b}</b>를 바꿔 꽂았습니다. 이 배치는 밀어서는 절대 풀 수 없습니다. 빈칸이 제자리에 있고 타일 두 장만 바뀐 배치는 홀치환입니다. 타일을 한 번 밀 때마다 치환의 parity와 빈칸이 제자리에서 떨어진 거리의 parity가 함께 뒤집히므로, 빈칸이 제자리로 돌아올 때마다 치환은 다시 홀치환이고, 정답(짝치환)에는 영원히 도달하지 못합니다. 그래서 다시 엎습니다.`,
       statsTitle: "통계", recentTitle: "최근 기록", reset: "기록 초기화", resetConfirm: "한 번 더 누르면 모든 기록이 지워집니다",
-      statsNote: "이동 수는 타일이 한 칸 움직일 때마다 1씩 셉니다. 타일 세 개를 한 번에 밀면 3수로 치고, 최적해도 같은 방식으로 셉니다. Efficiency는 1에 가까울수록 최적해에 가깝고, 딱 1.000이면 PERFECT입니다. 0에 가까울수록 최적해고 뭐고 내가 곧 진리라는 뜻입니다. ao5와 ao12는 최근 5판, 12판에서 가장 빠른 기록과 가장 느린 기록을 하나씩 빼고 낸 평균입니다. 최적해 모드 기록과 엎은 판은 스피드 기록에 넣지 않습니다.",
+      statsNote: "이동 수는 타일이 한 칸 움직일 때마다 1씩 셉니다. 타일 세 개를 한 번에 밀면 3수로 치고, 최적해도 같은 방식으로 셉니다. Efficiency는 1에 가까울수록 최적해에 가깝고, 딱 1.000이면 PERFECT입니다. 0에 가까울수록 최적해고 뭐고 내가 곧 진리라는 뜻입니다. ao5와 ao12는 최근 5판, 12판에서 가장 빠른 기록과 가장 느린 기록을 하나씩 빼고 낸 평균입니다. 최적해·블라인드 모드 기록과 엎은 판은 스피드 기록에 넣지 않습니다.",
       secSpeed: "스피드", secOpt: "최적해 모드", secRage: "빡침",
       rows: { solves: "완성 횟수", best: "최고 기록", ao5: "ao5", ao12: "ao12", bestAo5: "최고 ao5", bestAo12: "최고 ao12", mean: "평균 시간", bestMoves: "최소 이동", eff: "평균 Efficiency", bestEff: "최고 Efficiency", perfect: "PERFECT", eff90: "최고 기록 (Eff ≥ 0.9)", optSolved: "푼 판", flips: "엎은 횟수", bestFix: "다시 꽂기 최고", traps: "함정에 빠진 횟수" },
       cols: { n: "#", time: "시간", moves: "이동", opt: "최적해", eff: "Eff.", tps: "TPS", tries: "시도" },
@@ -503,6 +522,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const settings = Object.assign({ size: 4, mode: "click", game: "speed", fringe: false, mark: false, sound: true, rpSpeed: 1, panel: false }, load("sp-settings-v1", {}));
   if (settings.game === "opt" && settings.size > 4) settings.size = 4;
+  if (settings.game === "blind") settings.size = 3;
   if (![0.5, 1, 2].includes(settings.rpSpeed)) settings.rpSpeed = 1;
   let records = load("sp-records-v1", []);              // {sid, size, time, moves, opt, ts, game, tries?}
   let rageStats = load("sp-rage-v1", {});                // size -> {flips, traps, best}
@@ -514,7 +534,10 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   let n, board, blank, moves, startT, endT, phase, armed, initial, curGame = "speed";
   let curId = 0, solveId = Date.now();                   // ids stay unique across visits
   let curSolved = false, lastSolve = null, givenUp = false, perfectShown = false, rstep = 0;
-  let tries = 1;                                         // optimal mode: which attempt at this board (Restart adds 1)
+  let tries = 1;
+  // blind mode: memo runs from the scramble to the first move (startT -> execT), then the numbers hide
+  // until the player presses Done (endT). blindRes = {ok, wrong:[cells]} after Done.
+  let execT = 0, blindRes = null;                                         // optimal mode: which attempt at this board (Restart adds 1)
   let trail = [], analysis = null, replayMine = false;     // trail: cells the blank moved into, one tile at a time
   const jobs = new Map(); // scramble id -> {worker, opt, path, bound}
 
@@ -617,11 +640,12 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     } while (isSolvedArr(a));
     board = a; blank = a.indexOf(0); initial = a.slice();
     moves = 0; startT = 0; endT = 0; armed = false; trail = []; analysis = null;
-    curSolved = false; lastSolve = null; givenUp = false; perfectShown = false; tries = 1;
+    curSolved = false; lastSolve = null; givenUp = false; perfectShown = false; tries = 1; execT = 0; blindRes = null;
     if (n === 3 && !T3) setTimeout(table3, 0);
     curId = ++solveId;
     const started = startSolver(curId, a.slice(), n);
     phase = curGame === "opt" && started ? "wait" : "ready";
+    if (curGame === "blind") { startT = performance.now(); tick(); }   // memo time starts when the board appears
     $("result").innerHTML = "";
     updateHint(); draw(); hud(); updateActions(); drawTrace();
   }
@@ -635,11 +659,15 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     if (r !== br && c !== bc) return false;
     const step = r === br ? (c > bc ? 1 : -1) : (r > br ? n : -n);
     const target = r * n + c;
-    if (phase === "ready") { phase = "running"; startT = performance.now(); tick(); updateActions(); }
+    if (phase === "ready") {
+      phase = "running";
+      if (curGame === "blind") { execT = performance.now(); updateHint(); } else { startT = performance.now(); tick(); }
+      updateActions();
+    }
     let k = 0;
     while (blank !== target) { board[blank] = board[blank + step]; blank += step; moves++; k++; trail.push(blank); }
     board[blank] = 0;
-    const solved = isSolvedArr(board);
+    const solved = curGame !== "blind" && isSolvedArr(board);   // blind: no hint that it is solved
     if (solved) { endT = performance.now(); phase = "solved"; }
     draw();                       // paint first, everything else after
     if (!silent) blip(k);
@@ -664,6 +692,25 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     }
     curSolved = true;
     updateHint(); showResult(); renderStats(); updateActions(); drawTrace();
+  }
+
+  // blind mode: the player says "done"; now we reveal and judge
+  function submitBlind() {
+    if (curGame !== "blind" || phase !== "running") return;
+    endT = performance.now(); phase = "solved"; armed = false;
+    const wrong = [];
+    for (let i = 0; i < n * n; i++) if (board[i] && board[i] !== i + 1) wrong.push(i);   // tiles off their cell
+    blindRes = { ok: !wrong.length, wrong };
+    const j = jobs.get(curId), time = Math.round(endT - startT), memo = Math.round(execT - startT);
+    lastSolve = { time, moves };
+    analysis = analyze();
+    perfectShown = blindRes.ok && !!(j && j.opt != null && moves === j.opt);
+    if (!blindRes.ok) wahwah(); else if (perfectShown) fanfare(); else jingle();
+    records.push({ sid: curId, size: n, time, memo, moves, opt: j ? j.opt : null, ts: Date.now(), game: "blind", ok: blindRes.ok });
+    if (records.length > 2000) records = records.slice(-2000);
+    save("sp-records-v1", records);
+    curSolved = true;
+    draw(); hud(); updateHint(); showResult(); renderStats(); updateActions(); drawTrace();
   }
 
   // ---------- 3x3 mistake analysis ----------
@@ -865,7 +912,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     "5": [7,4,7,1,7], "6": [7,4,7,5,7], "7": [7,1,2,2,2], "8": [7,5,7,5,7], "9": [7,5,7,1,7],
     "C": [7,4,4,4,7], "L": [4,4,4,4,7], "E": [7,4,6,4,7], "A": [2,5,7,5,5], "R": [6,5,6,5,5], "!": [2,2,2,0,2],
     "P": [6,5,6,4,4], "F": [7,4,6,4,4], "T": [7,2,2,2,2], "I": [7,2,2,2,7], "X": [5,5,2,5,5], "D": [6,5,5,5,6],
-    "O": [7,5,5,5,7], "S": [7,4,7,1,7],
+    "O": [7,5,5,5,7], "S": [7,4,7,1,7], "N": [5,7,7,5,5],
   };
   // tile colors: [base, light, dark, ink]
   const PLAIN = ["#f2e6c9", "#fffaf0", "#b39c74", "#2a1f3d"];
@@ -917,7 +964,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   if (document.fonts) document.fonts.load(`700 40px ${NUMFONT}`).then(() => { fontReady = true; draw(); }).catch(() => {});
   // ip = "in place": the tile sits on its own goal cell (underlined when "Mark placed" is on)
   function sprite(t, ip) {
-    const key = `${P}|${n}|${settings.fringe}|${fontReady}`;
+    const key = `${P}|${n}|${settings.fringe && curGame !== "blind"}|${fontReady}`;   // blind: colors would give tiles away
     if (key !== cacheKey) { cache.clear(); cacheKey = key; }
     const ck = t * 2 + (ip ? 1 : 0);
     let sp = cache.get(ck);
@@ -932,12 +979,13 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     } else {
       // corners stay transparent so a tile flying over the page has notched corners too
       let pal = PLAIN;
-      if (settings.fringe) { const gr = ((t - 1) / n) | 0, gc = (t - 1) % n; pal = FRINGE[fringeGroup(gr, gc) % FRINGE.length]; }
+      if (settings.fringe && curGame !== "blind" && t > 0) { const gr = ((t - 1) / n) | 0, gc = (t - 1) % n; pal = FRINGE[fringeGroup(gr, gc) % FRINGE.length]; }
       const [base, light, dark, ink] = pal;
       fill(1, 0, U - 2, U, base); fill(0, 1, U, U - 2, base);
       fill(1, 1, U - 3, 1, light); fill(1, 1, 1, U - 3, light);
       fill(1, U - 2, U - 2, 1, dark); fill(2, U - 1, U - 4, 1, dark);
       fill(U - 2, 1, 1, U - 2, dark); fill(U - 1, 2, 1, U - 4, dark);
+      if (t < 0) { cache.set(ck, sp); return sp; }    // t = -1: a blank-faced tile (blind mode)
       const str = String(t);
       c.font = `700 ${Math.round(U * P * (str.length > 1 ? 0.5 : 0.58))}px ${NUMFONT}, system-ui, sans-serif`;
       c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = ink;
@@ -967,21 +1015,30 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     box(1, 1, L - 2, 1, "#5a4f94"); box(1, 1, 1, L - 2, "#5a4f94");
     box(1, L - 2, L - 2, 1, "#120f24"); box(L - 2, 1, 1, L - 2, "#120f24");
     box(F - 1, F - 1, L - 2 * F + 2, L - 2 * F + 2, "#0a0814");
-    const mark = settings.mark;
+    const blind = curGame === "blind", hide = blind && phase === "running";
+    const mark = settings.mark && !blind;
     for (let i = 0; i < n * n; i++) {
       const t = board[i];
-      ctx.drawImage(sprite(t, mark && t === i + 1), (F + G + (i % n) * (U + G)) * P, (F + G + ((i / n) | 0) * (U + G)) * P);
+      ctx.drawImage(sprite(hide && t ? -1 : t, mark && t === i + 1), (F + G + (i % n) * (U + G)) * P, (F + G + ((i / n) | 0) * (U + G)) * P);
     }
-    if (phase === "solved" && lastSolve) {
+    if (phase === "solved" && blindRes && !blindRes.ok) {
+      for (const i of blindRes.wrong) {
+        const x = F + G + (i % n) * (U + G), y = F + G + ((i / n) | 0) * (U + G);
+        ctx.fillStyle = "rgba(255,61,110,.28)"; ctx.fillRect(x * P, y * P, U * P, U * P);
+        box(x, y, U, 2, "#ff3d6e"); box(x, y + U - 2, U, 2, "#ff3d6e"); box(x, y, 2, U, "#ff3d6e"); box(x + U - 2, y, 2, U, "#ff3d6e");
+      }
+      banner("FAIL", "#ff3d6e");
+    } else if (phase === "solved" && lastSolve) {
       const j = jobs.get(curId);
       if (j && j.opt === lastSolve.moves) banner("PERFECT", "#22f2ff"); else banner("CLEAR!", "#ff2bd6");
     } else if (phase === "fixed") banner("FIXED", "#00d64a");
     else if (phase === "rage" && rg && rg.stage === "trap") banner("OOPS", "#ff3d6e");
-    if (phase === "replay" && rp && rp.mark >= 0) {
-      const x = F + G + (rp.mark % n) * (U + G), y = F + G + ((rp.mark / n) | 0) * (U + G), red = "#ff3d6e";
-      box(x - 1, y - 1, U + 2, 2, red); box(x - 1, y + U - 1, U + 2, 2, red);
-      box(x - 1, y - 1, 2, U + 2, red); box(x + U - 1, y - 1, 2, U + 2, red);
-    }
+    if (phase === "replay" && rp && rp.mark >= 0) frameCell(rp.mark, "#ff3d6e");
+  }
+  function frameCell(i, col) {
+    const x = F + G + (i % n) * (U + G), y = F + G + ((i / n) | 0) * (U + G);
+    box(x - 1, y - 1, U + 2, 2, col); box(x - 1, y + U - 1, U + 2, 2, col);
+    box(x - 1, y - 1, 2, U + 2, col); box(x + U - 1, y - 1, 2, U + 2, col);
   }
 
   // ---------- rage mode ----------
@@ -1150,7 +1207,11 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       a = [t.time, fmt(e)]; b = [t.left, String(rg.tiles.filter((q) => !q.placed).length)]; c = [t.flips, String(rageStat(n).flips)];
     } else {
       const e = elapsed(), mv = String(phase === "replay" || phase === "shown" ? rstep : moves);
-      if (curGame === "opt") {
+      if (curGame === "blind") {
+        const now = performance.now(), memoEnd = execT || (phase === "ready" ? now : startT);
+        const exec = !execT ? 0 : (phase === "running" ? now : endT) - execT;
+        a = [t.memo, fmt(startT ? memoEnd - startT : 0)]; b = [t.exec, fmt(exec)]; c = [t.moves, mv];
+      } else if (curGame === "opt") {
         const j = jobs.get(curId);
         a = [t.target, j && j.opt != null ? String(j.opt) : "…"]; b = [t.moves, mv]; c = [t.tries, String(tries)];
       } else {
@@ -1160,13 +1221,20 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     }
     put("k1", a[0]); put("v1", a[1]); put("k2", b[0]); put("v2", b[1]); put("k3", c[0]); put("v3", c[1]);
   }
-  function tick() { if (phase !== "running") return; hud(); requestAnimationFrame(tick); }
+  function tick() {
+    if (phase !== "running" && !(curGame === "blind" && phase === "ready")) return;
+    hud(); requestAnimationFrame(tick);
+  }
   function showResult() {
     if (phase === "rage" || phase === "fixed") return;   // rage mode writes its own messages
     const t = T(), j = jobs.get(curId);
     let html = "";
     if (lastSolve) {
-      html = curGame === "opt" ? t.solvedOpt(lastSolve.moves) : t.solved(fmt(lastSolve.time), lastSolve.moves);
+      if (curGame === "blind" && blindRes) {
+        const m = execT - startT;
+        if (!blindRes.ok) { $("result").innerHTML = t.blindDnf(blindRes.wrong.length, lastSolve.moves); return; }
+        html = t.blindOk(fmt(lastSolve.time), fmt(m), fmt(lastSolve.time - m), lastSolve.moves);
+      } else html = curGame === "opt" ? t.solvedOpt(lastSolve.moves) : t.solved(fmt(lastSolve.time), lastSolve.moves);
       if (n > 4) html += "<br>" + t.noOpt;
       else if (j && j.opt != null) html += "<br>" + (lastSolve.moves === j.opt ? t.perfect(j.opt) : t.optimal(j.opt, (j.opt / lastSolve.moves).toFixed(3), lastSolve.moves - j.opt));
       else if (j) html += "<br>" + t.computing(j.bound ?? "…");
@@ -1180,6 +1248,8 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     let s = "";
     if (phase === "wait") s = t.waitOpt(j && j.bound != null ? j.bound : "…");
     else if (phase === "rage" && rg) s = rg.stage === "pile" && rg.next < n * n ? t.findNext(rg.next) : rg.stage === "trap" ? t.trapHint : "";
+    else if (curGame === "blind" && phase === "ready") s = t.blindMemoHint;
+    else if (curGame === "blind" && phase === "running") s = t.blindExecHint;
     else if (settings.mode === "hover" && !armed && (phase === "ready" || phase === "running")) s = t.hintHover;
     $("hint").textContent = s;
   }
@@ -1187,6 +1257,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     const t = T(), j = jobs.get(curId), small = n <= 4;
     const done = phase === "solved" || phase === "shown" || phase === "replay";
     $("optbar").hidden = !(curGame === "opt" && small && phase !== "rage" && phase !== "fixed");
+    $("blindbar").hidden = !(curGame === "blind" && phase === "running");
     $("retry").disabled = !(phase === "running" || done);
     $("replay").hidden = !(small && j && j.path && (done || (curGame === "opt" && phase === "running")));
     $("replay").textContent = phase === "running" ? t.giveUp : t.replay;
@@ -1237,15 +1308,33 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
       row(R.eff90, sp, eff90);
     if (S.some((s) => op[s].length))
       html += sec(t.secOpt) + row(R.optSolved, op, (l) => l.length) + row(R.perfect, op, perf) + row(R.eff, op, meanEff);
+    const bl = records.filter((r) => r.size === 3 && gm(r) === "blind"), okb = bl.filter((r) => r.ok);
+    if (bl.length) {
+      const RB = t.rowsBlind, mean = (l, f) => (l.length ? fmt(l.reduce((a, r) => a + f(r), 0) / l.length) : null);
+      const brow = (label, v) => `<tr><td>${label}</td>${cell(v)}${cell(null)}${cell(null)}</tr>`;
+      html += sec(t.secBlind) + brow(RB.tries, bl.length) + brow(RB.ok, okb.length) +
+        brow(RB.rate, Math.round((100 * okb.length) / bl.length) + "%") +
+        brow(RB.best, okb.length ? fmt(Math.min(...okb.map((r) => r.time))) : null) +
+        brow(RB.memo, mean(okb, (r) => r.memo || 0)) + brow(RB.exec, mean(okb, (r) => r.time - (r.memo || 0)));
+    }
     const rs = (s) => rageStats[s] || { flips: 0, traps: 0, best: null };
     const rrow = (label, f) => `<tr><td>${label}</td>${S.map((s) => cell(rs(s).flips ? f(rs(s)) : null)).join("")}</tr>`;
     if (S.some((s) => rs(s).flips))
       html += sec(t.secRage) + rrow(R.flips, (r) => r.flips) + rrow(R.bestFix, (r) => (r.best == null ? null : fmt(r.best))) + rrow(R.traps, (r) => r.traps);
     $("stats").innerHTML = html;
 
-    const C = t.cols, mine = (settings.game === "opt" ? op : sp)[settings.size] || [];
-    $("recentSize").textContent = `${settings.size}×${settings.size} · ${settings.game === "opt" ? t.gameOpt : t.gameSpeed}`;
+    const C = t.cols, mine = settings.game === "blind" ? bl : (settings.game === "opt" ? op : sp)[settings.size] || [];
+    $("recentSize").textContent = `${settings.size}×${settings.size} · ${{ speed: t.gameSpeed, opt: t.gameOpt, blind: t.gameBlind }[settings.game]}`;
     if (!mine.length) { $("recent").innerHTML = `<tr><td class="na">${t.empty}</td></tr>`; return; }
+    if (settings.game === "blind") {
+      const CB = t.colsBlind, n0 = mine.length;
+      $("recent").innerHTML =
+        `<tr><th>${CB.n}</th><th>${CB.result}</th><th>${CB.memo}</th><th>${CB.exec}</th><th>${CB.moves}</th></tr>` +
+        mine.slice(-10).reverse().map((r, i) =>
+          `<tr><td>${n0 - i}</td>` + (r.ok ? `<td>${fmt(r.time)}</td>` : `<td class="dnf">DNF</td>`) +
+          `<td>${fmt(r.memo || 0)}</td><td>${fmt(r.time - (r.memo || 0))}</td><td>${r.moves}</td></tr>`).join("");
+      return;
+    }
     const start = mine.length;
     const effCell = (r) => (r.opt != null && r.opt === r.moves ? `<td class="pf">1.000</td>` : cell(r.opt != null ? (r.opt / r.moves).toFixed(3) : null));
     if (settings.game === "opt") {
@@ -1343,6 +1432,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   window.addEventListener("keydown", (ev) => {
     if (ev.code === "Space") { ev.preventDefault(); scramble(); return; }
     if (ev.code === "KeyR" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { retry(); return; }
+    if (ev.key === "Enter" && curGame === "blind" && phase === "running") { ev.preventDefault(); submitBlind(); return; }
     // arrow = direction the tile moves
     const d = { ArrowLeft: [0, 1], ArrowRight: [0, -1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[ev.key];
     if (!d) return;
@@ -1360,10 +1450,10 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     $("setToggle").setAttribute("aria-expanded", String(settings.panel));
     // collapsed: a short dim summary of what is set, e.g. "호버 · 프린지"
     $("setSum").textContent = [settings.mode === "hover" ? t.modeHover : t.modeClick, settings.fringe && t.fringeShort, settings.mark && t.markShort, !settings.sound && t.soundOff].filter(Boolean).join(" · ");
-    $("sub").textContent = settings.game === "opt" ? T().subOpt : T().sub;
+    $("sub").textContent = settings.game === "speed" ? T().sub : T().subOpt;
     document.querySelectorAll("#sizes button").forEach((b) => {
       b.setAttribute("aria-pressed", String(+b.dataset.size === settings.size));
-      b.disabled = settings.game === "opt" && +b.dataset.size > 4;
+      b.disabled = (settings.game === "opt" && +b.dataset.size > 4) || (settings.game === "blind" && +b.dataset.size !== 3);
     });
     document.querySelectorAll("#games button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.game === settings.game)));
     document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === settings.mode)));
@@ -1381,6 +1471,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
     if (settings.game === b.dataset.game) return;
     settings.game = b.dataset.game;
     if (settings.game === "opt" && settings.size > 4) settings.size = 4;
+    if (settings.game === "blind") settings.size = 3;
     saveSettings(); syncButtons(); scramble(); renderStats();
   }));
   document.querySelectorAll("#modes button").forEach((b) => b.addEventListener("click", () => {
@@ -1393,6 +1484,7 @@ if (typeof module !== "undefined") module.exports = { makeSolver };
   $("scramble").addEventListener("click", (e) => { scramble(); e.currentTarget.blur(); });
   $("rage").addEventListener("click", (e) => { rage(false); e.currentTarget.blur(); });
   $("retry").addEventListener("click", (e) => { retry(); e.currentTarget.blur(); });
+  $("submit").addEventListener("click", (e) => { submitBlind(); e.currentTarget.blur(); });
   $("replay").addEventListener("click", (e) => { startReplay(false); e.currentTarget.blur(); });
   $("mine").addEventListener("click", (e) => { startReplay(true); e.currentTarget.blur(); });
   $("rpPlay").addEventListener("click", (e) => { rpToggle(); e.currentTarget.blur(); });
