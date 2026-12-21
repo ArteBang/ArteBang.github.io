@@ -117,10 +117,11 @@
   .help:hover, .help[aria-expanded="true"] { color: #05040a; background: var(--cyan); box-shadow: 0 -2px 0 0 var(--cyan), 0 2px 0 0 var(--cyan), -2px 0 0 0 var(--cyan), 2px 0 0 0 var(--cyan); }
   .helptip {
     position: absolute; z-index: 30; max-width: min(340px, calc(100vw - 24px)); padding: 8px 11px;
-    background: var(--cyan); color: #05040a; border: 2px solid #0b0910; box-shadow: 4px 4px 0 var(--mag);
+    background: var(--panel); color: var(--ink); border: 0;
+    box-shadow: 0 -2px 0 0 var(--line), 0 2px 0 0 var(--line), -2px 0 0 0 var(--line), 2px 0 0 0 var(--line), 0 6px 0 0 #000;
     font-size: 11px; line-height: 1.75; pointer-events: none;
   }
-  .helptip b { color: #6b1d5c; font-weight: 400; }
+  .helptip b { color: var(--cyan); font-weight: 400; }
   .helptip p { margin: 0; }
   .helptip p + p { margin-top: 6px; }
   .optbar { display: flex; justify-content: center; margin: 2px 2px 18px; }
