@@ -1388,7 +1388,7 @@ function petals(V, Q){
   return s + '</g>';
 }
 function rings(V, Q, which=[0,1,2], fillIdx=[]){
-  leg('dash','주민의 원: 지금 정책과 같은 거리','var(--mute)');
+  leg('dash', CH[cur].smear ? '주민의 원: 상대 정책과 같은 거리' : '주민의 원: 지금 정책과 같은 거리','var(--mute)');
   return which.map((i)=>{ const v = V[i], q = Array.isArray(Q[0]) ? Q[i] : Q;
     return `<circle cx="${v[0]}" cy="${v[1]}" r="${dist(v,q)}" fill="${fillIdx.includes(i)?HUE[i]:'none'}" fill-opacity=".1" stroke="${HUE[i]}" stroke-width=".03" stroke-dasharray=".09 .07"/>`; }).join('');
 }
@@ -1612,7 +1612,8 @@ function render(){
       if (vw.petals || S.peek || ((c.petalsAlways || c.smear) && step().wait === 'play') || (showWhy && ws>=2)) s += `<g ${hl==='petals'?'class="hl"':''}>${petals(V, base)}</g>`;
       if (vw.rings) s += rings(V, base, vw.rings, vw.fill || []);
       else if (showWhy && ws!==3) s += rings(V, base);
-      else if (c.petalsAlways && step().wait === 'play' && !cmpMode()) s += rings(V, base);          // 꽃잎과 같은 기준(지금 정책)의 원
+      else if (c.petalsAlways && step().wait === 'play' && !cmpMode()) s += rings(V, base);
+      else if (c.smear && (vw.petals || step().wait === 'play')) s += rings(V, base);          // 흠집 내기: 주민마다 머릿속 상대 정책(의심하면 실제 상대 정책)까지의 원          // 꽃잎과 같은 기준(지금 정책)의 원
       else if (S.last && c.kind==='plane' && !cmpMode() && !c.smear && !c.noRings) s += rings(V, S.last);        // 표결이 끝난 뒤에는 그 표결의 원
       if (vw.lines) s += ids.map((i)=>{ const v = V[i]; return `<line x1="${v[0]}" y1="${v[1]}" x2="${base[0]}" y2="${base[1]}" stroke="${HUE[i]}" stroke-width=".04"/>`; }).join('');
     }
