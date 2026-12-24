@@ -39,7 +39,7 @@ body{min-height:100dvh;display:flex;justify-content:center;background-image:repe
 .tr{display:flex;gap:8px;align-items:center}
 .tr button{min-height:26px;padding:0 8px;font-size:11px;box-shadow:none;color:var(--dim)}
 .tr button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#05040a}
-header{display:flex;align-items:baseline;justify-content:space-between}
+header{display:flex;align-items:center;gap:8px;justify-content:space-between}
 html[lang=ko] body{word-break:keep-all}
 h1{margin:0;font:700 24px/1 var(--body);color:var(--yel);text-shadow:3px 3px 0 var(--mag);letter-spacing:.04em}
 .rd{font:400 22px/1 VT323,monospace;color:var(--cyan)}
@@ -78,6 +78,14 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .pad .tk sub{font-size:10px;vertical-align:baseline;margin-left:1px}
 .pad .knob{position:absolute;z-index:2;top:24px;bottom:12px;width:6px;margin-left:-3px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
 .pad .hint{position:absolute;inset:auto 0 6px;text-align:center;font-size:12px;color:var(--dim);pointer-events:none}
+/* 난이도 전환 (하드: 내 음이 안 들림, 한 옥타브, 표적음은 몇 번이든) */
+.mode{display:flex}.mode button{min-height:28px;padding:0 10px;font-size:12px;box-shadow:none;color:var(--dim)}
+.mode button+button{border-left:0}
+.mode button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#05040a}
+.mode button[data-m=hard][aria-pressed=true]{background:var(--mag);border-color:var(--mag)}
+h1,.rd,.mode button{white-space:nowrap}
+@media (max-width:420px){h1{font-size:20px!important}.mode button{padding:0 7px}}
+.fine[hidden],.pad .knob[hidden]{display:none}
 .fine{display:flex;gap:8px}.fine button{flex:1;font-size:13px;min-height:44px}
 .over{position:fixed;inset:0;z-index:50;background:rgba(7,6,13,.94);display:flex;align-items:center;justify-content:center;padding:20px}
 .over[hidden]{display:none}
@@ -99,18 +107,18 @@ button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
       <button type="button" data-lang="ko">한국어</button>
     </div>
   </div>
-  <header><h1 data-t="title"></h1><span class="rd" id="rd">1 / 5</span></header>
+  <header><h1 data-t="title"></h1><div class="mode" id="mode"><button type="button" data-m="normal" data-t="mN"></button><button type="button" data-m="hard" data-t="mH"></button></div><span class="rd" id="rd">1 / 5</span></header>
   <div class="msg" id="msg"></div>
   <div class="res" id="res"></div>
   <div class="row2"><button id="listen"></button><span id="again2" class="row2" hidden><button data-p="t" data-t="pT"></button><button data-p="m" data-t="pM"></button><button data-p="b" data-t="pB"></button></span></div>
-  <div class="pad" id="pad" aria-label="pitch pad"><div class="knob" id="knob"></div><div class="hint" data-t="hint"></div></div>
-  <div class="fine"><button data-d="-5" data-t="lower"></button><button data-d="5" data-t="higher"></button></div>
+  <div class="pad" id="pad" aria-label="pitch pad"><div class="knob" id="knob"></div><div class="hint" id="hint"></div></div>
+  <div class="fine" id="fine"><button data-d="-5" data-t="lower"></button><button data-d="5" data-t="higher"></button></div>
   <button id="fire" disabled></button>
 </div>
 
 <div class="over" id="end" hidden>
   <div class="box">
-    <h2 data-t="results"></h2>
+    <h2 id="endt"></h2>
     <p data-t="avgErr"></p>
     <div class="big" id="avg"></div>
     <p id="endc"></p>
@@ -126,6 +134,9 @@ const $ = (id) => document.getElementById(id);
 /* ---------- 글 (한국어 / English) ---------- */
 const TEXT = {
   ko: {
+    mN: "보통", mH: "하드",
+    startH: `표적음은 <span style="color:var(--yel)">몇 번이든</span> 들을 수 있습니다.<br>대신 내 음은 들려드리지 않습니다.`, againH: "▶ 표적음 다시 듣기",
+    tuneH: "이 음이 있을 것 같은 자리를 누르세요.<br>패드는 끝까지 조용합니다.", hintH: "누른 자리가 내 음 · 좌우로 끌어서 옮기기",
     title: "피치 스나이퍼", start: `표적음은 <span style="color:var(--yel)">딱 한 번</span> 들을 수 있습니다.`, mute: "소리를 켜야 할 수 있어요. 오른쪽 위 소리 버튼을 눌러 주세요.",
     listen: "▶ 표적음 듣기", playing: "표적음 재생 중…", once: "표적음은 한 번뿐입니다", tune: "기억나는 높이로 패드를 끌어 맞추세요.",
     hint: "좌우로 끌어서 음 높이 맞추기 · 천천히 끌면 미세하게", lower: "◀ 살짝 낮게", higher: "살짝 높게 ▶",
@@ -139,6 +150,9 @@ const TEXT = {
     nth: "{i}번째", again: "다시 하기", soundOn: "소리 켜짐", soundOff: "소리 꺼짐",
   },
   en: {
+    mN: "Normal", mH: "Hard",
+    startH: `Play the target <span style="color:var(--yel)">as often as you like</span>.<br>You just won't hear your own note.`, againH: "▶ Play target again",
+    tuneH: "Tap where you think this note lives.<br>The pad stays silent.", hintH: "Tap to place your note · drag to move it",
     title: "Pitch Sniper", start: `You get to hear the target note <span style="color:var(--yel)">only once</span>.`, mute: "Sound is off. Turn it on with the sound button at the top right.",
     listen: "▶ Play target", playing: "Playing target…", once: "The target plays only once", tune: "Drag the pad to the pitch you remember.",
     hint: "Drag to tune · drag slowly to fine-tune", lower: "◀ A bit lower", higher: "A bit higher ▶",
@@ -159,11 +173,13 @@ let lang = (() => {
 const T = (k) => TEXT[lang][k];
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 
-const LO = 55, HI = 86;                                   // 조율 범위: G3~D6 (MIDI 번호). 음이름 글자가 겹치지 않을 만큼만
+let hard = false;                                         // 하드 모드: 패드 소리 없음 + 한 옥타브 + 표적음 다시 듣기
+let LO = 55, HI = 86;                                     // 조율 범위: 보통 G3~D6, 하드 C4~C5 (MIDI 번호). setMode에서 바뀜
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);       // MIDI 번호(소수 허용) → 주파수
 // 랭크: 오차(센트 = 반음의 1/100) 기준. [최대 오차, 랭크, 색]
 const RANKS = [[3, "S+", "#50ff8c"], [8, "S", "#50ff8c"], [15, "A", "#22f2ff"], [30, "B", "#22f2ff"], [60, "C", "#ffe14a"], [100, "D", "#ff9f43"], [1e9, "F", "#ff4d6d"]];
-const rankIdx = (c) => RANKS.findIndex(([t]) => Math.abs(c) <= t);
+const HARD_MAX = [10, 25, 50, 100, 200, 300, 1e9];         // 하드는 귀로 확인할 수 없으니 기준을 넓힘 (50센트 이내 = 가장 가까운 반음을 맞힘)
+const rankIdx = (c) => RANKS.findIndex(([t], i) => Math.abs(c) <= (hard ? HARD_MAX[i] : t));
 const rankOf = (c) => RANKS[rankIdx(c)];
 const tier = (c) => T("tiers")[rankIdx(c)];
 const cstr = (c) => `${c > 0 ? "+" : ""}${c}${T("cents")}`;
@@ -232,12 +248,12 @@ const stopAll = () => { [...live].forEach((v) => v.stop()); sched.forEach((o) =>
 
 /* ---------- 상태 ----------
    phase: ready(아직 안 들음) → playing(표적음 재생 중) → tune(맞추는 중) → shown(결과 공개) */
-let S;
+let S, playT = 0;
 function reset() { S = { round: 0, shots: [] }; newRound(); $("end").hidden = true; }
 function newRound() {
-  const target = 60 + Math.random() * 21;                // C4~A5 사이 아무 높이 (음계에 딱 맞지 않게)
+  const target = 60 + Math.random() * (hard ? 12 : 21);  // 보통 C4~A5, 하드 C4~C5 사이 아무 높이 (음계에 딱 맞지 않게)
   const off = (3 + Math.random() * 4) * (Math.random() < .5 ? -1 : 1);
-  S.target = target; S.mine = Math.min(HI, Math.max(LO, target + off));   // 내 음은 3~7반음 떨어진 곳에서 시작
+  S.target = target; S.mine = hard ? null : Math.min(HI, Math.max(LO, target + off));   // 내 음은 3~7반음 떨어진 곳에서 시작. 하드는 시작 위치가 힌트가 되므로 누르기 전까지 없음
   S.phase = "ready";
   stopAll(); clearTimeout(wobT); cancelAnimationFrame(wobRAF);
   knob(); render();
@@ -245,13 +261,13 @@ function newRound() {
 
 /* ---------- 조율 패드 ---------- */
 const pos = (m) => 4 + ((m - LO) / (HI - LO)) * 92;     // 양 끝 4%는 비워 둠 (끝 음이름이 잘리지 않게)
-const knob = () => ($("knob").style.left = pos(S.mine) + "%");
+const knob = () => { $("knob").hidden = S.mine === null; if (S.mine !== null) $("knob").style.left = pos(S.mine) + "%"; };
 // 반음마다 선, 흰건반 음에는 음이름 (C는 옥타브 번호까지: C4 = 가운데 도)
 const SOLFA = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" };
-$("pad").insertAdjacentHTML("afterbegin", Array.from({ length: HI - LO + 1 }, (_, i) => {
+const drawTicks = () => { document.querySelectorAll(".pad .tk").forEach((e) => e.remove()); $("pad").insertAdjacentHTML("afterbegin", Array.from({ length: HI - LO + 1 }, (_, i) => {
   const m = LO + i, n = m % 12, name = SOLFA[n];
   return `<div class="tk${name ? "" : " s"}${n === 0 ? " c" : ""}" style="left:${pos(m)}%">${name ? `<i>${n === 0 ? `${name}<sub>${m / 12 - 1}</sub>` : name}</i>` : ""}</div>`;
-}).join(""));
+}).join("")); };
 
 /* ---------- 결과판 ---------- */
 const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -267,7 +283,7 @@ function drawResult() {
   for (let ct = Math.ceil((lo * 100) / step) * step; ct <= hi * 100; ct += step) {
     const x = X(ct / 100), semi = ct % 100 === 0;
     g += `<line x1="${x}" y1="${semi ? 34 : 41}" x2="${x}" y2="${semi ? 58 : 51}" stroke="${semi ? "#8f8aa8" : "#3a3360"}"/>`;
-    if (semi) g += `<text x="${x}" y="70" fill="#8f8aa8" font-size="12" font-family="VT323" text-anchor="middle">${NAMES[(ct / 100) % 12]}${Math.floor(ct / 1200) - 1}</text>`;
+    if (semi && (span <= 1000 || SOLFA[(ct / 100) % 12])) g += `<text x="${x}" y="70" fill="#8f8aa8" font-size="12" font-family="VT323" text-anchor="middle">${NAMES[(ct / 100) % 12]}${Math.floor(ct / 1200) - 1}</text>`;
   }
   const xt = X(S.target), xm = X(S.mine), y0 = 46;
   const anc = (x) => (x < 110 ? "start" : x > 190 ? "end" : "middle");   // 글자가 판 밖으로 안 나가게 (표적은 위, 내 음은 아래 줄)
@@ -289,34 +305,47 @@ function render() {
   $("rd").textContent = `${S.round + 1} / 5`;
   const p = S.phase, shown = p === "shown";
   $("listen").hidden = shown; $("again2").hidden = !shown;
-  $("listen").disabled = p !== "ready";
-  $("listen").textContent = p === "ready" ? T("listen") : p === "playing" ? T("playing") : T("once");
-  $("fire").disabled = p === "ready" || p === "playing";
+  $("listen").disabled = p !== "ready" && !(hard && p === "tune");
+  $("fine").hidden = hard; $("hint").textContent = T(hard ? "hintH" : "hint");
+  document.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.m === "hard") === hard));
+  $("listen").textContent = p === "ready" ? T("listen") : p === "playing" ? T("playing") : T(hard ? "againH" : "once");
+  $("fire").disabled = p === "ready" || p === "playing" || S.mine === null;
   $("fire").textContent = shown ? (S.round === 4 ? T("see") : T("next")) : T("decide");
-  $("msg").innerHTML = muted ? T("mute") : p === "ready" ? T("start") : p === "playing" ? "" : p === "tune" ? T("tune") : beatText(Math.abs(hz(S.mine) - hz(S.target)));
+  $("msg").innerHTML = muted ? T("mute") : p === "ready" ? T(hard ? "startH" : "start") : p === "playing" ? "" : p === "tune" ? T(hard ? "tuneH" : "tune") : beatText(Math.abs(hz(S.mine) - hz(S.target)));
   if (shown) drawResult();
   else { $("res").innerHTML = `<div class="wait">${T("wait")}</div>`; document.querySelector(".pad .tgt")?.remove(); }
   if (!$("end").hidden) drawEnd();
 }
 
-/* ---------- 표적음 듣기: 한 번만 ---------- */
+/* ---------- 표적음 듣기: 보통은 한 번만, 하드는 몇 번이든 ---------- */
 $("listen").onclick = () => {
-  if (S.phase !== "ready" || muted) return;
+  if (muted) return;
+  if (hard && S.phase === "tune") { stopAll(); toneAt(S.target, 0, 1.25); return; }   // 다시 듣기 (울리는 중에 또 누르면 처음부터)
+  if (S.phase !== "ready") return;
   S.phase = "playing"; render();
-  voice(S.target).stop(1.2);
-  setTimeout(() => { if (S.phase === "playing") { S.phase = "tune"; render(); } }, 1300);
+  hard ? toneAt(S.target, 0, 1.25) : voice(S.target).stop(1.2);
+  clearTimeout(playT);                                   // 듣는 중에 난이도를 바꾸면 앞 판의 타이머가 새 판을 건드리지 않게
+  playT = setTimeout(() => { if (S.phase === "playing") { S.phase = "tune"; render(); } }, 1300);
 };
 
 /* ---------- 조율 패드: 끄는 동안 내 음이 울림. 빠르게 끌면 크게, 천천히 끌면 미세하게 ---------- */
 let drag = null;
+// 하드: 누른 자리가 바로 내 음 (소리로 미세 조정할 일이 없으니 속도에 따른 배율도 없음). pos()의 역계산
+function place(e) {
+  const b = $("pad").getBoundingClientRect(), pc = ((e.clientX - b.left) / b.width) * 100;
+  S.mine = Math.min(HI, Math.max(LO, LO + ((pc - 4) / 92) * (HI - LO)));
+  knob(); if (S.phase === "tune") $("fire").disabled = false;
+}
 $("pad").addEventListener("pointerdown", (e) => {
   if (S.phase === "shown") return;
   if (drag) up();                                        // 이전 손가락이 안 떨어진 채로 다시 누르면 앞 음부터 끔
   $("pad").setPointerCapture(e.pointerId); $("pad").classList.add("on");
-  drag = { x: e.clientX, t: performance.now(), v: voice(S.mine) };
+  drag = { x: e.clientX, t: performance.now(), v: hard ? NOOP : voice(S.mine) };
+  if (hard) place(e);
 });
 $("pad").addEventListener("pointermove", (e) => {
   if (!drag) return;
+  if (hard) return place(e);
   const now = performance.now(), dx = e.clientX - drag.x, sp = Math.abs(dx) / Math.max(1, now - drag.t);   // 속도 px/ms
   const cpp = sp < .15 ? .4 : sp < .6 ? 1.6 : 4.5;       // 1px당 센트: 느림 0.4 / 보통 1.6 / 빠름 4.5
   S.mine = Math.min(HI, Math.max(LO, S.mine + (dx * cpp) / 100));
@@ -384,12 +413,17 @@ $("fire").onclick = () => {
   S.round = 4; $("end").hidden = false; drawEnd(); stopAll();
 };
 function drawEnd() {
+  $("endt").textContent = T("results") + (hard ? ` · ${T("mH")}` : "");
   const avg = S.shots.reduce((a, h) => a + Math.abs(h.c), 0) / 5, bias = S.shots.reduce((a, h) => a + h.c, 0) / 5, [, rk, col] = rankOf(avg);
   $("avg").innerHTML = `<span style="color:${col}">${rk}</span> · ${Math.round(avg)}<small style="font-size:.45em">${T("cents")}</small>`;
   $("endc").textContent = `${tier(avg)} · ${Math.abs(bias) < 8 ? T("none") : bias > 0 ? T("hi") : T("lo")}`;
   $("list").innerHTML = S.shots.map((h, i) => `<li>${fmt(T("nth"), { i: i + 1 })}: ${rankOf(h.c)[1]} · ${cstr(h.c)}</li>`).join("");
 }
 $("again").onclick = reset;
+
+/* ---------- 난이도: 바꾸면 1번째 음부터 새로 시작 ---------- */
+function setMode(h) { up(); clearTimeout(playT); hard = h; [LO, HI] = h ? [60, 72] : [55, 86]; drawTicks(); reset(); }
+$("mode").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b && (b.dataset.m === "hard") !== hard) setMode(!hard); };
 
 /* ---------- 소리·언어 (사이트 전체와 같은 저장값 "mute", "lang") ---------- */
 $("snd").onclick = () => {
@@ -399,7 +433,7 @@ $("snd").onclick = () => {
 };
 document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch (e) {} render(); }));
 
-reset();
+setMode(false);
 }
 </script>
 <script data-goatcounter="https://artebang.goatcounter.com/count"
