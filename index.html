@@ -231,6 +231,12 @@
   }
   #mail:hover::after, #mail:focus-visible::after,
   #donut:hover::after, #donut:focus-visible::after { opacity: 1; }
+  /* 좁은 화면: 말풍선을 링크가 아니라 링크 묶음의 왼쪽 끝에 맞춤. 안 보일 때도 자리를 차지해 화면 오른쪽에 빈 여백을 만들기 때문 */
+  @media (max-width: 1000px) {
+    .bio .links { position: relative; }
+    #mail, #donut { position: static; }
+    #mail::after, #donut::after { max-width: 100%; }
+  }
   #donut.ping { animation: ping 0.5s ease-in-out 6 alternate; }
   @keyframes ping { to { color: var(--yel); text-shadow: 0 0 10px var(--yel); } }
 
