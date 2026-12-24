@@ -192,7 +192,8 @@ const cstr = (c) => `${c > 0 ? "+" : ""}${c}${T("cents")}`;
 const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 function unmuteIOS() {
   try { if (navigator.audioSession) { navigator.audioSession.type = "playback"; return; } } catch (e) {}
-  if (unmuteIOS.el || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  if (unmuteIOS.el) { unmuteIOS.el.play().catch(() => {}); return; }
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
   const el = document.createElement("audio");
   el.src = SILENT; el.loop = true; el.setAttribute("playsinline", "");
   el.play().catch(() => {}); unmuteIOS.el = el;
@@ -200,8 +201,12 @@ function unmuteIOS() {
 }
 let ac = null, wave = null, muted = false;
 try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}   // 사이트 전체와 같은 소리 설정
+/* 아이폰 사파리는 다른 앱에 다녀오면 소리 장치가 죽어 있을 때가 있음. 상태가 "running"이라고 나오는데도 소리가 안 나기도 해서 resume()으로는 부족함
+   → 화면을 떠날 때 버리고, 돌아와서 소리를 낼 때 새로 만듦 */
+function dropAudio() { if (!ac) return; stopAll(); const old = ac; ac = null; try { old.close().catch(() => {}); } catch (e) {} }
 function audio() {
   if (muted) return null;
+  if (ac && ac.state !== "running" && ac.state !== "suspended") dropAudio();   // 전화 등으로 끊긴 상태("interrupted")
   if (!ac) {
     unmuteIOS();
     ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -355,7 +360,8 @@ function up() { if (!drag) return; drag.v.stop(); drag = null; $("pad").classLis
 // 손 뗀 신호는 패드 밖·창 어디서 와도 받음. 터치가 스크롤 등으로 빼앗겨도(lostpointercapture) 끔
 ["pointerup", "pointercancel"].forEach((ev) => window.addEventListener(ev, up));
 $("pad").addEventListener("lostpointercapture", up);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { up(); stopAll(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { up(); stopAll(); dropAudio(); } });
+window.addEventListener("pagehide", dropAudio);
 window.addEventListener("blur", () => { up(); stopAll(); });
 // 미세 조정 버튼: 한 번에 5센트, 짧게 소리
 document.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
