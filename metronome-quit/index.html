@@ -102,10 +102,10 @@ const TEXT = {
     title: "메트로놈이 퇴사했습니다", soundOn: "소리 켜짐", soundOff: "소리 꺼짐", mute: ["소리가 꺼져 있습니다.", "귀로 하는 업무입니다. 오른쪽 위 소리 버튼을 눌러 주세요."],
     easy: "이지", hard: "하드", day: (i) => `${i + 1}일`, extraShort: "특근",
     w0: "하드 부서 지원 안내", w1: "<b>5/4 박자</b>, 두 손이 따로 노는 <b>폴리리듬</b>, 그리고 드럼에 눈을 뜬 후임이 기다립니다.", w2: "박자에 일가견이 있는 분이 아니라면 이지부터 하고 오시기를 권합니다. 저희는 산재 처리가 안 됩니다.", wNo: "이지부터 하기", wYes: "그래도 하드",
-    kitFail: "악기를 못 불러왔습니다. 다시 시도", kitWait: "악기 싣는 중…", start: (i) => (i ? `${i + 1}일 차 출근하기` : "출근하기"), startX: "특근 나가기", again: "다시 출근하기", next: "퇴근하기", results: "인사 평가 보기", play: "▶ 겹쳐 듣기",
-    heard: "메트로놈이 근무 중입니다.", heard2: "높은 소리는 오른손, 낮은 소리는 왼손입니다.", heard5: "큰 소리에만 맞춰 누르세요. 작은 소리는 쉬는 박입니다.", heard1: "딱, 딱 소리에 맞춰 같이 누르세요.",
-    alone: "메트로놈이 퇴사했습니다. 계속 누르세요.", alone2: "메트로놈이 둘 다 퇴사했습니다!", letter: (w) => `사직서: "${w}"`, back: ["메트로놈이 돌아왔습니다.", "두고 간 화분을 가지러 왔답니다. 박자가 맞나요?"],
-    padStop: "이제 멈춰도 됩니다", padR: "오른손 (J)", padL: "왼손 (F)", padGo: "멈추지 말고 계속", padHere: "여기를 누르거나 스페이스바",
+    kitFail: "악기를 못 불러왔습니다. 다시 시도", kitWait: "악기 싣는 중…", start: (i) => (i ? `${i + 1}일 차 출근하기` : "출근하기"), startX: "특근 나가기", again: "다시 출근하기", next: "퇴근하기", results: "인사 평가 보기", play: "▶ 겹쳐 듣기", stop: "■ 멈추기",
+    heard: "인수인계 중, 점수에는 안 들어갑니다.", heard2: "두 손으로 같이 치며 감을 잡으세요.<br>높은 소리는 오른손, 낮은 소리는 왼손입니다.", heard5: "같이 치며 감을 잡으세요. 큰 소리에만 누르고,<br>작은 소리에서는 쉬면 됩니다.", heard1: "딱, 딱 소리에 맞춰 같이 누르며<br>빠르기를 몸에 익히세요.",
+    alone: "퇴사했습니다! 지금부터 채점합니다.", alone2: "둘 다 퇴사했습니다! 지금부터 채점합니다.", letter: (w) => `사직서: "${w}"`, back: ["메트로놈이 돌아왔습니다.", "두고 간 화분을 가지러 왔답니다. 박자가 맞나요?"],
+    padStop: "이제 멈춰도 됩니다", padR: "오른손 (J)", padL: "왼손 (F)", padGo: "채점 중 · 멈추지 마세요", padHere: "연습 중 · 여기를 누르거나 스페이스바",
     handover: ["인수인계가 안 됐습니다.", "메트로놈이 치는 동안 같이 눌러 주셔야<br>빠르기를 넘겨받을 수 있습니다."], handover2: ["인수인계가 안 됐습니다.", "메트로놈이 치는 동안 양손 모두<br>같이 눌러 주셔야 합니다."],
     stopped: ["업무가 중단됐습니다.", "메트로놈이 돌아올 때까지 계속 눌러 주세요."], away: ["무단이탈이 있었습니다.", "이 화면을 벗어나서 처음부터 다시 합니다."],
     sec: (v) => `${v}초`, pt: "점", by: ["노래만 나올 때", "끊겼을 때", "필인이 나올 때"], left: "왼손", right: "오른손",
@@ -135,10 +135,10 @@ const TEXT = {
     title: "The Metronome Has Quit", soundOn: "SOUND ON", soundOff: "SOUND OFF", mute: ["The sound is off.", "This job is done by ear. Turn it on at the top right."],
     easy: "Easy", hard: "Hard", day: (i) => `Day ${i + 1}`, extraShort: "Sat",
     w0: "Applying for Hard", w1: "You'll face <b>5/4 time</b>, <b>polyrhythms</b> where each hand does its own thing, and a coworker who has discovered the drums.", w2: "Unless rhythm is your thing, we suggest starting with Easy. We don't cover workplace injuries.", wNo: "Easy first", wYes: "Hard anyway",
-    kitFail: "Couldn't load the instruments. Retry", kitWait: "Loading the instruments…", start: (i) => (i ? `Start day ${i + 1}` : "Clock in"), startX: "Start the weekend shift", again: "Clock in again", next: "Clock out", results: "See your review", play: "▶ Compare",
-    heard: "The metronome is on duty.", heard2: "High clicks are your right hand, low clicks your left.", heard5: "Tap only on the loud clicks. The quiet ones are rests.", heard1: "Tap along with the clicks.",
-    alone: "The metronome has quit. Keep tapping.", alone2: "Both metronomes have quit!", letter: (w) => `Resignation: "${w}"`, back: ["The metronome is back.", "It forgot its plant. Are you still on the beat?"],
-    padStop: "You can stop now", padR: "Right (J)", padL: "Left (F)", padGo: "Don't stop", padHere: "Tap here or press space",
+    kitFail: "Couldn't load the instruments. Retry", kitWait: "Loading the instruments…", start: (i) => (i ? `Start day ${i + 1}` : "Clock in"), startX: "Start the weekend shift", again: "Clock in again", next: "Clock out", results: "See your review", play: "▶ Compare", stop: "■ Stop",
+    heard: "Handover. This part isn't scored.", heard2: "Tap along to get the feel. High clicks<br>are your right hand, low clicks your left.", heard5: "Tap along to get the feel. Tap only on<br>the loud clicks and rest on the quiet ones.", heard1: "Tap along with the clicks<br>and get a feel for the tempo.",
+    alone: "It quit! Scoring starts now.", alone2: "Both quit! Scoring starts now.", letter: (w) => `Resignation: "${w}"`, back: ["The metronome is back.", "It forgot its plant. Are you still on the beat?"],
+    padStop: "You can stop now", padR: "Right (J)", padL: "Left (F)", padGo: "Scoring now. Don't stop", padHere: "Practice: tap here or press space",
     handover: ["There was no handover.", "Tap along while the metronome plays,<br>so it can pass the tempo on to you."], handover2: ["There was no handover.", "Tap along with both hands<br>while the metronomes play."],
     stopped: ["Work has stopped.", "Keep tapping until the metronome comes back."], away: ["You left your desk.", "You switched away, so the day starts over."],
     sec: (v) => `${v} s`, pt: "pts", by: ["Song only", "Silence", "Drum fills"], left: "Left", right: "Right",
@@ -305,7 +305,8 @@ function nextSong(m, st = "") {
 const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
 function unmuteIOS() {
   try { if (navigator.audioSession) { navigator.audioSession.type = "playback"; return; } } catch (e) {}
-  if (unmuteIOS.el || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  if (unmuteIOS.el) { unmuteIOS.el.play().catch(() => {}); return; }
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
   const el = document.createElement("audio");
   el.src = SILENT; el.loop = true; el.setAttribute("playsinline", "");
   el.play().catch(() => {}); unmuteIOS.el = el;
@@ -315,7 +316,11 @@ let muted = false;
 try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}   // 사이트 전체와 같은 소리 설정
 let ac = null, nodes = [];
 let mix = null; const out = () => { if (!mix || mix.context !== ac) { mix = ac.createGain(); mix.gain.value = .62; const c = ac.createDynamicsCompressor(); c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 14; c.attack.value = .001; c.release.value = .08; mix.connect(c).connect(ac.destination); } return mix; };   // 전체 크기: 여러 소리가 겹쳐도 찢어지지 않게 큰 순간만 눌러 줌
+/* 아이폰 사파리는 다른 앱에 다녀오면 소리 장치가 죽어 있을 때가 있음. 상태가 "running"이라고 나오는데도 소리가 안 나기도 해서 resume()으로는 부족함
+   → 화면을 떠날 때 버리고, 돌아와서 버튼을 누를 때 새로 만듦. 악기 녹음(kit)은 새 장치에서도 그대로 쓸 수 있어 다시 받지 않음 */
+function dropAudio() { if (!ac) return; hush(); const old = ac; ac = null; try { old.close().catch(() => {}); } catch (e) {} }
 function audio() {
+  if (ac && ac.state !== "running" && ac.state !== "suspended") dropAudio();   // 전화 등으로 끊긴 상태("interrupted")
   if (!ac) { unmuteIOS(); ac = new (window.AudioContext || window.webkitAudioContext)(); }
   if (ac.state === "suspended") ac.resume();
   return ac;
@@ -570,7 +575,7 @@ function fill(at, P, pat) {
     noise(t, .07, loud * (i % 2 ? .5 : .3), 1500);
   });
 }
-const hush = () => { nodes.forEach((o) => { try { o.stop(); } catch (e) {} }); nodes = []; };
+const hush = () => { if (S) S.pz = null; nodes.forEach((o) => { try { o.stop(); } catch (e) {} }); nodes = []; };
 
 /* ---------- 상태 ----------
    phase: ready → heard(메트로놈과 함께) → alone(혼자) → back(노래가 돌아옴) → shown(결과) */
@@ -591,7 +596,7 @@ function render() {
   document.documentElement.lang = lang; document.title = `${T("title")} · ARTE_BANG`;
   document.querySelectorAll("[data-t]").forEach((el) => (el.innerHTML = T(el.dataset.t)));
   document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  $("snd").textContent = T(muted ? "soundOff" : "soundOn"); $("play").disabled = muted; $("gr").setAttribute("aria-label", T("gr"));
+  $("snd").textContent = T(muted ? "soundOff" : "soundOn"); $("play").disabled = muted; $("play").textContent = T(S.pz === undefined || S.pz === null ? "play" : "stop"); $("gr").setAttribute("aria-label", T("gr"));
   $("modes").hidden = p !== "ready"; $("jump").hidden = !G.hard;
   document.querySelectorAll("[data-h]").forEach((b) => b.setAttribute("aria-pressed", !!+b.dataset.h === G.hard));
   $("jump").innerHTML = HARD.map((_, i) => `<button type="button" data-day="${i}" aria-pressed="${i === G.i}">${i < WEEK ? T("day")(i) : T("extraShort")}</button>`).join("");
@@ -722,7 +727,8 @@ document.addEventListener("keydown", (e) => {
   if (lane === undefined) return; e.preventDefault(); if (!e.repeat) press(e, lane);
 });
 document.addEventListener("keyup", (e) => { if (e.code === "Space" && (S.phase === "heard" || S.phase === "alone" || S.phase === "back" || S.lock > performance.now())) e.preventDefault(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden && (S.phase === "heard" || S.phase === "alone")) newDay("away"); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (S.phase === "heard" || S.phase === "alone") newDay("away"); dropAudio(); render(); });
+window.addEventListener("pagehide", dropAudio);
 
 /* ---------- 난이도와 근무일 고르기 ----------
    하드는 처음부터 열려 있고 날짜도 골라서 시작할 수 있음(오랜만에 와도 처음부터 다시 할 필요 없게).
@@ -772,16 +778,29 @@ function graph() {
   const X = (k) => L + ((k - k0) / (k1 - k0)) * (W - L - R), Y = (d) => H / 2 + (d / m) * (H / 2 - 16);
   const line = (a, c) => `<polyline points="${a.map((x) => `${X(x.k).toFixed(1)},${Y(x.d).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2"/>` + a.map((x) => `<rect x="${X(x.k) - 2.5}" y="${Y(x.d) - 2.5}" width="5" height="5" fill="${c}"/>`).join("");
   const xq = X(-.5), font = 'font-size="12" font-family="Galmuri11, monospace"';
+  S.gx = X;
   $("gr").setAttribute("viewBox", `0 0 ${W} ${H}`);
   $("gr").innerHTML = `${[...S.d.bars].map((c, i) => { const x = X(i * S.m - .5), w = X((i + 1) * S.m - .5) - x, kd = KIND[c]; return `<rect x="${x}" y="0" width="${w}" height="${H}" fill="${kd === 1 ? "#050409" : kd === 2 ? "#33123a" : "#1b1733"}"/>`; }).join("") + [...S.d.bars].map((c, i) => { const x = X(i * S.m - .5), w = X((i + 1) * S.m - .5) - x, kd = KIND[c]; return (kd && c !== "z" && c !== "W" ? `<text x="${x + (c === "Z" ? w : w / 2)}" y="${H - 4}" fill="${kd === 1 ? "#a29dbb" : "#ff8be6"}" text-anchor="middle" ${font}>${T(kd === 1 ? "cut" : "fill")}</text>` : ""); }).join("")}<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#ffe14a"/><line x1="${xq}" x2="${xq}" y1="0" y2="${H}" stroke="#ff2bd6" stroke-dasharray="3 3"/>
     <text x="4" y="12" fill="#a29dbb" ${font}>${T("early")}</text><text x="4" y="${H - 4}" fill="#a29dbb" ${font}>${T("late")}</text><text x="${xq + 5}" y="12" fill="#ff2bd6" ${font}>${T("quit")}</text><text x="${W - 4}" y="12" fill="#a29dbb" text-anchor="end" ${font}>${T("edge")((m / 1000).toFixed(2))}</text>`
     + [1, 0].map((l) => line(pts.filter((x) => x.lane === l && x.k < 0), l ? "#8a7a3a" : "#6f68a3") + line(pts.filter((x) => x.lane === l && x.k >= 0), l ? "#ffe14a" : "#22f2ff")).join("");
 }
 // 겹쳐 듣기: 메트로놈이 안 나갔다면 났을 소리(노래 전부 + 딱딱)를 틀고, 그 위에 내가 누른 박을 박수로 얹음
+/* 지금 어디를 듣고 있는지: 그래프 위를 지나가는 흰 세로줄. S.pz = 0번째 박의 오디오 시각(안 틀고 있으면 null) */
+function playhead() {
+  const day = S, z = S.pz, NS = "http://www.w3.org/2000/svg", bar = document.createElementNS(NS, "path"); bar.setAttribute("fill", "#fff");
+  const f = () => {
+    const k = S === day && S.pz === z && ac ? ((ac.currentTime - (ac.outputLatency || 0) - z) * 1000) / S.P - S.H : Infinity;   // 지금 귀에 들리는 박 (블루투스 지연은 뺌)
+    if (k > day.n + day.m + 1) { bar.remove(); if (S === day && S.pz === z) { S.pz = null; render(); } return; }
+    if (bar.parentNode !== $("gr")) $("gr").append(bar);
+    const x = S.gx(clamp(k, -.5, S.n - .5)); bar.setAttribute("d", `M${x - 1} 0h2v150h-2zM${x - 5} 0h10l-5 7z`); requestAnimationFrame(f);
+  };
+  f();
+}
 $("play").onclick = () => {
+  if (typeof S.pz === "number") { hush(); render(); return; }
   audio(); hush(); const z = ac.currentTime + .15 - (S.H * S.P) / 1000, at = (b) => z + (b * S.P) / 1000;   // z: 0번째 박의 오디오 시각
   song(S.song, z, S.P, S.H, S.H + S.n, .5); targets(S.H, S.H + S.n).forEach(({ lane, b }) => tock(at(b), lane ? 760 : b % S.m ? 1500 : 2100, .4));
-  ending(S.song, z, S.P, S.H + S.n, .5);
+  ending(S.song, z, S.P, S.H + S.n, .5); S.pz = z; render(); playhead();
   S.r.a.forEach((x) => { const t = Math.max(ac.currentTime, at(x.b) + x.d / 1000); noise(t, .12, .6, x.lane ? 500 : 1400); tock(t, x.lane ? 420 : 700, .35); });
 };
 
