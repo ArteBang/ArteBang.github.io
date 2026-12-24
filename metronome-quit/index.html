@@ -54,7 +54,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pink{background:var(--mag);border-color:var(--mag);color:#0b0010}
 #modes{display:flex;flex-direction:column;gap:6px}#modes button{min-height:34px;font-size:13px;box-shadow:none;color:var(--dim);padding:0 4px}
 #modes button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#05040a}#jump button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan)}
-.pad{height:150px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-color:var(--cyan);color:var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform:none}
+#steps{display:flex;gap:6px;list-style:none;margin:0;padding:0}#steps li{flex:1 1 auto;text-align:center;font-size:12px;line-height:26px;white-space:nowrap;color:var(--dim);border:1px solid var(--line);background:linear-gradient(#0f5a66,#0f5a66) 0 0/0% 100% no-repeat}
+#steps li.on{color:#fff;border-color:var(--cyan)}#steps li:last-child{background-image:linear-gradient(#7a1767,#7a1767)}#steps li:last-child.on{border-color:var(--mag)}
+.pad.wait{opacity:.4}
+.pad{height:clamp(112px,20vh,150px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-color:var(--cyan);color:var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform:none}
 #padL{border-color:var(--yel);color:var(--yel)}#padL.hit{background:var(--yel);color:#05040a}
 #pad.hit{background:var(--cyan);color:#05040a}
 .pad span{font:400 46px/1 VT323,monospace}.pad small{font:400 13px var(--body)}
@@ -82,6 +85,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   </div>
   <header><h1 data-t="title"></h1><span id="no">1 / 5</span></header>
   <div id="modes"><div class="row"><button type="button" data-h="0" data-t="easy"></button><button type="button" data-h="1" data-t="hard"></button></div><div class="row" id="jump"></div></div>
+  <ol id="steps"><li></li><li></li><li></li></ol>
   <div id="msg" aria-live="polite"></div>
   <div id="stage"><canvas id="cv" aria-hidden="true"></canvas></div>
   <div id="res" hidden><div class="t"><div id="pt"></div><div id="bpm"></div></div><svg id="gr" role="img"></svg></div>
@@ -103,10 +107,13 @@ const TEXT = {
     easy: "이지", hard: "하드", day: (i) => `${i + 1}일`, extraShort: "특근",
     w0: "하드 부서 지원 안내", w1: "<b>5/4 박자</b>, 두 손이 따로 노는 <b>폴리리듬</b>, 그리고 드럼에 눈을 뜬 후임이 기다립니다.", w2: "박자에 일가견이 있는 분이 아니라면 이지부터 하고 오시기를 권합니다. 저희는 산재 처리가 안 됩니다.", wNo: "이지부터 하기", wYes: "그래도 하드",
     kitFail: "악기를 못 불러왔습니다. 다시 시도", kitWait: "악기 싣는 중…", start: (i) => (i ? `${i + 1}일 차 출근하기` : "출근하기"), startX: "특근 나가기", again: "다시 출근하기", next: "퇴근하기", results: "인사 평가 보기", play: "▶ 겹쳐 듣기", stop: "■ 멈추기",
-    heard: "인수인계 중, 점수에는 안 들어갑니다.", heard2: "두 손으로 같이 치며 감을 잡으세요.<br>높은 소리는 오른손, 낮은 소리는 왼손입니다.", heard5: "같이 치며 감을 잡으세요. 큰 소리에만 누르고,<br>작은 소리에서는 쉬면 됩니다.", heard1: "딱, 딱 소리에 맞춰 같이 누르며<br>빠르기를 몸에 익히세요.",
-    alone: "퇴사했습니다! 지금부터 채점합니다.", alone2: "둘 다 퇴사했습니다! 지금부터 채점합니다.", letter: (w) => `사직서: "${w}"`, back: ["메트로놈이 돌아왔습니다.", "두고 간 화분을 가지러 왔답니다. 박자가 맞나요?"],
+    steps: ["듣기", "같이 치기", "혼자 치기 · 채점"],
+    listen: "먼저 듣기만 하세요.", listen1: "아직 누르지 마세요. 메트로놈과 노래를<br>들으면서 빠르기를 익히는 시간입니다.", listen2: "높은 소리는 오른손, 낮은 소리는 왼손입니다.<br>두 소리가 어떻게 맞물리는지 들어 보세요.", listen5: "한 마디가 다섯 박입니다. 크게 딱 소리가 나는<br>1번째와 4번째 박이 누를 자리입니다.",
+    heard: "이제 같이 눌러 보세요.", heard1: "딱, 딱 소리에 맞춰 누르면 됩니다.<br>연습이라 점수에는 들어가지 않습니다.", heard2: "왼손과 오른손을 같이 눌러 보세요.<br>연습이라 점수에는 들어가지 않습니다.", heard5: "큰 소리에만 누르고 작은 소리에서는 쉽니다.<br>연습이라 점수에는 들어가지 않습니다.",
+    soon: ["곧 메트로놈이 나갑니다.", "나가도 멈추지 말고 같은 빠르기로 누르세요.<br>거기서부터 점수에 들어갑니다."], padWait: "아직 듣기만 하세요",
+    alone: "퇴사했습니다! 지금부터 채점합니다.", alone2: "둘 다 퇴사! 지금부터 채점합니다.", letter: (w) => `사직서: "${w}"`, back: ["메트로놈이 돌아왔습니다.", "두고 간 화분을 가지러 왔답니다. 박자가 맞나요?"],
     padStop: "이제 멈춰도 됩니다", padR: "오른손 (J)", padL: "왼손 (F)", padGo: "채점 중 · 멈추지 마세요", padHere: "연습 중 · 여기를 누르거나 스페이스바",
-    handover: ["인수인계가 안 됐습니다.", "메트로놈이 치는 동안 같이 눌러 주셔야<br>빠르기를 넘겨받을 수 있습니다."], handover2: ["인수인계가 안 됐습니다.", "메트로놈이 치는 동안 양손 모두<br>같이 눌러 주셔야 합니다."],
+    handover: ["인수인계가 안 됐습니다.", "'같이 치기' 단계에서 메트로놈과 함께<br>눌러 주셔야 다음으로 넘어갑니다."], handover2: ["인수인계가 안 됐습니다.", "'같이 치기' 단계에서 양손을 모두<br>눌러 주셔야 다음으로 넘어갑니다."],
     stopped: ["업무가 중단됐습니다.", "메트로놈이 돌아올 때까지 계속 눌러 주세요."], away: ["무단이탈이 있었습니다.", "이 화면을 벗어나서 처음부터 다시 합니다."],
     sec: (v) => `${v}초`, pt: "점", by: ["노래만 나올 때", "끊겼을 때", "필인이 나올 때"], left: "왼손", right: "오른손",
     word: ["정시 퇴근", "지각", "무단결근"], both: (w) => `양손 모두 ${w}입니다.`, each: (l, r) => `왼손은 ${l}, 오른손은 ${r}입니다.`,
@@ -116,7 +123,7 @@ const TEXT = {
     habit0: "앞서거나 처지는 버릇은 없습니다.", habit: (v, e) => `메트로놈이 나가면 평균 ${v} ${e ? "앞서가" : "뒤처지"}는 편입니다.`, item: (d, v) => `${d} · 평균 ${v} 벗어남`, dayN: (i) => `${i + 1}일 차`, extra: "주말 특근", promote: "하드로 승진하기",
     cred: `기타 녹음: <a target="_blank" rel="noopener" href="https://freesound.org/people/quartertone/packs/11573/">quartertone</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a target="_blank" rel="noopener" href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> 편집본(<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>)을 잘라 씀. 다른 악기: <a target="_blank" rel="noopener" href="https://github.com/sgossner/VCSL">VCSL</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/karoryfer.meatbass">Meatbass</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/virtuosity_drums">Virtuosity Drums</a> (CC0)`,
     days: [
-      { t: ["메트로놈에 맞춰 누르세요.", "메트로놈이 나가도 멈추지 말고,<br>노래에 맞춰 같은 박자로 계속 누르면 됩니다."], why: "일신상의 사유로 그만둡니다. 노래는 놓고 갑니다." },
+      { t: ["듣고, 같이 치고, 혼자 칩니다.", "메트로놈이 나가도 멈추지 말고,<br>노래에 맞춰 같은 박자로 계속 누르면 됩니다."], why: "일신상의 사유로 그만둡니다. 노래는 놓고 갑니다." },
       { t: ["메트로놈이 재입사했습니다.", "오늘은 나갈 때 드럼도 데려갑니다.<br>멜로디만 듣고 박자를 지키세요."], why: "드럼도 데려갑니다. 원래 제 친구입니다." },
       { t: ["오늘은 라디오 상태가 안 좋습니다.", "노래가 중간에 끊깁니다.<br>끊겨도 속으로 이어 부르며 계속 누르세요."], why: "라디오가 가끔 끊깁니다. 이제 제 일이 아닙니다." },
       { t: ["오늘은 후임이 옵니다.", "노래는 끊기지 않지만, 틈만 나면 필인을 넣습니다.<br>따라 치지 말고 원래 박자를 지키세요."], why: "후임이 곧 옵니다. 드럼을 배웠다고 합니다." },
@@ -136,10 +143,13 @@ const TEXT = {
     easy: "Easy", hard: "Hard", day: (i) => `Day ${i + 1}`, extraShort: "Sat",
     w0: "Applying for Hard", w1: "You'll face <b>5/4 time</b>, <b>polyrhythms</b> where each hand does its own thing, and a coworker who has discovered the drums.", w2: "Unless rhythm is your thing, we suggest starting with Easy. We don't cover workplace injuries.", wNo: "Easy first", wYes: "Hard anyway",
     kitFail: "Couldn't load the instruments. Retry", kitWait: "Loading the instruments…", start: (i) => (i ? `Start day ${i + 1}` : "Clock in"), startX: "Start the weekend shift", again: "Clock in again", next: "Clock out", results: "See your review", play: "▶ Compare", stop: "■ Stop",
-    heard: "Handover. This part isn't scored.", heard2: "Tap along to get the feel. High clicks<br>are your right hand, low clicks your left.", heard5: "Tap along to get the feel. Tap only on<br>the loud clicks and rest on the quiet ones.", heard1: "Tap along with the clicks<br>and get a feel for the tempo.",
+    steps: ["Listen", "Play along", "Alone · scored"],
+    listen: "First, just listen.", listen1: "Don't tap yet. Listen to the metronome<br>and the song, and get used to the tempo.", listen2: "High clicks are your right hand, low clicks<br>your left. Hear how they fit together.", listen5: "Each bar has five beats. The loud clicks,<br>beats 1 and 4, are the ones you'll tap.",
+    heard: "Now tap along.", heard1: "Tap on every click.<br>This is practice, so it isn't scored.", heard2: "Try it with both hands.<br>This is practice, so it isn't scored.", heard5: "Tap the loud clicks, rest on the quiet ones.<br>This is practice, so it isn't scored.",
+    soon: ["The metronome is about to leave.", "Don't stop when it does. Keep the same<br>tempo. Scoring starts there."], padWait: "Just listen for now",
     alone: "It quit! Scoring starts now.", alone2: "Both quit! Scoring starts now.", letter: (w) => `Resignation: "${w}"`, back: ["The metronome is back.", "It forgot its plant. Are you still on the beat?"],
     padStop: "You can stop now", padR: "Right (J)", padL: "Left (F)", padGo: "Scoring now. Don't stop", padHere: "Practice: tap here or press space",
-    handover: ["There was no handover.", "Tap along while the metronome plays,<br>so it can pass the tempo on to you."], handover2: ["There was no handover.", "Tap along with both hands<br>while the metronomes play."],
+    handover: ["There was no handover.", "Tap along with the metronome in the<br>'Play along' step before going solo."], handover2: ["There was no handover.", "Tap with both hands in the<br>'Play along' step before going solo."],
     stopped: ["Work has stopped.", "Keep tapping until the metronome comes back."], away: ["You left your desk.", "You switched away, so the day starts over."],
     sec: (v) => `${v} s`, pt: "pts", by: ["Song only", "Silence", "Drum fills"], left: "Left", right: "Right",
     word: ["on time", "late", "absent"], both: (w) => `Both hands: ${w}.`, each: (l, r) => `Left hand ${l}, right hand ${r}.`,
@@ -149,7 +159,7 @@ const TEXT = {
     habit0: "You don't tend to rush or drag.", habit: (v, e) => `Without the metronome, you ${e ? "rush" : "drag"} by ${v} on average.`, item: (d, v) => `${d} · off by ${v}`, dayN: (i) => `Day ${i + 1}`, extra: "Weekend shift", promote: "Get promoted to Hard",
     cred: `Guitar recordings cut from <a target="_blank" rel="noopener" href="https://freesound.org/people/quartertone/packs/11573/">quartertone</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a target="_blank" rel="noopener" href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> edit (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Other instruments: <a target="_blank" rel="noopener" href="https://github.com/sgossner/VCSL">VCSL</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/karoryfer.meatbass">Meatbass</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/virtuosity_drums">Virtuosity Drums</a> (CC0)`,
     days: [
-      { t: ["Tap along with the metronome.", "When it walks out, don't stop.<br>Keep tapping the same beat to the song."], why: "Leaving for personal reasons. You can keep the song." },
+      { t: ["Listen, play along, then go alone.", "When the metronome walks out, don't stop.<br>Keep tapping the same beat to the song."], why: "Leaving for personal reasons. You can keep the song." },
       { t: ["The metronome has been rehired.", "Today it takes the drums when it leaves.<br>Keep the beat from the melody alone."], why: "I'm taking the drums too. They were my friends first." },
       { t: ["The radio is acting up today.", "The song will cut out now and then.<br>Keep singing in your head and keep tapping."], why: "The radio cuts out sometimes. Not my problem anymore." },
       { t: ["Your new coworker starts today.", "The song never stops, but he fills every gap.<br>Don't follow him. Keep your own beat."], why: "My replacement starts soon. He says he took drum lessons." },
@@ -158,10 +168,10 @@ const TEXT = {
     hards: [
       { t: ["You've been promoted. Same pay.", "This one is in 5/4. Out of the five beats,<br>tap only beats 1 and 4."], why: "Five beats a day was never in my contract." },
       { t: ["Business trip: Venezuela.", "It's a joropo: left hand 2, right hand 3.<br>Keyboard: F for left, J for right."], why: "We've decided to settle down here." },
-      { t: ["Next stop: Cuba.", "The band asks. Your coworker answers<br>on timbales. Stay out of it, tap every beat."], why: "I can't keep up with that guy's timbales." },
+      { t: ["Next stop: Cuba.", "The band asks. He answers on timbales.<br>Stay out of it and tap every beat."], why: "I can't keep up with that guy's timbales." },
       { t: ["Last stop: Peru.", "It's a festejo: left hand 3, right hand 4.<br>Keyboard: F for left, J for right."], why: "Gone to Machu Picchu. Don't look for me." },
       { t: ["You're back. No time for jet lag.", "The band asks, your coworker answers<br>on drums. It's 5/4: tap only beats 1 and 4."], why: "Even the beats are strange at this company." },
-      { t: ["Weekend shift in Cuba. Unpaid.", "Left hand: 4 even beats. Right hand: the clave.<br>Keyboard: F for left, J for right."], why: "I'm leaving you the clave. It's your job now." },
+      { t: ["Weekend shift in Cuba. Unpaid.", "Left: 4 even beats. Right: the clave.<br>Keyboard: F for left, J for right."], why: "I'm leaving you the clave. It's your job now." },
     ],
   },
 };
@@ -172,6 +182,7 @@ let lang = (() => {
 const T = (k) => TEXT[lang][k];
 
 /* ---------- 근무일 설정 ----------
+   lb, hb: 듣기만 하는 마디 수(안 적으면 2), 같이 치는 마디 수(안 적으면 4). 그다음부터 bars가 채점 구간
    bpm: 빠르기(±4 안에서 매번 달라짐)
    bars: 메트로놈이 나간 뒤 한 글자가 한 마디(4박)
      F 노래 전부 / S 드럼 없이 멜로디·화음·베이스만 / . 아무 소리 없음 / X 후임의 필인만 / Y 노래(드럼 없이) + 필인
@@ -196,12 +207,12 @@ const DENSE = [[.25, .5, .75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.25, 3.5, 3.75]
 const WEEK = 5;                                           // 정규 근무일 수. 하드의 6번째는 특근
 const HARD = [
   { st: "jazz", bpm: 148, m: 5, hb: 4, lanes: [[0, 3]], bars: "FFSSSSSS", tol: [.07, .32] },
-  { st: "joropo", at: "llano", bpm: 152, m: 3, hb: 8, lanes: [[0, 1, 2], [0, 1.5]], bars: "FFSSSSSSSSSS", tol: [.08, .32] },
-  { st: "mambo", at: "havana", solo: 1, bpm: 104, m: 4, hb: 3, lanes: [[0, 1, 2, 3]], bars: "SQZzQZzQAQAWWS" },
-  { st: "festejo", at: "andes", bpm: 104, m: 4, hb: 4, lanes: [[0, 1, 2, 3], [0, 4 / 3, 8 / 3]], bars: "FFSSSSSS", tol: [.07, .3] },
+  { st: "joropo", at: "llano", bpm: 152, m: 3, lb: 4, hb: 8, lanes: [[0, 1, 2], [0, 1.5]], bars: "FFSSSSSSSSSS", tol: [.08, .32] },
+  { st: "mambo", at: "havana", solo: 1, bpm: 104, m: 4, hb: 4, lanes: [[0, 1, 2, 3]], bars: "SQZzQZzQAQAWWS" },
+  { st: "festejo", at: "andes", bpm: 104, m: 4, hb: 6, lanes: [[0, 1, 2, 3], [0, 4 / 3, 8 / 3]], bars: "FFSSSSSS", tol: [.07, .3] },
   { st: "jazz", solo: 1, bpm: 138, m: 5, hb: 4, lanes: [[0, 3]], bars: "SQZzQZzQAQAWWS", tol: [.07, .32] },
   // 6일 차 '주말 특근': 닷새를 마친 사람만. 왼손은 고른 박, 오른손은 3-2 손 클라베(16칸 중 0·3·6·10·12)
-  { st: "mambo", at: "havana", clave: 1, bpm: 84, m: 4, hb: 4, lanes: [[0, .75, 1.5, 2.5, 3], [0, 1, 2, 3]], bars: "FFSSSSSS", tol: [.07, .28] },
+  { st: "mambo", at: "havana", clave: 1, bpm: 84, m: 4, hb: 6, lanes: [[0, .75, 1.5, 2.5, 3], [0, 1, 2, 3]], bars: "FFSSSSSS", tol: [.07, .28] },
 ];
 /* 팀발레스와 밴드의 묻고 답하기 (하드 3일 차)
    call: 밴드가 다 같이 던지는 리듬. 한 마디 16칸 중 치는 칸과, 화음의 몇 번째 음인지
@@ -315,7 +326,8 @@ function unmuteIOS() {
 let muted = false;
 try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}   // 사이트 전체와 같은 소리 설정
 let ac = null, nodes = [];
-let mix = null; const out = () => { if (!mix || mix.context !== ac) { mix = ac.createGain(); mix.gain.value = .62; const c = ac.createDynamicsCompressor(); c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 14; c.attack.value = .001; c.release.value = .08; mix.connect(c).connect(ac.destination); } return mix; };   // 전체 크기: 여러 소리가 겹쳐도 찢어지지 않게 큰 순간만 눌러 줌
+let mix = null; const buses = {}; let bus = null;                       // bus: 지금 예약하는 소리를 어느 통로로 보낼지 (band 노래, fill 필인, null 그대로)
+const out = () => { if (!mix || mix.context !== ac) { mix = ac.createGain(); mix.gain.value = .62; const c = ac.createDynamicsCompressor(); c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 14; c.attack.value = .001; c.release.value = .08; mix.connect(c).connect(ac.destination); for (const k of ["band", "fill"]) { buses[k] = ac.createGain(); buses[k].connect(mix); } } return bus ? buses[bus] : mix; };   // 전체 크기: 여러 소리가 겹쳐도 찢어지지 않게 큰 순간만 눌러 줌
 /* 아이폰 사파리는 다른 앱에 다녀오면 소리 장치가 죽어 있을 때가 있음. 상태가 "running"이라고 나오는데도 소리가 안 나기도 해서 resume()으로는 부족함
    → 화면을 떠날 때 버리고, 돌아와서 버튼을 누를 때 새로 만듦. 악기 녹음(kit)은 새 장치에서도 그대로 쓸 수 있어 다시 받지 않음 */
 function dropAudio() { if (!ac) return; hush(); const old = ac; ac = null; try { old.close().catch(() => {}); } catch (e) {} }
@@ -324,6 +336,16 @@ function audio() {
   if (!ac) { unmuteIOS(); ac = new (window.AudioContext || window.webkitAudioContext)(); }
   if (ac.state === "suspended") ac.resume();
   return ac;
+}
+/* 메트로놈의 '딱': 추가 나무 상자를 때리는 소리. 부딪치는 순간의 짧은 잡음 + 상자가 울리는 음 셋(정수배가 아니라서 음정보다 나무처럼 들림).
+   f: 울림의 기본 높이(Hz), vol: 크기, ring: 울림 길이 배수(양손일 때 왼손은 길게 울려 오른손과 구별) */
+function clack(at, f, vol, ring = 1) {
+  noise(at, .016, .75 * vol, 1600);
+  [[1, 1, .075], [2.42, .55, .035], [4.1, .28, .018]].forEach(([r, a, len]) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * r;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(a * vol, at + .0012); g.gain.exponentialRampToValueAtTime(.0008, at + len * ring);
+    o.connect(g).connect(out()); o.start(at); o.stop(at + len * ring + .01); nodes.push(o);
+  });
 }
 function tock(at, f, vol) {                               // at: 오디오 시계 기준 시각(초)
   const o = ac.createOscillator(), g = ac.createGain();
@@ -582,10 +604,11 @@ const hush = () => { if (S) S.pz = null; nodes.forEach((o) => { try { o.stop(); 
 let G = { hard: false, i: 0, log: [] }, S, raf = 0, timer = 0, timer2 = 0;
 const days = () => (G.hard ? HARD : DAYS);
 function newDay(again) {
+  document.querySelectorAll("#steps li").forEach((li) => li.getAnimations().forEach((a) => a.cancel()));
   hush(); clearTimeout(timer); clearTimeout(timer2);
   const d = days()[G.i], m = d.m || 4, bpm = Math.round(d.bpm + (Math.random() * 8 - 4));
   const keep = again && S ? S.song : null;                 // 실수로 끊긴 날은 같은 곡으로 다시
-  S = { d, song: keep, m, H: (d.hb || 2) * m, n: d.bars.length * m, lanes: d.lanes || [[0, 1, 2, 3]], tol: d.tol || [.05, .25], bpm, P: 60000 / bpm, phase: "ready", taps: [], again };
+  S = { d, song: keep, m, L: (d.lb || 2) * m, H: ((d.lb || 2) + (d.hb || 4)) * m, step: 0, n: d.bars.length * m, lanes: d.lanes || [[0, 1, 2, 3]], tol: d.tol || [.05, .25], bpm, P: 60000 / bpm, phase: "ready", taps: [], again };
   render(); loop();
 }
 const say = (b, t) => { $("msg").innerHTML = `<b>${b}</b><span>${t}</span>`; };
@@ -600,12 +623,15 @@ function render() {
   $("modes").hidden = p !== "ready"; $("jump").hidden = !G.hard;
   document.querySelectorAll("[data-h]").forEach((b) => b.setAttribute("aria-pressed", !!+b.dataset.h === G.hard));
   $("jump").innerHTML = HARD.map((_, i) => `<button type="button" data-day="${i}" aria-pressed="${i === G.i}">${i < WEEK ? T("day")(i) : T("extraShort")}</button>`).join("");
+  const now = p === "heard" ? (S.step ? 1 : 0) : p === "alone" ? 2 : -1;   // 지금 단계 (듣기 / 같이 치기 / 혼자 치기)
+  $("steps").hidden = p === "shown"; [...$("steps").children].forEach((li, i) => { li.textContent = `${i + 1} ${T("steps")[i]}`; li.classList.toggle("on", i === now); });
+  document.querySelectorAll(".pad").forEach((el) => el.classList.toggle("wait", now === 0));
   $("pads").hidden = !playing; $("padL").hidden = !two; $("ctl").hidden = playing; $("res").hidden = p !== "shown"; $("play").hidden = p !== "shown" || !S.r;
   const wait = p === "ready" && S.d.st && !kit; if (wait && !S.kitFail) loadKit();
   $("go").disabled = (muted && p === "ready") || (wait && !S.kitFail);
   $("go").textContent = wait ? T(S.kitFail ? "kitFail" : "kitWait") : p === "ready" ? (S.again ? T("again") : G.i >= WEEK ? T("startX") : T("start")(G.i)) : T(last ? "results" : "next");
   if (p === "ready") say(...(muted ? T("mute") : S.again ? T(S.again) : T(G.hard ? "hards" : "days")[G.i].t));
-  else if (p === "heard") say(T("heard"), T(two ? "heard2" : S.m === 5 ? "heard5" : "heard1"));
+  else if (p === "heard") { const w = two ? "2" : S.m === 5 ? "5" : "1"; if (S.step === 2) say(...T("soon")); else say(T(S.step ? "heard" : "listen"), T((S.step ? "heard" : "listen") + w)); }
   else if (p === "alone") say(T(two ? "alone2" : "alone"), T("letter")(T(G.hard ? "hards" : "days")[G.i].why));
   else if (p === "back") say(...T("back"));
   else if (S.r) showResult();
@@ -615,8 +641,8 @@ function render() {
 function count() {
   const two = S.lanes.length > 1, a = S.phase === "alone";
   $("pad").children[0].textContent = two ? "R" : a ? "!" : "♪";
-  $("pad").children[1].textContent = T(S.phase === "back" ? "padStop" : two ? "padR" : a ? "padGo" : "padHere");
-  $("padL").children[1].textContent = T(S.phase === "back" ? "padStop" : "padL");
+  $("pad").children[1].textContent = T(S.phase === "back" ? "padStop" : S.phase === "heard" && !S.step ? "padWait" : two ? "padR" : a ? "padGo" : "padHere");
+  $("padL").children[1].textContent = T(S.phase === "back" ? "padStop" : S.phase === "heard" && !S.step ? "padWait" : "padL");
 }
 // 손(lane)마다 눌러야 하는 자리들. 전체 노래의 0번째 박부터 센 박 번호
 const targets = (from, to) => S.lanes.flatMap((ps, lane) => Array.from({ length: Math.round((to - from) / S.m) }, (_, i) => ps.map((x) => ({ lane, b: from + i * S.m + x }))).flat());
@@ -638,19 +664,23 @@ $("go").onclick = () => {
   const n = S.n, at = (k) => a0 + (k * S.P) / 1000; if (!S.song) S.song = nextSong(S.m, S.d.st); S.tr = t0 + (S.H + n) * S.P;   // tr: 메트로놈이 돌아오는 시각
   const HEARD = S.H, m = S.m, two = S.lanes.length > 1;
   const click = (from, to) => {
-    targets(from, to).forEach(({ lane, b }) => tock(at(b), lane ? 760 : b % m ? 1500 : 2100, two ? .45 : .55));
-    if (m === 5) for (let k = from; k < to; k++) if (!S.lanes[0].includes(k % m)) tock(at(k), 1200, .1);   // 5/4의 쉬는 박은 작게
+    targets(from, to).forEach(({ lane, b }) => two ? clack(at(b), lane ? 640 : b % m ? 1180 : 1400, lane ? 1.5 : 1.3, lane ? 1.5 : 1) : clack(at(b), b % m ? 820 : 1080, b % m ? .95 : 1.15));
+    if (m === 5) for (let k = from; k < to; k++) if (!S.lanes[0].includes(k % m)) clack(at(k), 640, .2);   // 5/4의 쉬는 박은 작게
   };
   click(0, HEARD);
-  song(S.song, a0, S.P, 0, HEARD, .6);
+  // 노래 크기는 메트로놈이 있을 때나 없을 때나 같음. 양손인 날은 메트로놈 두 대가 잘 들리게 조금 더 작게
+  const LOUD = two ? .4 : .46, FULL = S.d.solo ? .85 : .95; out(); buses.band.gain.value = LOUD / FULL; buses.fill.gain.value = .7;
+  const asFill = (f) => { bus = "fill"; const v = f(); bus = "band"; return v; };
+  song(S.song, a0, S.P, 0, HEARD, LOUD);
   S.fills = [];                                           // 후임이 치는 시각들(performance 시계). 그림에서 추를 휘두를 때 씀
   const crash = (i) => { if ("SF".includes(S.d.bars[i])) { const t = at(HEARD + i * m); kick(t, .7); noise(t, .24, .34, 4200); } };
   const mix2 = (a) => [...a].sort(() => Math.random() - .5);
   const book = m === 5 ? TRADE5 : TRADE; S.mon = S.d.solo ? { long: mix2(book.long), mid: mix2(book.mid), short: mix2(book.short) } : null;
+  bus = "band";
   [...S.d.bars].forEach((c, i) => {
     const k = HEARD + i * m;
     if (S.d.solo && m === 5 && c !== "S") {                // 재즈의 묻고 답하기: 대답하는 동안에는 드러머의 왼발(하이햇, 2·5번째 박)만 남음
-      const bar = HEARD / m + i, next = S.d.bars[i + 1], reply = (b, beats) => S.fills.push(drumSolo(at(k + b), S.P, beats).map((x) => t0 + (k + b + x) * S.P));
+      const bar = HEARD / m + i, next = S.d.bars[i + 1], reply = (b, beats) => S.fills.push(asFill(() => drumSolo(at(k + b), S.P, beats)).map((x) => t0 + (k + b + x) * S.P));
       let tr = S.now;
       if (c === "Q") { tr = S.now = S.mon[next === "Z" ? "long" : "mid"].pop(); ask5(at(k), S.song, bar, S.P, tr.call, .95); reply(4, [tr.ans[0][0] === "S" ? "gggsss" : "-gsK-g"]); }   // 질문의 끝 음 위로 스네어가 말머리를 채감
       if (c === "Z" || c === "A") reply(0, tr.ans);
@@ -663,7 +693,7 @@ $("go").onclick = () => {
       return;
     }
     if (S.d.solo && c !== "S") {                          // 묻고 답하기: 대답하는 동안에는 클라베와 손북만 작게 남아 이어 줌
-      const bar = HEARD / m + i, next = S.d.bars[i + 1], reply = (b, beats) => S.fills.push(soloFill(at(k + b), S.P, beats).map((x) => t0 + (k + b + x) * S.P));
+      const bar = HEARD / m + i, next = S.d.bars[i + 1], reply = (b, beats) => S.fills.push(asFill(() => soloFill(at(k + b), S.P, beats)).map((x) => t0 + (k + b + x) * S.P));
       const pickup = (q) => inst("bass", at(k + q / 4), bassOf(S.song, S.song.ch[(bar + 1) % 4][0]), .6, S.P / 1000 * .9);   // 밴드가 돌아오기 반 박 전, 베이스가 다음 화음을 미리 당겨 침
       if (c === "Q") {
         const tr = S.now = S.mon[next === "Z" ? "long" : "mid"].pop(); ask(at(k), S.song, bar, S.P, tr.call, .82); bed(at(k), S.P, 13, 16, .6);
@@ -678,19 +708,25 @@ $("go").onclick = () => {
       return;
     }
     if ("FSY".includes(c)) song(S.song, a0, S.P, k, k + m, S.d.solo ? .85 : .95, c === "F");
-    if ("XY".includes(c)) { const f = (S.d.dense ? DENSE : FILLS)[S.fills.length % 3]; fill(at(k), S.P, f); S.fills.push(f.map((x) => t0 + (k + x) * S.P));
+    if ("XY".includes(c)) { const f = (S.d.dense ? DENSE : FILLS)[S.fills.length % 3]; asFill(() => fill(at(k), S.P, f)); S.fills.push(f.map((x) => t0 + (k + x) * S.P));
       crash(i + 1); }
   });
+  bus = null;
   S.r0 = S.fills.length ? S.fills[0][0] - 3 * S.P : Infinity;   // 후임이 나타나는 시각
-  click(HEARD + n, HEARD + n + m); ending(S.song, a0, S.P, HEARD + n, .85);   // 메트로놈이 돌아온 마디에서 곡을 끝맺음
+  click(HEARD + n, HEARD + n + m); ending(S.song, a0, S.P, HEARD + n, LOUD * 1.1);   // 메트로놈이 돌아온 마디에서 곡을 끝맺음
   timer2 = setTimeout(back, S.tr - performance.now());
+  // 단계 넘기기: 듣기 → 같이 치기 → (마지막 한 마디 전) 곧 나간다고 알림
+  const day = S, go = (k, step) => setTimeout(() => { if (S === day && S.phase === "heard") { S.step = step; render(); } }, 1000 + (k - .5) * S.P);
+  go(S.L, 1); go(HEARD - m, 2);
+  // 단계 칸이 차오르는 그림. 고르게 차오르기만 해서 박자를 알려 주지는 않음
+  [[0, S.L], [S.L, HEARD], [HEARD, HEARD + n]].forEach(([a, b], i) => $("steps").children[i].animate([{ backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%" }], { delay: 1000 + (a - .5) * S.P, duration: (b - a) * S.P, fill: "forwards" }));
   timer = setTimeout(leave, 1000 + (HEARD - .5) * S.P);   // 함께 친 마지막 박에서 반 박 뒤에 퇴사
   render(); loop();
 };
 const med = (a) => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 function leave() {
   // 함께 친 것들이 소리보다 얼마나 앞/뒤였는지 (가장 가까운 박과 비교)
-  const dev = S.taps.map(({ t, lane }) => { const x = (t - S.t0) / S.P, b = near(lane, x); return { lane, b, d: (x - b) * S.P }; }).filter((x) => x.b > 0);
+  const dev = S.taps.map(({ t, lane }) => { const x = (t - S.t0) / S.P, b = near(lane, x); return { lane, b, d: (x - b) * S.P }; }).filter((x) => x.b >= S.L);
   if (S.lanes.some((_, i) => dev.filter((x) => x.lane === i).length < (S.lanes.length > 1 ? 3 : 4))) return newDay(S.lanes.length > 1 ? "handover2" : "handover");
   S.heard = dev; S.off = med(dev.map((x) => x.d)); S.phase = "alone"; S.alone = []; S.out = performance.now(); S.last = S.lanes.map(() => 0);
   render(); watch();
@@ -705,7 +741,7 @@ function back() {
 // 너무 오래 안 누르면 중단
 function watch() { clearTimeout(timer); timer = setTimeout(() => newDay("stopped"), S.P * (S.m === 5 ? 7 : 4) + 600); }
 function tap(t, lane) {
-  if (S.phase === "heard") { if (t > S.t0 - S.P * .5) S.taps.push({ t, lane }); return; }
+  if (S.phase === "heard") { if (t > S.t0 + (S.L - .5) * S.P) S.taps.push({ t, lane }); return; }
   if (S.phase !== "alone") return;
   if (t - S.last[lane] < S.P * .2) return;                 // 같은 손이 두 번 눌린 것은 무시
   S.last[lane] = t; const x = (t - S.t0 - S.off) / S.P, b = near(lane, x);   // 그 손이 눌러야 하는 가장 가까운 자리에 배정
@@ -799,7 +835,7 @@ function playhead() {
 $("play").onclick = () => {
   if (typeof S.pz === "number") { hush(); render(); return; }
   audio(); hush(); const z = ac.currentTime + .15 - (S.H * S.P) / 1000, at = (b) => z + (b * S.P) / 1000;   // z: 0번째 박의 오디오 시각
-  song(S.song, z, S.P, S.H, S.H + S.n, .5); targets(S.H, S.H + S.n).forEach(({ lane, b }) => tock(at(b), lane ? 760 : b % S.m ? 1500 : 2100, .4));
+  song(S.song, z, S.P, S.H, S.H + S.n, .5); targets(S.H, S.H + S.n).forEach(({ lane, b }) => S.lanes.length > 1 ? clack(at(b), lane ? 640 : b % S.m ? 1180 : 1400, lane ? 1 : .8, lane ? 1.5 : 1) : clack(at(b), b % S.m ? 820 : 1080, .6));
   ending(S.song, z, S.P, S.H + S.n, .5); S.pz = z; render(); playhead();
   S.r.a.forEach((x) => { const t = Math.max(ac.currentTime, at(x.b) + x.d / 1000); noise(t, .12, .6, x.lane ? 500 : 1400); tock(t, x.lane ? 420 : 700, .35); });
 };
@@ -875,7 +911,7 @@ function draw(now) {
   // 초침 없는 시계 (6시)
   const qx = Math.round(W * .52); R("#6f68a3", qx - 6, wy, 13, 13); R("#f4f1e4", qx - 5, wy + 1, 11, 11); R("#14121f", qx, wy + 2, 1, 5); R("#14121f", qx, wy + 6, 1, 4);
   const two = S.lanes.length > 1, bt = (now - S.t0) / S.P;   // bt: 지금이 몇 번째 박인지
-  if (G.hard && (two || S.m === 5) && wy >= 30) board(W, wy - 28, p === "heard" ? bt : null);
+  if (G.hard && (two || S.m === 5)) board(W, Math.max(1, wy - 28), p === "heard" ? bt : null);
   // 문
   const gone = p === "alone" ? (now - S.out) / 1000 : p === "shown" || p === "back" ? 99 : 0, open = (gone > .5 && gone < 3.6) || p === "back";
   R("#4b4479", dx - 1, fy - 47, 22, 47); R(open ? "#ffd98a" : "#7a5a3c", dx, fy - 46, 20, 46);
