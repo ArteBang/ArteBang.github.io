@@ -110,7 +110,7 @@ const TEXT = {
     steps: ["듣기", "같이 치기", "혼자 치기 · 채점"],
     listen: "먼저 듣기만 하세요.", listen1: "아직 누르지 마세요. 메트로놈과 노래를<br>들으면서 빠르기를 익히는 시간입니다.", listen2: "높은 소리는 오른손, 낮은 소리는 왼손입니다.<br>두 소리가 어떻게 맞물리는지 들어 보세요.", listen5: "한 마디가 다섯 박입니다. 크게 딱 소리가 나는<br>1번째와 4번째 박이 누를 자리입니다.",
     heard: "이제 같이 눌러 보세요.", heard1: "딱, 딱 소리에 맞춰 누르면 됩니다.<br>연습이라 점수에는 들어가지 않습니다.", heard2: "왼손과 오른손을 같이 눌러 보세요.<br>연습이라 점수에는 들어가지 않습니다.", heard5: "큰 소리에만 누르고 작은 소리에서는 쉽니다.<br>연습이라 점수에는 들어가지 않습니다.",
-    soon: ["곧 메트로놈이 나갑니다.", "나가도 멈추지 말고 같은 빠르기로 누르세요.<br>거기서부터 점수에 들어갑니다."], padWait: "아직 듣기만 하세요",
+    soon: ["곧 메트로놈이 나갑니다.", "나가도 멈추지 말고 같은 빠르기로 누르세요.<br>거기서부터 점수에 들어갑니다."], padWait: "아직 듣기만 하세요", waking: "소리 켜는 중…", noSound: ["소리가 켜지지 않았습니다.", "아래 버튼을 한 번 더 눌러 주세요."],
     alone: "퇴사했습니다! 지금부터 채점합니다.", alone2: "둘 다 퇴사! 지금부터 채점합니다.", letter: (w) => `사직서: "${w}"`, back: ["메트로놈이 돌아왔습니다.", "두고 간 화분을 가지러 왔답니다. 박자가 맞나요?"],
     padStop: "이제 멈춰도 됩니다", padR: "오른손 (J)", padL: "왼손 (F)", padGo: "채점 중 · 멈추지 마세요", padHere: "연습 중 · 여기를 누르거나 스페이스바",
     handover: ["인수인계가 안 됐습니다.", "'같이 치기' 단계에서 메트로놈과 함께<br>눌러 주셔야 다음으로 넘어갑니다."], handover2: ["인수인계가 안 됐습니다.", "'같이 치기' 단계에서 양손을 모두<br>눌러 주셔야 다음으로 넘어갑니다."],
@@ -146,7 +146,7 @@ const TEXT = {
     steps: ["Listen", "Play along", "Alone · scored"],
     listen: "First, just listen.", listen1: "Don't tap yet. Listen to the metronome<br>and the song, and get used to the tempo.", listen2: "High clicks are your right hand, low clicks<br>your left. Hear how they fit together.", listen5: "Each bar has five beats. The loud clicks,<br>beats 1 and 4, are the ones you'll tap.",
     heard: "Now tap along.", heard1: "Tap on every click.<br>This is practice, so it isn't scored.", heard2: "Try it with both hands.<br>This is practice, so it isn't scored.", heard5: "Tap the loud clicks, rest on the quiet ones.<br>This is practice, so it isn't scored.",
-    soon: ["The metronome is about to leave.", "Don't stop when it does. Keep the same<br>tempo. Scoring starts there."], padWait: "Just listen for now",
+    soon: ["The metronome is about to leave.", "Don't stop when it does. Keep the same<br>tempo. Scoring starts there."], padWait: "Just listen for now", waking: "Turning the sound on…", noSound: ["The sound didn't start.", "Press the button below once more."],
     alone: "It quit! Scoring starts now.", alone2: "Both quit! Scoring starts now.", letter: (w) => `Resignation: "${w}"`, back: ["The metronome is back.", "It forgot its plant. Are you still on the beat?"],
     padStop: "You can stop now", padR: "Right (J)", padL: "Left (F)", padGo: "Scoring now. Don't stop", padHere: "Practice: tap here or press space",
     handover: ["There was no handover.", "Tap along with the metronome in the<br>'Play along' step before going solo."], handover2: ["There was no handover.", "Tap with both hands in the<br>'Play along' step before going solo."],
@@ -628,8 +628,8 @@ function render() {
   document.querySelectorAll(".pad").forEach((el) => el.classList.toggle("wait", now === 0));
   $("pads").hidden = !playing; $("padL").hidden = !two; $("ctl").hidden = playing; $("res").hidden = p !== "shown"; $("play").hidden = p !== "shown" || !S.r;
   const wait = p === "ready" && S.d.st && !kit; if (wait && !S.kitFail) loadKit();
-  $("go").disabled = (muted && p === "ready") || (wait && !S.kitFail);
-  $("go").textContent = wait ? T(S.kitFail ? "kitFail" : "kitWait") : p === "ready" ? (S.again ? T("again") : G.i >= WEEK ? T("startX") : T("start")(G.i)) : T(last ? "results" : "next");
+  $("go").disabled = (muted && p === "ready") || !!S.wake || (wait && !S.kitFail);
+  $("go").textContent = S.wake ? T("waking") : wait ? T(S.kitFail ? "kitFail" : "kitWait") : p === "ready" ? (S.again ? T("again") : G.i >= WEEK ? T("startX") : T("start")(G.i)) : T(last ? "results" : "next");
   if (p === "ready") say(...(muted ? T("mute") : S.again ? T(S.again) : T(G.hard ? "hards" : "days")[G.i].t));
   else if (p === "heard") { const w = two ? "2" : S.m === 5 ? "5" : "1"; if (S.step === 2) say(...T("soon")); else say(T(S.step ? "heard" : "listen"), T((S.step ? "heard" : "listen") + w)); }
   else if (p === "alone") say(T(two ? "alone2" : "alone"), T("letter")(T(G.hard ? "hards" : "days")[G.i].why));
@@ -655,12 +655,42 @@ function near(lane, x) {                                  // 박 위치 x에서 
 /* ---------- 진행 ----------
    시각은 모두 performance 시계(밀리초)로 다룸. 오디오 시계와의 차이나 기기 지연은 일정하므로,
    함께 치는 동안 '소리보다 평균 몇 ms 뒤에 눌렀나'를 재서(off) 기준선에 더하면 사라짐 */
+/* 소리 장치는 만든 뒤 실제로 돌기까지 시간이 걸림(특히 아이폰 첫 판). 그 전에 시작하면 그림만 먼저 출발해 어긋나므로,
+   소리 시계가 고르게 가는 것을 확인한 뒤 ok를 부름. 3초 안에 안 켜지면 fail.
+   ok에 넘기는 값: 화면 시계 - 소리 시계(밀리초). 소리 시계는 조금 늦게 갱신되므로 여러 번 재서 가장 작은 값이 참값에 가까움 */
+function wakeAudio(ok, fail) {
+  const ctx = audio(), begin = performance.now(), seen = []; noise(ctx.currentTime, .02, .0001, 3000);   // 들리지 않는 소리를 하나 내서 장치를 깨움
+  const f = () => {
+    if (ac !== ctx) return fail(false);
+    const now = performance.now(); if (now - begin > 3000) return fail(true);
+    if (ctx.state === "running" && ctx.currentTime > 0) seen.push(now - ctx.currentTime * 1000);
+    const last = seen.slice(-8), even = last.length === 8 && Math.max(...last) - Math.min(...last) < 30;
+    if (even || (seen.length > 30 && ctx.currentTime > .3)) return ok(Math.min(...seen.slice(-15)));   // 시계가 띄엄띄엄 갱신되는 기기는 0.5초쯤 재고 시작
+    setTimeout(f, 16);
+  };
+  f();
+}
+// 그림용 시계: 0번째 박이 귀에 들리는 시각(화면 시계). 소리가 도중에 밀리면 부드럽게 따라감. 채점은 흔들리지 않게 처음에 잰 S.t0을 그대로 씀
+function follow() {
+  if (!ac || S.a0 === undefined) return;
+  const x = performance.now() - ac.currentTime * 1000 + S.a0 * 1000, late = Math.min(400, (ac.outputLatency || 0) * 1000);
+  S.av += (x - S.av) * (Math.abs(x - S.av) > 25 ? .15 : .02); S.v0 = S.av + late;
+}
+// k번째 박이 들리는 순간에 fn을 부름
+function when(k, fn) {
+  const day = S, f = () => { if (S !== day) return; follow(); const left = S.v0 + k * S.P - performance.now(); left > 5 ? setTimeout(f, left) : fn(); }; f();
+}
 $("go").onclick = () => {
   if (S.phase === "shown") { if (G.i < WEEK - 1) { G.i++; newDay(); } else { hush(); finish(); } return; }
   if (S.d.st && !kit) { S.kitFail = false; render(); return; }
-  audio();
-  const a0 = ac.currentTime + 1, t0 = performance.now() + 1000;
-  S.t0 = t0; S.phase = "heard"; S.taps = [];
+  if (S.wake) return;
+  const day = S; S.wake = true;
+  wakeAudio((diff) => { if (S === day) { S.wake = false; start(diff); } }, (dead) => { if (S !== day) return; if (dead) { dropAudio(); newDay("noSound"); } else { S.wake = false; render(); } });
+  render();
+};
+function start(diff) {
+  const a0 = ac.currentTime + 1, t0 = diff + a0 * 1000;     // 소리 시계의 a0초 = 화면 시계의 t0밀리초
+  S.a0 = a0; S.t0 = S.av = S.v0 = t0; S.phase = "heard"; S.taps = []; follow();
   const n = S.n, at = (k) => a0 + (k * S.P) / 1000; if (!S.song) S.song = nextSong(S.m, S.d.st); S.tr = t0 + (S.H + n) * S.P;   // tr: 메트로놈이 돌아오는 시각
   const HEARD = S.H, m = S.m, two = S.lanes.length > 1;
   const click = (from, to) => {
@@ -714,15 +744,15 @@ $("go").onclick = () => {
   bus = null;
   S.r0 = S.fills.length ? S.fills[0][0] - 3 * S.P : Infinity;   // 후임이 나타나는 시각
   click(HEARD + n, HEARD + n + m); ending(S.song, a0, S.P, HEARD + n, LOUD * 1.1);   // 메트로놈이 돌아온 마디에서 곡을 끝맺음
-  timer2 = setTimeout(back, S.tr - performance.now());
+  when(HEARD + n, back);
   // 단계 넘기기: 듣기 → 같이 치기 → (마지막 한 마디 전) 곧 나간다고 알림
-  const day = S, go = (k, step) => setTimeout(() => { if (S === day && S.phase === "heard") { S.step = step; render(); } }, 1000 + (k - .5) * S.P);
+  const go = (k, step) => when(k - .5, () => { if (S.phase === "heard") { S.step = step; render(); } });
   go(S.L, 1); go(HEARD - m, 2);
   // 단계 칸이 차오르는 그림. 고르게 차오르기만 해서 박자를 알려 주지는 않음
-  [[0, S.L], [S.L, HEARD], [HEARD, HEARD + n]].forEach(([a, b], i) => $("steps").children[i].animate([{ backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%" }], { delay: 1000 + (a - .5) * S.P, duration: (b - a) * S.P, fill: "forwards" }));
-  timer = setTimeout(leave, 1000 + (HEARD - .5) * S.P);   // 함께 친 마지막 박에서 반 박 뒤에 퇴사
+  [[0, S.L], [S.L, HEARD], [HEARD, HEARD + n]].forEach(([a, b], i) => $("steps").children[i].animate([{ backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%" }], { delay: S.v0 - performance.now() + (a - .5) * S.P, duration: (b - a) * S.P, fill: "forwards" }));
+  when(HEARD - .5, leave);   // 함께 친 마지막 박에서 반 박 뒤에 퇴사
   render(); loop();
-};
+}
 const med = (a) => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
 function leave() {
   // 함께 친 것들이 소리보다 얼마나 앞/뒤였는지 (가장 가까운 박과 비교)
@@ -736,7 +766,7 @@ function back() {
   if (S.phase !== "alone") return;
   clearTimeout(timer);
   if (S.alone.length < targets(S.H, S.H + S.n).length / 2) return newDay("stopped");
-  S.phase = "back"; S.back = performance.now(); render(); timer2 = setTimeout(done, S.tr + S.P * S.m - performance.now());   // 끝 화음과 함께 점수가 뜸
+  S.phase = "back"; S.back = performance.now(); render(); when(S.H + S.n + S.m, done);   // 끝 화음과 함께 점수가 뜸
 }
 // 너무 오래 안 누르면 중단
 function watch() { clearTimeout(timer); timer = setTimeout(() => newDay("stopped"), S.P * (S.m === 5 ? 7 : 4) + 600); }
@@ -910,7 +940,7 @@ function draw(now) {
   }
   // 초침 없는 시계 (6시)
   const qx = Math.round(W * .52); R("#6f68a3", qx - 6, wy, 13, 13); R("#f4f1e4", qx - 5, wy + 1, 11, 11); R("#14121f", qx, wy + 2, 1, 5); R("#14121f", qx, wy + 6, 1, 4);
-  const two = S.lanes.length > 1, bt = (now - S.t0) / S.P;   // bt: 지금이 몇 번째 박인지
+  const two = S.lanes.length > 1, lag = (S.v0 || 0) - (S.t0 || 0), bt = (now - S.v0) / S.P;   // bt: 지금이 몇 번째 박인지
   if (G.hard && (two || S.m === 5)) board(W, Math.max(1, wy - 28), p === "heard" ? bt : null);
   // 문
   const gone = p === "alone" ? (now - S.out) / 1000 : p === "shown" || p === "back" ? 99 : 0, open = (gone > .5 && gone < 3.6) || p === "back";
@@ -925,8 +955,8 @@ function draw(now) {
     if (gone < 2.7) metro(x, fy, 0, { ...OLD, legs: 6, box: 1 });
     if (two && gone > .6 && gone < 3.3) metro(c + 26 + (dx + 10 - c - 26) * clamp((gone - .9) / 2.4, 0, 1), fy, 0, { ...TWIN, legs: 6 }); else if (two && gone <= .6) metro(c - 13, fy - 14, 0, TWIN);
     if (p === "back") metro(dx + 2, fy, swing(0, bt), { ...OLD, legs: 6, box: 1, smile: 1 });   // 화분을 챙겨 문가에 서서 노래
-    if (S.fills.length && (p !== "alone" || now > S.r0)) {
-      let q = 0; if (p === "alone") S.fills.flat().forEach((t, i) => { if (now >= t && now < t + 160) q = (i % 2 ? .6 : -.6) * (1 - (now - t) / 160); });
+    if (S.fills.length && (p !== "alone" || now - lag > S.r0)) {
+      let q = 0; if (p === "alone") S.fills.flat().forEach((t, i) => { const u = now - lag - t; if (u >= 0 && u < 160) q = (i % 2 ? .6 : -.6) * (1 - u / 160); });
       metro(c - 13, fy - 14, q, NEW);
     }
   } else {
@@ -935,7 +965,7 @@ function draw(now) {
     desk();
   }
 }
-function loop() { cancelAnimationFrame(raf); const f = (t) => { draw(performance.now()); if (S.phase !== "ready" && S.phase !== "shown") raf = requestAnimationFrame(f); }; f(); }
+function loop() { cancelAnimationFrame(raf); const f = (t) => { follow(); draw(performance.now()); if (S.phase !== "ready" && S.phase !== "shown") raf = requestAnimationFrame(f); }; f(); }
 const ro = new ResizeObserver(() => { if (S) { draw(performance.now()); if (S.phase === "shown") graph(); } }); ro.observe($("stage"));
 newDay();
 }
