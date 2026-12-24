@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Metronome Has Quit · ARTE_BANG</title>
+<meta name="description" content="Tap along with a metronome. Then it quits, and you have to keep the beat yourself.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARTE_BANG">
+<meta property="og:title" content="The Metronome Has Quit">
+<meta property="og:description" content="Tap along with a metronome. Then it quits, and you have to keep the beat yourself.">
+<meta property="og:url" content="https://artebang.com/metronome-quit/">
+<meta property="og:image" content="https://artebang.com/metronome-quit/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel metronome walking out of an office with its things in a box">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+/* VOICE: 회사 공지문 흉내. 메트로놈을 진짜 직원처럼 다룸
+   IDEA: 메트로놈에 맞춰 치다가 메트로놈이 퇴사하면 혼자 박자를 지키기
+   PICTURE: 밤의 사무실, 짐 상자를 들고 나가는 도트 메트로놈
+   COLOUR and TYPE: 사이트와 같은 밤 배경 + 시안·자홍·노랑 / VT323 숫자·영문 + 갈무리 */
+:root{color-scheme:dark;--body:"Galmuri11","Nanum Gothic Coding",monospace;--bg:#07060d;--panel:#12101f;--line:#2a2440;--ink:#ecebf5;--dim:#a29dbb;--cyan:#22f2ff;--mag:#ff2bd6;--yel:#ffe14a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-x:clip}
+html[lang=ko] body{word-break:keep-all}
+[hidden]{display:none!important}
+.app{width:min(480px,100%);height:100dvh;min-height:580px;max-height:900px;margin:auto;padding:8px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home{font:400 22px/1 VT323,monospace;text-decoration:none}.home .a{color:var(--cyan)}.home .b{color:var(--mag)}
+.tr{display:flex;gap:8px;align-items:center}
+.tr button{min-height:26px;padding:0 8px;font-size:11px;box-shadow:none;color:var(--dim)}
+.tr button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#05040a}
+html[lang=en] #modes button{font-size:12px}
+#warn p{margin:12px 0;color:var(--dim);font-size:14px}#warn p b{color:var(--ink)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font:700 clamp(18px,5.4vw,24px)/1.2 var(--body);color:var(--yel);text-shadow:2px 2px 0 var(--mag)}
+#no{font:400 22px/1 VT323,Galmuri11,monospace;color:var(--cyan);white-space:nowrap}
+#msg{min-height:68px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:14px;color:var(--dim)}
+#msg b{color:var(--yel);font-size:17px}
+#stage{position:relative;flex:1 1 0;min-height:170px;border:1px solid var(--line);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+button{font:700 15px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);min-height:46px;padding:0 10px;cursor:pointer;box-shadow:3px 3px 0 #000;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.pink{background:var(--mag);border-color:var(--mag);color:#0b0010}
+#modes{display:flex;flex-direction:column;gap:6px}#modes button{min-height:34px;font-size:13px;box-shadow:none;color:var(--dim);padding:0 4px}
+#modes button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#05040a}#jump button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan)}
+.pad{height:150px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-color:var(--cyan);color:var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform:none}
+#padL{border-color:var(--yel);color:var(--yel)}#padL.hit{background:var(--yel);color:#05040a}
+#pad.hit{background:var(--cyan);color:#05040a}
+.pad span{font:400 46px/1 VT323,monospace}.pad small{font:400 13px var(--body)}
+#res{background:#0c0a17;border:1px solid var(--line);padding:10px 12px}
+#res .t{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#pt{font:400 40px/1 VT323,monospace;color:var(--cyan)}#pt small{font:700 16px var(--body);margin-left:3px}
+#bpm{font-size:14px;text-align:right}
+#res svg{display:block;width:100%;height:150px;margin-top:6px}
+#end,#warn{position:fixed;inset:0;background:rgba(7,6,13,.94);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.box{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);box-shadow:6px 6px 0 var(--mag);padding:22px 20px;text-align:center}
+.box h2{margin:0;font:700 26px/1.2 var(--body);color:var(--yel)}
+#tot{font:400 60px/1 VT323,monospace;color:var(--cyan);margin:14px 0 6px}#tot small{font:700 24px/1 var(--body);margin-left:4px}
+#habit{color:var(--dim);font-size:14px;margin-top:6px}
+#cred{font-size:12px;color:var(--dim);margin:0 0 14px}#cred a{color:inherit}
+#list{list-style:none;text-align:left;font-size:14px;color:var(--dim);padding:0;margin:14px 0 18px}
+#list li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+#list b{color:var(--ink);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="home" href="../"><span class="a">ARTE</span>_<span class="b">BANG</span></a>
+    <div class="tr"><button type="button" id="snd"></button><button type="button" data-lang="en">EN</button><button type="button" data-lang="ko">한국어</button></div>
+  </div>
+  <header><h1 data-t="title"></h1><span id="no">1 / 5</span></header>
+  <div id="modes"><div class="row"><button type="button" data-h="0" data-t="easy"></button><button type="button" data-h="1" data-t="hard"></button></div><div class="row" id="jump"></div></div>
+  <div id="msg" aria-live="polite"></div>
+  <div id="stage"><canvas id="cv" aria-hidden="true"></canvas></div>
+  <div id="res" hidden><div class="t"><div id="pt"></div><div id="bpm"></div></div><svg id="gr" role="img"></svg></div>
+  <div class="row" id="pads" hidden><button type="button" class="pad" id="padL" data-lane="1"><span>L</span><small></small></button><button type="button" class="pad" id="pad" data-lane="0"><span></span><small></small></button></div>
+  <div class="row" id="ctl"><button type="button" id="play" data-t="play" hidden></button><button type="button" id="go" class="pink"></button></div>
+</div>
+<div id="end" hidden><div class="box"><h2 id="endt"></h2><div id="tot"></div><div id="totc"></div><div id="habit"></div><ul id="list"></ul><p id="cred" data-t="cred" hidden></p><div class="row"><button type="button" id="again" data-t="again"></button><button type="button" id="extra" class="pink" hidden></button></div></div></div>
+<div id="warn" role="dialog" aria-modal="true" aria-labelledby="warnh" hidden><div class="box"><h2 id="warnh" data-t="w0"></h2><p data-t="w1"></p><p data-t="w2"></p><div class="row"><button type="button" id="wno" data-t="wNo" class="pink"></button><button type="button" id="wyes" data-t="wYes"></button></div></div></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- 글 (한국어 / English) ---------- */
+const TEXT = {
+  ko: {
+    title: "메트로놈이 퇴사했습니다", soundOn: "소리 켜짐", soundOff: "소리 꺼짐", mute: ["소리가 꺼져 있습니다.", "귀로 하는 업무입니다. 오른쪽 위 소리 버튼을 눌러 주세요."],
+    easy: "이지", hard: "하드", day: (i) => `${i + 1}일`, extraShort: "특근",
+    w0: "하드 부서 지원 안내", w1: "<b>5/4 박자</b>, 두 손이 따로 노는 <b>폴리리듬</b>, 그리고 드럼에 눈을 뜬 후임이 기다립니다.", w2: "박자에 일가견이 있는 분이 아니라면 이지부터 하고 오시기를 권합니다. 저희는 산재 처리가 안 됩니다.", wNo: "이지부터 하기", wYes: "그래도 하드",
+    kitFail: "악기를 못 불러왔습니다. 다시 시도", kitWait: "악기 싣는 중…", start: (i) => (i ? `${i + 1}일 차 출근하기` : "출근하기"), startX: "특근 나가기", again: "다시 출근하기", next: "퇴근하기", results: "인사 평가 보기", play: "▶ 겹쳐 듣기",
+    heard: "메트로놈이 근무 중입니다.", heard2: "높은 소리는 오른손, 낮은 소리는 왼손입니다.", heard5: "큰 소리에만 맞춰 누르세요. 작은 소리는 쉬는 박입니다.", heard1: "딱, 딱 소리에 맞춰 같이 누르세요.",
+    alone: "메트로놈이 퇴사했습니다. 계속 누르세요.", alone2: "메트로놈이 둘 다 퇴사했습니다!", letter: (w) => `사직서: "${w}"`, back: ["메트로놈이 돌아왔습니다.", "두고 간 화분을 가지러 왔답니다. 박자가 맞나요?"],
+    padStop: "이제 멈춰도 됩니다", padR: "오른손 (J)", padL: "왼손 (F)", padGo: "멈추지 말고 계속", padHere: "여기를 누르거나 스페이스바",
+    handover: ["인수인계가 안 됐습니다.", "메트로놈이 치는 동안 같이 눌러 주셔야<br>빠르기를 넘겨받을 수 있습니다."], handover2: ["인수인계가 안 됐습니다.", "메트로놈이 치는 동안 양손 모두<br>같이 눌러 주셔야 합니다."],
+    stopped: ["업무가 중단됐습니다.", "메트로놈이 돌아올 때까지 계속 눌러 주세요."], away: ["무단이탈이 있었습니다.", "이 화면을 벗어나서 처음부터 다시 합니다."],
+    sec: (v) => `${v}초`, pt: "점", by: ["노래만 나올 때", "끊겼을 때", "필인이 나올 때"], left: "왼손", right: "오른손",
+    word: ["정시 퇴근", "지각", "무단결근"], both: (w) => `양손 모두 ${w}입니다.`, each: (l, r) => `왼손은 ${l}, 오른손은 ${r}입니다.`,
+    grade: ["정시 퇴근입니다.", "퇴근이 급하셨습니다.", "야근 체질이십니다.", "업무에 지장은 없습니다.", "박자가 들쭉날쭉했습니다."], off: (v) => `박에서 평균 ${v} 벗어났습니다.`, miss: (n, m) => `${n}번 중 ${m}번을 놓쳤습니다.`,
+    gr: "박자마다 메트로놈보다 얼마나 일찍 또는 늦게 눌렀는지 보여 주는 그래프", cut: "끊김", fill: "필인", early: "일찍", late: "늦게", quit: "퇴사", edge: (v) => `위아래 끝 ${v}초`,
+    endt: (h) => `인사 평가 · ${h ? "하드" : "이지"}`, total: ["메트로놈보다 낫습니다. 연봉은 그대로입니다.", "빈자리가 느껴지지 않습니다. 업무를 더 드리겠습니다.", "업무에 큰 지장은 없습니다.", "업무에 지장이 있습니다.", "메트로놈에게 다시 연락해 보겠습니다."],
+    habit0: "앞서거나 처지는 버릇은 없습니다.", habit: (v, e) => `메트로놈이 나가면 평균 ${v} ${e ? "앞서가" : "뒤처지"}는 편입니다.`, item: (d, v) => `${d} · 평균 ${v} 벗어남`, dayN: (i) => `${i + 1}일 차`, extra: "주말 특근", promote: "하드로 승진하기",
+    cred: `기타 녹음: <a target="_blank" rel="noopener" href="https://freesound.org/people/quartertone/packs/11573/">quartertone</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a target="_blank" rel="noopener" href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> 편집본(<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>)을 잘라 씀. 다른 악기: <a target="_blank" rel="noopener" href="https://github.com/sgossner/VCSL">VCSL</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/karoryfer.meatbass">Meatbass</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/virtuosity_drums">Virtuosity Drums</a> (CC0)`,
+    days: [
+      { t: ["메트로놈에 맞춰 누르세요.", "메트로놈이 나가도 멈추지 말고,<br>노래에 맞춰 같은 박자로 계속 누르면 됩니다."], why: "일신상의 사유로 그만둡니다. 노래는 놓고 갑니다." },
+      { t: ["메트로놈이 재입사했습니다.", "오늘은 나갈 때 드럼도 데려갑니다.<br>멜로디만 듣고 박자를 지키세요."], why: "드럼도 데려갑니다. 원래 제 친구입니다." },
+      { t: ["오늘은 라디오 상태가 안 좋습니다.", "노래가 중간에 끊깁니다.<br>끊겨도 속으로 이어 부르며 계속 누르세요."], why: "라디오가 가끔 끊깁니다. 이제 제 일이 아닙니다." },
+      { t: ["오늘은 후임이 옵니다.", "노래는 끊기지 않지만, 틈만 나면 필인을 넣습니다.<br>따라 치지 말고 원래 박자를 지키세요."], why: "후임이 곧 옵니다. 드럼을 배웠다고 합니다." },
+      { t: ["마지막 근무일입니다.", "후임이 자신감을 얻었습니다.<br>필인이 훨씬 빽빽합니다."], why: "후임을 잘 부탁드립니다. 저는 몰랐던 일로 하겠습니다." },
+    ],
+    hards: [
+      { t: ["승진하셨습니다. 월급은 그대로입니다.", "5/4 박자입니다. 한 마디 다섯 박 가운데<br>1번째와 4번째 박만 누르세요."], why: "하루에 다섯 박은 계약서에 없습니다." },
+      { t: ["베네수엘라 출장입니다.", "호로포에 맞춰 왼손 2번, 오른손 3번입니다.<br>키보드는 왼손 F, 오른손 J입니다."], why: "저희는 여기 눌러살기로 했습니다." },
+      { t: ["다음 출장지는 쿠바입니다.", "밴드가 묻고, 후임이 팀발레스로 대답합니다.<br>대화에 끼지 말고 매 박을 지키세요."], why: "저 친구 팀발레스는 제가 못 따라가겠습니다." },
+      { t: ["마지막 출장지는 페루입니다.", "페스테호에 맞춰 왼손 3번, 오른손 4번입니다.<br>키보드는 왼손 F, 오른손 J입니다."], why: "마추픽추에 갑니다. 찾지 마십시오." },
+      { t: ["귀국하셨습니다. 시차 적응은 없습니다.", "밴드가 묻고, 후임이 드럼으로 대답합니다.<br>5/4 박자의 1번째와 4번째 박만 누르세요."], why: "이 회사는 박자부터 이상합니다." },
+      { t: ["쿠바 특근입니다. 수당은 없습니다.", "왼손은 고르게 네 번, 오른손은 클라베입니다.<br>키보드는 왼손 F, 오른손 J입니다."], why: "클라베는 두고 갑니다. 이제 본인 담당입니다." },
+    ],
+  },
+  en: {
+    title: "The Metronome Has Quit", soundOn: "SOUND ON", soundOff: "SOUND OFF", mute: ["The sound is off.", "This job is done by ear. Turn it on at the top right."],
+    easy: "Easy", hard: "Hard", day: (i) => `Day ${i + 1}`, extraShort: "Sat",
+    w0: "Applying for Hard", w1: "You'll face <b>5/4 time</b>, <b>polyrhythms</b> where each hand does its own thing, and a coworker who has discovered the drums.", w2: "Unless rhythm is your thing, we suggest starting with Easy. We don't cover workplace injuries.", wNo: "Easy first", wYes: "Hard anyway",
+    kitFail: "Couldn't load the instruments. Retry", kitWait: "Loading the instruments…", start: (i) => (i ? `Start day ${i + 1}` : "Clock in"), startX: "Start the weekend shift", again: "Clock in again", next: "Clock out", results: "See your review", play: "▶ Compare",
+    heard: "The metronome is on duty.", heard2: "High clicks are your right hand, low clicks your left.", heard5: "Tap only on the loud clicks. The quiet ones are rests.", heard1: "Tap along with the clicks.",
+    alone: "The metronome has quit. Keep tapping.", alone2: "Both metronomes have quit!", letter: (w) => `Resignation: "${w}"`, back: ["The metronome is back.", "It forgot its plant. Are you still on the beat?"],
+    padStop: "You can stop now", padR: "Right (J)", padL: "Left (F)", padGo: "Don't stop", padHere: "Tap here or press space",
+    handover: ["There was no handover.", "Tap along while the metronome plays,<br>so it can pass the tempo on to you."], handover2: ["There was no handover.", "Tap along with both hands<br>while the metronomes play."],
+    stopped: ["Work has stopped.", "Keep tapping until the metronome comes back."], away: ["You left your desk.", "You switched away, so the day starts over."],
+    sec: (v) => `${v} s`, pt: "pts", by: ["Song only", "Silence", "Drum fills"], left: "Left", right: "Right",
+    word: ["on time", "late", "absent"], both: (w) => `Both hands: ${w}.`, each: (l, r) => `Left hand ${l}, right hand ${r}.`,
+    grade: ["You left right on time.", "You were in a hurry to go home.", "You were born for overtime.", "Your work is acceptable.", "Your beat was all over the place."], off: (v) => `You were off by ${v} on average.`, miss: (n, m) => `You missed ${m} of ${n} taps.`,
+    gr: "Graph of how early or late each tap was compared to the metronome", cut: "cut", fill: "fill", early: "early", late: "late", quit: "quit", edge: (v) => `edges at ${v} s`,
+    endt: (h) => `Your review · ${h ? "Hard" : "Easy"}`, total: ["Better than the metronome. Your salary stays the same.", "Nobody noticed it was gone. We'll give you more work.", "No major problems.", "There have been some problems.", "We'll give the metronome a call."],
+    habit0: "You don't tend to rush or drag.", habit: (v, e) => `Without the metronome, you ${e ? "rush" : "drag"} by ${v} on average.`, item: (d, v) => `${d} · off by ${v}`, dayN: (i) => `Day ${i + 1}`, extra: "Weekend shift", promote: "Get promoted to Hard",
+    cred: `Guitar recordings cut from <a target="_blank" rel="noopener" href="https://freesound.org/people/quartertone/packs/11573/">quartertone</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a target="_blank" rel="noopener" href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a> edit (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>). Other instruments: <a target="_blank" rel="noopener" href="https://github.com/sgossner/VCSL">VCSL</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/karoryfer.meatbass">Meatbass</a>, <a target="_blank" rel="noopener" href="https://github.com/sfzinstruments/virtuosity_drums">Virtuosity Drums</a> (CC0)`,
+    days: [
+      { t: ["Tap along with the metronome.", "When it walks out, don't stop.<br>Keep tapping the same beat to the song."], why: "Leaving for personal reasons. You can keep the song." },
+      { t: ["The metronome has been rehired.", "Today it takes the drums when it leaves.<br>Keep the beat from the melody alone."], why: "I'm taking the drums too. They were my friends first." },
+      { t: ["The radio is acting up today.", "The song will cut out now and then.<br>Keep singing in your head and keep tapping."], why: "The radio cuts out sometimes. Not my problem anymore." },
+      { t: ["Your new coworker starts today.", "The song never stops, but he fills every gap.<br>Don't follow him. Keep your own beat."], why: "My replacement starts soon. He says he took drum lessons." },
+      { t: ["It's your last day of the week.", "Your coworker has gained confidence.<br>His drum fills are much busier now."], why: "Be nice to my replacement. I was never here." },
+    ],
+    hards: [
+      { t: ["You've been promoted. Same pay.", "This one is in 5/4. Out of the five beats,<br>tap only beats 1 and 4."], why: "Five beats a day was never in my contract." },
+      { t: ["Business trip: Venezuela.", "It's a joropo: left hand 2, right hand 3.<br>Keyboard: F for left, J for right."], why: "We've decided to settle down here." },
+      { t: ["Next stop: Cuba.", "The band asks. Your coworker answers<br>on timbales. Stay out of it, tap every beat."], why: "I can't keep up with that guy's timbales." },
+      { t: ["Last stop: Peru.", "It's a festejo: left hand 3, right hand 4.<br>Keyboard: F for left, J for right."], why: "Gone to Machu Picchu. Don't look for me." },
+      { t: ["You're back. No time for jet lag.", "The band asks, your coworker answers<br>on drums. It's 5/4: tap only beats 1 and 4."], why: "Even the beats are strange at this company." },
+      { t: ["Weekend shift in Cuba. Unpaid.", "Left hand: 4 even beats. Right hand: the clave.<br>Keyboard: F for left, J for right."], why: "I'm leaving you the clave. It's your job now." },
+    ],
+  },
+};
+let lang = (() => {
+  try { const v = localStorage.getItem("lang"); if (v === "en" || v === "ko") return v; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en";
+})();
+const T = (k) => TEXT[lang][k];
+
+/* ---------- 근무일 설정 ----------
+   bpm: 빠르기(±4 안에서 매번 달라짐)
+   bars: 메트로놈이 나간 뒤 한 글자가 한 마디(4박)
+     F 노래 전부 / S 드럼 없이 멜로디·화음·베이스만 / . 아무 소리 없음 / X 후임의 필인만 / Y 노래(드럼 없이) + 필인
+   마지막 마디는 항상 소리가 있는 마디 → 끊긴 동안 밀렸으면 거기서 티가 남 */
+const DAYS = [
+  { bpm: 100, bars: "FFFF" },
+  { bpm: 84, bars: "SSSS" },
+  { bpm: 120, bars: "SS..S..S" },
+  { bpm: 92, bars: "SYSYSYYS" },
+  { bpm: 76, bars: "YYSYYYSY", dense: 1 },
+];
+/* 필인: 한 마디 안에서 치는 시각(박). 빠르기는 맞지만 일부러 박 사이를 골라 쳐서 헷갈리게 함
+   0.75박 간격(점8분음표) / 셋잇단음표의 2·3번째만 / 엇박 */
+const FILLS = [[0, .75, 1.5, 2.25, 3, 3.5], [1 / 3, 2 / 3, 4 / 3, 5 / 3, 7 / 3, 8 / 3, 10 / 3, 11 / 3], [.5, 1.25, 1.5, 2.25, 2.5, 2.75, 3.5, 3.75]];
+/* 마지막 날의 빽빽한 필인: 16분음표를 채우되 박 위치만 비우기 / 셋잇단음표를 다 치되 네 개마다 세게 / 점16분음표(0.375박) 간격 */
+const DENSE = [[.25, .5, .75, 1.25, 1.5, 1.75, 2.25, 2.5, 2.75, 3.25, 3.5, 3.75], Array.from({ length: 12 }, (_, i) => i / 3), Array.from({ length: 11 }, (_, i) => i * .375)];
+/* ---------- 하드: 승진 ----------
+   m: 한 마디의 박 수, hb: 메트로놈과 함께 치는 마디 수
+   lanes: 손마다 한 마디 안에서 눌러야 하는 자리(박). [0]은 오른손(또는 한 손), [1]은 왼손
+   bars에 하드 3·5일 차에서는 Q 밴드의 질문 / Zz·A 두 마디·한 마디 대답 / W 한 마디 안에서 두 박씩 묻고 답하기
+   tol: [만점 폭, 0점 폭] (한 박에 대한 비율) */
+const WEEK = 5;                                           // 정규 근무일 수. 하드의 6번째는 특근
+const HARD = [
+  { st: "jazz", bpm: 148, m: 5, hb: 4, lanes: [[0, 3]], bars: "FFSSSSSS", tol: [.07, .32] },
+  { st: "joropo", at: "llano", bpm: 152, m: 3, hb: 8, lanes: [[0, 1, 2], [0, 1.5]], bars: "FFSSSSSSSSSS", tol: [.08, .32] },
+  { st: "mambo", at: "havana", solo: 1, bpm: 104, m: 4, hb: 3, lanes: [[0, 1, 2, 3]], bars: "SQZzQZzQAQAWWS" },
+  { st: "festejo", at: "andes", bpm: 104, m: 4, hb: 4, lanes: [[0, 1, 2, 3], [0, 4 / 3, 8 / 3]], bars: "FFSSSSSS", tol: [.07, .3] },
+  { st: "jazz", solo: 1, bpm: 138, m: 5, hb: 4, lanes: [[0, 3]], bars: "SQZzQZzQAQAWWS", tol: [.07, .32] },
+  // 6일 차 '주말 특근': 닷새를 마친 사람만. 왼손은 고른 박, 오른손은 3-2 손 클라베(16칸 중 0·3·6·10·12)
+  { st: "mambo", at: "havana", clave: 1, bpm: 84, m: 4, hb: 4, lanes: [[0, .75, 1.5, 2.5, 3], [0, 1, 2, 3]], bars: "FFSSSSSS", tol: [.07, .28] },
+];
+/* 팀발레스와 밴드의 묻고 답하기 (하드 3일 차)
+   call: 밴드가 다 같이 던지는 리듬. 한 마디 16칸 중 치는 칸과, 화음의 몇 번째 음인지
+   ans: 팀발레스의 대답. 한 칸 = 한 박이고 글자 수가 그 박을 똑같이 나누는 수(4글자 16분음표, 5글자 다섯잇단, 8글자 32분음표)
+        R 림샷(가장 세게) / H L 높은·낮은 북 / h l 작게 / B 카우벨 / - 쉼
+   대답의 앞부분은 질문과 같은 리듬으로 시작하고, 그다음에 부풀림 */
+const TRADE = {
+  long: [                                                 // 한 마디 묻고 두 마디 대답: 첫 마디는 그대로 따라 치고, 둘째 마디에서 발전시킴
+    { call: [[0, 3], [3, 2], [6, 3], [10, 2], [12, 0]], ans: ["R--H", "--R-", "--H-", "RhLh", "-RRh", "-RRh", "-HhLh", "hhhhhhhR"] },
+    { call: [[2, 1], [3, 1], [6, 2], [9, 3], [11, 2], [12, 3]], ans: ["--HH", "--R-", "-R-H", "R-Lh", "-HhLh", "-LhHR", "-R-R", "LLHHRR"] },
+    { call: [[3, 1], [6, 2], [9, 3], [12, 0]], ans: ["---H", "--H-", "-R--", "RhhL", "-RB", "-RB", "hLhHhR", "-RRR"] },
+    { call: [[0, 3], [2, 3], [3, 2], [6, 3], [8, 1], [11, 2], [12, 0]], ans: ["R-RH", "--R-", "H--R", "R-hh", "hhhhhhhR", "-B-B", "hHhHh", "LLHHR"] },
+  ],
+  mid: [                                                  // 한 마디 묻고 한 마디 대답: 앞 두 박은 따라 치고, 뒤 두 박은 몰아침
+    { call: [[0, 3], [3, 2], [6, 3], [10, 2], [12, 0]], ans: ["R--H", "--R-", "hLhHhR", "-RRR"] },
+    { call: [[2, 1], [3, 2], [6, 3], [8, 2], [11, 3], [12, 0]], ans: ["--HH", "--R-", "-HhLh", "hhhhhhhR"] },
+    { call: [[0, 2], [3, 2], [4, 3], [7, 1], [10, 2], [12, 0]], ans: ["R--R", "H--R", "-RB", "LLHHRR"] },
+  ],
+  short: [                                                // 두 박 묻고 두 박 대답
+    { call: [[0, 3], [3, 2], [6, 3]], ans: ["R--R", "--R-"] }, { call: [[2, 2], [3, 3], [6, 3]], ans: ["--RR", "hhhhhhhR"] }, { call: [[0, 2], [2, 3], [3, 2], [6, 0]], ans: ["R-RR", "LLHHRR"] },
+  ],
+};
+/* 드럼과 재즈 밴드의 묻고 답하기 (하드 5일 차, 5/4)
+   call: 한 마디 15칸(한 박을 셋으로) 중 밴드가 다 같이 치는 칸과, 화음의 몇 번째 음인지
+   ans: 드럼의 대답. 한 칸 = 한 박. K 킥 / S 림샷 / s 스네어 / g 고스트(아주 작게) / f 플램 / T M F 톰(높음→낮음) / C 심벌+킥 / - 쉼
+   원칙: ① 질문의 리듬은 센 소리로 따라 치고 그 사이를 고스트와 킥으로 메움 ② 손과 발이 겹치지 않고 한 줄로 이어짐
+         ③ 부풀릴 때는 다섯 개·일곱 개 묶음을 박과 어긋나게 돌림. run(악보, n)은 이어 쓴 악보를 한 박에 n개씩 나눔 */
+const run = (v, n) => v.match(new RegExp(`.{${n}}`, "g"));
+const TRADE5 = {
+  long: [                                                 // 한 마디 묻고 두 마디 대답
+    { call: [[0, 3], [2, 2], [5, 3], [8, 1], [9, 2], [11, 0]], ans: ["SgS", "KgS", "KgT", "SgF", "KggKgg", ...run("SggKKTggKKSggKKMggKKFggKKSK-C-", 6)] },     // 여섯잇단 위에 다섯 개 묶음
+    { call: [[2, 1], [3, 2], [5, 3], [8, 2], [11, 3], [12, 0]], ans: ["KgS", "SgS", "KgT", "KgS", "FgKKgg", "K-S", "-KS", "sggKsggK", "TgTKMgFK", "S-K-C-"] },  // 멈칫하다가 32분음표
+    { call: [[0, 2], [3, 3], [5, 3], [6, 2], [8, 1], [11, 0]], ans: ["SgK", "SgS", "TgT", "KgF", "KggKgg", ...run("SgKTgKKSgKMgKKSgKFgKKSFS-", 5)] },          // 다섯잇단 위에 일곱 개 묶음
+    { call: [[2, 3], [5, 2], [8, 3], [11, 1]], ans: ["KgS", "KgS", "KgT", "KgT", "FKKFKK", ...run("fKgTKgMKgFKgSKgSKgS-", 4)] },                             // 16분음표 위에 세 개 묶음: 박자가 바뀐 것처럼 들림
+  ],
+  mid: [                                                  // 한 마디 묻고 한 마디 대답: 세 박 따라 치고 두 박 몰아침
+    { call: [[0, 3], [2, 2], [5, 3], [8, 2], [11, 0]], ans: ["SgS", "KgS", "KgT", "sggKsggK", "TMFKC-"] },
+    { call: [[0, 1], [3, 2], [6, 3], [8, 3], [9, 2], [11, 0]], ans: ["SgK", "SgK", "TgT", "MggKK", "FgKKS"] },
+    { call: [[2, 2], [5, 3], [6, 3], [9, 1], [11, 0]], ans: ["KgS", "KgS", "TgK", ...run("TggKKMggKKFK", 6)] },
+  ],
+  short: [                                                // 세 박 묻고 두 박 대답
+    { call: [[0, 3], [2, 2], [5, 3], [6, 0]], ans: ["SgS", "KKfKKS"] }, { call: [[2, 2], [3, 3], [5, 3], [8, 0]], ans: ["TgKKMg", "KKFKS-"] }, { call: [[0, 2], [3, 3], [5, 1], [6, 0]], ans: ["sggKsggK", "TMFKC-"] },
+  ],
+};
+/* ---------- 노래: 한 곡 = 네 마디(16박)를 반복 ----------
+   root: 기준음(MIDI), ch: 마디마다 화음(기준음에서 몇 반음), mel: 반 박마다 한 칸(한 마디 8칸), . 은 쉼
+   bass: 0 두 박마다 / 1 반 박마다 / 2 근음과 5음 번갈아, lead: 멜로디 음색, swing: 엇박을 뒤로 미룸 */
+const SONGS = [
+  { root: 60, ch: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]], mel: "4 . 7 . 9 7 4 .  2 . 7 . 11 7 2 .  0 . 4 . 9 . 7 4  5 . 9 7 5 . 2 ." },
+  { root: 57, ch: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]], mel: "7 . . 5 3 . 0 .  3 . . 5 8 . 7 .  10 . . 7 3 . 5 .  5 . 2 . -2 . 2 ." },
+  { root: 62, ch: [[0, 3, 7, 10], [-7, -3, 0, 3], [0, 3, 7, 10], [-5, -1, 2, 5]], mel: "0 0 . 3 . 5 . 7  9 . 5 . 9 . 12 .  10 . 7 . 5 3 . 0  2 . -1 . 2 . 5 ." },
+  { root: 65, ch: [[0, 4, 7, 11], [-3, 0, 4, 7], [2, 5, 9, 12], [-5, -1, 2, 5]], mel: "4 . . 7 . 4 . 2  0 . . 4 . 0 . -3  2 . . 5 . 9 . 5  7 . . 5 . 2 . -1" },
+  { root: 55, ch: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]], mel: "4 . 2 . 0 . . .  2 . -1 . -5 . . .  0 . 4 . 7 . 4 .  5 . 4 . 2 . . ." },
+  { root: 60, bass: 2, lead: "sawtooth", ch: [[-7, -3, 0, 4], [-8, -5, -1, 2], [-3, 0, 4, 7], [-5, -1, 2, 5]], mel: "9 . 7 4 . 7 . 9  . 11 . 7 4 . 2 .  4 . 7 . 9 . 12 .  11 . 9 7 . 2 . ." },
+  { root: 57, bass: 1, ch: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [0, 3, 7]], mel: "0 . 3 7 . 7 5 3  8 . . 7 . 3 . .  5 . 2 . 5 . 10 8  7 . 3 . 0 . . ." },
+  { root: 55, bass: 2, swing: 1, ch: [[0, 4, 7, 10], [-7, -3, 0, 3], [0, 4, 7, 10], [-5, -1, 2, 5]], mel: "0 . 3 4 7 . 9 .  7 . 5 . 3 . 0 .  0 . 3 4 7 . 10 .  7 . 5 . 2 . -1 ." },
+  { root: 62, bass: 1, lead: "triangle", ch: [[0, 3, 7], [-7, -3, 0], [0, 3, 7], [-7, -3, 0]], mel: "0 . 7 . 3 . 5 .  9 . 5 . 0 . 2 .  3 . 10 . 7 . 5 3  5 . 9 . 12 . . ." },
+  { root: 55, bass: 0, lead: "triangle", ch: [[0, 4, 7], [0, 4, 7], [-7, -3, 0], [-5, -1, 2]], mel: "7 . 4 . 2 . 0 .  2 . 4 . 7 . . .  9 . 12 . 9 . 7 .  2 . 7 . 4 2 . ." },
+  { root: 57, bass: 2, lead: "triangle", ch: [[0, 3, 7, 10], [-7, -4, 0, 3], [-5, -1, 2, 5], [0, 3, 7]], mel: "7 . . 3 . 7 . 10  8 . . 5 . 0 . 3  2 . . -1 . 5 . 2  3 . 0 . . . . ." },
+  { root: 60, bass: 2, swing: 1, ch: [[0, 4, 7], [-3, 0, 4], [2, 5, 9], [-5, -1, 2]], mel: "0 4 7 . 4 . 0 .  -3 . 0 4 . 0 . .  2 5 9 . 5 . 2 .  7 . 5 . 2 . -1 ." },
+  // 5/4 재즈 (한 마디 10칸, 3박+2박, 스윙). bw: 마디마다 베이스가 한 박에 하나씩 걷는 음, ch: 근음을 뺀 재즈 보이싱
+  { m: 5, st: "jazz", swing: 1, root: 55, ch: [[3, 10, 14], [3, 9, 14], [3, 10, 14], [3, 9, 14], [7, 10, 12], [5, 11, 15], [3, 10, 14], [5, 11, 15]],
+    bw: [[0, 3, 5, 7, 3], [5, 9, 10, 12, 9], [0, 2, 3, 7, 5], [5, 7, 9, 12, 6], [8, 12, 10, 3, 6], [7, 9, 11, 14, 8], [0, 3, 5, 7, 10], [7, 5, 3, 2, -2]],
+    mel: ". 7 10 . 12 . 10 7 . .  9 . . 7 5 . 3 . . .  . 7 10 . 12 . 15 . 14 .  12 . . 10 9 . 7 . . .  10 . 7 . 3 . 5 7 . .  11 . . 14 . . 15 . 11 .  12 . . . 10 . 7 5 3 .  5 . 3 . 2 . . . . ." },
+  { m: 5, st: "jazz", swing: 1, root: 60, ch: [[3, 10, 14], [3, 10, 14], [7, 10, 12], [5, 11, 15]],
+    bw: [[0, 7, 3, 7, 5], [0, -2, 0, 3, 7], [8, 7, 5, 3, 8], [7, 5, 2, 7, 11]],
+    mel: "0 . . 3 7 . . 5 . 3  . . 7 . 10 . 12 . . .  15 . 12 . 10 . . 7 . .  8 . 7 . 5 . 2 . -1 ." },
+  { m: 5, st: "jazz", swing: 1, root: 58, ch: [[4, 11, 14], [7, 11, 12], [5, 12, 16], [5, 11, 16]],
+    bw: [[0, 2, 4, 7, 8], [9, 12, 11, 9, 3], [2, 5, 9, 12, 8], [7, 9, 11, 7, 1]],
+    mel: "4 . 7 . 11 . 9 . 7 .  . . 4 . 7 . 4 2 0 .  5 . 9 . 12 . . 9 . 5  4 . . 2 . . -1 . 2 ." },
+  // 호로포 (3/4, 한 마디 6칸, 열여섯 마디: 앞 여덟 마디 A, 뒤 여덟 마디 B). mel은 하프의 윗소리
+  { m: 3, st: "joropo", root: 57, ch: [[0, 3, 7], [5, 8, 12], [7, 11, 14, 17], [7, 11, 14, 17], [0, 3, 7], [5, 8, 12], [7, 11, 14, 17], [7, 11, 14, 17], [0, 4, 7, 10], [5, 8, 12], [10, 14, 17, 20], [3, 7, 10], [8, 12, 15], [5, 8, 12], [7, 11, 14, 17], [7, 11, 14, 17]],
+    mel: "7 . 12 11 12 15  17 . 17 15 12 8  7 11 14 17 14 11  8 7 5 . 2 .  3 . 7 . 12 .  12 14 15 14 12 8  11 . 14 . 17 .  19 17 14 11 8 7  16 . 19 . 16 .  17 . 20 . 17 12  14 . 17 . 14 10  15 . 19 . 15 10  12 . 15 . 12 8  8 12 17 12 8 5  7 8 11 14 17 14  11 14 8 11 7 2" },
+  { m: 3, st: "joropo", root: 55, ch: [[0, 4, 7], [5, 9, 12], [7, 11, 14, 17], [0, 4, 7], [0, 4, 7], [5, 9, 12], [7, 11, 14, 17], [0, 4, 7], [9, 12, 16], [2, 5, 9], [7, 11, 14, 17], [0, 4, 7], [5, 9, 12], [0, 4, 7], [7, 11, 14, 17], [0, 4, 7]],
+    mel: "4 . 7 . 12 .  9 . 12 9 5 .  14 . 11 . 7 5  4 5 7 . . .  12 . 11 12 16 .  17 . 16 14 12 9  11 12 14 11 7 5  4 . 0 . . .  16 . 16 14 12 9  14 . 14 12 9 5  11 . 14 . 17 .  16 . 12 . 7 .  9 12 17 21 17 12  7 12 16 19 16 12  5 11 14 17 14 11  12 . . 7 . 4" },
+  // 페스테호 (12/8, 한 마디 12칸, 여덟 마디)
+  { st: "festejo", root: 57, ch: [[0, 3, 7], [7, 11, 14, 17], [7, 11, 14, 17], [0, 3, 7], [5, 8, 12], [0, 3, 7], [7, 11, 14, 17], [0, 3, 7]],
+    mel: "12 . 12 15 . 12 7 . 8 7 . .  11 . 11 14 . 11 8 . 7 5 . .  7 . 8 11 . 14 17 . 14 11 . 8  12 . . 7 . . 3 . 2 0 . .  17 . 17 20 . 17 12 . 14 12 . .  15 . 15 19 . 15 12 . 10 7 . .  14 . 11 8 . 7 5 . 2 -1 . 2  0 . . . . . 12 . . . . ." },
+  { st: "festejo", root: 52, ch: [[0, 3, 7], [0, 3, 7], [10, 14, 17], [10, 14, 17], [8, 12, 15], [8, 12, 15], [7, 11, 14, 17], [7, 11, 14, 17]],
+    mel: "7 . 7 8 . 7 3 . 5 7 . .  . . 12 . 10 12 . 7 . 3 . .  5 . 5 7 . 5 2 . 3 5 . .  . . 10 . 9 10 . 5 . 2 . .  3 . 3 5 . 3 0 . 2 3 . .  . . 8 . 7 8 . 3 . 0 . .  2 . 2 3 . 5 7 . 8 11 . .  14 . 11 . 7 . 5 . 2 . -1 ." },
+  // 맘보: 한 마디 16칸
+  { st: "mambo", root: 57, ch: [[0, 3, 7], [-7, -4, 0], [-5, -1, 2], [0, 3, 7]], mel: ". . . . . . 7 . . 7 . 8 . 7 . .  . . 5 . . 8 . . . . . . . . . .  . . . . . . 7 . . 5 . 2 . -1 . .  0 . . 3 . . 7 . . . . . . . . ." },
+  { st: "mambo", root: 60, ch: [[0, 4, 7], [-7, -3, 0], [-5, -1, 2], [-7, -3, 0]], mel: "7 . . 7 . . 9 . . . 7 . 4 . . .  5 . . 5 . . 9 . . . . . . . . .  7 . . 7 . . 11 . . . 9 . 7 . . .  5 . . 9 . . 5 . . . . . . . . ." },
+  { st: "mambo", root: 62, ch: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]], mel: ". . . 0 . . 3 . . 5 . . 7 . . .  . . . 5 . . 2 . . -2 . . 2 . . .  . . . 3 . . 0 . . 3 . . 8 . . .  7 . . 5 . . 2 . . . -1 . . . . ." },
+].map((x) => ({ m: 4, ...x, mel: x.mel.split(/\s+/).map((v) => (v === "." ? null : +v)) }));
+
+// 열두 곡을 섞어 놓고 한 곡씩 꺼냄: 다 나오기 전에는 같은 곡이 다시 나오지 않고, 새로 섞을 때도 방금 나온 곡은 맨 앞에 오지 않음
+// 분위기(st)와 박자표마다 따로 섞음
+const decks = {}; let lastSong = -1;
+function nextSong(m, st = "") {
+  const id = st + m; let d = decks[id];
+  if (!d || !d.length) { d = decks[id] = SONGS.map((x, i) => [Math.random(), i, x]).filter((q) => q[2].m === m && (q[2].st || "") === st).sort((a, b) => a[0] - b[0]).map((q) => q[1]); if (d[d.length - 1] === lastSong) d.unshift(d.pop()); }
+  return SONGS[lastSong = d.pop()];
+}
+
+/* ---------- 소리: 짧은 나무 블록 소리 ---------- */
+/* 아이폰 무음 모드: 아이폰은 옆면 무음 스위치가 켜져 있으면 웹페이지가 만든 소리(Web Audio)를 아예 안 냄
+   ① 최신 사파리: navigator.audioSession.type = "playback" → "음악 재생"으로 취급되어 무음 모드에서도 소리가 남
+   ② 그 기능이 없는 옛 아이폰: 소리 없는 아주 짧은 오디오를 반복 재생해 두면 같은 효과 (화면을 떠나면 멈춤)
+   대신 둘 다 다른 앱에서 듣던 음악은 멈춤 */
+const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+function unmuteIOS() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = "playback"; return; } } catch (e) {}
+  if (unmuteIOS.el || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  const el = document.createElement("audio");
+  el.src = SILENT; el.loop = true; el.setAttribute("playsinline", "");
+  el.play().catch(() => {}); unmuteIOS.el = el;
+  document.addEventListener("visibilitychange", () => (document.hidden ? el.pause() : el.play().catch(() => {})));
+}
+let muted = false;
+try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}   // 사이트 전체와 같은 소리 설정
+let ac = null, nodes = [];
+let mix = null; const out = () => { if (!mix || mix.context !== ac) { mix = ac.createGain(); mix.gain.value = .62; const c = ac.createDynamicsCompressor(); c.threshold.value = -8; c.knee.value = 6; c.ratio.value = 14; c.attack.value = .001; c.release.value = .08; mix.connect(c).connect(ac.destination); } return mix; };   // 전체 크기: 여러 소리가 겹쳐도 찢어지지 않게 큰 순간만 눌러 줌
+function audio() {
+  if (!ac) { unmuteIOS(); ac = new (window.AudioContext || window.webkitAudioContext)(); }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function tock(at, f, vol) {                               // at: 오디오 시계 기준 시각(초)
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime(f * 1.5, at); o.frequency.exponentialRampToValueAtTime(f, at + .012);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0008, at + .07);
+  o.connect(g).connect(out()); o.start(at); o.stop(at + .08); nodes.push(o);
+}
+// 음 하나 (도트 게임기 느낌). len: 길이(초)
+function note(at, m, len, vol, type, cut) {
+  const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); f.type = "lowpass"; f.frequency.value = cut;
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .006); g.gain.setTargetAtTime(0, at + len * .6, len * .18);
+  o.connect(f).connect(g).connect(out()); o.start(at); o.stop(at + len * 1.5); nodes.push(o);
+}
+function kick(at, vol) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(190, at); o.frequency.exponentialRampToValueAtTime(52, at + .09);
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + .18); o.connect(g).connect(out()); o.start(at); o.stop(at + .2); nodes.push(o);
+}
+let nb = null;
+function noise(at, len, vol, hp) {                         // 하이햇·박수
+  if (!nb) { nb = ac.createBuffer(1, ac.sampleRate / 4, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const o = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); o.buffer = nb; f.type = "highpass"; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len); o.connect(f).connect(g).connect(out()); o.start(at); o.stop(at + len); nodes.push(o);
+}
+/* ---------- 실제 악기 녹음 (kit.mp3) ----------
+   타악기·하프·피아노·색소폰: VCSL (Versilian Community Sample Library, CC0) / 재즈 드럼 세트(d로 시작하는 이름): Virtuosity Drums (CC0) / 콘트라베이스: Karoryfer Meatbass (CC0)
+   나일론 기타: Freesound quartertone "ClassicalGuitar-multisampled" (CC BY 4.0), tonejs-instruments가 다듬은 판(CC BY 3.0)을 잘라 씀
+   여러 녹음을 한 파일에 이어 붙였고, KIT에 [시작(초), 길이(초), 음높이(MIDI)]를 적어 둠. 이름 끝 1·2는 같은 소리를 두 번 녹음한 것(번갈아 쳐서 기계처럼 들리지 않게) */
+const KIT = {"cjB1":[0.1,0.35],"cjS1":[0.49,0.28],"cjT1":[0.81,0.22],"cgO1":[1.07,0.36],"qO1":[1.47,0.36],"cgS1":[1.87,0.24],"boH1":[2.15,0.25],"boL1":[2.44,0.28],"shD1":[2.76,0.166],"shU1":[2.9656,0.13],"hhC1":[3.1356,0.14],"snA1":[3.3156,0.3],"snG1":[3.6556,0.18],"tmb1":[3.8756,0.45],"cjB2":[4.3656,0.35],"cjS2":[4.7556,0.28],"cjT2":[5.0756,0.22],"cgO2":[5.3356,0.36],"qO2":[5.7356,0.36],"cgS2":[6.1356,0.24],"boH2":[6.4156,0.25],"boL2":[6.7056,0.28],"shD2":[7.0256,0.124],"shU2":[7.19,0.13],"hhC2":[7.3598,0.14],"snA2":[7.5398,0.3],"snG2":[7.8798,0.18],"tmb2":[8.0998,0.45],"tuO1":[8.5898,0.36],"clv1":[8.9898,0.18],"cbH1":[9.2098,0.28],"cbL1":[9.5298,0.3],"vsl1":[9.8698,1.0],"gui1":[10.9098,0.32],"hhP1":[11.2698,0.14],"sns1":[11.4498,0.1],"rid1":[11.5898,0.8],"cra1":[12.4298,1.6],"harp52":[14.0698,1.35,52],"harp56":[15.4598,1.35,56],"harp60":[16.8498,1.35,60],"harp64":[18.2398,1.35,64],"harp68":[19.6298,1.35,68],"harp72":[21.0198,1.35,72],"harp76":[22.4098,1.0,76],"harp80":[23.4498,1.0,80],"harp84":[24.4898,1.0,84],"harp88":[25.5298,1.0,88],"nyl40":[26.5698,1.4,40],"nyl45":[28.0098,1.4,45],"nyl50":[29.4498,1.4,50],"nyl55":[30.8897,1.4,55],"nyl59":[32.3297,1.4,59],"nyl64":[33.7697,1.4,64],"nyl69":[35.2097,1.0,69],"nyl73":[36.2497,1.0,73],"nyl78":[37.2897,1.0,78],"bass30":[38.3297,1.1,30],"bass33":[39.4697,1.1,33],"bass36":[40.6097,1.1,36],"bass39":[41.7497,1.1,39],"bass42":[42.8897,1.1,42],"bass45":[44.0297,1.1,45],"bass48":[45.1697,1.1,48],"pno43":[46.3097,1.2,43],"pno49":[47.5497,1.2,49],"pno55":[48.7897,1.2,55],"pno61":[50.0297,1.2,61],"pno67":[51.2697,1.2,67],"pno73":[52.5097,1.2,73],"pno79":[53.7497,1.2,79],"pno85":[54.9897,1.2,85],"sax50":[56.2297,1.2,50],"sax54":[57.4697,1.2,54],"sax58":[58.7097,1.2,58],"sax62":[59.9497,1.2,62],"sax66":[61.1897,1.2,66],"sax70":[62.4297,1.2,70],"sax74":[63.6697,1.2,74],"sax78":[64.9097,1.2,78],"dK1":[66.1497,0.32],"dS1":[66.5097,0.36],"dC1":[66.9097,0.3],"dG1":[67.2497,0.16],"dT1":[67.4497,0.5],"dL1":[67.9897,0.6],"dP1":[68.6297,0.14],"dR1":[68.8097,0.8],"dK2":[69.6497,0.32],"dS2":[70.0097,0.36],"dC2":[70.4097,0.3],"dG2":[70.7497,0.16],"dT2":[70.9497,0.5],"dL2":[71.4897,0.6],"dP2":[72.1297,0.14],"dR2":[72.3097,0.8],"dF1":[73.1497,0.36],"dX1":[73.5497,1.6]};
+let kit = null, kitLoad = null, kitShift = 0;
+const ZONES = {}; Object.entries(KIT).forEach(([id, [, , m]]) => { if (m) (ZONES[id.replace(/\d+$/, "")] ||= []).push([m, id]); });
+function loadKit() {
+  return kitLoad ||= fetch("kit.mp3").then((q) => { if (!q.ok) throw 0; return q.arrayBuffer(); }).then((b) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(b)).then((b) => {
+    const d = b.getChannelData(0); let i = 0; while (i < 44100 && Math.abs(d[i]) < .25) i++;     // 맨 앞의 표시음(0.01초)을 찾아, 브라우저마다 다른 mp3 앞 여백을 보정
+    kitShift = i / 44100 - .01; kit = b; kitLoad = null; if (S && S.phase === "ready") render();
+  }).catch(() => { kitLoad = null; S.kitFail = true; render(); });
+}
+const hum = () => .88 + Math.random() * .24;               // 사람이 친 것처럼 세기를 조금씩 다르게
+function samp(id, t, vol, rate = 1, hold = 0, cut = 0, rel = .018) {  // hold: 이만큼 울린 뒤 줄을 막거나 숨을 끊음, rel: 끊을 때 얼마나 천천히 사라지는지
+  const [at, len] = KIT[id], o = ac.createBufferSource(), g = ac.createGain(); let end = g;
+  o.buffer = kit; o.playbackRate.value = rate; g.gain.setValueAtTime(vol, t); if (hold) g.gain.setTargetAtTime(0, t + hold, rel);
+  if (cut) { const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cut; g.connect(f); end = f; }
+  o.connect(g); end.connect(out()); if (wet) end.connect(wet); o.start(t, at + kitShift, len); if (hold) o.stop(t + hold + Math.max(.13, rel * 6)); nodes.push(o);
+}
+// 팀발레스와 드럼의 대답에만 쓰는 울림: 잦아드는 잡음을 홀의 메아리로 씀
+let wet = null;
+function hall(vol = .5) {
+  const n = Math.floor(ac.sampleRate * .9), b = ac.createBuffer(2, n, ac.sampleRate), c = ac.createConvolver(), g = ac.createGain();
+  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-5.5 * i / n); }
+  c.buffer = b; g.gain.value = vol; g.connect(c).connect(out()); return g;
+}
+function soloFill(t0, P, beats) {
+  const hits = [], b = P / 1000; wet = hall();
+  beats.forEach((s, k) => {
+    const n = s.length, roll = /^(.)\1+$/.test(s.slice(0, -1).toLowerCase()) && n >= 6;       // 같은 북을 여섯 번 넘게 치면 연타: 점점 세게
+    [...s].forEach((c, i) => {
+      const x = k + i / n, t = t0 + x * b, up = roll ? .35 + .9 * (i / n) : 1; if (c === "-") return;
+      if (c === "R") { hit("tmb", t, 1.9, 1.85); hit("sns", t, .9, .8); hit("boH", t, .7, 1.25); }
+      if (c === "H") { hit("tmb", t, 1.7, 1.6); hit("boH", t, .35); } if (c === "L") { hit("tmb", t, 1.85, 1.2); hit("boL", t, .45); }
+      if (c === "h") hit("tmb", t, .75 * up, 1.6); if (c === "l") hit("tmb", t, .75 * up, 1.2);
+      if (c === "B") hit("cbH", t, 1.1, 1.1); if (c === "C") { hit("cra", t, 1.1); kick(t, .8); }
+      if ("RHLBC".includes(c) || roll) hits.push(x);
+    });
+  });
+  wet = null; return hits;
+}
+/* 재즈 드럼 독주. 세게 친 것들의 시각(박)을 돌려줌 */
+function drumSolo(t0, P, beats) {
+  const hits = [], b = P / 1000; wet = hall(.22);
+  beats.forEach((s, k) => [...s].forEach((c, i) => {
+    const x = k + i / s.length, on = t0 + x * b, t = on + (Math.random() - .5) * .006; if (c === "-") return;   // 사람 손처럼 0.003초까지 흔들림
+    if (c === "K") hit("dK", t, 1.15); if (c === "S") hit("dS", t, 1.25); if (c === "s") hit("dC", t, .85); if (c === "g") hit("dG", t, .34);
+    if (c === "f") hit("dF", t - .045, 1.25);              // 플램: 장식음이 0.045초 먼저 나옴
+    if (c === "T") hit("dT", t, 1.2, 1.12); if (c === "M") hit("dT", t, 1.25, .86); if (c === "F") hit("dL", t, 1.35, .95);
+    if (c === "C") { hit("dX", on, 1); hit("dK", on, 1.2); }
+    if ("SfsTMFC".includes(c)) hits.push(x);
+  }));
+  wet = null; return hits;
+}
+/* 재즈 밴드의 질문: 걷는 베이스와 라이드는 노래하던 그대로 가고, 색소폰과 피아노가 그 마디의 노래 가락을 질문 리듬으로 바꿔 부름.
+   마지막 음은 다 같이 치고 길게 울리며 사라짐. 그 위로 드럼이 들어옴 */
+function ask5(t0, sg, bar, P, call, v = 1) {
+  const w = P / 3000, n = sg.ch.length, ch = sg.ch[bar % n], end = call.at(-1)[0], bn = (q) => { const m = sg.root - 12 + sg.bw[bar % n][q]; return m + 12 > 62 ? m - 12 : m; };
+  const tune = []; for (let e = 0; e < 10; e++) { const x = melAt(sg, bar * 10 + e); if (x) tune.push([e >> 1, e % 2, x.m - 12]); }
+  const pitch = (q) => { const a = tune.filter(([b, h]) => b * 3 + h * 2 <= q); return (a.at(-1) || tune[0] || [0, 0, voicing(sg, ch, 60, 1)[0]])[2]; };            // 그 시각에 노래가 부르고 있었을 음
+  const chord = (m) => { for (let d = 0; d < 7; d++) for (const y of [m - d, m + d]) if (ch.some((c) => (sg.root + c - y) % 12 === 0)) return y; return m; };     // 끝 음은 가까운 화음 음으로 내려앉음
+  for (let q = 0; q <= end; q++) {
+    const t = t0 + q * w; if (q % 3 === 0 || [5, 11, 14].includes(q)) hit("dR", t, (q % 3 ? .18 : .3) * v);
+    if (q % 3 === 0 && q < end - 1) inst("bass", t, bn(q / 3), .64 * v * hum(), w * 2.8, 900);
+  }
+  call.forEach(([q], i) => {
+    const t = t0 + q * w, last = i === call.length - 1, gap = last ? 6 : call[i + 1][0] - q, len = last ? w * 3.5 : w * gap * .94, rel = last ? .16 : .04, k = v * (last ? 1.1 : .85 + .15 * (i / call.length)), m = last ? chord(pitch(q)) : pitch(q), u = under(sg, ch, m);
+    inst("sax", t, m, .64 * k * hum(), len, 0, rel); if (last && u) inst("sax", t + .006, u, .36 * k, len, 0, rel);
+    ch.forEach((c, j) => inst("pno", t + j * .004, sg.root + c, (last ? .34 : .24) * k * hum(), last ? w * 4 : w * Math.min(gap, 2) * .7, 0, last ? .2 : .03));
+    hit("dG", t, .4 * k); if (last) { inst("bass", t, bassOf(sg, ch[0]), .74 * k, w * 3.5, 900, .14); hit("dK", t, .55 * k); hit("dC", t, .3 * k); hit("dX", t, .35 * k); }
+  });
+}
+/* 묻고 답하는 내내 작게 도는 손북. 노래의 콩가·봉고와 같은 가락이라 반주가 빠져도 흐름이 이어짐 */
+function bed(t0, P, from, to, v) {
+  for (let q = from; q < to; q++) {
+    const t = t0 + (q * P) / 4000, c = CONGAS[q]; if (c === "O") hit("cgO", t, .5 * v); if (c === "s") hit("cgS", t, .4 * v); if (c === "t") hit("cgS", t, .2 * v, .85);
+    hit("boH", t, (q % 2 ? .1 : q % 4 ? .16 : .24) * v * hum());
+  }
+}
+/* 밴드의 질문: 타악기는 평소처럼 돌다가 마지막 음에서 같이 멈춤. 피아노·색소폰·베이스는 던지는 리듬만 다 같이 침 */
+function ask(t0, sg, bar, P, call, v = 1) {
+  const w = P / 4000, ch = sg.ch[bar % 4], M = voicing(sg, ch, 60, 4), end = call.at(-1)[0];
+  for (let q = 0; q <= end; q++) {
+    const t = t0 + q * w, c = CONGAS[q]; if (c === "O") hit("cgO", t, .5 * v); if (c === "s" || c === "t") hit("cgS", t, .28 * v);
+    hit("boH", t, (q % 2 ? .1 : .2) * v); if (q % 4 === 0) hit("gui", t, .28 * v); if (q % 2 === 0) hit("cbL", t, .15 * v);
+  }
+  call.forEach(([q, d], i) => {
+    const t = t0 + q * w, last = i === call.length - 1, len = last ? w * 3.6 : w * Math.min(call[i + 1][0] - q, 2) * .8, k = v * (.8 + .3 * (i / call.length)) * (last ? 1.15 : 1), top = M[d] + 12;
+    [0, 12].forEach((o) => inst("pno", t, M[d] + o, .5 * k, len)); inst("pno", t, M[(d + 2) % 4], .3 * k, len);
+    inst("sax", t, top > 78 ? top - 12 : top, .55 * k, len); const u = under(sg, ch, top > 78 ? top - 12 : top); if (u) inst("sax", t + .006, u, .42 * k, len);
+    inst("bass", t, bassOf(sg, i % 2 && !last ? ch[2] : ch[0]), .7 * k, len); hit("cgS", t, .45 * k); if (last) { hit("cbL", t, .5 * k); hit("clv", t, .5 * k); }
+  });
+}
+const alt = {}; const hit = (id, t, vol, rate) => { const n = KIT[id + 2] ? (alt[id] = 3 - (alt[id] || 2)) : 1; samp(id + n, t, vol * hum(), rate); };
+function inst(kind, t, m, vol, hold, cut, rel) {               // 가장 가까운 음 녹음을 골라 빠르기로 음높이를 맞춤
+  let z = ZONES[kind][0]; for (const x of ZONES[kind]) if (Math.abs(x[0] - m) < Math.abs(z[0] - m)) z = x;
+  samp(z[1], t, vol, Math.pow(2, (m - z[0]) / 12), hold, cut, rel);
+}
+/* ---------- 편곡 도구 ---------- */
+const bassOf = (sg, x) => { let m = sg.root + x; while (m > 45) m -= 12; while (m < 32) m += 12; return m; };
+const voicing = (sg, ch, lo, n) => { const pc = ch.map((c) => (sg.root + c) % 12), v = []; for (let m = lo; v.length < n; m++) if (pc.includes(m % 12)) v.push(m); return v; };   // lo부터 위로 화음 구성음 n개
+const under = (sg, ch, m) => { for (let d = 3; d < 10; d++) if (ch.some((c) => (sg.root + c - (m - d)) % 12 === 0)) return m - d; return null; };                          // 멜로디 아래에 붙일 화음
+const strum = (kind, t, notes, up, vol, hold, gap = .008) => { const a = up ? [...notes].reverse() : notes; a.forEach((m, i) => inst(kind, t + i * gap, m, vol * hum() * (1 - i * .06), hold)); };
+const mute = (t, notes, vol) => { strum("nyl", t, notes, false, vol, .012, .004); hit("shU", t, vol * .5); };   // 줄을 막고 긁는 소리
+const melAt = (sg, i) => { const n = sg.mel.length, m = sg.mel[i % n]; if (m === null) return null; let len = 1; while (len < 6 && sg.mel[(i + len) % n] === null) len++; return { m: sg.root + 12 + m, len }; };
+
+/* 베네수엘라 호로포 (3/4, 한 마디 6칸): 베이스는 셋으로(3/4), 쿠아트로는 둘로(6/8) 느끼게 쳐서 한 마디 안에 2와 3이 함께 있음
+   drums가 false면 박을 알려 주는 발 구름과 마라카스의 강세만 빠짐 */
+function joropo(sg, a0, P, from, to, v, drums) {
+  const w = P / 2000;
+  for (let i = from * 2; i < to * 2; i++) {
+    const t = a0 + i * w, q = i % 6, bar = Math.floor(i / 6), ch = sg.ch[bar % sg.ch.length], nx = sg.ch[(bar + 1) % sg.ch.length], turn = bar % 4 === 3, C = voicing(sg, ch, 57, 4);
+    // 베이스: 1·3번째 박, 네 마디마다 다음 화음으로 걸어감
+    if (q === 0) inst("bass", t, bassOf(sg, ch[0]), .62 * v, w * (turn ? 1.8 : 3)); if (q === 4) inst("bass", t, bassOf(sg, turn ? nx[0] - 1 : ch[2]), .55 * v, w * 1.7); if (q === 2 && turn) inst("bass", t, bassOf(sg, ch[1]), .5 * v, w * 1.7);
+    // 쿠아트로: 내려치고, 가볍게 올려치고, 막아 치기 × 2. 네 마디째 끝은 잘게 긁음
+    if (turn && q >= 3) { strum("nyl", t, C, false, .26 * v, w * .45, .004); strum("nyl", t + w / 2, C, true, .2 * v, w * .4, .004); }
+    else if (q % 3 === 0) strum("nyl", t, C, q === 3, .33 * v, w * 1.1); else if (q % 3 === 1) strum("nyl", t, C.slice(1), true, .17 * v, w * .7); else mute(t, C, .3 * v);
+    // 마라카스: 칸마다 번갈아, 셋째 칸 뒤는 잘게
+    hit(i % 2 ? "shU" : "shD", t, (drums && q % 3 === 0 ? .6 : .36) * v); if (q % 3 === 2) hit("shU", t + w / 2, .2 * v);
+    if (drums) { if (q === 0) hit("cjB", t, .5 * v, .9); if (q === 3 || q === 4) hit("cjT", t, .3 * v); }
+    // 하프: 윗소리 + 아래 화음(3도·6도), 왼손은 엇박으로 낮은 화음
+    const x = melAt(sg, i); if (x) { inst("harp", t, x.m, .62 * v * hum(), 0); const u = under(sg, ch, x.m); if (u && (x.len > 1 || q % 2 === 0)) inst("harp", t + .006, u, .36 * v * hum(), 0); if (x.len > 1 && bar % 2) inst("harp", t + w, x.m, .28 * v, 0); }
+    if (q % 2) inst("harp", t, voicing(sg, ch, 48, 3)[(q - 1) / 2], .3 * v * hum(), w * 3);
+  }
+}
+/* 페루 페스테호 (12/8): 카혼 둘, 콩가, 카우벨, 키하다(당나귀 턱뼈 악기, 여기서는 비브라슬랩), 나일론 기타 둘, 베이스
+   B 낮게 / S 가장자리를 세게 / t 살짝. 네 마디마다 메우는 가락(fill)이 들어감
+   drums가 false면 박 자리를 알려 주는 카혼의 낮은 소리와 카우벨, 키하다만 빠짐 */
+const CAJON = ["B.tSt SB.SS.S".replace(" ", ""), "B..StSB BS.tS".replace(" ", ""), "B.tSt SBtSStS".replace(" ", ""), "B.SSS.SSS.SS"], QUINTO = [".....o..o..o", "..o..o.so.oo", ".....o..o..o", "s.oo.oo.oooo"], BELLP = "x.xx.x.xx.x.";
+function festejo(sg, a0, P, from, to, v, drums) {
+  const w = P / 3000;
+  for (let i = from * 3; i < to * 3; i++) {
+    const t = a0 + i * w, q = i % 12, bar = Math.floor(i / 12), ch = sg.ch[bar % sg.ch.length], nx = sg.ch[(bar + 1) % sg.ch.length], c = CAJON[bar % 4][q], o = QUINTO[bar % 4][q], G = voicing(sg, ch, 55, 4);
+    if (c === "B" && drums) hit("cjB", t, .85 * v); if (c === "S") hit("cjS", t, .75 * v); if (c === "t") hit("cjT", t, .22 * v);
+    if (o === "o") hit("qO", t, .42 * v); if (o === "s") hit("cgS", t, .4 * v); if (q === 1 || q === 7) hit("cgO", t, .3 * v);
+    if (drums && BELLP[q] === "x") hit("cbH", t, (q % 3 ? .1 : .17) * v); if (drums && bar % 2 === 0 && q === 0) hit("vsl", t, .3 * v);
+    // 베이스: 앞부분은 근음과 5음, 마지막 칸에서 다음 화음으로 미끄러져 들어감
+    const B = { 0: [ch[0], 2.6], 3: [ch[0], .8], 4: [ch[1], .9], 5: [ch[2], 1.6], 8: [ch[2], .9], 9: [ch[0], 1.6], 11: [nx[0] - 1, .9] }[q]; if (B) inst("bass", t, bassOf(sg, B[0]), .6 * v * hum(), w * B[1]);
+    // 기타 1: 엇박에 짧게 끊어 치는 화음
+    if (q === 2 || q === 8) strum("nyl", t, G, false, .3 * v, w * .8, .006); if (q === 5 || q === 11) strum("nyl", t, G.slice(1), true, .22 * v, w * .6, .006); if (q === 3 || q === 9) mute(t, G, .22 * v);
+    // 기타 2: 멜로디를 3도·6도로 겹쳐 치고, 쉬는 곳에서는 한 옥타브 아래로 대답
+    const x = melAt(sg, i); if (x) { inst("nyl", t, x.m, .72 * v * hum(), w * Math.min(x.len, 3) * 1.1); const u = under(sg, ch, x.m); if (u) inst("nyl", t + .008, u, .42 * v * hum(), w * Math.min(x.len, 3) * 1.1); if (x.len >= 4) [2, 3].forEach((k) => inst("nyl", t + k * w, x.m - 12, .4 * v, w * .9)); }
+  }
+}
+/* 맘보: 한 마디 16칸. 베이스는 첫 박을 비우고 다음 화음을 미리 당겨 침, 피아노는 같은 음형을 되풀이(몬투노), 봉고는 쉬지 않고 침(마르티요)
+   drums가 false면 귀로와 카우벨만 빼고, 클라베와 콩가, 봉고는 남김. 특근에서는 클라베를 플레이어가 맡으므로 노래에서 뺌 */
+const CLAVE = [0, 3, 6, 10, 12], MONT = [[0, 3], [2, 1], [3, 2], [5, 1], [7, 3], [9, 2], [11, 1], [13, 2], [15, 3]], CONGAS = "t.st..OOt.stu.OO";
+function mambo(sg, a0, P, from, to, v, drums) {
+  const w = P / 4000;
+  for (let i = from * 4; i < to * 4; i++) {
+    const t = a0 + i * w, q = i % 16, bar = Math.floor(i / 16), ch = sg.ch[bar % 4], nx = sg.ch[(bar + 1) % 4], c = CONGAS[q], M = voicing(sg, ch, 60, 4);
+    if (CLAVE.includes(q) && !S.d.clave) hit("clv", t, .75 * v);
+    if (c === "O") hit("cgO", t, .62 * v); if (c === "s") hit("cgS", t, .5 * v); if (c === "t") hit("cgS", t, .2 * v, .85); if (c === "u") hit("tuO", t, .5 * v);
+    if (q % 8 === 6) hit("boL", t, .34 * v); else hit("boH", t, (q % 2 ? .1 : q % 4 ? .16 : .24) * v);
+    if (drums) { if (q % 4 === 0) hit("gui", t, .34 * v); if (q % 4 === 2 || q % 4 === 3) hit("gui", t, .16 * v, 1.5); if ([0, 4, 6, 8, 11, 12, 14].includes(q)) hit("cbL", t, (q % 8 ? .18 : .28) * v); }
+    if (q === 3 || q === 11) inst("bass", t, bassOf(sg, ch[2]), .66 * v, w * 2.6); if (q === 6) inst("bass", t, bassOf(sg, ch[0]), .68 * v, w * 4.5); if (q === 14) inst("bass", t, bassOf(sg, nx[0]), .72 * v, w * 4.5);
+    const y = MONT.find((k) => k[0] === q); if (y) { const m = M[y[1]]; [0, 12].forEach((o) => inst("pno", t, m + o, .36 * v * hum(), w * 1.3)); if (y[1] === 3) inst("pno", t, M[0], .24 * v, w * 1.3); }
+    const x = melAt(sg, i); if (x) { inst("sax", t, x.m - (x.m > 76 ? 12 : 0), .5 * v, w * x.len * .75); const u = under(sg, ch, x.m); if (u) inst("sax", t + .008, u - (x.m > 76 ? 12 : 0), .32 * v, w * x.len * .75); }
+  }
+}
+/* 5/4 스윙: 라이드 심벌, 걷는 베이스, 엇박에 찔러 넣는 피아노, 테너 색소폰. 1·4번째 박은 베이스와 피아노가 조금 더 세게
+   drums가 false면 라이드와 하이햇, 킥이 빠지고 작은 스네어만 남음 */
+function jazz(sg, a0, P, from, to, v, drums) {
+  const b = P / 1000, off = b * 2 / 3, COMP = [[0, 1, 0, 1, 0], [1, 0, 1, 0, 1], [0, 0, 1, 0, 1], [0, 1, 0, 0, 1]];   // 피아노가 그 박의 뒤쪽(셋잇단 3번째)을 치는지
+  for (let k = from; k < to; k++) {
+    const at = a0 + k * b, bar = Math.floor(k / 5), q = k % 5, n = sg.ch.length, ch = sg.ch[bar % n], on = q === 0 || q === 3;
+    inst("bass", at, sg.root - 12 + sg.bw[bar % n][q] - (sg.root + sg.bw[bar % n][q] > 62 ? 12 : 0), (on ? .74 : .58) * v * hum(), b * .92, 900);
+    if (drums) { hit("dR", at, .3 * v); if (q === 1 || q === 3 || q === 4) hit("dR", at + off, .18 * v); if (on) hit("dK", at, .4 * v); if (q === 1 || q === 4) hit("dP", at, .3 * v); }
+    if ([[1], [2, 4], [1, 3], [2]][bar % 4].includes(q)) hit("dG", at + off, .2 * v);
+    const stab = (t, len, x) => ch.forEach((c, i) => inst("pno", t + i * .004, sg.root + c, x * v * hum(), len));
+    if (q === 0 && bar % 2 === 0) stab(at, b * 1.2, .36); if (q === 3) stab(at, b * .5, .34); if (COMP[bar % 4][q]) stab(at + off, b * .28, .3);
+    for (let e = 0; e < 2; e++) { const x = melAt(sg, k * 2 + e); if (x) inst("sax", at + (e ? off : 0), x.m - 12, .62 * v * hum(), b * .5 * Math.min(x.len, 4) * .92, 0, .05); }
+  }
+}
+/* 노래의 from번째 박부터 to번째 박 전까지를 예약. a0: 0번째 박의 오디오 시각, P: 한 박(밀리초)
+   drums가 false면 킥·스네어·하이햇을 빼고 멜로디·화음·베이스만 */
+function song(sg, a0, P, from, to, v = 1, drums = true) {
+  const style = { jazz, joropo, festejo, mambo }[sg.st]; if (style) return style(sg, a0, P, from, to, v, drums);
+  const b = P / 1000, m = sg.m, off = (sg.swing ? .64 : .5) * b;   // off: 엇박이 나오는 시각
+  for (let k = from; k < to; k++) {
+    const at = a0 + k * b, ch = sg.ch[Math.floor(k / m) % 4], q = k % m, stab = m === 5 ? q !== 0 && q !== 3 : m === 3 ? q > 0 : q % 2, on = m === 5 ? q === 0 || q === 3 : m === 3 ? q === 0 : true;   // on: 킥 자리, stab: 화음·스네어 자리
+    if (drums) { if (on) kick(at, .5 * v); if (m === 5 ? q === 2 || q === 4 : stab) noise(at, .09, .16 * v, 1800); noise(at + off, .035, .07 * v, 7000); }
+    const low = sg.root - 12 + (ch[0] < -5 ? ch[0] + 12 : ch[0]), bs = (t, m, len) => note(t, m, len, .26 * v, "triangle", 900);
+    if (sg.bass === 1) { bs(at, low, b * .45); bs(at + off, low, b * .4); }
+    else if (m === 4 ? q % 2 === 0 : on) bs(at, low + (sg.bass === 2 && q >= 2 ? ch[2] - ch[0] - 12 : 0), b * .9);
+    if (stab) ch.forEach((c) => note(at, sg.root + c, b * .5, .035 * v, "square", 1500));
+    for (let e = 0; e < 2; e++) { const mm = sg.mel[(k * 2 + e) % sg.mel.length]; if (mm !== null) note(at + e * off, sg.root + 12 + mm, b * .45, (sg.lead === "triangle" ? .26 : .1) * v, sg.lead || "square", 2600); }
+  }
+}
+/* 곡 마무리: 한 마디 동안 딸림화음(5도)으로 긴장을 만들고, 다음 첫 박에 으뜸화음으로 '짠' 하고 끝냄.
+   반주 주법은 그 노래 그대로 쓰고 화음·가락·베이스만 바꿔 끼움. k: 마무리 마디가 시작하는 박 */
+function ending(sg, a0, P, k, v) {
+  const L = sg.ch.length, bar = k / sg.m, i = bar % L, nx = (i + 1) % L, jz = sg.st === "jazz", c = sg.mel.length / L, home = sg.ch.find((x, q) => ((sg.bw ? sg.bw[q][0] : x[0]) + 12) % 12 === 0) || [0, 4, 7], minor = home.includes(3);
+  const V = jz ? [5, 11, minor ? 15 : 16] : sg.st === "joropo" || sg.st === "festejo" ? [7, 11, 14, 17] : [-5, -1, 2, 5];
+  let last = 0; for (let q = 1; q <= c * 2; q++) { const x = sg.mel[(bar * c - q + sg.mel.length * 9) % sg.mel.length]; if (x !== null) { last = x; break; } }   // 직전 가락이 높았으면 높은 으뜸음으로 끝냄
+  const high = last >= 8, tune = high ? [14, 11, 7, 11] : [7, 5, 2, -1], top = high ? 12 : 0, mel = Array(sg.mel.length).fill(null);
+  (c === 6 ? [0, 2, 3, 5] : c === 10 ? [0, 3, 6, 8] : c === 12 ? [0, 3, 6, 9] : c === 16 ? [3, 6, 9, 14] : [0, 3, 4, 6]).forEach((q, j) => { mel[i * c + q] = tune[j]; }); mel[nx * c] = top;
+  song({ ...sg, ch: sg.ch.map((_, q) => (q === i ? V : home)), mel, ...(sg.bw && { bw: sg.bw.map(() => [7, 5, 2, 7, -1]) }) }, a0, P, k, k + sg.m, v);
+  // 끝 화음: 1초 남짓 울리고 사라짐
+  const t = a0 + ((k + sg.m) * P) / 1000, m = sg.root + 12 + top, long = 1.05;
+  if (!sg.st) {
+    const ring = (y, x, type, cut) => { note(t, y, .7, x * v * .5, type, cut); note(t, y, 2.2, x * v * .28, type, cut); };    // 짧고 센 소리 + 길고 여린 소리 = 쳤다가 잦아듦
+    home.slice(0, 3).forEach((x) => ring(sg.root + x, .045, "square", 1500)); ring(sg.root - 12, .32, "triangle", 900); ring(m, sg.lead === "triangle" ? .28 : .11, sg.lead || "square", 2600);
+    kick(t, .6 * v); noise(t, .24, .3 * v, 4200); return;
+  }
+  inst("bass", t, bassOf(sg, 0), .8 * v, long, 900, .15);
+  if (jz || sg.st === "mambo") {
+    if (jz) home.forEach((x, j) => inst("pno", t + j * .012, sg.root + x, .4 * v, 0)); else voicing(sg, home, 60, 4).forEach((x, j) => inst("pno", t + j * .008, x, .4 * v, 0));
+    const y = m - (jz || m > 76 ? 12 : 0), u = under(sg, home, y); inst("sax", t, y, .62 * v, .95, 0, .1); if (u) inst("sax", t + .008, u, .4 * v, .95, 0, .1);
+    if (jz) { hit("dX", t, .7 * v); hit("dK", t, .8 * v); hit("dC", t, .5 * v); } else { hit("cra", t, .7 * v); hit("cgO", t, .7 * v); hit("boL", t, .5 * v); hit("cbL", t, .4 * v); kick(t, .5 * v); }
+  } else {
+    strum("nyl", t, voicing(sg, home, 48, 5), false, .5 * v, 0, .014); hit("cjB", t, .9 * v);
+    if (sg.st === "joropo") voicing(sg, home, 55, 8).forEach((x, j) => inst("harp", t + j * .045, x, .5 * v, 0)); else { inst("nyl", t, m, .7 * v, 0); hit("vsl", t, .5 * v); hit("cgO", t, .5 * v); }
+  }
+}
+// 톰과 스네어로 치는 필인 한 마디. 뒤로 갈수록 낮아짐
+function fill(at, P, pat) {
+  pat.forEach((x, i) => {
+    const t = at + (x * P) / 1000, f = 230 - (i / pat.length) * 130, o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + .05);
+    const loud = pat.length > 8 ? (i % 4 ? .3 : .55) : .52;     // 빽빽한 필인은 네 개마다 하나만 세게
+    g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(out()); o.start(t); o.stop(t + .18); nodes.push(o);
+    noise(t, .07, loud * (i % 2 ? .5 : .3), 1500);
+  });
+}
+const hush = () => { nodes.forEach((o) => { try { o.stop(); } catch (e) {} }); nodes = []; };
+
+/* ---------- 상태 ----------
+   phase: ready → heard(메트로놈과 함께) → alone(혼자) → back(노래가 돌아옴) → shown(결과) */
+let G = { hard: false, i: 0, log: [] }, S, raf = 0, timer = 0, timer2 = 0;
+const days = () => (G.hard ? HARD : DAYS);
+function newDay(again) {
+  hush(); clearTimeout(timer); clearTimeout(timer2);
+  const d = days()[G.i], m = d.m || 4, bpm = Math.round(d.bpm + (Math.random() * 8 - 4));
+  const keep = again && S ? S.song : null;                 // 실수로 끊긴 날은 같은 곡으로 다시
+  S = { d, song: keep, m, H: (d.hb || 2) * m, n: d.bars.length * m, lanes: d.lanes || [[0, 1, 2, 3]], tol: d.tol || [.05, .25], bpm, P: 60000 / bpm, phase: "ready", taps: [], again };
+  render(); loop();
+}
+const say = (b, t) => { $("msg").innerHTML = `<b>${b}</b><span>${t}</span>`; };
+function render() {
+  const p = S.phase, playing = p === "heard" || p === "alone" || p === "back";
+  const two = S.lanes.length > 1, last = G.i >= WEEK - 1;
+  $("no").textContent = G.i < WEEK ? `${G.i + 1} / ${WEEK}` : T("extraShort");
+  document.documentElement.lang = lang; document.title = `${T("title")} · ARTE_BANG`;
+  document.querySelectorAll("[data-t]").forEach((el) => (el.innerHTML = T(el.dataset.t)));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("snd").textContent = T(muted ? "soundOff" : "soundOn"); $("play").disabled = muted; $("gr").setAttribute("aria-label", T("gr"));
+  $("modes").hidden = p !== "ready"; $("jump").hidden = !G.hard;
+  document.querySelectorAll("[data-h]").forEach((b) => b.setAttribute("aria-pressed", !!+b.dataset.h === G.hard));
+  $("jump").innerHTML = HARD.map((_, i) => `<button type="button" data-day="${i}" aria-pressed="${i === G.i}">${i < WEEK ? T("day")(i) : T("extraShort")}</button>`).join("");
+  $("pads").hidden = !playing; $("padL").hidden = !two; $("ctl").hidden = playing; $("res").hidden = p !== "shown"; $("play").hidden = p !== "shown" || !S.r;
+  const wait = p === "ready" && S.d.st && !kit; if (wait && !S.kitFail) loadKit();
+  $("go").disabled = (muted && p === "ready") || (wait && !S.kitFail);
+  $("go").textContent = wait ? T(S.kitFail ? "kitFail" : "kitWait") : p === "ready" ? (S.again ? T("again") : G.i >= WEEK ? T("startX") : T("start")(G.i)) : T(last ? "results" : "next");
+  if (p === "ready") say(...(muted ? T("mute") : S.again ? T(S.again) : T(G.hard ? "hards" : "days")[G.i].t));
+  else if (p === "heard") say(T("heard"), T(two ? "heard2" : S.m === 5 ? "heard5" : "heard1"));
+  else if (p === "alone") say(T(two ? "alone2" : "alone"), T("letter")(T(G.hard ? "hards" : "days")[G.i].why));
+  else if (p === "back") say(...T("back"));
+  else if (S.r) showResult();
+  if (!$("end").hidden) drawEnd();
+  count();
+}
+function count() {
+  const two = S.lanes.length > 1, a = S.phase === "alone";
+  $("pad").children[0].textContent = two ? "R" : a ? "!" : "♪";
+  $("pad").children[1].textContent = T(S.phase === "back" ? "padStop" : two ? "padR" : a ? "padGo" : "padHere");
+  $("padL").children[1].textContent = T(S.phase === "back" ? "padStop" : "padL");
+}
+// 손(lane)마다 눌러야 하는 자리들. 전체 노래의 0번째 박부터 센 박 번호
+const targets = (from, to) => S.lanes.flatMap((ps, lane) => Array.from({ length: Math.round((to - from) / S.m) }, (_, i) => ps.map((x) => ({ lane, b: from + i * S.m + x }))).flat());
+function near(lane, x) {                                  // 박 위치 x에서 가장 가까운 자리
+  const bar = Math.floor(x / S.m); let best = null;
+  for (let i = bar - 1; i <= bar + 1; i++) S.lanes[lane].forEach((q) => { const b = i * S.m + q; if (best === null || Math.abs(b - x) < Math.abs(best - x)) best = b; });
+  return best;
+}
+
+/* ---------- 진행 ----------
+   시각은 모두 performance 시계(밀리초)로 다룸. 오디오 시계와의 차이나 기기 지연은 일정하므로,
+   함께 치는 동안 '소리보다 평균 몇 ms 뒤에 눌렀나'를 재서(off) 기준선에 더하면 사라짐 */
+$("go").onclick = () => {
+  if (S.phase === "shown") { if (G.i < WEEK - 1) { G.i++; newDay(); } else { hush(); finish(); } return; }
+  if (S.d.st && !kit) { S.kitFail = false; render(); return; }
+  audio();
+  const a0 = ac.currentTime + 1, t0 = performance.now() + 1000;
+  S.t0 = t0; S.phase = "heard"; S.taps = [];
+  const n = S.n, at = (k) => a0 + (k * S.P) / 1000; if (!S.song) S.song = nextSong(S.m, S.d.st); S.tr = t0 + (S.H + n) * S.P;   // tr: 메트로놈이 돌아오는 시각
+  const HEARD = S.H, m = S.m, two = S.lanes.length > 1;
+  const click = (from, to) => {
+    targets(from, to).forEach(({ lane, b }) => tock(at(b), lane ? 760 : b % m ? 1500 : 2100, two ? .45 : .55));
+    if (m === 5) for (let k = from; k < to; k++) if (!S.lanes[0].includes(k % m)) tock(at(k), 1200, .1);   // 5/4의 쉬는 박은 작게
+  };
+  click(0, HEARD);
+  song(S.song, a0, S.P, 0, HEARD, .6);
+  S.fills = [];                                           // 후임이 치는 시각들(performance 시계). 그림에서 추를 휘두를 때 씀
+  const crash = (i) => { if ("SF".includes(S.d.bars[i])) { const t = at(HEARD + i * m); kick(t, .7); noise(t, .24, .34, 4200); } };
+  const mix2 = (a) => [...a].sort(() => Math.random() - .5);
+  const book = m === 5 ? TRADE5 : TRADE; S.mon = S.d.solo ? { long: mix2(book.long), mid: mix2(book.mid), short: mix2(book.short) } : null;
+  [...S.d.bars].forEach((c, i) => {
+    const k = HEARD + i * m;
+    if (S.d.solo && m === 5 && c !== "S") {                // 재즈의 묻고 답하기: 대답하는 동안에는 드러머의 왼발(하이햇, 2·5번째 박)만 남음
+      const bar = HEARD / m + i, next = S.d.bars[i + 1], reply = (b, beats) => S.fills.push(drumSolo(at(k + b), S.P, beats).map((x) => t0 + (k + b + x) * S.P));
+      let tr = S.now;
+      if (c === "Q") { tr = S.now = S.mon[next === "Z" ? "long" : "mid"].pop(); ask5(at(k), S.song, bar, S.P, tr.call, .95); reply(4, [tr.ans[0][0] === "S" ? "gggsss" : "-gsK-g"]); }   // 질문의 끝 음 위로 스네어가 말머리를 채감
+      if (c === "Z" || c === "A") reply(0, tr.ans);
+      if (c === "W") { tr = S.mon.short.pop(); ask5(at(k), S.song, bar, S.P, tr.call, 1); reply(3, tr.ans); }
+      [1, 4].forEach((q) => hit("dP", at(k + q), .34));
+      if ("zAW".includes(c)) {
+        inst("bass", at(k + 4 + 2 / 3), bassOf(S.song, S.song.ch[(bar + 1) % S.song.ch.length][0]), .62, S.P / 1000 * .8, 900);   // 베이스가 다음 화음을 당겨 치며 밴드를 데려옴
+        if (!tr.ans.at(-1).includes("C")) { hit("dX", at(k + m), next === "S" ? .8 : .5); hit("dK", at(k + m), .8); }           // 대답이 심벌을 당겨 치지 않았으면 다음 첫 박에 심벌
+      }
+      return;
+    }
+    if (S.d.solo && c !== "S") {                          // 묻고 답하기: 대답하는 동안에는 클라베와 손북만 작게 남아 이어 줌
+      const bar = HEARD / m + i, next = S.d.bars[i + 1], reply = (b, beats) => S.fills.push(soloFill(at(k + b), S.P, beats).map((x) => t0 + (k + b + x) * S.P));
+      const pickup = (q) => inst("bass", at(k + q / 4), bassOf(S.song, S.song.ch[(bar + 1) % 4][0]), .6, S.P / 1000 * .9);   // 밴드가 돌아오기 반 박 전, 베이스가 다음 화음을 미리 당겨 침
+      if (c === "Q") {
+        const tr = S.now = S.mon[next === "Z" ? "long" : "mid"].pop(); ask(at(k), S.song, bar, S.P, tr.call, .82); bed(at(k), S.P, 13, 16, .6);
+        reply(3, [tr.ans[0][0] === "-" ? "--Lh" : "hhhhhhhh"]);        // 질문의 마지막 음이 울리는 동안 팀발레스가 연타(아바니코)로 말머리를 채감
+      }
+      if (c === "Z" || c === "A") reply(0, S.now.ans);
+      if ("ZzA".includes(c)) bed(at(k), S.P, 0, 16, .6);
+      if (c === "W") { const tr = S.mon.short.pop(); ask(at(k), S.song, bar, S.P, tr.call, .88); bed(at(k), S.P, 7, 16, .6); reply(2, tr.ans); }
+      if ("zAW".includes(c)) pickup(14);
+      CLAVE.forEach((q) => hit("clv", at(k) + (q * S.P) / 4000, c === "Q" ? .6 : .4));
+      if (next === "S") { hit("cra", at(k + m), .8); kick(at(k + m), .6); }
+      return;
+    }
+    if ("FSY".includes(c)) song(S.song, a0, S.P, k, k + m, S.d.solo ? .85 : .95, c === "F");
+    if ("XY".includes(c)) { const f = (S.d.dense ? DENSE : FILLS)[S.fills.length % 3]; fill(at(k), S.P, f); S.fills.push(f.map((x) => t0 + (k + x) * S.P));
+      crash(i + 1); }
+  });
+  S.r0 = S.fills.length ? S.fills[0][0] - 3 * S.P : Infinity;   // 후임이 나타나는 시각
+  click(HEARD + n, HEARD + n + m); ending(S.song, a0, S.P, HEARD + n, .85);   // 메트로놈이 돌아온 마디에서 곡을 끝맺음
+  timer2 = setTimeout(back, S.tr - performance.now());
+  timer = setTimeout(leave, 1000 + (HEARD - .5) * S.P);   // 함께 친 마지막 박에서 반 박 뒤에 퇴사
+  render(); loop();
+};
+const med = (a) => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+function leave() {
+  // 함께 친 것들이 소리보다 얼마나 앞/뒤였는지 (가장 가까운 박과 비교)
+  const dev = S.taps.map(({ t, lane }) => { const x = (t - S.t0) / S.P, b = near(lane, x); return { lane, b, d: (x - b) * S.P }; }).filter((x) => x.b > 0);
+  if (S.lanes.some((_, i) => dev.filter((x) => x.lane === i).length < (S.lanes.length > 1 ? 3 : 4))) return newDay(S.lanes.length > 1 ? "handover2" : "handover");
+  S.heard = dev; S.off = med(dev.map((x) => x.d)); S.phase = "alone"; S.alone = []; S.out = performance.now(); S.last = S.lanes.map(() => 0);
+  render(); watch();
+}
+// 메트로놈이 돌아오는 순간: 여기까지 친 것만 채점하고, 네 박쯤 더 들려준 뒤 결과로
+function back() {
+  if (S.phase !== "alone") return;
+  clearTimeout(timer);
+  if (S.alone.length < targets(S.H, S.H + S.n).length / 2) return newDay("stopped");
+  S.phase = "back"; S.back = performance.now(); render(); timer2 = setTimeout(done, S.tr + S.P * S.m - performance.now());   // 끝 화음과 함께 점수가 뜸
+}
+// 너무 오래 안 누르면 중단
+function watch() { clearTimeout(timer); timer = setTimeout(() => newDay("stopped"), S.P * (S.m === 5 ? 7 : 4) + 600); }
+function tap(t, lane) {
+  if (S.phase === "heard") { if (t > S.t0 - S.P * .5) S.taps.push({ t, lane }); return; }
+  if (S.phase !== "alone") return;
+  if (t - S.last[lane] < S.P * .2) return;                 // 같은 손이 두 번 눌린 것은 무시
+  S.last[lane] = t; const x = (t - S.t0 - S.off) / S.P, b = near(lane, x);   // 그 손이 눌러야 하는 가장 가까운 자리에 배정
+  if (b >= S.H && b < S.H + S.n) S.alone.push({ lane, b, d: (x - b) * S.P, t });
+  watch();
+}
+function press(e, lane) {
+  tap(e.timeStamp > 0 && Math.abs(e.timeStamp - performance.now()) < 500 ? e.timeStamp : performance.now(), lane);
+  const el = lane ? $("padL") : $("pad"); el.classList.add("hit"); clearTimeout(el.hitT); el.hitT = setTimeout(() => el.classList.remove("hit"), 70);
+}
+document.querySelectorAll(".pad").forEach((el) => {
+  el.addEventListener("pointerdown", (e) => { e.preventDefault(); press(e, +el.dataset.lane); });
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+});
+document.addEventListener("keydown", (e) => {
+  if (S.phase === "ready" || S.phase === "shown") { if (e.code === "Space" && S.lock > performance.now()) e.preventDefault(); return; }
+  const lane = S.lanes.length > 1 ? { KeyJ: 0, KeyF: 1 }[e.code] : { Space: 0, Enter: 0 }[e.code];
+  if (e.code === "Space" || e.code === "Enter") e.preventDefault();
+  if (lane === undefined) return; e.preventDefault(); if (!e.repeat) press(e, lane);
+});
+document.addEventListener("keyup", (e) => { if (e.code === "Space" && (S.phase === "heard" || S.phase === "alone" || S.phase === "back" || S.lock > performance.now())) e.preventDefault(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && (S.phase === "heard" || S.phase === "alone")) newDay("away"); });
+
+/* ---------- 난이도와 근무일 고르기 ----------
+   하드는 처음부터 열려 있고 날짜도 골라서 시작할 수 있음(오랜만에 와도 처음부터 다시 할 필요 없게).
+   대신 하드를 처음 누르면 안내문을 한 번 띄움. 봤다는 사실만 이 브라우저에 저장 */
+const pick = (hard) => { G = { hard, i: 0, log: [] }; newDay(); };
+let warned = false; try { warned = localStorage.getItem("metronome-hard") === "1"; } catch (e) {}
+$("modes").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.day) { G.i = +b.dataset.day; newDay(); return; }
+  if (b.dataset.h === "1" && !G.hard && !warned) { $("warn").hidden = false; $("wno").focus(); return; }
+  pick(b.dataset.h === "1");
+};
+function unwarn(hard) { $("warn").hidden = true; warned = true; try { localStorage.setItem("metronome-hard", "1"); } catch (e) {} if (hard) pick(true); $("go").focus(); }
+$("wyes").onclick = () => unwarn(true); $("wno").onclick = () => unwarn(false);
+/* 소리·언어 (사이트 전체와 같은 저장값 "mute", "lang") */
+$("snd").onclick = () => { muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {} if (muted && S.phase !== "shown") newDay(); else { if (muted) hush(); render(); } };
+document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch (e) {} render(); }));
+
+/* ---------- 채점 ----------
+   박마다 0~100점: 한 박의 5% 이내로 맞으면 100점, 25% 어긋나면 0점, 안 누른 박은 0점. 그 평균이 점수
+   예: 100 BPM이면 한 박이 0.6초 → 0.03초 이내 만점, 0.15초 어긋나면 0점 */
+const KIND = { F: 0, S: 0, ".": 1, X: 2, Y: 2, Z: 2, z: 2, Q: 0, A: 2, W: 2 };            // 노래만 / 끊김 / 필인이 나오는 마디
+function done() {
+  clearTimeout(timer);
+  const best = {}; S.alone.forEach((x) => { const id = `${x.lane}:${x.b.toFixed(3)}`; if (!best[id] || Math.abs(x.d) < Math.abs(best[id].d)) best[id] = x; });
+  const a = Object.values(best).sort((x, y) => x.b - y.b), avg = (v) => (v.length ? v.reduce((q, x) => q + x, 0) / v.length : null), all = targets(S.H, S.H + S.n), [lo, hi] = S.tol;
+  const mark = (v, total) => Math.round((100 * v.reduce((q, x) => q + clamp(1 - (Math.abs(x.d) / S.P - lo) / (hi - lo), 0, 1), 0)) / total);
+  const by = [0, 1, 2].map((kd) => avg(a.filter((x) => KIND[S.d.bars[Math.floor((x.b - S.H) / S.m)]] === kd).map((x) => Math.abs(x.d))));
+  const hands = S.lanes.map((_, i) => { const v = a.filter((x) => x.lane === i); return { pts: mark(v, all.filter((x) => x.lane === i).length), abs: avg(v.map((x) => Math.abs(x.d))) || 0 }; });
+  S.r = { pts: mark(a, all.length), a, by, hands, total: all.length, abs: avg(a.map((x) => Math.abs(x.d))) || 0, bias: avg(a.map((x) => x.d)) || 0, miss: all.length - a.length }; S.phase = "shown"; S.lock = performance.now() + 900;
+  G.log[G.i] = S.r; render();
+  $("go").disabled = $("play").disabled = true; setTimeout(() => { $("go").disabled = false; $("play").disabled = muted; }, 900);   // 치던 손이 다음 버튼을 누르지 않게
+}
+const sec = (ms) => T("sec")((Math.abs(ms) / 1000).toFixed(3).replace(/(\.\d\d)0$/, "$1"));
+function showResult() {
+  const { pts, by, abs, bias, miss, hands, total } = S.r, two = hands.length > 1, [rh, lh] = hands, q = bias / S.P;
+  $("pt").innerHTML = `${pts}<small>${T("pt")}</small>`;
+  $("bpm").innerHTML = two ? `<div>${T("left")} <b style="color:var(--yel)">${lh.pts}${lang === "ko" ? "점" : ""} · ${sec(lh.abs)}</b></div><div>${T("right")} <b style="color:var(--cyan)">${rh.pts}${lang === "ko" ? "점" : ""} · ${sec(rh.abs)}</b></div>` : T("by").map((t, i) => (by[i] === null ? "" : `<div>${t} <b style="color:${["#22f2ff", "#a29dbb", "#ff2bd6"][i]}">${sec(by[i])}</b></div>`)).join("");
+  const word = (v) => T("word")[v >= 85 ? 0 : v >= 60 ? 1 : 2], g = pts >= 92 ? 0 : q < -.04 ? 1 : q > .04 ? 2 : pts >= 75 ? 3 : 4;
+  say(two ? (word(lh.pts) === word(rh.pts) ? T("both")(word(lh.pts)) : T("each")(word(lh.pts), word(rh.pts))) : T("grade")[g], T("off")(sec(abs)) + (miss ? `<br>${T("miss")(total, miss)}` : ""));
+  graph();
+}
+/* 가로: 박 번호, 세로: 메트로놈보다 일찍(위) / 늦게(아래). 기준은 함께 칠 때의 내 평균 */
+function graph() {
+  const W = $("gr").clientWidth || 300, H = 150, L = 8, R = 8, pts = [...S.heard.map((x) => ({ lane: x.lane, k: x.b - S.H, d: x.d - S.off })), ...S.r.a.map((x) => ({ ...x, k: x.b - S.H }))].filter((x) => x.k >= -8);
+  const k0 = -8, k1 = S.n - .5, m = Math.max(90, ...pts.map((x) => Math.abs(x.d))) * 1.12;
+  const X = (k) => L + ((k - k0) / (k1 - k0)) * (W - L - R), Y = (d) => H / 2 + (d / m) * (H / 2 - 16);
+  const line = (a, c) => `<polyline points="${a.map((x) => `${X(x.k).toFixed(1)},${Y(x.d).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2"/>` + a.map((x) => `<rect x="${X(x.k) - 2.5}" y="${Y(x.d) - 2.5}" width="5" height="5" fill="${c}"/>`).join("");
+  const xq = X(-.5), font = 'font-size="12" font-family="Galmuri11, monospace"';
+  $("gr").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  $("gr").innerHTML = `${[...S.d.bars].map((c, i) => { const x = X(i * S.m - .5), w = X((i + 1) * S.m - .5) - x, kd = KIND[c]; return `<rect x="${x}" y="0" width="${w}" height="${H}" fill="${kd === 1 ? "#050409" : kd === 2 ? "#33123a" : "#1b1733"}"/>`; }).join("") + [...S.d.bars].map((c, i) => { const x = X(i * S.m - .5), w = X((i + 1) * S.m - .5) - x, kd = KIND[c]; return (kd && c !== "z" && c !== "W" ? `<text x="${x + (c === "Z" ? w : w / 2)}" y="${H - 4}" fill="${kd === 1 ? "#a29dbb" : "#ff8be6"}" text-anchor="middle" ${font}>${T(kd === 1 ? "cut" : "fill")}</text>` : ""); }).join("")}<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#ffe14a"/><line x1="${xq}" x2="${xq}" y1="0" y2="${H}" stroke="#ff2bd6" stroke-dasharray="3 3"/>
+    <text x="4" y="12" fill="#a29dbb" ${font}>${T("early")}</text><text x="4" y="${H - 4}" fill="#a29dbb" ${font}>${T("late")}</text><text x="${xq + 5}" y="12" fill="#ff2bd6" ${font}>${T("quit")}</text><text x="${W - 4}" y="12" fill="#a29dbb" text-anchor="end" ${font}>${T("edge")((m / 1000).toFixed(2))}</text>`
+    + [1, 0].map((l) => line(pts.filter((x) => x.lane === l && x.k < 0), l ? "#8a7a3a" : "#6f68a3") + line(pts.filter((x) => x.lane === l && x.k >= 0), l ? "#ffe14a" : "#22f2ff")).join("");
+}
+// 겹쳐 듣기: 메트로놈이 안 나갔다면 났을 소리(노래 전부 + 딱딱)를 틀고, 그 위에 내가 누른 박을 박수로 얹음
+$("play").onclick = () => {
+  audio(); hush(); const z = ac.currentTime + .15 - (S.H * S.P) / 1000, at = (b) => z + (b * S.P) / 1000;   // z: 0번째 박의 오디오 시각
+  song(S.song, z, S.P, S.H, S.H + S.n, .5); targets(S.H, S.H + S.n).forEach(({ lane, b }) => tock(at(b), lane ? 760 : b % S.m ? 1500 : 2100, .4));
+  ending(S.song, z, S.P, S.H + S.n, .5);
+  S.r.a.forEach((x) => { const t = Math.max(ac.currentTime, at(x.b) + x.d / 1000); noise(t, .12, .6, x.lane ? 500 : 1400); tock(t, x.lane ? 420 : 700, .35); });
+};
+
+function finish() { $("end").hidden = false; drawEnd(); $("again").focus(); }
+function drawEnd() {
+  const L = G.log.filter(Boolean), avg = Math.round(L.reduce((s, r) => s + r.pts, 0) / L.length), bias = L.reduce((s, r) => s + r.bias, 0) / L.length;
+  $("endt").textContent = T("endt")(G.hard);
+  $("tot").innerHTML = `${avg}<small>${T("pt")}</small>`;
+  $("totc").textContent = T("total")[[93, 82, 65, 40, 0].findIndex((v) => avg >= v)];
+  $("habit").textContent = Math.abs(bias) < 8 ? T("habit0") : T("habit")(sec(bias), bias < 0);
+  $("list").innerHTML = G.log.map((r, i) => !r ? "" : `<li><span>${T("item")(i < WEEK ? T("dayN")(i) : T("extra"), sec(r.abs))}</span><b>${r.pts}${lang === "ko" ? "점" : ""}</b></li>`).join("");
+  $("cred").hidden = !G.hard; $("extra").hidden = !!(G.hard && G.log[WEEK]); $("extra").textContent = T(G.hard ? "extra" : "promote");
+}
+$("extra").onclick = () => { $("end").hidden = true; if (G.hard) { G.i = WEEK; newDay(); } else pick(true); };   // 하드: 주말 특근 / 이지: 하드로
+$("again").onclick = () => { $("end").hidden = true; G = { hard: G.hard, i: 0, log: [] }; newDay(); };
+
+/* ---------- 그림: 밤의 사무실. 도트 하나 = 화면 3px ----------
+   혼자 치는 동안에는 규칙적으로 움직이는 것을 일부러 넣지 않음 (그림을 보고 박자를 맞출 수 있으면 안 됨) */
+const cv = $("cv"), cx = cv.getContext("2d"), PX = 3;
+const R = (c, x, y, w, h) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+// 메트로놈 한 명. (x, y): 발밑 가운데, ang: 추의 각도, o: 색과 소품
+function metro(x, y, ang, o) {
+  const legs = o.legs || 0, b = y - legs;
+  if (legs) { R("#1d1b2e", x - 6, b, 3, legs); R("#1d1b2e", x + 3, b, 3, legs); R("#0a0912", x - 7, y - 1, 5, 1); R("#0a0912", x + 3, y - 1, 5, 1); }
+  for (let i = 0; i < 28; i++) { const w = 22 - Math.floor(i * .43); R(i < 5 ? o.dark : o.body, x - w / 2, b - 1 - i, w, 1); R(o.dark, x + w / 2 - 2, b - 1 - i, 2, 1); }
+  R(o.dark, x - 5, b - 30, 10, 2); R("#f4f1e4", x - 5, b - 25, 10, 14);
+  for (let k = 0; k < 4; k++) R("#b9b3a0", x - 4, b - 23 + k * 3, 2, 1);
+  const px = x, py = b - 7, len = 27;                      // 추: 아래에서 위로 뻗은 막대
+  for (let i = 0; i <= len; i++) R("#d5d2e2", px + Math.sin(ang) * i, py - Math.cos(ang) * i, 1, 1);
+  R(o.bob, px + Math.sin(ang) * 20 - 2, py - Math.cos(ang) * 20 - 1, 5, 4);
+  R("#14121f", x - 3, b - 17, 2, 2); R("#14121f", x + 2, b - 17, 2, 2); R("#5a1626", x - 1, b - 13, 3, o.smile ? 2 : 1);
+  if (o.radio) { R("#c9414f", x + 13, b - 9, 14, 9); R("#8e2935", x + 13, b - 1, 14, 1); R("#14121f", x + 15, b - 7, 5, 5); R("#6f68a3", x + 16, b - 6, 3, 3); R("#ffe14a", x + 22, b - 7, 3, 1); R("#f4f1e4", x + 22, b - 4, 3, 1); R("#d5d2e2", x + 24, b - 15, 1, 6); }
+  if (o.box) { R("#b98a55", x - 9, b - 10, 18, 9); R("#97693a", x - 9, b - 10, 18, 2); R("#3fa37a", x - 5, b - 15, 2, 5); R("#3fa37a", x - 7, b - 14, 2, 2); R("#3fa37a", x - 3, b - 15, 2, 2); R("#f4f1e4", x + 2, b - 13, 5, 3); }
+  if (o.tie) { R("#22f2ff", x - 1, b - 10, 3, 2); R("#22f2ff", x, b - 8, 1, 4); }
+}
+// 추의 각도: 그 손의 자리를 지날 때마다 가운데를 지나도록 (자리 사이 간격이 달라도 맞음)
+function swing(lane, x) {
+  if (x < 0) return Math.sin(Math.PI * Math.max(-.5, x)) * .5;
+  const ps = S.lanes[lane], bar = Math.floor(x / S.m), y = x - bar * S.m; let i = ps.length - 1; while (ps[i] > y + 1e-9) i--;
+  const next = i + 1 < ps.length ? ps[i + 1] : S.m;
+  return Math.sin(Math.PI * (bar * ps.length + i + (y - ps[i]) / (next - ps[i]))) * .5;
+}
+/* 벽의 근무표: 한 마디 안에서 누를 자리. 메트로놈이 있을 때만 지금 위치가 움직이고, 혼자 칠 때는 멈춘 그림만 남음 */
+function board(W, y, x) {
+  const L = 8, w = W - 16, rows = S.lanes.length > 1 ? [1, 0] : [0], h = rows.length * 9 + 5, X = (b) => L + 9 + (b / S.m) * (w - 16);
+  R("#6f68a3", L - 1, y - 1, w + 2, h + 2); R("#17142a", L, y, w, h);
+  rows.forEach((l, i) => {
+    const cy = y + 6 + i * 9, col = l ? "#ffe14a" : "#22f2ff"; R("#3a3360", X(0), cy, X(S.m) - X(0), 1);
+    if (S.lanes.length === 1) for (let b = 0; b < S.m; b++) R("#6f68a3", X(b), cy - 1, 1, 3);
+    S.lanes[l].forEach((b) => R(col, X(b) - 2, cy - 2, 5, 5));
+    if (S.lanes.length > 1) { if (l) { R(col, L + 2, cy - 2, 1, 5); R(col, L + 2, cy + 2, 3, 1); } else { R(col, L + 2, cy - 2, 1, 5); R(col, L + 3, cy - 2, 2, 1); R(col, L + 4, cy - 1, 1, 1); R(col, L + 3, cy, 1, 1); R(col, L + 4, cy + 1, 1, 2); } }
+  });
+  if (x !== null && x >= 0) R("#ff2bd6", X(x % S.m), y + 1, 1, h - 2);
+}
+const TWIN = { body: "#3f8f78", dark: "#2a6654", bob: "#ff9f43" };
+const OLD = { body: "#a5673a", dark: "#74431f", bob: "#ffe14a" }, NEW = { body: "#4f6fb8", dark: "#36508c", bob: "#ff2bd6", tie: 1, smile: 1 };
+function draw(now) {
+  const W = Math.ceil(cv.clientWidth / PX), H = Math.ceil(cv.clientHeight / PX); if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const fy = H - 9, dx = W - 25, p = S.phase, c = Math.round(W / 2) - 6;
+  R("#2b2848", 0, 0, W, fy); R("#353158", 0, fy - 5, W, 5); R("#191629", 0, fy, W, H - fy); R("#4b4479", 0, fy, W, 1);
+  // 창밖 야경
+  const wy = Math.max(6, fy - 58); R("#14122a", 5, wy, 26, 22); [[6, 9, 5], [12, 13, 6], [19, 7, 5], [25, 11, 5]].forEach(([x, h, w], i) => { R("#221e40", x, wy + 22 - h, w, h); R("#ffe14a", x + 1, wy + 24 - h, 1, 1); if (i % 2) R("#ffb347", x + 3, wy + 27 - h, 1, 1); });
+  R("#6f68a3", 4, wy - 1, 28, 1); R("#6f68a3", 4, wy + 22, 28, 1); R("#6f68a3", 4, wy, 1, 22); R("#6f68a3", 31, wy, 1, 22); R("#6f68a3", 17, wy, 1, 22);
+  if (S.d.at) {                                            // 하드: 출장지 풍경
+    const X = 5, Y = wy, sky = { llano: ["#ff9f43", "#ff6f59"], havana: ["#4ab0e8", "#7fd0f0"], andes: ["#6fb6e8", "#b8dcf2"] }[S.d.at]; R(sky[0], X, Y, 26, 11); R(sky[1], X, Y + 11, 26, 11);
+    if (S.d.at === "llano") { R("#ffe14a", X + 15, Y + 8, 7, 7); R("#8f3a3a", X, Y + 15, 26, 7); R("#5e2630", X, Y + 18, 26, 4); R("#3a1a24", X + 6, Y + 6, 2, 13); [[-5, 1], [-3, 0], [2, 0], [4, 1], [-4, 3], [4, 3]].forEach(([a, b]) => R("#3a1a24", X + 5 + a, Y + 4 + b, 4, 1)); }
+    if (S.d.at === "havana") { R("#2a7fb8", X, Y + 14, 26, 4); [["#ff8fb0", 0, 9], ["#ffe08a", 7, 12], ["#7fd8b0", 14, 10], ["#ff9f6b", 20, 13]].forEach(([c, a, h]) => { R(c, X + a, Y + 22 - h, 6, h); R("#5a4a6a", X + a + 1, Y + 24 - h, 1, 2); R("#5a4a6a", X + a + 4, Y + 24 - h, 1, 2); R("#5a4a6a", X + a + 2, Y + 19, 2, 3); }); }
+    if (S.d.at === "andes") { for (let i = 0; i < 26; i++) { const a = 15 - Math.abs(i - 8) * 1.3, b = 18 - Math.abs(i - 19) * 1.6, h = Math.max(a, b, 5); R("#6a6f9a", X + i, Y + 22 - h, 1, h); if (h > 11) R("#ffffff", X + i, Y + 22 - h, 1, Math.min(3, h - 11)); } R("#4f9a5a", X, Y + 17, 26, 5); R("#3b7a48", X, Y + 20, 26, 2); R("#f4f1e4", X + 17, Y + 15, 5, 3); R("#f4f1e4", X + 21, Y + 12, 1, 4); }
+    R("#6f68a3", 17, wy, 1, 22);
+  }
+  // 초침 없는 시계 (6시)
+  const qx = Math.round(W * .52); R("#6f68a3", qx - 6, wy, 13, 13); R("#f4f1e4", qx - 5, wy + 1, 11, 11); R("#14121f", qx, wy + 2, 1, 5); R("#14121f", qx, wy + 6, 1, 4);
+  const two = S.lanes.length > 1, bt = (now - S.t0) / S.P;   // bt: 지금이 몇 번째 박인지
+  if (G.hard && (two || S.m === 5) && wy >= 30) board(W, wy - 28, p === "heard" ? bt : null);
+  // 문
+  const gone = p === "alone" ? (now - S.out) / 1000 : p === "shown" || p === "back" ? 99 : 0, open = (gone > .5 && gone < 3.6) || p === "back";
+  R("#4b4479", dx - 1, fy - 47, 22, 47); R(open ? "#ffd98a" : "#7a5a3c", dx, fy - 46, 20, 46);
+  if (open) { R("#8f6d49", dx + 17, fy - 46, 3, 46); } else { R("#69492d", dx + 3, fy - 42, 14, 16); R("#69492d", dx + 3, fy - 22, 14, 18); R("#ffe14a", dx + 2, fy - 22, 2, 2); }
+  R("#50ff8c", dx + 4, fy - 53, 12, 4); R("#14402a", dx + 6, fy - 52, 8, 2);
+  // 책상 뒤에서 근무 중인 메트로놈 / 퇴사 중
+  const desk = () => { R("#8a5a33", c - 24, fy - 14, 48, 3); R("#a87443", c - 24, fy - 14, 48, 1); R("#5e3b20", c - 22, fy - 11, 3, 11); R("#5e3b20", c + 19, fy - 11, 3, 11); };
+  if (p === "alone" || p === "shown" || p === "back") {
+    desk(); if (p !== "back") { R("#b5532f", c + 12, fy - 18, 6, 4); R("#3fa37a", c + 14, fy - 24, 2, 6); R("#3fa37a", c + 11, fy - 23, 3, 2); R("#3fa37a", c + 16, fy - 25, 3, 2); } R("#f4f1e4", c - 5, fy - 17, 11, 3); R("#b9b3a0", c - 3, fy - 16, 6, 1);                      // 책상 위 사직서
+    const x = c + 26 + (dx + 10 - c - 26) * clamp((gone - .3) / 2.4, 0, 1);
+    if (gone < 2.7) metro(x, fy, 0, { ...OLD, legs: 6, box: 1 });
+    if (two && gone > .6 && gone < 3.3) metro(c + 26 + (dx + 10 - c - 26) * clamp((gone - .9) / 2.4, 0, 1), fy, 0, { ...TWIN, legs: 6 }); else if (two && gone <= .6) metro(c - 13, fy - 14, 0, TWIN);
+    if (p === "back") metro(dx + 2, fy, swing(0, bt), { ...OLD, legs: 6, box: 1, smile: 1 });   // 화분을 챙겨 문가에 서서 노래
+    if (S.fills.length && (p !== "alone" || now > S.r0)) {
+      let q = 0; if (p === "alone") S.fills.flat().forEach((t, i) => { if (now >= t && now < t + 160) q = (i % 2 ? .6 : -.6) * (1 - (now - t) / 160); });
+      metro(c - 13, fy - 14, q, NEW);
+    }
+  } else {
+    const a = (l) => (p === "heard" ? swing(l, bt) : 0);    // 추가 가운데를 지날 때 소리가 남
+    if (two) { metro(c - 13, fy - 14, a(1), { ...TWIN, smile: 1 }); metro(c + 13, fy - 14, a(0), { ...OLD, smile: 1 }); } else metro(c, fy - 14, a(0), { ...OLD, smile: 1, radio: 1 });
+    desk();
+  }
+}
+function loop() { cancelAnimationFrame(raf); const f = (t) => { draw(performance.now()); if (S.phase !== "ready" && S.phase !== "shown") raf = requestAnimationFrame(f); }; f(); }
+const ro = new ResizeObserver(() => { if (S) { draw(performance.now()); if (S.phase === "shown") graph(); } }); ro.observe($("stage"));
+newDay();
+}
+</script>
+<script data-goatcounter="https://artebang.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
