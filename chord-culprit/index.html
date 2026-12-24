@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Culprit Is in This Chord · ARTE_BANG</title>
+<meta name="description" content="One note in this chord has been tampered with. Find it by ear and put it back.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ARTE_BANG">
+<meta property="og:title" content="The Culprit Is in This Chord">
+<meta property="og:description" content="One note in this chord has been tampered with. Find it by ear and put it back.">
+<meta property="og:url" content="https://artebang.com/chord-culprit/">
+<meta property="og:image" content="https://artebang.com/chord-culprit/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A police lineup of pixel singers, one of them in prison stripes">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" rel="stylesheet">
+<style>
+/* VOICE: 추리극 흉내. 심각한 말투로 음 하나를 수사함
+   IDEA: 화음에서 바뀐 음 하나를 귀로 찾아 원래 높이로 돌려놓기. 키 = 음 높이
+   PICTURE: 키 재는 벽 앞에 줄 선 도트 용의자들
+   COLOUR and TYPE: 사이트와 같은 밤 배경 + 시안·자홍·노랑 / VT323 숫자·영문 + 갈무리 */
+:root{color-scheme:dark;--body:"Galmuri11","Nanum Gothic Coding",monospace;--bg:#07060d;--panel:#12101f;--line:#2a2440;--ink:#ecebf5;--dim:#a29dbb;--cyan:#22f2ff;--mag:#ff2bd6;--yel:#ffe14a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);overflow-x:clip}
+html[lang=ko] body{word-break:keep-all}
+[hidden]{display:none!important}
+.app{width:min(480px,100%);height:100dvh;min-height:580px;max-height:900px;margin:auto;padding:8px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home{font:400 22px/1 VT323,monospace;text-decoration:none}.home .a{color:var(--cyan)}.home .b{color:var(--mag)}
+.tr{display:flex;gap:8px;align-items:center}
+.tr button{min-height:26px;padding:0 8px;font-size:11px;box-shadow:none;color:var(--dim)}
+.tr button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#05040a}
+#before,#after,#mine,.mode button{white-space:nowrap;padding:0 4px}
+html[lang=en] h1{font-size:clamp(15px,4.5vw,21px)}html[lang=en] .mode button{font-size:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font:700 clamp(18px,5.4vw,24px)/1.2 var(--body);color:var(--yel);text-shadow:2px 2px 0 var(--mag)}
+#no{font:400 22px/1 VT323,monospace;color:var(--cyan);white-space:nowrap}
+.mode{display:flex}
+.mode button{flex:1;padding:0 4px;min-height:36px;font-size:13px;box-shadow:none;color:var(--dim)}
+.mode button+button{border-left:0}
+.mode button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#05040a}
+.mode [data-m=micro][aria-pressed=true]{background:var(--yel);border-color:var(--yel)}
+.mode [data-m=acap][aria-pressed=true]{background:#ff9f43;border-color:#ff9f43}
+.mode [data-m=hard][aria-pressed=true]{background:var(--mag);border-color:var(--mag)}
+#rule .box{text-align:left}#rule h2{text-align:center;font-size:20px}#rule p{margin:10px 0;color:var(--dim);font-size:14px}#rule p b{color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.two svg{display:block;width:100%;background:#25213f}.two button{width:100%;margin-top:6px;font-size:13px;min-height:44px;padding:0 4px}
+.two span{display:block;text-align:center;font-weight:700;margin-bottom:4px}
+#ok{width:100%;background:var(--yel);border-color:var(--yel);color:#0b0010}
+#msg{min-height:68px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:14px;color:var(--dim)}
+#msg b{color:var(--yel);font-size:17px}
+button{font:700 15px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);min-height:46px;padding:0 10px;cursor:pointer;box-shadow:3px 3px 0 #000;touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,#stage:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#before{border-color:var(--yel);color:var(--yel)}#after{border-color:var(--cyan);color:var(--cyan)}#mine{border-color:#50ff8c;color:#50ff8c}
+#stage{position:relative;flex:1 1 0;min-height:230px;border:1px solid var(--line);overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage.fix{touch-action:none;cursor:ns-resize;border-color:var(--mag)}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#who{position:absolute;inset:0;display:flex}
+#who button{flex:1;height:100%;background:none;border:0;box-shadow:none;transform:none;padding:0}
+#who button:focus-visible{outline-offset:-4px}
+#stage.fix #who,#stage.over #who{pointer-events:none}
+#fire{background:var(--mag);border-color:var(--mag);color:#0b0010}
+#end,#rule{position:fixed;inset:0;background:rgba(7,6,13,.94);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.box{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);box-shadow:6px 6px 0 var(--mag);padding:22px 20px;text-align:center}
+.box h2{margin:0;font:700 26px/1.2 var(--body);color:var(--yel)}
+#tot{font:400 60px/1 VT323,monospace;color:var(--cyan);margin:14px 0 6px}
+#tot small{font:700 24px/1 var(--body);margin-left:4px}
+#list{list-style:none;text-align:left;font-size:14px;color:var(--dim);padding:0;margin:14px 0 18px}
+#list li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+#list b{color:var(--ink);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="home" href="../"><span class="a">ARTE</span>_<span class="b">BANG</span></a>
+    <div class="tr"><button type="button" id="snd"></button><button type="button" data-lang="en">EN</button><button type="button" data-lang="ko">한국어</button></div>
+  </div>
+  <header><h1 data-t="title"></h1><span id="no">1 / 5</span></header>
+  <div class="mode" id="mode" role="group"><button type="button" data-m="easy"></button><button type="button" data-m="hard"></button><button type="button" data-m="micro"></button><button type="button" data-m="acap"></button></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="row"><button id="before"></button><button id="after"></button><button id="mine" data-t="mine" hidden></button></div>
+  <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="who"></div></div>
+  <div class="row" id="fine" hidden><button data-d="-5" data-t="lower"></button><button data-d="5" data-t="higher"></button></div>
+  <button id="fire" disabled></button>
+</div>
+<div id="rule" hidden role="dialog" aria-modal="true" aria-labelledby="ruleh"><div class="box">
+  <h2 id="ruleh" data-t="r0"></h2>
+  <p data-t="r1"></p>
+  <div class="two">
+    <div><span style="color:#50ff8c" data-t="rA"></span><svg id="v1" viewBox="0 0 130 100" aria-hidden="true"></svg><button type="button" data-ex="0" data-t="rP"></button></div>
+    <div><span style="color:var(--mag)" data-t="rB"></span><svg id="v2" viewBox="0 0 130 100" aria-hidden="true"></svg><button type="button" data-ex="1" data-t="rP"></button></div>
+  </div>
+  <p data-t="r2"></p>
+  <button type="button" id="ok" data-t="rOk"></button>
+</div></div>
+<div id="end" hidden><div class="box"><h2 id="endt"></h2><div id="tot"></div><div id="totc"></div><ul id="list"></ul><button id="again" data-t="again"></button></div></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- 글 (한국어 / English) ---------- */
+const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+const TEXT = {
+  ko: {
+    title: "범인은 이 화음 안에 있다", soundOn: "소리 켜짐", soundOff: "소리 꺼짐", mute: ["소리가 꺼져 있습니다.", "귀로 하는 수사입니다. 오른쪽 위 소리 버튼을 눌러 주세요."],
+    modes: { easy: "이지", hard: "하드", micro: "미분음", acap: "아카펠라" },
+    before: "▶ 사건 전", left: (n) => `▶ 사건 전 · ${n}번`, after: "▶ 사건 후", now: "▶ 지금 화음", mine: "▶ 내 복원", answer: "▶ 정답", lower: "▼ 살짝 낮게", higher: "▲ 살짝 높게",
+    calm: ["평화롭던 화음입니다.", "먼저 '사건 전'을 듣고 기억해 두세요."], calmA: ["호흡이 척척 맞던 아카펠라 팀입니다.", "먼저 '사건 전'을 듣고 기억해 두세요."],
+    night: ["그날 밤, 누군가 음을 바꿨습니다.", "'사건 후'를 들어 보세요."], tense: "원래도 수상한 화음이기는 했습니다. ",
+    nightM: ["그날 밤, 발판이 통째로 움직였습니다.", "'사건 후'를 들어 보세요.<br>전원이 함께 옮겨 간 것은 무죄입니다."],
+    nightA: ["그날 밤, 한 멤버가 음을 바꿨습니다.", "'사건 후'를 들어 보세요.<br>문제는 이것도 꽤 멋지게 들린다는 점입니다."],
+    freed: ["무고한 음을 풀어 줬습니다.", "한 번만 더 봐 드립니다.<br>대신 검거 점수는 50점에서 25점으로 깎입니다."],
+    findM: ["한 명만 간격이 어긋났습니다.", "높이는 전원이 달라졌으니, 음 사이의 간격을 비교하세요."],
+    find: (n) => [`${n}명 중 한 명이 범인입니다.`, "용의자를 누르면 지금 내는 음을 따로 들려줍니다."],
+    who: (i, n) => `${i}번, ${n}`, alibi: "본인은 원래 이 음이었다고 주장합니다.", alibiM: "본인은 발판에 서 있기만 했다고 주장합니다.", alibiA: "본인은 이것도 재즈라고 주장합니다.",
+    fix: (n) => ["검거했습니다. 이제 원래 높이로.", `범인을 위아래로 끌어 돌려놓으세요. '사건 전'은 ${n}번 들을 수 있습니다.`],
+    fixM: ["검거했습니다. 옮겨 간 화음에 맞추세요.", "원래 높이로 되돌리면 혼자만 옛날 자리에 남습니다."],
+    results: "수사 결과 보기", next: "다음 사건", put: "이 높이로 돌려놓기", choose: "범인을 지목해 주세요", arrest: (i) => `${i}번을 체포하기`, slider: "범인의 음 높이", suspect: (i, n) => `용의자 ${i}, ${n}`,
+    names: { 3: ["가장 낮은 음", "가운데 음", "가장 높은 음"], 4: ["가장 낮은 음", "두 번째로 낮은 음", "두 번째로 높은 음", "가장 높은 음"],
+      5: ["가장 낮은 음", "두 번째로 낮은 음", "한가운데 음", "두 번째로 높은 음", "가장 높은 음"], 6: ["가장 낮은 음", "두 번째로 낮은 음", "세 번째로 낮은 음", "세 번째로 높은 음", "두 번째로 높은 음", "가장 높은 음"] },
+    // who: 잘못 잡았을 때만 진범 번호, up: 높였는지, all: 전원이 함께 옮겨 간 센트(미분음)
+    truth: (o) => o.all ? `원래 화음은 ${o.name}. 전원이 ${Math.abs(o.all)}센트 ${o.all > 0 ? "올라갔고" : "내려갔고"},<br>범인${o.who ? ` ${o.who}번` : ""}만 ${o.c}센트 더 ${o.up ? "높았" : "낮았"}습니다.`
+      : `원래 화음은 ${o.name}.<br>범인${o.who ? ` ${o.who}번` : ""}은 ${o.c}센트 ${o.up ? "높여" : "낮춰"} 놓았습니다.`,
+    err: (e) => ` 오차 ${sign(e)}센트.`, wrong: "무고한 음을 체포했습니다. 0점", pts: (p) => `${p}점. `, grade: ["감쪽같습니다", "거의 티가 안 납니다", "아직 수상합니다", "사건이 하나 더 생겼습니다"],
+    endt: (m) => `수사 결과 · ${m}`, unit: "점", item: (i, r) => `사건 ${i} · ${r.ok ? `${r.again ? "재수사 끝에 " : ""}검거, 오차 ${Math.abs(r.err)}센트` : "오인 체포"}`, again: "다시 수사하기",
+    total: ["이 동네에서는 화음 범죄가 사라졌습니다.", "명탐정입니다. 조수도 필요 없겠습니다.", "유능합니다. 가끔 억울한 음이 나올 뿐입니다.", "수사는 했습니다.", "범인이 수사에 감사를 표했습니다."],
+    r0: "이번에는 전원이 움직입니다", r1: "사건이 나면 화음 전체가 반음보다 좁은 폭으로 <b>함께</b> 오르거나 내립니다. 피아노 건반 사이에 있는 음(미분음)으로 옮겨 가는 것입니다.",
+    rA: "다 같이 이동: 무죄", rB: "혼자 다르게: 범인", rP: "▶ 들어 보기", r2: "그러니 음의 높이가 아니라 <b>음 사이의 간격</b>을 비교하세요. 범인을 잡으면 원래 높이가 아니라 <b>옮겨 간 화음에 어울리는 자리</b>에 세우면 됩니다.", rOk: "수사 시작",
+  },
+  en: {
+    title: "The Culprit Is in This Chord", soundOn: "SOUND ON", soundOff: "SOUND OFF", mute: ["The sound is off.", "This case is solved by ear. Turn it on at the top right."],
+    modes: { easy: "Easy", hard: "Hard", micro: "Microtone", acap: "A cappella" },
+    before: "▶ Before", left: (n) => `▶ Before · ${n}`, after: "▶ After", now: "▶ Chord now", mine: "▶ Yours", answer: "▶ Answer", lower: "▼ A bit lower", higher: "▲ A bit higher",
+    calm: ["It was a peaceful chord.", "Play 'Before' and remember it."], calmA: ["They were a tight a cappella group.", "Play 'Before' and remember it."],
+    night: ["That night, someone changed a note.", "Now play 'After'."], tense: "To be fair, this chord always looked suspicious. ",
+    nightM: ["That night, the whole stage moved.", "Now play 'After'.<br>Moving together is not a crime."],
+    nightA: ["That night, one member changed a note.", "Now play 'After'.<br>The trouble is, it still sounds pretty good."],
+    freed: ["You released an innocent note.", "You get one more try,<br>but for 25 points instead of 50."],
+    findM: ["One of them is out of place.", "Every note has moved, so compare the gaps between them."],
+    find: (n) => [`One of these ${n} did it.`, "Tap a suspect to hear their note alone."],
+    who: (i, n) => `No. ${i}, ${n}`, alibi: "Claims it was always this note.", alibiM: "Claims they were just standing on the stage.", alibiA: "Insists that this, too, is jazz.",
+    fix: (n) => ["Arrested. Now put the note back.", `Drag the culprit up or down. You can play 'Before' ${n} times.`],
+    fixM: ["Arrested. Fit them into the chord.", "The old pitch would leave them behind."],
+    results: "See the results", next: "Next case", put: "Leave it here", choose: "Name the culprit", arrest: (i) => `Arrest No. ${i}`, slider: "Pitch of the culprit", suspect: (i, n) => `Suspect ${i}, ${n}`,
+    names: { 3: ["the lowest note", "the middle note", "the highest note"], 4: ["the lowest note", "second lowest", "second highest", "the highest note"],
+      5: ["the lowest note", "second lowest", "the middle note", "second highest", "the highest note"], 6: ["the lowest note", "second lowest", "third lowest", "third highest", "second highest", "the highest note"] },
+    truth: (o) => o.all ? `It was ${o.name}. Everyone ${o.all > 0 ? "rose" : "fell"} ${Math.abs(o.all)} cents,<br>but ${o.who ? `No. ${o.who}` : "the culprit"} went ${o.c} too ${o.up ? "high" : "low"}.`
+      : `It was ${o.name}.<br>${o.who ? `No. ${o.who}` : "The culprit"} went ${o.c} cents ${o.up ? "up" : "down"}.`,
+    err: (e) => ` Off by ${sign(e)}.`, wrong: "You arrested an innocent note. 0 points", pts: (p) => `${p} points. `, grade: ["Not a trace left", "Barely noticeable", "Still suspicious", "Now there are two crimes"],
+    endt: (m) => `Case closed · ${m}`, unit: "pts", item: (i, r) => `Case ${i} · ${r.ok ? `${r.again ? "2nd try" : "Arrested"}, ${Math.abs(r.err)} cents off` : "Wrong arrest"}`, again: "Reopen the case",
+    total: ["Chord crime has vanished from this town.", "A great detective. No sidekick required.", "Competent. Only the occasional innocent note suffers.", "An investigation did take place.", "The culprit sends their thanks."],
+    r0: "This time, everyone moves", r1: "After the crime, the whole chord shifts up or down <b>together</b> by less than a semitone, landing on notes between the piano keys (microtones).",
+    rA: "All together: innocent", rB: "One differs: guilty", rP: "▶ Listen", r2: "So don't compare the pitches. Compare <b>the gaps between the notes</b>. Once you catch the culprit, don't return them to the old pitch. Put them <b>where they fit the moved chord</b>.", rOk: "Start the case",
+  },
+};
+let lang = (() => {
+  try { const v = localStorage.getItem("lang"); if (v === "en" || v === "ko") return v; } catch (e) {}
+  return (navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en";
+})();
+const T = (k) => TEXT[lang][k];
+
+/* ---------- 사건 설정: 뒤로 갈수록 조금만 바꿔 놓고, 용의자도 늘어남 ----------
+   화음은 가장 낮은 음에서 몇 반음 위인지로 적음. 이웃한 음은 3반음 이상 떨어뜨려,
+   범인이 최대로 움직여도(약 1.65반음) 옆 음과 순서가 바뀌지 않게 함 */
+// 배치 하나 = [음들, 근음 위치(가장 낮은 음에서 몇 반음 위), 가장 낮은 음이 화음의 몇 번째 구성음인지(1 근음, 3, 5)]
+const MAJ = [[[0, 4, 7], 0, 1], [[0, 5, 9], 5, 5], [[0, 3, 8], 8, 3], [[0, 7, 16], 0, 1]];
+const MIN = [[[0, 3, 7], 0, 1], [[0, 4, 9], 9, 3], [[0, 7, 15], 0, 1], [[0, 9, 16], 9, 3]];
+const SEV = { "maj7": [[[0, 4, 7, 11], 0, 1], [[0, 7, 11, 16], 0, 1]], "7": [[[0, 4, 7, 10], 0, 1], [[0, 7, 10, 16], 0, 1]], "m7": [[[0, 3, 7, 10], 0, 1]] };
+// 앞의 이름은 근음 뒤에 붙는 기호: "dim" → Fdim. 장3화음은 기호가 없음
+const EASY = { 3: { "": MAJ, "m": MIN }, 4: { ...SEV, "": [[[0, 4, 7, 12], 0, 1]] } };
+// 하드: 이지의 화음에 augmented·diminished·quartal(완전4도 쌓기)을 더함
+const HARD = {
+  3: { ...EASY[3], "aug": [[[0, 4, 8], 0, 1], [[0, 8, 16], 0, 1]], "dim": [[[0, 3, 6], 0, 1], [[0, 6, 9], 6, 5], [[0, 3, 9], 9, 3], [[0, 6, 15], 0, 1]], " quartal": [[[0, 5, 10], 0, 1]] },
+  4: { ...SEV, "maj7♯5": [[[0, 4, 8, 11], 0, 1]], "dim7": [[[0, 3, 6, 9], 0, 1]], "m7♭5": [[[0, 3, 6, 10], 0, 1]], " quartal": [[[0, 5, 10, 15], 0, 1]] },
+};
+// 아카펠라: 재즈 아카펠라처럼 넓게 쌓은 5·6성부. 전부 가장 낮은 음이 근음
+const V = (notes) => [[notes, 0, 1]];
+const ACAP = {
+  5: { "m11": V([0, 5, 10, 15, 19]), "7♯9♭13": V([0, 4, 10, 15, 20]), "maj9": V([0, 7, 16, 23, 26]), "m9": V([0, 7, 15, 22, 26]), "13": V([0, 10, 16, 21, 26]), "maj7♯11": V([0, 7, 16, 23, 30]), "6/9": V([0, 4, 9, 14, 19]), "m6/9": V([0, 7, 15, 21, 26]) },
+  6: { "maj9♯11": V([0, 7, 16, 23, 26, 30]), "13♯11": V([0, 10, 16, 21, 26, 30]), "m11": V([0, 10, 15, 19, 26, 29]), "7alt": V([0, 10, 16, 20, 27, 30]) },
+};
+/* 화음 이름: 근음 + 기호, 자리바꿈이면 뒤에 /가장 낮은 음. 예: 가장 낮은 음이 C인 [0,5,9] → F/C
+   근음 표기는 흔히 쓰는 쪽(장화음 D♭, 단화음 C♯), 가장 낮은 음은 그 화음의 3음·5음 글자에 맞춤(D의 3음은 G♭이 아니라 F♯) */
+const FLAT = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"], MINOR = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯", "A", "B♭", "B"], DIM = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+function nameOf(low, sfx, off, deg) {
+  const root = (/^dim|♭5/.test(sfx) ? DIM : /^m(?!aj)/.test(sfx) ? MINOR : FLAT)[(low + off) % 12];
+  if (deg === 1) return root + sfx;
+  const k = ("CDEFGAB".indexOf(root[0]) + deg - 1) % 7, d = ((low - [0, 2, 4, 5, 7, 9, 11][k] + 18) % 12) - 6;
+  return `${root}${sfx}/${"CDEFGAB"[k]}${d > 0 ? "♯".repeat(d) : "♭".repeat(-d)}`;
+}
+let mode = "easy", bag = {};
+// 종류를 섞어 한 장씩 뽑음: 다 쓰기 전에는 같은 종류가 다시 나오지 않음. 배치는 그 종류 안에서 무작위
+function deal(n) {
+  const set = (mode === "acap" ? ACAP : mode === "hard" ? HARD : EASY)[n];
+  if (!bag[n]?.length) bag[n] = Object.keys(set).map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const sfx = bag[n].pop(), [notes, off, deg] = rnd(set[sfx]), low = mode === "acap" ? 43 + Math.floor(Math.random() * 6) : 53 + Math.floor(Math.random() * 8);   // 가장 낮은 음: F3~C4, 아카펠라는 베이스가 있으니 G2~C3
+  return { name: nameOf(low, sfx, off, deg), tense: /aug|dim|5/.test(sfx), orig: notes.map((x) => low + x) };
+}
+const CASES = [{ n: 3, c: 150 }, { n: 3, c: 100 }, { n: 3, c: 70 }, { n: 4, c: 70 }, { n: 4, c: 45 }];   // c: 바꿔 놓는 폭(센트)
+const ACAP_CASES = [{ n: 5, c: 150 }, { n: 5, c: 120 }, { n: 5, c: 90 }, { n: 6, c: 100 }, { n: 6, c: 70 }];
+const cases = () => (mode === "acap" ? ACAP_CASES : CASES);
+const plays = () => ({ micro: 4, acap: 5 })[mode] || 3;     // '사건 전'을 들을 수 있는 횟수: 범인 찾을 때 이만큼, 검거하면 다시 이만큼
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+/* ---------- 소리 ---------- */
+/* 아이폰 무음 모드: 아이폰은 옆면 무음 스위치가 켜져 있으면 웹페이지가 만든 소리(Web Audio)를 아예 안 냄
+   ① 최신 사파리: navigator.audioSession.type = "playback" → "음악 재생"으로 취급되어 무음 모드에서도 소리가 남
+   ② 그 기능이 없는 옛 아이폰: 소리 없는 아주 짧은 오디오를 반복 재생해 두면 같은 효과 (화면을 떠나면 멈춤)
+   대신 둘 다 다른 앱에서 듣던 음악은 멈춤 */
+const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+function unmuteIOS() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = "playback"; return; } } catch (e) {}
+  if (unmuteIOS.el || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  const el = document.createElement("audio");
+  el.src = SILENT; el.loop = true; el.setAttribute("playsinline", "");
+  el.play().catch(() => {}); unmuteIOS.el = el;
+  document.addEventListener("visibilitychange", () => (document.hidden ? el.pause() : el.play().catch(() => {})));
+}
+let ac = null, wave = null, live = [], muted = false;
+try { muted = localStorage.getItem("mute") === "1"; } catch (e) {}   // 사이트 전체와 같은 소리 설정
+function audio() {
+  if (!ac) {
+    unmuteIOS();
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const amp = [0, 1, .4, .22, .1, .05];
+    wave = ac.createPeriodicWave(new Float32Array(amp.length), new Float32Array(amp));
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+/* 목소리 '아~': 성대에서 나온 소리는 높은 배음일수록 약하고, 입 모양이 특정 높이대(포먼트)를 키움.
+   '아'는 약 700, 1150, 2600Hz 근처가 커짐. 배음마다 이 크기를 계산해 파형 하나로 만들고, 음마다 같은 크기로 들리게 맞춤 */
+function aah(f, loud) {
+  const n = Math.min(60, Math.floor(6000 / f)), im = new Float32Array(n + 1);
+  for (let h = 1; h <= n; h++) {
+    const x = h * f, peak = (c, w, g) => g * Math.exp(-(((x - c) / w) ** 2));
+    im[h] = (.12 + peak(700, 260, 1) + peak(1150, 260, .75) + peak(2600, 450, .35)) / Math.pow(h, .7);
+  }
+  const rms = Math.sqrt(im.reduce((a, v) => a + v * v, 0) / 2);
+  return ac.createPeriodicWave(new Float32Array(n + 1), im.map((v) => (v / rms) * loud), { disableNormalization: true });
+}
+let cap = 0;
+function hush() { clearTimeout(cap); live.forEach((v) => v.stop()); live = []; }
+// 음 여러 개를 함께 울림. len이 0이면 hush()할 때까지 계속
+function play(notes, len) {
+  hush(); if (muted) return;
+  const a = audio(); if (!len) cap = setTimeout(hush, 30000);   // 안전장치: 끄는 신호를 놓쳐도 30초 뒤에는 멈춤
+  live = notes.map((m) => {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    const sung = mode === "acap", one = notes.length === 1;
+    o.setPeriodicWave(sung ? aah(hz(m), one ? .09 : .05) : wave); o.frequency.value = hz(m);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(sung ? 1 : one ? .16 : .1, t + (sung ? .07 : .02));
+    if (sung) {                                           // 비브라토: ±5센트로 아주 얕게 (음 높이를 재는 게임이라 크게 흔들면 안 됨)
+      const v = a.createOscillator(), d = a.createGain(); v.frequency.value = 4.6 + Math.random() * .8;
+      d.gain.setValueAtTime(0, t + .3); d.gain.linearRampToValueAtTime(5, t + .8); v.connect(d).connect(o.detune); v.start(); o.onended = () => v.stop();
+    }
+    o.connect(g).connect(a.destination); o.start();
+    if (len) { g.gain.setTargetAtTime(0, t + len - .25, .08); o.stop(t + len + .3); }
+    return {
+      set: (x) => o.frequency.setTargetAtTime(hz(x), a.currentTime, .01),
+      stop: () => { const s = a.currentTime; g.gain.cancelScheduledValues(s); g.gain.setTargetAtTime(0, s, .02); try { o.stop(s + .15); } catch (e) {} },
+    };
+  });
+}
+
+/* ---------- 상태 ----------
+   phase: scene(화음 듣고 범인 고르기) → fix(검거, 원래 높이로 돌려놓기) → shown(진상 공개) */
+let told = false, lift = 0, liftTo = 0;                   // lift: 발판이 지금 올라가 있는 도트 수, liftTo: 가야 할 곳
+let S, G = { i: 0, log: [] }, mouth = { who: [], until: 0 }, raf = 0;
+function newCase() {
+  hush(); cancelAnimationFrame(raf); mouth.until = 0;
+  const { n, c } = cases()[G.i];
+  const { name, tense, orig } = deal(n), bad = Math.floor(Math.random() * n);
+  const shift = c * (.9 + Math.random() * .2) * (Math.random() < .5 ? -1 : 1);
+  // 미분음: 화음 전체가 30~70센트 함께 이동(all). 범인은 거기서 또 shift만큼 벗어남. 정답(goal)은 '함께 이동한 화음'
+  const all = mode === "micro" ? (30 + Math.random() * 40) * (Math.random() < .5 ? -1 : 1) : 0, goal = orig.map((m) => m + all / 100);
+  const now = goal.slice(); now[bad] += shift / 100;
+  lift = liftTo = 0;
+  S = { n, name, tense, orig, goal, all, bad, shift, tampered: now, fix: 0, phase: "scene", left: plays(), heardB: false, heardA: false, pick: -1, freed: -1 };   // freed: 이지에서 잘못 잡았다가 풀어 준 용의자
+  $("who").innerHTML = orig.map((_, i) => `<button type="button" data-i="${i}"></button>`).join("");
+  render();
+}
+const current = () => S.tampered.map((m, i) => (i === S.bad ? m + S.fix / 100 : m));   // 복원 중인 화음 (S.fix: 지금까지 옮긴 센트)
+const all = () => S.orig.map((_, i) => i);
+function sing(who, notes, sec) { play(notes, sec); mouth = { who, until: sec ? performance.now() + sec * 1000 : Infinity }; loop(); }
+function loop() { cancelAnimationFrame(raf); const f = () => { draw(); if (performance.now() < mouth.until || lift !== liftTo) raf = requestAnimationFrame(f); }; f(); }
+
+/* ---------- 화면 그리기 (언어를 바꿔도 지금 상태 그대로 다시 그림) ---------- */
+const msg = ([b, t]) => { $("msg").innerHTML = `<b>${b}</b><span>${t}</span>`; };
+const truth = (who) => T("truth")({ name: S.name, all: Math.round(S.all), c: Math.round(Math.abs(S.shift)), up: S.shift > 0, who });
+function note() {
+  const acap = mode === "acap", p = S.phase;
+  if (muted) return T("mute");
+  if (p === "shown") {
+    const e = S.res; if (!e.ok) return [T("wrong"), truth(S.bad + 1)];
+    const a = Math.abs(e.err), k = a <= 5 ? 0 : a <= 15 ? 1 : a > Math.abs(S.shift) + 1 ? 3 : 2;
+    return [T("pts")(e.pts) + T("grade")[k], truth(0) + T("err")(e.err)];
+  }
+  if (p === "fix") return S.all ? T("fixM") : T("fix")(S.left);
+  if (!S.heardB) return T(acap ? "calmA" : "calm");
+  if (!S.heardA) { if (S.all) return T("nightM"); if (acap) return T("nightA"); const [b, t] = T("night"); return [b, (S.tense ? T("tense") : "") + t]; }
+  if (S.pick >= 0) return [T("who")(S.pick + 1, T("names")[S.n][S.pick]), T(S.all ? "alibiM" : acap ? "alibiA" : "alibi")];
+  return S.freed >= 0 ? T("freed") : S.all ? T("findM") : T("find")(S.n);
+}
+function render() {
+  document.documentElement.lang = lang; document.title = `${T("title")} · ARTE_BANG`;
+  document.querySelectorAll("[data-t]").forEach((el) => (el.innerHTML = T(el.dataset.t)));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  document.querySelectorAll("[data-m]").forEach((b) => { const on = b.dataset.m === mode; b.setAttribute("aria-pressed", on); b.textContent = T("modes")[b.dataset.m] + (on && mode === "micro" ? (lang === "ko" ? " ?" : "?") : ""); });
+  $("snd").textContent = T(muted ? "soundOff" : "soundOn");
+  const p = S.phase, shown = p === "shown", fix = p === "fix";
+  $("no").textContent = `${G.i + 1} / ${cases().length}`;
+  $("before").textContent = shown ? T(S.all ? "answer" : "before") : T("left")(S.left);
+  $("before").disabled = muted || (!shown && !S.left);
+  $("after").textContent = T(fix ? "now" : "after"); $("after").disabled = muted || !S.heardB;
+  $("mine").hidden = !(shown && S.pick === S.bad); $("mine").disabled = muted;
+  $("fine").hidden = !fix;
+  $("stage").className = fix ? "fix" : shown || !S.heardA ? "over" : "";
+  const st = $("stage");
+  if (fix) Object.entries({ tabindex: 0, role: "slider", "aria-label": T("slider"), "aria-orientation": "vertical", "aria-valuemin": -230, "aria-valuemax": 230, "aria-valuenow": Math.round(S.fix) }).forEach(([k, v]) => st.setAttribute(k, v));
+  else ["tabindex", "role", "aria-label", "aria-orientation", "aria-valuemin", "aria-valuemax", "aria-valuenow"].forEach((k) => st.removeAttribute(k));
+  document.querySelectorAll("#who button").forEach((b, i) => { b.disabled = p !== "scene" || !S.heardA || i === S.freed; b.setAttribute("aria-pressed", S.pick === i); b.setAttribute("aria-label", T("suspect")(i + 1, T("names")[S.n][i])); });
+  $("fire").disabled = p === "scene" && S.pick < 0;
+  $("fire").textContent = shown ? T(G.i === cases().length - 1 ? "results" : "next") : fix ? T("put") : S.pick < 0 ? T("choose") : T("arrest")(S.pick + 1);
+  msg(note());
+  if (!$("end").hidden) drawEnd();
+  draw();
+}
+
+/* ---------- 듣기 ---------- */
+const platform = (moved) => { liftTo = moved ? Math.sign(S.all) * 5 : 0; };   // 발판: 사건 전 자리(0) / 옮겨 간 자리
+$("before").onclick = () => {
+  if (S.phase !== "shown") { if (!S.left) return; S.left--; }
+  S.heardB = true; render();
+  if (S.phase === "shown") { platform(1); sing(all(), S.goal, 1.8); } else { platform(0); sing(all(), S.orig, 1.8); }
+};
+$("after").onclick = () => { S.heardA = true; render(); platform(1); sing(all(), S.phase === "fix" ? current() : S.tampered, 1.8); };
+$("mine").onclick = () => platform(1) || sing(all(), current(), 1.8);
+$("who").onclick = (e) => {
+  const b = e.target.closest("[data-i]"); if (!b || S.phase !== "scene" || !S.heardA) return;
+  S.pick = +b.dataset.i; render(); platform(1); sing([S.pick], [S.tampered[S.pick]], 1.1);
+};
+
+/* ---------- 돌려놓기: 끄는 동안 화음 전체가 울림. 천천히 끌면 1px에 0.4센트, 빠르면 1.4센트 ---------- */
+let drag = null;
+function move(d) { S.fix = clamp(S.fix + d, -230, 230); $("stage").setAttribute("aria-valuenow", Math.round(S.fix)); }
+$("stage").addEventListener("pointerdown", (e) => {
+  if (S.phase !== "fix" || drag) return;
+  $("stage").setPointerCapture(e.pointerId); drag = { id: e.pointerId, y: e.clientY, t: performance.now() };
+  platform(1); sing(all(), current(), 0);
+});
+$("stage").addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const now = performance.now(), dy = drag.y - e.clientY, sp = Math.abs(dy) / Math.max(1, now - drag.t);
+  move(dy * (sp < .15 ? .4 : 1.4)); drag.y = e.clientY; drag.t = now;
+  live[S.bad]?.set(current()[S.bad]);
+});
+function up() { if (!drag) return; drag = null; mouth.until = 0; hush(); draw(); }
+["pointerup", "pointercancel", "blur"].forEach((v) => window.addEventListener(v, up));
+$("stage").addEventListener("lostpointercapture", up);
+document.addEventListener("visibilitychange", () => { if (document.hidden) { up(); hush(); } });
+const nudge = (d) => { if (S.phase !== "fix") return; move(d); platform(1); sing(all(), current(), .7); };
+$("fine").onclick = (e) => { const b = e.target.closest("[data-d]"); if (b) nudge(+b.dataset.d); };
+$("stage").addEventListener("keydown", (e) => {
+  const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5, PageUp: 25, PageDown: -25 }[e.key];
+  if (d && S.phase === "fix") { e.preventDefault(); nudge(d); }
+});
+
+/* ---------- 판정 ----------
+   검거 50점(이지에서 두 번째에 잡으면 25점) + 복원 50점. 복원은 '바뀐 폭 중 얼마나 되돌렸나': 100센트 바뀐 걸 20센트 남기고 돌려놨으면 약 42점.
+   5센트 이내는 만점, 손대지 않거나 더 멀어지면 0점 */
+function score() {
+  const err = Math.round(S.fix + S.shift);                // + 면 원래보다 높게 돌려놓음
+  const part = clamp(1 - Math.max(0, Math.abs(err) - 5) / (Math.abs(S.shift) - 5), 0, 1);
+  return { err, again: S.freed >= 0, pts: (S.freed >= 0 ? 25 : 50) + Math.round(50 * part) };
+}
+$("fire").onclick = () => {
+  if (S.phase === "scene") {
+    if (S.pick < 0) return;
+    if (S.pick === S.bad) { S.phase = "fix"; S.left = plays(); hush(); render(); return; }
+    if (mode === "easy" && S.freed < 0) {                            // 이지: 한 번은 봐줌. 사건 전을 다 썼으면 한 번 더 들을 수 있게
+      S.freed = S.pick; S.pick = -1; S.left = Math.max(1, S.left); hush(); mouth.until = 0; render(); return;
+    }
+    S.phase = "shown"; S.res = { ok: false, pts: 0 }; G.log.push(S.res); render();
+    platform(1); sing([S.bad], [S.goal[S.bad]], .8);
+    return;
+  }
+  if (S.phase === "fix") {
+    up(); S.phase = "shown"; S.res = { ok: true, ...score() }; G.log.push(S.res); render();
+    sing(all(), current(), 1.8);
+    return;
+  }
+  if (++G.i < cases().length) return newCase();
+  G.i = cases().length - 1; hush(); finish();
+};
+function finish() { $("end").hidden = false; drawEnd(); $("again").focus(); }
+function drawEnd() {
+  const avg = Math.round(G.log.reduce((a, r) => a + r.pts, 0) / G.log.length);
+  $("endt").textContent = T("endt")(T("modes")[mode]);
+  $("tot").innerHTML = `${avg}<small>${T("unit")}</small>`;
+  $("totc").textContent = T("total")[[95, 80, 60, 35, 0].findIndex((v) => avg >= v)];
+  $("list").innerHTML = G.log.map((r, i) => `<li><span>${T("item")(i + 1, r)}</span><b>${r.pts}${lang === "ko" ? "점" : ""}</b></li>`).join("");
+}
+$("again").onclick = () => { $("end").hidden = true; start(); };
+function start() { G = { i: 0, log: [] }; bag = {}; newCase(); }
+$("mode").onclick = (e) => { const b = e.target.closest("[data-m]"); if (!b) return; up(); if (b.dataset.m === mode) { if (mode === "micro") rule(); return; }   // 미분음을 다시 누르면 규칙 보기
+   mode = b.dataset.m; start(); if (mode === "micro" && !told) rule(); };   // 바꾸면 1번째 사건부터
+
+/* ---------- 그림: 키 재는 벽 앞의 용의자들. 도트 하나 = 화면 3px ----------
+   처음 키는 '몇 번째로 높은 음인가'로만 정함 (실제 높이대로 세우면 그림이 답을 알려 주게 됨) */
+const cv = $("cv"), cx = cv.getContext("2d"), PX = 3;
+const LOOK = [
+  { w: 18, shirt: "#4a78c8", dark: "#345899", skin: "#e8b48c", hat: "bowler", c: "#2b2a3a" },
+  { w: 14, shirt: "#d98a3a", dark: "#a86524", skin: "#b97b52", hat: "cap", c: "#c9414f" },
+  { w: 13, shirt: "#3fa37a", dark: "#2b7858", skin: "#f0c8a0", hat: "beanie", c: "#e0c14a" },
+  { w: 11, shirt: "#a66bd6", dark: "#7a49a3", skin: "#8d5a3a", hat: "top", c: "#191824" },
+  { w: 15, shirt: "#c9a13a", dark: "#97772a", skin: "#a86a44", hat: "curly", c: "#2a1a14" },
+  { w: 12, shirt: "#4ab0b5", dark: "#33807f", skin: "#eebd96", hat: "bun", c: "#8c3b22" },
+];
+const CAST = { 3: [0, 1, 3], 4: [0, 1, 2, 3], 5: [0, 4, 1, 2, 3], 6: [0, 4, 1, 2, 5, 3] };   // 낮은 음부터 누가 서는지
+const DIG = ["010110010010111", "110001010100111", "110001010001110", "101101111001001", "111100111001111", "111100111101111"];
+const PER = .07;                                          // 1센트에 도트 .07개
+function draw() {
+  const W = Math.ceil(cv.clientWidth / PX), H = Math.ceil(cv.clientHeight / PX); if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const R = (c, x, y, w, h) => { cx.fillStyle = c; cx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const choir = mode === "acap", micro = mode === "micro" || choir;   // micro: 나무 단상 위에 섬 (아카펠라에서는 움직이지 않음)
+  if (lift !== liftTo) { lift += Math.sign(liftTo - lift) * .25; if (matchMedia("(prefers-reduced-motion:reduce)").matches) lift = liftTo; }
+  const gy = H - 7, fy = micro ? gy - 9 - Math.round(lift) : gy, t = performance.now(), fix = S.phase === "fix", shown = S.phase === "shown", caught = S.pick === S.bad && S.phase !== "scene";
+  R("#25213f", 0, 0, W, H);
+  for (let y = gy - 8, k = 0; y > 0; y -= 8, k++) { R(k % 2 ? "#3d3766" : "#312c54", 0, y, W, 1); if (k % 2) { R("#6f68a3", 0, y, 5, 1); R("#6f68a3", W - 5, y, 5, 1); } }
+  const col = W / S.n, lit = S.phase === "scene" ? S.pick : S.bad;
+  if (lit >= 0) { R("#39335f", col * lit + 1, 0, col - 2, gy); for (let y = gy - 8; y > 0; y -= 8) R("#544c87", col * lit + 1, y, col - 2, 1); }
+  R("#0f0d1c", 0, gy, W, H - gy); R("#4b4479", 0, gy, W, 1);
+  const tall = Math.min(1.25, (gy - (micro ? 40 : 24)) / 58), base = (i) => ({ 3: [36, 45, 54], 4: [35, 42, 49, 56], 5: [35, 40, 45, 50, 55], 6: [34, 38, 42, 47, 51, 56] })[S.n][i] * tall;
+  if (micro) {                                            // 나무 단상: 바닥에서 솟아 있는 상자. 화음 전체가 옮겨 가면 통째로 오르내림
+    const x0 = 2, w0 = W - 4, ft = fy + 3;                 // ft: 앞면이 시작되는 높이 (위 3도트는 상판)
+    R("#8a5a33", x0 + 1, ft, w0 - 2, gy - ft);
+    for (let x = x0 + 1, k = 0; x < x0 + w0 - 1; x += 11, k++) {   // 앞면 널빤지: 번갈아 다른 색, 틈, 못, 나뭇결
+      const pw = Math.min(10, x0 + w0 - 1 - x);
+      R(["#8a5a33", "#7d4f2b", "#94633a"][k % 3], x, ft, pw, gy - ft); R("#4a2d18", x + pw, ft, 1, gy - ft);
+      R("#6b4224", x + 3 + (k % 3), ft + 3, 1, Math.max(0, gy - ft - 4));
+      if (gy - ft > 3) R("#d9b48a", x + 1, ft + 2, 1, 1);
+    }
+    R("#5a3820", x0 + 1, ft, w0 - 2, 1);                    // 상판 아래 그늘
+    R("#c58b55", x0, fy, w0, 3); R("#e0ab74", x0, fy, w0, 1); R("#9a6738", x0, fy + 2, w0, 1);
+    for (let x = x0 + 9, k = 0; x < x0 + w0 - 6; x += 17, k++) R("#a87443", x, fy + 1, 5 + (k % 3) * 2, 1);
+  }
+  S.orig.forEach((_, i) => {
+    cx.globalAlpha = i === S.freed && !shown ? .3 : 1;      // 풀려난 용의자는 흐리게
+    const L = choir ? { ...LOOK[CAST[S.n][i]], shirt: "#a5344f", dark: "#74233a" } : LOOK[CAST[S.n][i]], x = Math.floor(col * (i + .5)), on = t < mouth.until && mouth.who.includes(i);
+    const h = Math.round(base(i) + (i === S.bad ? S.fix * PER : 0)), bob = on && Math.floor(t / 180) % 2 ? 1 : 0;
+    const jail = i === S.bad && caught, w = Math.min(L.w, Math.floor(col) - 5), bodyH = Math.round(15 * Math.min(1.2, tall)), headH = 10;
+    const top = fy - h - bob, leg = clamp(Math.round((h - bodyH - headH) * .55), 0, 14), neck = Math.max(0, h - bodyH - headH - leg);
+    const by = fy - leg - bodyH, hx = x - 5;               // 몸통 위쪽, 머리 왼쪽
+    R(micro ? "#94633a" : "#171428", x - w / 2 - 1, fy, w + 5, micro ? 1 : 2);              // 바닥 그림자
+    R("#1d1b2e", x - w / 2 + 2, fy - leg, 4, leg); R("#1d1b2e", x + w / 2 - 6, fy - leg, 4, leg);
+    R("#0a0912", x - w / 2 + 1, fy - 2, 6, 2); R("#0a0912", x + w / 2 - 6, fy - 2, 6, 2);
+    R(L.skin, x - 2, top + headH - 1, 4, neck + bob + 2); R("rgba(0,0,0,.25)", x + 1, top + headH, 1, neck + bob + 1);   // 목: 음이 올라가면 길어짐
+    R(jail ? "#e9e6f2" : L.shirt, x - w / 2, by, w, bodyH);
+    if (jail) for (let k = 2; k < bodyH; k += 4) R("#2a2740", x - w / 2, by + k, w, 2);
+    else R(L.dark, x + w / 2 - 3, by, 3, bodyH);
+    R(jail ? "#e9e6f2" : L.shirt, x - w / 2 - 2, by + 1, 2, 8); R(jail ? "#c9c5d8" : L.dark, x + w / 2, by + 1, 2, 8);
+    if (choir && !jail) { R("#f4f1e4", x - 3, by, 6, 2); R("#1a1730", x - 1, by + 1, 2, 1); }                              // 합창복 깃
+    R("#f4f1e4", x - 5, by + 4, 10, 8); R(L.skin, x - 6, by + 8, 2, 3); R(L.skin, x + 4, by + 8, 2, 3);                  // 번호판과 손
+    [...DIG[i]].forEach((d, k) => { if (d === "1") R("#1a1730", x - 1 + (k % 3), by + 5 + Math.floor(k / 3), 1, 1); });
+    R(L.skin, hx, top, 10, headH); R("rgba(0,0,0,.18)", hx + 8, top, 2, headH);
+    const blink = (t / 1000 + i * .7) % 4 < .12 && !on;
+    R("#14121f", hx + 2, top + 4, 2, blink ? 1 : 2); R("#14121f", hx + 6, top + 4, 2, blink ? 1 : 2);
+    if (on) R("#5a1626", hx + 3, top + 7, 4, 3); else if (shown && i === S.bad && !caught) { R("#5a1626", hx + 3, top + 8, 5, 1); R("#5a1626", hx + 7, top + 7, 1, 1); } else R("#7a3b34", hx + 3, top + 8, 4, 1);
+    if (shown && i === S.pick && !caught) { R("#7fd4ff", hx + 2, top + 6, 1, 3); R("#7fd4ff", hx + 7, top + 6, 1, 3); }   // 억울한 눈물
+    if (L.hat === "bowler") { R(L.c, hx + 1, top - 4, 8, 5); R(L.c, hx - 2, top, 14, 1); R("#6b6890", hx + 1, top - 1, 8, 1); if (!on) R("#4a2f22", hx + 2, top + 7, 6, 1); }
+    if (L.hat === "cap") { R(L.c, hx, top - 2, 10, 4); R("#8e2935", hx - 3, top + 1, 7, 1); }
+    if (L.hat === "beanie") { R(L.c, hx, top - 3, 10, 5); R("#b2952f", hx, top + 1, 10, 1); R("#fff3c0", hx + 4, top - 5, 2, 2); }
+    if (L.hat === "top") { R(L.c, hx + 1, top - 7, 8, 8); R(L.c, hx - 1, top, 12, 1); R("#ff2bd6", hx + 1, top - 2, 8, 1); }
+    if (L.hat === "curly") { R(L.c, hx - 1, top - 4, 12, 6); R(L.c, hx, top - 5, 10, 1); R(L.c, hx - 2, top - 2, 14, 5); R(L.skin, hx, top + 2, 10, 1); }
+    if (L.hat === "bun") { R(L.c, hx, top - 2, 10, 4); R(L.c, hx - 1, top, 1, 6); R(L.c, hx + 10, top, 1, 6); R(L.c, hx + 3, top - 5, 4, 3); }
+    if (shown && i === S.bad) {                            // 원래 키: 노란 점선
+      const oy = fy - Math.round(base(i) - S.shift * PER);
+      for (let k = 0; k < col - 4; k += 4) R("#ffe14a", col * i + 2 + k, oy, 2, 1);
+    }
+  });
+  cx.globalAlpha = 1;
+  if (fix) { const ax = Math.floor(col * (S.bad + 1)) - 5; [[0, 1], [1, -1]].forEach(([u, s]) => { const y = u ? gy - 9 : 7; for (let k = 0; k < 3; k++) R("#ff2bd6", ax - k, y + s * k, 1 + 2 * k, 1); }); }
+}
+/* ---------- 미분음 규칙 설명: 옅은 점 = 사건 전, 진한 점 = 사건 후 ---------- */
+const EX = [[40, 40, 40], [40, -60, 40]];                 // 들려줄 예: F 화음의 각 음이 움직이는 센트
+EX.forEach((mv, k) => {
+  $(k ? "v2" : "v1").innerHTML = mv.map((c, i) => {
+    const x = 25 + i * 40, y = 78 - i * 20, y2 = y - c * .4, col = c < 0 ? "#ff2bd6" : "#50ff8c";
+    return `<circle cx="${x - 7}" cy="${y}" r="5" fill="none" stroke="#a29dbb" stroke-width="1.5"/><circle cx="${x + 7}" cy="${y2}" r="6" fill="${col}"/>`;
+  }).join("") + `<polyline points="${mv.map((c, i) => `${32 + i * 40},${78 - i * 20 - c * .4}`).join(" ")}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 3"/>`;
+});
+let exT = 0;
+function rule() { told = true; hush(); mouth.until = 0; $("rule").hidden = false; $("ok").focus(); }
+$("rule").onclick = (e) => {
+  const b = e.target.closest("[data-ex]"); if (!b) return;
+  const f = [53, 57, 60]; clearTimeout(exT); play(f, 1.2);
+  exT = setTimeout(() => play(f.map((m, i) => m + EX[+b.dataset.ex][i] / 100), 1.6), 1500);
+};
+$("ok").onclick = () => { clearTimeout(exT); hush(); $("rule").hidden = true; $("before").focus(); };
+/* ---------- 소리·언어 (사이트 전체와 같은 저장값 "mute", "lang") ---------- */
+$("snd").onclick = () => { muted = !muted; try { localStorage.setItem("mute", muted ? "1" : "0"); } catch (e) {} if (muted) { up(); hush(); mouth.until = 0; } render(); };
+document.querySelectorAll("[data-lang]").forEach((b) => (b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch (e) {} render(); }));
+
+const ro = new ResizeObserver(() => S && draw()); ro.observe(cv);
+start();
+}
+</script>
+<script data-goatcounter="https://artebang.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
